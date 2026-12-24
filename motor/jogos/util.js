@@ -1,0 +1,103 @@
+// Peças que quase todo jogo usa.
+import { Recusa,                                                                         } from "./contrato.js";
+
+export const seg = (n        ) => n * 1000;
+
+/** Conteúdo com etiqueta de idade: só o que serve para a sala. */
+export const daIdade =                             (lista              , idade       )      => lista.filter((x) => x.idade <= idade);
+
+/** Conta votos { quemVotou: emQuem }. `lider` é null em empate ou sem voto. */
+export function contar(votos                        )                                                                          {
+  const total                         = {};
+  for (const v of Object.values(votos)) total[v] = (total[v] ?? 0) + 1;
+  const topo = Math.max(0, ...Object.values(total));
+  const mais = topo ? Object.keys(total).filter((k) => total[k] === topo) : [];
+  return { lider: mais.length === 1 ? mais[0] : null, mais, total };
+}
+
+/** Escolha entre jogadores, com o boneco de cada um. */
+export const escolhaDeJogador = (id        , js           , marcada         , botao         )        =>
+  ({ t: "escolha", id, opcoes: js.map((j)        => ({ v: j.id, rotulo: j.nome, jogador: j.id })), marcada, botao, colunas: 2 });
+
+/** Quem já fez a parte dele (sem dizer o quê). */
+export const quemFalta = (js           , feitos                         )        =>
+  ({ t: "jogadores", itens: js.map((j) => ({ id: j.id, nota: feitos(j.id) ? "pronto" : "pensando", apagado: !feitos(j.id) })) });
+
+export const placar = (js           , pontos                        )        => ({
+  t: "lista",
+  itens: [...js].sort((a, b) => (pontos[b.id] ?? 0) - (pontos[a.id] ?? 0))
+    .map((j) => ({ texto: j.nome, jogador: j.id, extra: String(pontos[j.id] ?? 0) })),
+});
+
+export const nomeDe = (js           , id        ) => js.find((j) => j.id === id)?.nome ?? "alguém";
+
+/** Todos com a maior pontuação (vazio se ninguém pontuou). */
+export function melhores(js           , pontos                        )           {
+  const topo = Math.max(0, ...js.map((j) => pontos[j.id] ?? 0));
+  return topo > 0 ? js.filter((j) => (pontos[j.id] ?? 0) === topo).map((j) => j.id) : [];
+}
+
+/** Sem acento, minúsculas, sem pontuação nem espaço sobrando: para comparar respostas. */
+export const normal = (s        ) =>
+  s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+
+// Palavrões e termos de ódio ou sexo: o texto é recusado com pedido para trocar.
+const FEIAS = /\b(porra|caralh\w*|put[ao]s?|puta\w*|merda\w*|bucet\w*|cacete|cu|cuz\w*|foda\w*|fode\w*|fuder|viad\w*|bich[ao]na|arrombad\w*|piranha|vagabund\w*|pau no|pinto duro|penis|vagina|sexo|transar|estupr\w*|macac[ao] preto|nazi\w*|hitler|retardad\w*|suicid\w*|maconha|cocaina|crack)\b/;
+
+/** Lê o texto de uma ação: aparado, de 1 a `max` letras, sem palavrão. */
+/** Todos no mesmo lugar? Então dá para falar em voz alta em vez de escrever. À distância, só escrito. */
+export const estaoJuntos = (op                  ) => op.modo !== "a-distancia";
+export const FALEI = { t: "botao", id: "falei", rotulo: "🗣️ Já falei em voz alta" }         ;
+export const ACERTOU = { t: "escolha", id: "conferir", colunas: 2, opcoes: [{ v: "sim", rotulo: "👍 Acertou" }, { v: "nao", rotulo: "👎 Errou" }] }         ;
+/** Palpite falado: quem sabe a resposta confere. true ou false quando a maioria decidiu (no fim do tempo, vale o que houver); senão, null. */
+export function conferido(votos                        , quantos        , noFim = false)                 {
+  const v = Object.values(votos), sim = v.filter((x) => x === "sim").length, nao = v.length - sim;
+  return sim * 2 > quantos ? true : nao * 2 > quantos ? false : noFim || v.length >= quantos ? sim > nao : null;
+}
+
+export function lerTexto(acao      , max        )         {
+  if (typeof acao.v !== "string") throw new Recusa("Escreva alguma coisa.");
+  return limparTexto(acao.v, max);
+}
+export function limparTexto(bruto        , max        )         {
+  const v = bruto.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e]/g, " ").replace(/\s+/g, " ").trim();
+  if (!v) throw new Recusa("Escreva alguma coisa.");
+  if ([...v].length > max) throw new Recusa(`Use até ${max} letras.`);
+  if (FEIAS.test(normal(v))) throw new Recusa("Essa não vale aqui. Tente outra palavra.");
+  return v;
+}
+
+/** Lê uma escolha que precisa estar na lista. */
+export function lerEscolha(acao      , validas                   )         {
+  if (typeof acao.v !== "string" || !validas.includes(acao.v)) throw new Recusa("Escolha uma das opções.");
+  return acao.v;
+}
+
+/** Lê uma lista de escolhas sem repetir. */
+export function lerEscolhas(acao      , validas                   , min        , max        )           {
+  const v = acao.v;
+  if (!Array.isArray(v) || v.length < min || v.length > max || new Set(v).size !== v.length || !v.every((x) => validas.includes(x))) {
+    throw new Recusa(min === max ? `Escolha ${min}.` : `Escolha de ${min} a ${max}.`);
+  }
+  return v            ;
+}
+
+export function lerNumero(acao      , min        , max        )         {
+  if (typeof acao.v !== "number" || !Number.isFinite(acao.v) || acao.v < min || acao.v > max) throw new Recusa("Valor fora do limite.");
+  return acao.v;
+}
+
+/** Lê e confere um desenho: no máximo 400 traços e 12 mil números. */
+export function lerDesenho(acao      )          {
+  const v = acao.v;
+  if (!Array.isArray(v) || !v.length) throw new Recusa("Desenhe alguma coisa.");
+  if (v.length > 400) throw new Recusa("Desenho grande demais.");
+  let n = 0;
+  return v.map((t) => {
+    const p = t?.p;
+    const bom = typeof t?.c === "string" && /^#[0-9a-f]{6}$/i.test(t.c) && Number.isInteger(t.l) && t.l >= 1 && t.l <= 80
+      && Array.isArray(p) && p.length >= 2 && p.length % 2 === 0 && p.every((x         ) => Number.isInteger(x) && (x          ) >= 0 && (x          ) <= 1000);
+    if (!bom || (n += p.length) > 12000) throw new Recusa("Desenho inválido.");
+    return { c: t.c, l: t.l, p: [...p] };
+  });
+}

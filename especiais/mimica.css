@@ -1,0 +1,15 @@
+.mm { display: flex; flex-direction: column; align-items: center; gap: .8rem; text-align: center; color: #fff; border-radius: 2rem; padding: .5rem; transition: background .15s; }
+.mm[data-piscar="acertou"] { background: #5ed3b8; }
+.mm[data-piscar="passar"] { background: #ff6b5e; }
+.mm p { margin: 0; }
+.mm-aviso { color: #cdd6ee; font-weight: 700; }
+.mm-palavra { width: 100%; font-size: 6rem; line-height: 1.1; font-weight: 900; overflow-wrap: normal; }
+.mm-grande { background: #ffc83d; color: #1d2b4f; border-radius: 2rem; padding: 1.5rem .5rem; box-shadow: inset 0 -.6rem 0 rgba(0,0,0,.16), 0 .5rem 0 rgba(0,0,0,.3); }
+.mm-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; width: 100%; }
+.mm-botoes[hidden], .mm-botao[hidden] { display: none; }
+.mm-botao { border: 0; border-radius: 1.8rem; min-height: 5rem; padding: .8rem; font: 900 1.5rem/1.2 system-ui, sans-serif; color: #1d2b4f; box-shadow: inset 0 -.4rem 0 rgba(0,0,0,.18), 0 .35rem 0 rgba(0,0,0,.3); cursor: pointer; touch-action: manipulation; }
+.mm-botao:active { transform: translateY(.25rem); box-shadow: inset 0 -.2rem 0 rgba(0,0,0,.18); }
+.mm-comecar { background: #5ed3b8; width: 100%; font-size: 2.2rem; }
+.mm-passar { background: #ff6b5e; }
+.mm-acertou { background: #5ed3b8; }
+.mm-sensor { background: #9b6bff; color: #fff; min-height: 3rem; font-size: 1.1rem; }

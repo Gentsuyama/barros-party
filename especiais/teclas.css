@@ -1,0 +1,20 @@
+.tk-escolha { display: grid; gap: .7rem; text-align: left; }
+.tk-busca { display: flex; gap: .5rem; } .tk-busca input { flex: 1; min-width: 0; min-height: 3.1rem; padding: 0 1rem; border: 0; border-radius: 1.2rem; background: #fff; color: #1d2b4f; font: inherit; font-size: 1.1rem; } .tk-busca .bt { min-height: 3.1rem; }
+.tk-aviso { margin: 0; text-align: center; font-weight: 700; min-height: 1.4em; }
+.tk-abas { display: flex; flex-wrap: wrap; gap: .4rem; } .tk-abas button { min-height: 2.75rem; padding: .2rem .8rem; border-radius: 1.4rem; background: #0004; font-weight: 700; font-size: 1rem; } .tk-abas .sim { background: var(--amarelo); color: var(--escuro); }
+.tk-lista { display: grid; gap: .45rem; } .tk-linha { display: flex; gap: .4rem; }
+.tk-ouvir { flex: none; width: 3.4rem; border-radius: 1rem; background: #0004; font-size: 1.1rem; } .tk-ouvir.tocando { background: var(--coral); }
+.tk-musica { flex: 1; min-width: 0; min-height: 3.4rem; padding: .35rem 1rem; border-radius: 1rem; background: #2a3b68; text-align: left; display: grid; line-height: 1.2; align-content: center; } .tk-musica b { font-size: 1.1rem; overflow-wrap: anywhere; } .tk-musica span { opacity: .75; font-size: .95rem; overflow-wrap: anywhere; }
+.tk-linha.ja { opacity: .55; } .tk-ocupado .tk-lista, .tk-ocupado .tk-abas, .tk-ocupado .tk-busca, .tk-ocupado .tk-surpresa { opacity: .35; pointer-events: none; }
+.tk-credito { margin: 0; text-align: center; opacity: .6; font-size: .85rem; }
+.tk-cartaz { display: flex; align-items: center; gap: 1rem; text-align: left; } .tk-cartaz img { width: 7rem; height: 7rem; border-radius: 1.2rem; box-shadow: 0 .5rem 1.4rem #0008; } .tk-cartaz b { display: block; font-size: 1.5rem; line-height: 1.15; } .tk-cartaz span { opacity: .8; }
+.tk-preparo { display: grid; gap: 1.1rem; } .tk-preparo.tv { justify-items: center; } .tk-preparo.tv .tk-cartaz img { width: 18rem; height: 18rem; } .tk-preparo.tv .tk-cartaz b { font-size: 3.4rem; } .tk-preparo.tv .tk-cartaz { gap: 2.4rem; font-size: 2rem; }
+.tk-niveis { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; } .tk-nivel { min-height: 3.6rem; border-radius: 1.1rem; background: #0004; font-weight: 800; font-size: 1.05rem; } .tk-nivel.sim { background: var(--amarelo); color: var(--escuro); }
+.tk-pronto { font-size: 1.4rem; min-height: 4rem; width: 100%; }
+.tk-jogo { position: fixed; inset: 0; z-index: 20; background: #1d2b4f; touch-action: none; user-select: none; -webkit-user-select: none; }
+.tk-tela { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.tk-topo { position: absolute; top: max(.5rem, env(safe-area-inset-top)); left: .6rem; max-width: 62%; padding: .3rem .9rem; border-radius: 1rem; background: #1d2b4fd9; color: #fff; display: grid; line-height: 1.2; pointer-events: none; text-align: left; } .tk-topo span { font-size: .85em; opacity: .8; }
+.tk-som { position: absolute; top: max(.5rem, env(safe-area-inset-top)); right: .6rem; min-height: 2.75rem; min-width: 2.75rem; padding: .2rem .8rem; border-radius: 1.4rem; background: #1d2b4fd9; color: #fff; font-weight: 700; font-size: 1rem; }
+.tk-jogo.tv .tk-tela { left: 4%; right: auto; width: 44%; } .tk-jogo.tv .tk-topo { left: 51%; top: 1.6rem; max-width: 40%; font-size: 1.7rem; background: none; }
+.tk-placar { position: absolute; left: 51%; right: 3%; top: 8rem; bottom: 1rem; display: grid; align-content: start; gap: .7rem; overflow: hidden; font-size: 1.5rem; }
+.tk-placar > div { display: grid; grid-template-columns: 1fr auto; text-align: left; line-height: 1.15; } .tk-placar:has(> :nth-child(8)) { grid-template-columns: 1fr 1fr; font-size: 1.15rem; } .tk-placar em { grid-column: 1 / -1; height: .9rem; border-radius: 1rem; background: #0005; overflow: hidden; } .tk-placar i { display: block; height: 100%; border-radius: inherit; transition: width .5s; } .tk-placar small { grid-column: 1 / -1; color: var(--amarelo); font-weight: 700; }

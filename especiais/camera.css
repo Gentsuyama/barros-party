@@ -1,0 +1,37 @@
+.cam { position: relative; width: 100%; border-radius: 1.75rem; overflow: hidden; background: #1d2b4f; }
+.cam-tela { display: block; width: 100%; }
+.cam [hidden] { display: none; }
+.cam-aviso { margin: 0; padding: .35rem 1.2rem; background: #101430; color: #fff; font-size: clamp(.8rem, 1.6vw, 1.5rem); font-weight: 700; line-height: 1.3; }
+.cam-ligada::before { content: ""; display: inline-block; width: .7em; height: .7em; margin-right: .5em; border-radius: 50%; background: #ff6b5e; animation: cam-pulsa 1.4s infinite; }
+@keyframes cam-pulsa { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .cam-ligada::before { animation: none; } }
+.cam-escuro { color: #ffc83d; margin-left: 1em; }
+.cam-erro { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .8rem; padding: 1.2rem; text-align: center; background: #1d2b4f; color: #fff; }
+.cam-tela[hidden] ~ .cam-erro { position: static; }
+.cam-erro strong { font-size: clamp(1.3rem, 3.4vw, 3rem); line-height: 1.2; color: #ffc83d; }
+.cam-erro span { font-size: clamp(1rem, 2.2vw, 2rem); max-width: 36ch; }
+.cam-botao { min-height: 3.2rem; padding: .6rem 1.6rem; border: 0; border-radius: 2rem; background: #5ed3b8; color: #1d2b4f; font: 800 clamp(1.05rem, 2vw, 1.8rem)/1.2 system-ui, sans-serif; cursor: pointer; }
+.cam-pular { background: #ff6b5e; }
+.cam-botao:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+.cam-video { position: absolute; right: .6rem; bottom: 3.2rem; width: clamp(5.5rem, 17%, 16rem); border-radius: .9rem; box-shadow: 0 0 0 3px #fff, 0 .3rem .8rem #0008; transform: scaleX(-1); }
+
+/* Janela inteira: o jogo por baixo; título, relógio, menu e botões por cima. */
+.cam-cheia { position: fixed; inset: 0; z-index: 5; border-radius: 0; }
+.cam-cheia .cam-tela { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cam-cheia .cam-aviso { position: absolute; left: 0; right: 0; bottom: 0; background: #101430b0; text-align: center; }
+.cam-cheia .cam-erro { z-index: 3; }
+.cam-inteira { position: absolute; right: .6rem; bottom: 2.6rem; z-index: 2; min-height: 2.6rem; padding: .3rem 1rem; font-size: 1rem; background: #101430b0; color: #fff; }
+.cam-jogando .cam-inteira { width: 2.6rem; padding: 0; font-size: 0; opacity: .75; } .cam-jogando .cam-inteira::first-letter { font-size: 1.3rem; }
+.cam-jogando .cam-video { right: 3.8rem; bottom: 2.6rem; }
+.b-especial:has(.cam-cheia) { animation: none; }
+.tela:has(.cam-cheia) .topo-tela, .v-partida:has(.cam-cheia) .barra { position: relative; z-index: 8; }
+.tela:has(.cam-cheia) .titulo { text-shadow: 0 .05em .2em #000, 0 0 .5em #000a; }
+.tela .blocos:has(.cam-cheia) { position: fixed; left: 0; right: 0; bottom: 2.6rem; z-index: 6; width: min(34rem, 100%); margin: 0 auto; padding: 0 1rem .4rem; gap: .5rem; pointer-events: none; }
+.tela .blocos:has(.cam-cheia) > * { pointer-events: auto; }
+.tela .blocos:has(.cam-cheia) > .b-texto { padding: .4rem .9rem; border-radius: 1rem; background: #101430b0; }
+/* Com o bloco dos botões por cima, o jogo fica atrás dele. */
+.tela .blocos:has(.cam-cheia) > .b-especial { position: fixed; inset: 0; z-index: -1; }
+body.palco .v-jogo:has(.cam-cheia) .faixa { display: none; }
+body.palco .tela:has(.cam-cheia) .topo-tela { display: flex; align-items: center; justify-content: center; gap: 2rem; margin: 0; }
+body.palco .tela:has(.cam-cheia) .titulo { font-size: 2.6rem; } body.palco .tela:has(.cam-cheia) .tempo { width: 18rem; margin: 0; }
+.v-partida:has(.cam-cheia) .topo-tela { display: flex; align-items: center; gap: .8rem; margin: 0; } .v-partida:has(.cam-cheia) .topo-tela .titulo { font-size: 1.4rem; } .v-partida:has(.cam-cheia) .topo-tela .tempo { flex: 1; min-width: 5rem; }
