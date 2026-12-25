@@ -1,7 +1,7 @@
 // 22. Agente Duplo: dois times com senha; ache o seu time na conversa sem o agente duplo ser marcado... ou sendo ele.
-import { Recusa,                                       } from "./contrato.js";
+import { Recusa,                                                              } from "./contrato.js";
 import { SENHAS } from "./conteudo/agente-duplo.js";
-import { daIdade, escolhaDeJogador, lerEscolha, nomeDe, quemFalta, seg } from "./util.js";
+import { daIdade, escolhaDeJogador, explicar, lerEscolha, nomeDe, quemFalta, seg } from "./util.js";
 
                
                                                                                                                       
@@ -36,17 +36,34 @@ function conferir(e        , agora        ) {
     const t = nota[0] > nota[1] ? 0 : 1;
     return acabar(e, e.times[t], `O ${TIMES[t]} chegou mais perto!`);
   }
-  e.anuncio = "Nenhum time se encontrou ainda. Conversem mais!";
+  e.anuncio = "Nenhum time se encontrou ainda.";
   mudar(e, "balanco", 10, agora);
 }
 
 function carta(e        , id        )        {
-  if (id === e.duplo) return { t: "segredo", titulo: "Sua missão", v: DUPLO, ajuda: `Senhas: ${e.senhas[0]} e ${e.senhas[1]}. Faça os dois times marcarem você.` };
+  if (id === e.duplo) return { t: "segredo", titulo: "Sua senha", v: DUPLO, ajuda: `Senhas: ${e.senhas[0]} e ${e.senhas[1]}. Convença os dois times a marcarem você.` };
   const t = e.times[0].includes(id) ? 0 : 1;
-  return { t: "segredo", titulo: "Sua senha", v: e.senhas[t], ajuda: `Você é do ${TIMES[t]}, com ${e.times[t].length} pessoas. Solte a senha numa frase.` };
+  return { t: "segredo", titulo: "Sua senha", v: e.senhas[t], ajuda: `Você é do ${TIMES[t]}, com ${e.times[t].length} pessoas. Quem fala a mesma senha é seu colega.` };
 }
 
-export const jogo                 = {
+const VENCE = "Vence o time em que todos marcarem um colega na mesma rodada.";
+const papeis = (n        )          => [
+  ...TIMES.map((t, i)        => ({ nome: `Agente do ${t}`, emoji: i ? "🟠" : "🔵", lado: t, faz: "Conhece a senha do seu time. Solta a senha numa frase e procura quem reconhece.", vence: VENCE, quantos: i ? Math.floor((n - 1) / 2) : Math.ceil((n - 1) / 2) })),
+  { nome: "Agente duplo", emoji: "🕵️", lado: "Sozinho", faz: "Conhece as duas senhas. Finge ser dos dois times.", vence: "Vence se pelo menos 2 pessoas de cada time marcarem ele na mesma rodada.", quantos: 1 },
+];
+/** O que fazer agora. O mesmo para os dois times e para o agente duplo. */
+function fazer(e        , id               )                {
+  const tv = id === null;
+  if (e.fase === "ler") return !tv && e.prontos.includes(id) ? { agora: "Espere os outros lerem.", porque: "Vá pensando numa frase para esconder a senha." }
+    : { agora: tv ? "Segurem o dedo na carta do celular e leiam a senha." : "Segure o dedo na carta e leia sua senha.", porque: "São dois times secretos. Quem é do seu time tem a mesma senha." };
+  if (e.fase === "conversa") return tv ? { agora: "Conversem, soltem a senha e marquem um colega.", porque: `${VENCE} Cuidado com o agente duplo!` }
+    : e.prontos.includes(id) ? { agora: "Marca fechada. Espere os outros.", porque: "Ainda dá para mudar tocando em outra pessoa." }
+    : e.marcas[id] ? { agora: "Tem certeza? Então feche sua marca.", porque: "Quando todos fecharem, o jogo confere quem se encontrou." }
+    : { agora: "Solte a senha numa frase. Toque em um colega.", porque: `${VENCE} Um agente duplo engana os dois.` };
+  if (e.fase === "balanco") return { agora: tv ? "Lembrem do que cada um falou." : "Lembre do que cada um falou.", porque: `Vem aí a rodada ${e.rodada + 1} de ${RODADAS}: todos marcam de novo. Dá para mudar de ideia.` };
+}
+
+export const jogo                 = explicar({
   numero: 22,
   iniciar(js, op, s, agora) {
     const ids = s.embaralhar(js.map((j) => j.id));
@@ -81,14 +98,15 @@ export const jogo                 = {
     if (e.fase === "fim") return { titulo: e.vencedores.includes(id) ? "Você venceu!" : "Não foi dessa vez", blocos: [{ t: "texto", v: e.texto }] };
     if (e.fase === "ler") return { titulo: "Leia em segredo", prazo: e.prazo, blocos: [c, { t: "botao", id: "pronto", rotulo: "Já li", off: e.prontos.includes(id) }] };
     if (e.fase === "balanco") return { titulo: "Ainda não!", prazo: e.prazo, blocos: [{ t: "texto", v: e.anuncio }, c] };
-    return { titulo: "Quem é do seu time?", prazo: e.prazo, blocos: [c, escolhaDeJogador("marca", e.js.filter((j) => j.id !== id), e.marcas[id]), { t: "botao", id: "fechar", rotulo: "Fechar minha marca", off: !e.marcas[id] || e.prontos.includes(id) }] };
+    return { titulo: "Quem é do seu time?", prazo: e.prazo, blocos: [escolhaDeJogador("marca", e.js.filter((j) => j.id !== id), e.marcas[id]), { t: "botao", id: "fechar", rotulo: "Fechar minha marca", nota: "Quando todos fecharem, o jogo confere", off: !e.marcas[id] || e.prontos.includes(id) }, c] };
   },
   visaoDoPalco(e) {
-    if (e.fase === "ler") return { titulo: "Agente Duplo", prazo: e.prazo, blocos: [{ t: "emoji", v: "🕵️" }, { t: "texto", v: "Vejam a senha no celular.", tom: "grande" }, quemFalta(e.js, (i) => e.prontos.includes(i))] };
-    if (e.fase === "conversa") return { titulo: `Rodada ${e.rodada} de ${RODADAS}`, prazo: e.prazo, som: "tique:" + e.rodada, blocos: [{ t: "texto", v: "Conversem e soltem a senha.", tom: "grande" }, quemFalta(e.js, (i) => e.prontos.includes(i))] };
+    if (e.fase === "ler") return { titulo: "Agente Duplo", prazo: e.prazo, blocos: [{ t: "emoji", v: "🕵️" }, quemFalta(e.js, (i) => e.prontos.includes(i))] };
+    if (e.fase === "conversa") return { titulo: `Rodada ${e.rodada} de ${RODADAS}`, prazo: e.prazo, som: "tique:" + e.rodada, blocos: [quemFalta(e.js, (i) => e.prontos.includes(i))] };
     if (e.fase === "balanco") return { titulo: "Ainda não!", prazo: e.prazo, som: "errado:" + e.rodada, blocos: [{ t: "texto", v: e.anuncio, tom: "grande" }] };
     return { titulo: "Fim de jogo", som: "fim", fundo: "festa", blocos: [{ t: "texto", v: e.texto, tom: "grande" }, { t: "jogadores", itens: e.js.map((j) => ({ id: j.id, nota: j.id === e.duplo ? "duplo" : e.times[0].includes(j.id) ? "azul" : "laranja", destaque: e.vencedores.includes(j.id) })) }] };
   },
+  papeis: (e) => papeis(e.js.length),
   resultado: (e) => (e.fase === "fim" ? { vencedores: e.vencedores, texto: e.texto } : null),
   segredos(e) {
     if (e.fase === "fim") return [];
@@ -97,4 +115,4 @@ export const jogo                 = {
       ...[0, 1].map((t) => ({ texto: e.senhas[t], podem: [...e.times[t], e.duplo] })),
     ];
   },
-};
+}, fazer, (e, id) => papeis(e.js.length)[id === e.duplo ? 2 : e.times[0].includes(id) ? 0 : 1]);

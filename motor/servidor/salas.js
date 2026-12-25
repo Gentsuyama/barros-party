@@ -151,6 +151,14 @@ export class Salas {
     const estado = m.iniciar(js, opcoes, s, agora);
     sala.partida = { numero: sala.numero , estado, sorteio: s.estado, opcoes, ids: js.map((x) => x.id), treino: sala.treino };
     sala.fase = "jogo";
+    this.avisarTurma(sala);
+  }
+  /** O jogo que pede fica sabendo quem está ligado e quem é o anfitrião (a escolha do elenco é dele). */
+          avisarTurma(sala      ) {
+    const p = sala.partida, m = p && this.modulos.get(p.numero);
+    if (sala.fase !== "jogo" || !p || !m?.turma) return;
+    const jogam = sala.pessoas.filter((x) => p.ids.includes(x.id));
+    m.turma(p.estado, { js: jogam.map(({ id, nome, boneco, faixa }) => ({ id, nome, boneco, faixa: Math.min(faixa, sala.idade)          })), fora: jogam.filter((x) => x.saiu !== null).map((x) => x.id), anfitriao: sala.anfitriao });
   }
 
           conferirFim(sala      ) {
@@ -231,7 +239,7 @@ export class Salas {
         this.tirar(sala, alvo.id); return; }
       case "passar": { soAnfitriao();
         if (!sala.pessoas.some((p) => p.id === m.v)) throw new Recusa("Essa pessoa não está na sala.");
-        sala.anfitriao = m.v          ; return; }
+        sala.anfitriao = m.v          ; this.avisarTurma(sala); return; }
       case "zerar": soAnfitriao(); naEspera(); sala.noite = {}; sala.jogados = []; return;
       case "mudar": {
         if (!eu) throw new Recusa("Agora não dá.");
@@ -265,6 +273,7 @@ export class Salas {
         const p = sala.partida;
         const s = new Sorteio(p.sorteio);
         try {
+          this.avisarTurma(sala);
           this.modulos.get(p.numero) .tempo(p.estado, agora, s);
           p.sorteio = s.estado;
           this.conferirFim(sala);
@@ -300,6 +309,6 @@ export class Salas {
     // Equipe que todos podem saber: a faixa no celular e o anel nos bonecos saem daqui.
     const cores = m.timeDe ? m.times?.(p.ids.length, p.opcoes) : undefined, equipeDe = (id        ) => { const t = cores && p.ids.includes(id) ? m.timeDe (p.estado, id) : null; return t === null ? undefined : cores [t]; };
     if (cores) { tela = { ...tela, equipe: equipeDe(quem) }; comum.pessoas = comum.pessoas.map((x) => ({ ...x, equipe: equipeDe(x.id)?.cor })); }
-    return { ...comum, camera: p.opcoes.camera, tela, mesa, ultimo: sala.fase === "fim" ? sala.ultimo : null };
+    return { ...comum, papeis: m.papeis?.(p.estado), camera: p.opcoes.camera, tela, mesa, ultimo: sala.fase === "fim" ? sala.ultimo : null };
   }
 }

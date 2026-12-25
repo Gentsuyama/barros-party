@@ -1,7 +1,7 @@
 // 6. Herança: objetivos secretos, documentos que mudam de mão (troca ou roubo) e votação final da partilha.
 import { Recusa,                                                                } from "./contrato.js";
 import { DOCUMENTOS, NOME_CATEGORIA, TESTAMENTO,                                } from "./conteudo/heranca.js";
-import { contar, daIdade, lerEscolha, nomeDe, quemFalta, seg } from "./util.js";
+import { contar, daIdade, explicar, lerEscolha, nomeDe, quemFalta, seg } from "./util.js";
 
                                                                                                  
                                                                            
@@ -96,7 +96,24 @@ function sortearObjetivos(js           , docs             , maos                
   }));
 }
 
-export const jogo                 = {
+/** O que fazer agora. Nada aqui fala do objetivo de ninguém. */
+function fazer(e        , id               )                {
+  const tv = id === null, li = !tv && e.prontos.includes(id), resta = RODADAS - e.rodada;
+  if (e.fase === "ler") return li ? { agora: "Espere os outros lerem.", porque: `Serão ${RODADAS} rodadas de conversa e troca, e uma votação no fim.` }
+    : { agora: tv ? "Leiam no celular o objetivo secreto." : "Segure o dedo na carta e leia seu objetivo.", porque: "Vence quem cumprir o próprio objetivo. Cada um tem um diferente." };
+  if (e.fase === "rodada") {
+    const depois = resta > 1 ? `Depois desta, faltam ${resta} rodadas.` : resta === 1 ? "Depois desta, falta 1 rodada." : "Esta é a última rodada de trocas.";
+    if (!tv && Object.values(e.propostas).some((p) => p.para === id)) return { agora: "Chegou uma proposta: aceite ou recuse.", porque: "Aceitar troca os papéis na hora. Recusar não muda nada." };
+    if (li) return { agora: "Você encerrou. Espere os outros.", porque: "Ainda dá para conversar e trocar até todos encerrarem." };
+    return { agora: tv ? "Conversem em particular, troquem ou roubem papéis." : "Converse, troque ou roube papéis.", porque: `Só conta o que cada um tiver no fim. ${depois}` };
+  }
+  if (e.fase === "conversa") return li ? { agora: "Espere os outros para votar.", porque: "Aproveite para combinar mais um voto." }
+    : { agora: tv ? "Combinem os votos: quem fica com a herança?" : "Combine votos: quem fica com a herança?", porque: "Acabaram as trocas. Quem tem o rascunho do testamento vota em dobro." };
+  if (e.fase === "votar") return !tv && id in e.votos ? { agora: "Voto feito. Espere os outros.", porque: "Dá para mudar até todos votarem." }
+    : { agora: tv ? "Votem no celular: como dividir a herança?" : "Vote: como dividir a herança?", porque: "Ganha a mais votada. Ela só ajuda quem tem objetivo de votação. Empate é sorteio." };
+}
+
+export const jogo                 = explicar({
   numero: 6,
   iniciar(js, op, s, agora) {
     const todos = daIdade(DOCUMENTOS, op.idade);
@@ -184,9 +201,9 @@ export const jogo                 = {
     }
     const carta        = { t: "segredo", titulo: "Objetivo secreto", v: textoObjetivo(e, id), ajuda: "Só você sabe. Minta à vontade sobre ele." };
     const pasta        = e.maos[id].length ? { t: "lista", itens: e.maos[id].map((d) => item(e, d)) } : { t: "texto", v: "Sua pasta está vazia.", tom: "fraco" };
-    const pronto = (rotulo        )        => ({ t: "botao", id: "pronto", rotulo, off: e.prontos.includes(id) });
-    if (e.fase === "ler") return { titulo: "O tio rico sumiu", prazo: e.prazo, blocos: [carta, { t: "texto", v: "Sua pasta:" }, pasta, pronto("Já li")] };
-    if (e.fase === "conversa") return { titulo: "Última conversa", prazo: e.prazo, blocos: [{ t: "texto", v: "Fechem os acordos de voto." }, carta, pasta, pronto("Pronto para votar")] };
+    const pronto = (rotulo        , nota         )        => ({ t: "botao", id: "pronto", rotulo, ...(nota && { nota }), off: e.prontos.includes(id) });
+    if (e.fase === "ler") return { titulo: "O tio rico sumiu", prazo: e.prazo, blocos: [carta, pronto("Já li"), { t: "texto", v: "Estes papéis são seus. Trocar e roubar muda esta lista:" }, pasta] };
+    if (e.fase === "conversa") return { titulo: "Última conversa", prazo: e.prazo, blocos: [pronto("Pronto para votar"), carta, pasta] };
     if (e.fase === "votar") return {
       titulo: "Como dividir?", prazo: e.prazo, blocos: [
         { t: "escolha", id: "voto", marcada: e.votos[id], opcoes: [
@@ -196,19 +213,20 @@ export const jogo                 = {
         carta, pasta,
       ],
     };
-    const blocos          = [carta];
-    if (e.pares[id]) blocos.push({ t: "texto", v: `Nesta rodada, chame ${nomeDe(e.js, e.pares[id])} num canto.` });
-    for (const r of e.recados[id] ?? []) blocos.push({ t: "texto", v: r, tom: "alerta" });
-    blocos.push(pasta);
-    for (const [de, p] of Object.entries(e.propostas)) {
+    const blocos          = [];
+    for (const [de, p] of Object.entries(e.propostas)) { // a resposta que alguém espera vem antes de tudo
       if (p.para !== id) continue;
       const pode = p.quero === null || e.maos[id].includes(p.quero);
       blocos.push(
         { t: "texto", v: `${nomeDe(e.js, de)} dá ${p.dou === null ? "nada" : rotuloDoc(e, p.dou)} e pede ${p.quero === null ? "nada" : rotuloDoc(e, p.quero)}.`, tom: "grande" },
-        { t: "botao", id: "aceitar", v: de, rotulo: pode ? "Aceitar" : "Você não tem o pedido", off: !pode },
-        { t: "botao", id: "recusar", v: de, rotulo: "Recusar" },
+        { t: "botao", id: "aceitar", v: de, rotulo: pode ? "Aceitar" : "Você não tem o pedido", nota: pode ? "Os papéis mudam de mão agora" : undefined, off: !pode },
+        { t: "botao", id: "recusar", v: de, rotulo: "Recusar", nota: "Nada muda. A pessoa fica sabendo" },
       );
     }
+    blocos.push(carta);
+    if (e.pares[id]) blocos.push({ t: "texto", v: `Dica: chame ${nomeDe(e.js, e.pares[id])} num canto e faça um acordo.` });
+    for (const r of e.recados[id] ?? []) blocos.push({ t: "texto", v: r, tom: "alerta" });
+    blocos.push(pasta);
     const r = e.rascunho[id] ?? {};
     const minha = e.propostas[id];
     blocos.push(
@@ -221,27 +239,26 @@ export const jogo                 = {
         ...Object.values(e.maos).flat().filter((d) => !e.maos[id].includes(d)).sort((x, y) => x - y).map((d) => ({ v: String(d), rotulo: rotuloDoc(e, d) })),
         { v: "nada", rotulo: "Nada" },
       ] },
-      { t: "botao", id: "propor", rotulo: "Enviar proposta" },
+      { t: "botao", id: "propor", rotulo: "Enviar proposta", nota: "Só troca se a pessoa aceitar" },
     );
     if ((e.roubos[id] ?? 0) < MAX_ROUBOS && !e.roubouNaRodada.includes(id)) blocos.push(
-      { t: "texto", v: `Roubar um papel ao acaso de (restam ${MAX_ROUBOS - (e.roubos[id] ?? 0)}):`, tom: "alerta" },
+      { t: "texto", v: `Roubar um papel de alguém (${MAX_ROUBOS - (e.roubos[id] ?? 0) > 1 ? `restam ${MAX_ROUBOS - (e.roubos[id] ?? 0)}` : "resta 1"}). Vem um por sorteio. A pessoa vê o que sumiu, mas não quem pegou.`, tom: "alerta" },
       { t: "escolha", id: "roubar", colunas: 2, opcoes: e.js.filter((j) => j.id !== id).map((j) => ({ v: j.id, rotulo: j.nome, jogador: j.id, off: !e.maos[j.id].length || e.roubadoNaRodada.includes(j.id) })) },
     );
-    blocos.push(pronto("Encerrar minha rodada"));
+    blocos.push(pronto("Encerrar minha rodada", "Quando todos encerrarem, a rodada passa"));
     return { titulo: `Rodada ${e.rodada} de ${RODADAS}`, prazo: e.prazo, blocos };
   },
   visaoDoPalco(e)       {
     const pastas        = { t: "jogadores", itens: e.js.map((j) => ({ id: j.id, nota: `${e.maos[j.id].length} ${e.maos[j.id].length === 1 ? "papel" : "papéis"}` })) };
-    if (e.fase === "ler") return { titulo: "A herança do tio", prazo: e.prazo, fundo: "noite", blocos: [{ t: "emoji", v: "🎩📜" }, { t: "texto", v: "Leiam o objetivo secreto no celular.", tom: "grande" }, quemFalta(e.js, (i) => e.prontos.includes(i))] };
+    if (e.fase === "ler") return { titulo: "A herança do tio", prazo: e.prazo, fundo: "noite", blocos: [{ t: "emoji", v: "🎩📜" }, quemFalta(e.js, (i) => e.prontos.includes(i))] };
     if (e.fase === "rodada") return {
       titulo: `Rodada ${e.rodada} de ${RODADAS}`, prazo: e.prazo, som: "tique:" + e.rodada, blocos: [
-        { t: "texto", v: "Conversem em particular. Troquem. Desconfiem.", tom: "grande" },
         { t: "lista", itens: e.jornal.length ? e.jornal.map((texto) => ({ texto })) : [{ texto: "Ninguém mexeu em nada. Ainda." }] },
         pastas,
       ],
     };
-    if (e.fase === "conversa") return { titulo: "Última conversa", prazo: e.prazo, blocos: [{ t: "texto", v: "Como dividir a herança? Defendam o seu lado.", tom: "grande" }, { t: "texto", v: "Quem tem o rascunho do testamento vota em dobro." }, pastas] };
-    if (e.fase === "votar") return { titulo: "Votação da herança", prazo: e.prazo, fundo: "perigo", blocos: [{ t: "texto", v: "Votem no celular.", tom: "grande" }, quemFalta(e.js, (i) => i in e.votos)] };
+    if (e.fase === "conversa") return { titulo: "Última conversa", prazo: e.prazo, blocos: [{ t: "emoji", v: "🗣️" }, pastas] };
+    if (e.fase === "votar") return { titulo: "Votação da herança", prazo: e.prazo, fundo: "perigo", blocos: [quemFalta(e.js, (i) => i in e.votos)] };
     return {
       titulo: "Testamento aberto", som: "fim", fundo: "festa", blocos: [
         { t: "texto", v: e.texto, tom: "grande" },
@@ -254,4 +271,4 @@ export const jogo                 = {
     if (e.fase === "fim") return [];
     return e.js.map((j) => ({ texto: textoObjetivo(e, j.id), podem: [j.id] }));
   },
-};
+}, fazer);

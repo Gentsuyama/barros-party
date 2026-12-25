@@ -1,7 +1,7 @@
 // 20. Amigo Ladrão: cada um blefa sobre o seu pacote e, na vez, fica com ele ou troca.
 import { Recusa,                                                  } from "./contrato.js";
 import { PRESENTES,               } from "./conteudo/amigo-ladrao.js";
-import { daIdade, lerEscolha, nomeDe, quemFalta, seg } from "./util.js";
+import { daIdade, explicar, lerEscolha, nomeDe, quemFalta, seg } from "./util.js";
 
                
                                                                                                         
@@ -32,7 +32,17 @@ const pacotes = (e        , destaque        )        => ({
   itens: e.ordem.map((id) => ({ texto: nomeDe(e.js, id), jogador: id, extra: `🎁 ${e.pacote[id] + 1}`, tom: id === destaque ? ("grande"         ) : undefined })),
 });
 
-export const jogo                 = {
+function fazer(e        , id               )                {
+  const tv = id === null, V = nomeDe(e.js, daVez(e));
+  if (e.fase === "espiar") return !tv && e.prontos.includes(id) ? { agora: "Espere os outros espiarem.", porque: "Depois, cada um conta o que tem no pacote. Vale mentir." }
+    : { agora: tv ? "Segurem o dedo no pacote do celular e espiem." : "Segure o dedo no pacote e espie.", porque: "Pode ser bom ou uma meia furada. Vence quem terminar com o melhor." };
+  if (e.fase === "falar") return daVez(e) === id ? { agora: "Diga em voz alta o que tem no seu pacote.", porque: "Pode ser verdade ou mentira. Fale bem, e alguém vai querer trocar." }
+    : { agora: `${tv ? "Escutem" : "Escute"} ${V}. Será verdade?`, porque: "Depois, na sua vez, você pode trocar de pacote com alguém." };
+  if (e.fase === "trocar") return daVez(e) === id ? { agora: "Fique com o seu ou troque com alguém.", porque: "Trocou, os pacotes mudam de mão na hora. Ninguém mais vê o que tem dentro." }
+    : { agora: tv ? `${V} decide: ficar ou trocar?` : `Convença ${V} a trocar, ou não, com você.`, porque: tv ? "Falem bem ou mal do seu pacote. No fim, vence o melhor presente." : "Quer se livrar do seu? Fale bem dele. Quer ficar? Fale mal." };
+}
+
+export const jogo                 = explicar({
   numero: 20,
   iniciar(js, op, s, agora) {
     const presentes = s.varios(daIdade(PRESENTES, op.idade), js.length);
@@ -76,25 +86,25 @@ export const jogo                 = {
     if (e.fase === "espiar") return { titulo: "Espie seu presente", prazo: e.prazo, blocos: [carta, { t: "botao", id: "pronto", rotulo: "Já espiei", off: e.prontos.includes(id) }] };
     const vez = daVez(e);
     if (e.fase === "falar") {
-      if (vez === id) return { titulo: "Sua vez!", prazo: e.prazo, som: "tique:" + e.vez, blocos: [{ t: "texto", v: "Conte em voz alta o que tem no pacote. Verdade ou mentira.", tom: "grande" }, carta, { t: "botao", id: "falei", rotulo: "Já falei" }] };
-      return { titulo: `Ouça ${nomeDe(e.js, vez)}`, prazo: e.prazo, blocos: [{ t: "texto", v: "Será que é verdade?" }, carta] };
+      if (vez === id) return { titulo: "Sua vez!", prazo: e.prazo, som: "tique:" + e.vez, blocos: [carta, { t: "botao", id: "falei", rotulo: "Já falei", nota: "Passa a vez para a próxima pessoa" }] };
+      return { titulo: `Ouça ${nomeDe(e.js, vez)}`, prazo: e.prazo, blocos: [carta] };
     }
     if (vez === id) return {
       titulo: "Ficar ou trocar?", prazo: e.prazo, som: "tique:" + e.vez, blocos: [
         carta,
-        { t: "botao", id: "ficar", rotulo: "Ficar com o meu" },
+        { t: "botao", id: "ficar", rotulo: "Ficar com o meu", nota: "Nada muda nesta vez" },
         { t: "texto", v: "Ou trocar com:" },
-        { t: "escolha", id: "trocar", colunas: 2, opcoes: e.ordem.filter((x) => x !== id).map((x) => ({ v: x, rotulo: `${nomeDe(e.js, x)} (🎁 ${e.pacote[x] + 1})`, jogador: x, off: e.semVolta[id] === x })) },
+        { t: "escolha", id: "trocar", colunas: 2, opcoes: e.ordem.filter((x) => x !== id).map((x) => ({ v: x, rotulo: `${nomeDe(e.js, x)} (🎁 ${e.pacote[x] + 1})`, jogador: x, ...(e.semVolta[id] === x && { nota: "Acabou de trocar com você" }), off: e.semVolta[id] === x })) },
       ],
     };
-    return { titulo: `Vez de ${nomeDe(e.js, vez)}`, prazo: e.prazo, blocos: [{ t: "texto", v: "Convença (ou assuste) quem está escolhendo." }, carta] };
+    return { titulo: `Vez de ${nomeDe(e.js, vez)}`, prazo: e.prazo, blocos: [...(e.jornal.length ? [{ t: "texto"         , v: "Antes: " + e.jornal[0], tom: "fraco"          }] : []), carta] };
   },
   visaoDoPalco(e)       {
-    if (e.fase === "espiar") return { titulo: "Amigo Ladrão", prazo: e.prazo, fundo: "festa", blocos: [{ t: "emoji", v: "🎁" }, { t: "texto", v: "Espiem o presente no celular.", tom: "grande" }, quemFalta(e.js, (i) => e.prontos.includes(i))] };
-    if (e.fase === "falar") return { titulo: `${nomeDe(e.js, daVez(e))} conta`, prazo: e.prazo, som: "tique:" + e.vez, blocos: [{ t: "texto", v: "O que tem no seu pacote?", tom: "grande" }, pacotes(e, daVez(e))] };
+    if (e.fase === "espiar") return { titulo: "Amigo Ladrão", prazo: e.prazo, fundo: "festa", blocos: [{ t: "emoji", v: "🎁" }, quemFalta(e.js, (i) => e.prontos.includes(i))] };
+    if (e.fase === "falar") return { titulo: `${nomeDe(e.js, daVez(e))} conta`, prazo: e.prazo, som: "tique:" + e.vez, blocos: [pacotes(e, daVez(e))] };
     if (e.fase === "trocar") return {
       titulo: `Vez de ${nomeDe(e.js, daVez(e))}`, prazo: e.prazo, som: "susto:" + e.trocas, blocos: [
-        { t: "texto", v: `Volta ${Math.floor(e.vez / e.ordem.length) + 1} de ${e.voltas}: ficar ou trocar?`, tom: "grande" },
+        { t: "texto", v: `Volta ${Math.floor(e.vez / e.ordem.length) + 1} de ${e.voltas}` },
         ...(e.jornal.length ? [{ t: "texto"         , v: e.jornal[0] }] : []),
         pacotes(e, daVez(e)),
       ],
@@ -111,4 +121,4 @@ export const jogo                 = {
     if (e.fase === "fim") return [];
     return e.js.map((j) => ({ texto: frase(meu(e, j.id)), podem: [j.id] }));
   },
-};
+}, fazer);

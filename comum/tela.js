@@ -1,6 +1,7 @@
 // Desenha a Tela que o servidor manda (jogos/contrato.ts). Só refaz o bloco que mudou: quem está digitando não perde o texto.
 import { boneco, corDe, h } from "./h.js";
 import { musica, som } from "./som.js";
+import { encaixar, versoDoPapel } from "./papeis.js";
 
 const COM_RASCUNHO = new Set(["entrada", "campos", "desenhar"]);
 
@@ -9,9 +10,11 @@ export class Pintor {
   constructor(el, ctx) {
     this.el = el; this.ctx = ctx; this.pecas = new Map(); this.som = null;
     this.titulo = h("h2", { class: "titulo" });
+    this.agora = h("b"); this.porque = h("span");
+    this.fazer = h("div", { class: "fazer", hidden: true, "aria-live": "polite" }, this.agora, this.porque); // sempre no mesmo lugar e sem animar
     this.tempo = h("div", { class: "tempo", role: "timer" }, h("i"), h("span"));
     this.corpo = h("div", { class: "blocos" });
-    el.replaceChildren(h("div", { class: "topo-tela" }, this.titulo, this.tempo), this.corpo);
+    el.replaceChildren(h("div", { class: "topo-tela" }, this.titulo, this.fazer, this.tempo), this.corpo);
     this.relogio = setInterval(() => this.contar(), 200);
     if (ctx.palco) {
       this.vigia = new ResizeObserver(() => this.caber());
@@ -45,17 +48,21 @@ export class Pintor {
   mostrar(t) {
     this.titulo.textContent = t.titulo ?? "";
     this.titulo.hidden = !t.titulo;
+    this.fazer.hidden = !t.fazer;
+    this.agora.textContent = t.fazer?.agora ?? "";
+    this.porque.textContent = t.fazer?.porque ?? "";
     if (t.prazo !== this.prazo) { this.prazo = t.prazo; this.dura = Math.max(1000, (t.prazo ?? 0) - this.ctx.agora()); }
     this.contar();
     if (t.som && t.som !== this.som) som(t.som);
     this.som = t.som;
 
     const vistos = new Set(), conta = {};
-    const nova = JSON.stringify([t.titulo, t.blocos]);
+    const nova = JSON.stringify([t.titulo, t.fazer, t.blocos, t.papel]);
     const mudou = nova !== this.anterior;
     this.anterior = nova;
     let antes = null;
-    for (const b of t.blocos) {
+    const minha = t.papel && t.blocos.find((b) => b.t === "segredo"); // a explicação do papel vai no verso da primeira carta secreta
+    for (const b of minha ? t.blocos.map((b) => (b === minha ? { ...b, papel: t.papel } : b)) : t.blocos) {
       const base = `${b.t}|${b.id ?? b.nome ?? ""}`;
       const chave = `${base}|${(conta[base] = (conta[base] ?? 0) + 1)}`;
       vistos.add(chave);
@@ -98,11 +105,12 @@ export class Pintor {
   b_segredo(b) {
     const e = h("button", { type: "button", class: "carta" },
       h("span", { class: "carta-frente" }, h("b", {}, b.titulo), h("small", {}, "Segure o dedo para ver")),
-      h("span", { class: "carta-verso" }, h("strong", {}, b.v), b.ajuda && h("small", {}, b.ajuda)));
-    const vira = (v) => () => e.classList.toggle("aberta", v);
+      b.papel ? versoDoPapel(b) : h("span", { class: "carta-verso" }, h("strong", {}, b.v), b.ajuda && h("small", {}, b.ajuda)));
+    // O verso abre por cima, para o lado que tem espaço: a carta fechada tem o mesmo tamanho para todos, e o tamanho não conta o que está escrito.
+    const vira = (v) => () => { const r = e.getBoundingClientRect(); e.classList.toggle("para-cima", r.top + r.height / 2 > innerHeight / 2); e.classList.toggle("aberta", v); if (v && b.papel) encaixar(e); };
     e.addEventListener("pointerdown", vira(true));
     for (const x of ["pointerup", "pointerleave", "pointercancel", "blur"]) e.addEventListener(x, vira(false));
-    e.addEventListener("keydown", (ev) => { if (ev.key === " " || ev.key === "Enter") e.classList.add("aberta"); });
+    e.addEventListener("keydown", (ev) => { if (ev.key === " " || ev.key === "Enter") vira(true)(); });
     e.addEventListener("keyup", vira(false));
     e.addEventListener("contextmenu", (ev) => ev.preventDefault());
     return e;
@@ -122,7 +130,7 @@ export class Pintor {
           if (marcadas.has(o.v)) marcadas.delete(o.v); else { if (b.max === 1) marcadas.clear(); if (marcadas.size < b.max) marcadas.add(o.v); }
         } else { marcadas.clear(); marcadas.add(o.v); mandar(o.v); }
         pinta();
-      } }, o.jogador && this.gente(o.jogador), o.emoji && h("span", { class: "emoji" }, o.emoji), o.rotulo && h("span", {}, o.rotulo));
+      } }, o.jogador && this.gente(o.jogador), o.emoji && h("span", { class: "emoji" }, o.emoji), o.rotulo && h("span", {}, o.rotulo, o.nota && h("small", { class: "nota" }, o.nota)));
       e.dataset.v = o.v;
       if (o.cor) e.classList.add("com-cor");
       caixa.append(e);
@@ -147,7 +155,15 @@ export class Pintor {
       onsubmit: (ev) => { ev.preventDefault(); clearTimeout(espera); document.activeElement?.blur(); mandar(v()); },
     }, cs.map(([, i, r]) => h("label", {}, h("span", {}, r), i)), b.botao !== "" && h("button", { class: "bt forte" }, b.botao ?? "Enviar"));
   }
-  b_botao(b, mandar) { return h("button", { type: "button", class: "bt forte", disabled: b.off, cor: b.cor, onclick: () => mandar(b.v) }, b.rotulo); }
+  b_botao(b, mandar) { return h("button", { type: "button", class: "bt forte", disabled: b.off, cor: b.cor, onclick: () => mandar(b.v) }, b.nota ? h("span", {}, b.rotulo, h("small", { class: "nota" }, b.nota)) : b.rotulo); }
+  b_trilha(b) {
+    return h("div", {},
+      b.placar && h("div", { class: "lados" }, b.placar.map((p) => h("span", { cor: p.cor }, h("b", {}, p.nome), h("i", { "aria-label": `${p.pontos} de ${p.max}` }, "★".repeat(p.pontos) + "☆".repeat(p.max - p.pontos))))),
+      b.passos.length > 0 && h("ol", { class: "passos" }, b.passos.map((p, n) => h("li", { class: p.estado }, h("i", { "aria-label": `${n + 1}, ${{ bom: "deu certo", ruim: "falhou", agora: "agora", vem: "ainda vem" }[p.estado]}` }, { bom: "✓", ruim: "✕" }[p.estado] ?? String(n + 1)), h("span", {}, p.rotulo)))),
+      b.fases && h("ol", { class: "fases" }, b.fases.map((f, i) => h("li", { class: i === b.fase ? "agora" : "" }, h("b", {}, String(i + 1)), h("span", {}, f)))),
+      b.risco && h("p", { class: "risco" + (b.risco.valor >= b.risco.max - 1 ? " perto" : "") }, h("span", {}, b.risco.rotulo), h("i", { "aria-label": `${b.risco.valor} de ${b.risco.max}` }, Array.from({ length: b.risco.max }, (_, i) => h("u", { class: i < b.risco.valor ? "cheio" : "" })))),
+      b.nota && h("p", {}, b.nota));
+  }
   b_lista(b) {
     return h("ul", {}, b.itens.map((i) => h("li", { class: `tom-${i.tom ?? "normal"}${i.riscado ? " riscado" : ""}${i.cor ? " com-cor" : ""}`, cor: i.cor }, i.jogador && this.gente(i.jogador), h("span", {}, i.texto), i.extra && h("b", {}, i.extra))));
   }

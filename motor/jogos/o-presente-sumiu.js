@@ -1,7 +1,7 @@
 // 19. O Presente Sumiu: cada celular tem pistas diferentes; juntas, elas apontam uma única resposta.
 import { Recusa, Sorteio,                                                  } from "./contrato.js";
 import { HORARIOS, LUGARES, SUSPEITOS,           } from "./conteudo/o-presente-sumiu.js";
-import { contar, daIdade, lerEscolha, quemFalta, seg } from "./util.js";
+import { contar, daIdade, explicar, lerEscolha, quemFalta, seg } from "./util.js";
 
 /** Uma pista diz que os valores juntos são impossíveis: um valor (não foi X) ou um par (se foi X, não foi Y). */
                                                      // [categoria, valor]
@@ -99,7 +99,17 @@ const escolhaDoQuadro = (e        )        => ({
   opcoes: e.itens.flatMap((l, c) => l.map((x, v) => ({ v: `${c}-${v}`, rotulo: x.nome, emoji: e.riscados.includes(`${c}-${v}`) ? "❌" : x.emoji }))),
 });
 
-export const jogo                 = {
+function fazer(e        , id               )                {
+  const tv = id === null, foi = !tv && e.prontos.includes(id);
+  if (e.fase === "ler") return foi ? { agora: "Espere os outros lerem.", porque: "Depois, cada um conta as suas pistas em voz alta." }
+    : { agora: tv ? "Segurem o dedo na carta do celular e leiam as pistas." : "Segure o dedo na carta e leia suas pistas.", porque: "Cada um tem pistas diferentes. Só juntando todas dá para descobrir." };
+  if (e.fase === "investigar") return foi ? { agora: "Continue ajudando até a acusação começar.", porque: "Ela começa quando mais da metade tocar em Vamos acusar." }
+    : { agora: tv ? "Contem as pistas e risquem o que é impossível." : "Conte suas pistas e risque o que não pode ser.", porque: `O risco aparece para todos. No fim sobra um de cada: quem, onde e quando.${e.tentativas ? " Resta 1 chance!" : ""}` };
+  if (e.fase === "acusar") return !tv && Object.keys(e.palpites[id] ?? {}).length === 3 ? { agora: "Acusação feita. Espere os outros.", porque: "Dá para mudar até todos marcarem." }
+    : { agora: tv ? "Combinem e marquem quem, onde e quando." : "Marque quem pegou, onde e quando.", porque: `Vale o mais votado em cada um. ${e.tentativas ? "É a última chance!" : "Vocês têm 2 chances no jogo."}` };
+}
+
+export const jogo                 = explicar({
   numero: 19,
   iniciar(js, op, s, agora) {
     return {
@@ -136,7 +146,7 @@ export const jogo                 = {
     const i = e.js.findIndex((j) => j.id === id);
     const pistas        = { t: "segredo", titulo: "Suas pistas", v: e.pistas[i].join(" "), ajuda: "Conte em voz alta. Não mostre a tela." };
     if (e.fase === "ler") return { titulo: "Leia suas pistas", prazo: e.prazo, blocos: [pistas, { t: "botao", id: "pronto", rotulo: "Já li", off: e.prontos.includes(id) }] };
-    if (e.fase === "investigar") return { titulo: "Investiguem!", prazo: e.prazo, blocos: [pistas, { t: "texto", v: "Toque para riscar o impossível." }, escolhaDoQuadro(e), { t: "botao", id: "acusar", rotulo: "Vamos acusar", off: e.prontos.includes(id) }] };
+    if (e.fase === "investigar") return { titulo: "Investiguem!", prazo: e.prazo, blocos: [pistas, escolhaDoQuadro(e), { t: "botao", id: "acusar", rotulo: "Vamos acusar", nota: "Começa quando mais da metade tocar", off: e.prontos.includes(id) }] };
     const meu = e.palpites[id] ?? {};
     const titulos = ["Quem pegou?", "Onde foi?", "Quando foi?"];
     return { titulo: "Acusação", prazo: e.prazo, fundo: "perigo", blocos: [
@@ -145,8 +155,8 @@ export const jogo                 = {
   },
   visaoDoPalco(e) {
     if (e.fase === "ler") return { titulo: "O presente sumiu!", prazo: e.prazo, fundo: "festa", blocos: [{ t: "emoji", v: "🎁" }, { t: "texto", v: "Quem pegou, onde e quando?", tom: "grande" }, quemFalta(e.js, (i) => e.prontos.includes(i))] };
-    if (e.fase === "investigar") return { titulo: "Quadro de pistas", prazo: e.prazo, som: e.tentativas ? "errado:" + e.tentativas : undefined, blocos: [{ t: "texto", v: e.anuncio || "Contem as pistas em voz alta." }, quadro(e, 0), quadro(e, 1), quadro(e, 2)] };
-    if (e.fase === "acusar") return { titulo: "Façam a acusação!", prazo: e.prazo, fundo: "perigo", som: "tambor:" + e.tentativas, blocos: [{ t: "texto", v: "Combinem e marquem no celular.", tom: "grande" }, quemFalta(e.js, (i) => Object.keys(e.palpites[i] ?? {}).length === 3)] };
+    if (e.fase === "investigar") return { titulo: "Quadro de pistas", prazo: e.prazo, som: e.tentativas ? "errado:" + e.tentativas : undefined, blocos: [...(e.anuncio ? [{ t: "texto"         , v: e.anuncio, tom: "alerta"          }] : []), quadro(e, 0), quadro(e, 1), quadro(e, 2)] };
+    if (e.fase === "acusar") return { titulo: "Façam a acusação!", prazo: e.prazo, fundo: "perigo", som: "tambor:" + e.tentativas, blocos: [quemFalta(e.js, (i) => Object.keys(e.palpites[i] ?? {}).length === 3)] };
     return { titulo: e.vencedores.length ? "Caso resolvido!" : "Não foi dessa vez", som: "fim", fundo: "festa", blocos: [{ t: "emoji", v: "🎁" }, { t: "texto", v: e.texto, tom: "grande" }] };
   },
   resultado: (e) => (e.fase === "fim" ? { vencedores: e.vencedores, texto: e.texto } : null),
@@ -154,4 +164,4 @@ export const jogo                 = {
     if (e.fase === "fim") return [];
     return e.pistas.flatMap((mao, i) => mao.map((t) => ({ texto: t, podem: [e.js[i].id] })));
   },
-};
+}, fazer);

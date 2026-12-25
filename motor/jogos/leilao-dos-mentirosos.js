@@ -1,7 +1,7 @@
 // 23. Leilão dos Mentirosos: só o vendedor sabe o valor; os lances são secretos.
 import { Recusa,                                                                } from "./contrato.js";
 import { OBJETOS,             } from "./conteudo/leilao-dos-mentirosos.js";
-import { daIdade, lerEscolha, melhores, nomeDe, placar, quemFalta, seg } from "./util.js";
+import { daIdade, explicar, lerEscolha, melhores, nomeDe, placar, quemFalta, seg } from "./util.js";
 
                
                                                                                        
@@ -49,7 +49,17 @@ function resumo(e        )         {
 }
 const carteira = (e        , id        )        => ({ t: "texto", v: `Suas moedas: ${e.moedas[id]} 🪙`, tom: "fraco" });
 
-export const jogo                 = {
+function fazer(e        , id               )                {
+  const tv = id === null, v = vendedor(e), V = nomeDe(e.js, v), C = e.comprador && nomeDe(e.js, e.comprador);
+  if (e.fase === "propaganda") return id === v ? { agora: "Fale bem do objeto em voz alta. Vale mentir!", porque: "Só você sabe quanto vale. Você ganha o que pagarem por ele." }
+    : { agora: tv ? `Escutem a propaganda de ${V}. Será verdade?` : `Escute ${V}. Será verdade?`, porque: "Quem comprar paga o lance e recebe quanto o objeto vale de verdade." };
+  if (e.fase === "lances") return id === v ? { agora: "Espere os lances. Torça para pagarem caro!", porque: "O maior lance vira moedas suas." }
+    : !tv && id in e.lances ? { agora: "Lance feito. Espere os outros.", porque: "Dá para mudar até todos darem o seu." }
+    : { agora: tv ? "Compradores: escolham o lance no celular." : "Quanto você paga por isto?", porque: "O maior lance leva. Se o objeto valer mais que o lance, dá lucro. Se valer menos, prejuízo." };
+  if (e.fase === "revelar") return { agora: C ? `${id === e.comprador ? "Você" : C} pagou o lance e recebeu o valor do objeto.` : "Ninguém comprou. As moedas não mudam.", porque: e.rodada + 1 < e.objetos.length ? `${C ? `${id === v ? "Você" : V} ficou com o que foi pago. ` : ""}Agora outra pessoa vende.` : "Este foi o último objeto." };
+}
+
+export const jogo                 = explicar({
   numero: 23,
   iniciar(js, op, s, agora) {
     const ordem = s.embaralhar(js.map((j) => j.id));
@@ -83,15 +93,15 @@ export const jogo                 = {
     const v = vendedor(e);
     const carta        = { t: "segredo", titulo: "Valor do objeto", v: frase(e), ajuda: "Diga o que quiser. Quem comprar recebe este valor." };
     if (e.fase === "propaganda") {
-      if (id === v) return { titulo: "Você vende!", prazo: e.prazo, som: "tambor:" + e.rodada, blocos: [{ t: "texto", v: `${e.objetos[e.rodada].emoji} ${nomeObjeto(e)}`, tom: "grande" }, carta, { t: "texto", v: "Faça a propaganda em voz alta." }, { t: "botao", id: "vendi", rotulo: "Abrir os lances" }] };
-      return { titulo: `${nomeDe(e.js, v)} vende`, prazo: e.prazo, blocos: [{ t: "texto", v: "Escute. Será que é verdade?" }, carteira(e, id)] };
+      if (id === v) return { titulo: "Você vende!", prazo: e.prazo, som: "tambor:" + e.rodada, blocos: [{ t: "texto", v: `${e.objetos[e.rodada].emoji} ${nomeObjeto(e)}`, tom: "grande" }, carta, { t: "botao", id: "vendi", rotulo: "Abrir os lances", nota: "Acaba a propaganda e todos dão o seu lance" }, carteira(e, id)] };
+      return { titulo: `${nomeDe(e.js, v)} vende`, prazo: e.prazo, blocos: [{ t: "texto", v: `${e.objetos[e.rodada].emoji} ${nomeObjeto(e)}`, tom: "grande" }, carteira(e, id)] };
     }
     if (e.fase === "lances") {
-      if (id === v) return { titulo: "Lances secretos", prazo: e.prazo, blocos: [{ t: "texto", v: "Torça para pagarem caro." }, carta] };
+      if (id === v) return { titulo: "Lances secretos", prazo: e.prazo, blocos: [carta, carteira(e, id)] };
       return {
         titulo: "Seu lance secreto", prazo: e.prazo, blocos: [
-          { t: "texto", v: nomeObjeto(e) },
-          { t: "escolha", id: "lance", colunas: 3, marcada: id in e.lances ? String(e.lances[id]) : undefined, opcoes: opcoesDeLance(e.moedas[id]).map((n) => ({ v: String(n), rotulo: n ? String(n) : "Passo" })) },
+          { t: "texto", v: `${e.objetos[e.rodada].emoji} ${nomeObjeto(e)}` },
+          { t: "escolha", id: "lance", colunas: 3, marcada: id in e.lances ? String(e.lances[id]) : undefined, opcoes: opcoesDeLance(e.moedas[id]).map((n) => ({ v: String(n), rotulo: n ? String(n) : "Passo", ...(!n && { nota: "Não compro" }) })) },
           carteira(e, id),
         ],
       };
@@ -102,14 +112,14 @@ export const jogo                 = {
     if (e.fase === "fim") return { titulo: "Fim do leilão", som: "fim", fundo: "festa", blocos: [{ t: "texto", v: e.texto, tom: "grande" }, placar(e.js, e.moedas)] };
     const o = e.objetos[e.rodada];
     const cabeca          = [{ t: "emoji", v: o.emoji }, { t: "texto", v: o.nome, tom: "grande" }];
-    const nome = nomeDe(e.js, vendedor(e));
-    if (e.fase === "propaganda") return { titulo: `Objeto ${e.rodada + 1} de ${e.objetos.length}`, prazo: e.prazo, som: "tambor:" + e.rodada, blocos: [...cabeca, { t: "texto", v: `${nome} está vendendo. Acreditem se quiserem.` }, placar(e.js, e.moedas)] };
+    if (e.fase === "propaganda") return { titulo: `Objeto ${e.rodada + 1} de ${e.objetos.length}`, prazo: e.prazo, som: "tambor:" + e.rodada, blocos: [...cabeca, placar(e.js, e.moedas)] };
     if (e.fase === "lances") return { titulo: "Lances secretos", prazo: e.prazo, fundo: "perigo", blocos: [...cabeca, quemFalta(e.js.filter((j) => j.id !== vendedor(e)), (i) => i in e.lances)] };
-    return { titulo: "Martelo batido!", prazo: e.prazo, som: (e.comprador && e.valores[e.rodada] < e.lances[e.comprador] ? "errado:" : "aplauso:") + e.rodada, blocos: [...cabeca, { t: "texto", v: resumo(e), tom: "grande" }, placar(e.js, e.moedas)] };
+    return { titulo: "Martelo batido!", prazo: e.prazo, som: (e.comprador && e.valores[e.rodada] < e.lances[e.comprador] ? "errado:" : "aplauso:") + e.rodada, blocos: [{ t: "texto", v: `${o.emoji} ${o.nome}` }, { t: "texto", v: resumo(e), tom: "grande" }, placar(e.js, e.moedas)] };
   },
+  placar: (e) => e.js.map((j) => ({ nome: j.nome, jogador: j.id, pontos: e.moedas[j.id] })),
   resultado: (e) => (e.fase === "fim" ? { vencedores: e.vencedores, texto: e.texto, pontos: e.moedas } : null),
   segredos(e) {
     if (e.fase !== "propaganda" && e.fase !== "lances") return [];
     return [{ texto: frase(e), podem: [vendedor(e)] }];
   },
-};
+}, fazer);

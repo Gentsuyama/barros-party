@@ -49,6 +49,20 @@ input:focus, textarea:focus { border-color: var(--amarelo); outline: 0; }
 .tempo i { position: absolute; inset: 0; border-radius: inherit; background: var(--verde); transform-origin: left; transition: transform .2s linear; }
 .tempo span { position: relative; display: block; text-align: center; font-weight: 800; line-height: 1.75; text-shadow: 0 1px 3px #0009; }
 .tempo.acabando i { background: var(--coral); }
+/* O que fazer agora: parado no lugar, com altura mínima para os botões de baixo não pularem quando a frase muda. */
+.fazer { display: grid; align-content: center; gap: .2rem; min-height: 6rem; padding: .55rem .9rem; border-radius: 1rem; background: #fff; color: var(--escuro); line-height: 1.2; text-wrap: pretty; overflow-wrap: anywhere; }
+.fazer b { font-size: 1.12em; font-weight: 800; } .fazer span { font-size: .92em; font-weight: 600; color: #3d4b73; } .fazer span:empty { display: none; }
+.nota { display: block; margin-top: .1rem; font-size: .8em; font-weight: 600; line-height: 1.15; opacity: .88; }
+.b-trilha { display: grid; gap: .5rem; } .b-trilha ol { margin: 0; padding: 0; list-style: none; display: flex; justify-content: center; } .b-trilha p { text-align: center; font-size: .9em; font-weight: 600; }
+.passos li { flex: 1; position: relative; display: grid; justify-items: center; gap: .15rem; font-size: .8em; font-weight: 700; line-height: 1.1; text-align: center; color: var(--suave); }
+.passos span { width: min-content; }
+.passos li + li::before { content: ""; position: absolute; top: calc(1em - 2px); right: calc(50% + 1.15em); width: calc(100% - 2.3em); height: 4px; border-radius: 2px; background: var(--linha); }
+.passos i { width: 2em; height: 2em; display: grid; place-items: center; border-radius: 50%; border: 3px solid var(--linha); background: #0004; font-style: normal; font-weight: 800; color: var(--suave); }
+.passos .bom i, .passos .ruim i, .passos .agora i { color: var(--escuro); }
+.passos .bom i { background: var(--verde); border-color: var(--verde); } .passos .ruim i { background: var(--coral); border-color: var(--coral); } .passos .agora i { border-color: var(--amarelo); background: var(--amarelo); } .passos .agora { color: #fff; }
+.lados { display: flex; gap: .5rem; } .lados span { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: .4rem; padding: .3rem .7rem; border-radius: .8rem; background: var(--cor); color: var(--escuro); font-size: .9em; } .lados i { font-style: normal; font-size: 1.15em; letter-spacing: .08em; }
+.b-trilha .risco { display: flex; align-items: center; justify-content: center; gap: .6rem; font-size: .8em; line-height: 1.15; color: var(--suave); } .risco.perto { color: var(--amarelo) !important; } .risco i { display: flex; gap: .25rem; } .risco u { width: .8rem; height: .8rem; border-radius: 50%; border: 2px solid currentColor; } .risco .cheio { background: var(--coral); border-color: var(--coral); }
+.fases { gap: .3rem; } .fases li { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: .3rem; padding: .3rem .4rem; border-radius: .8rem; background: #0004; color: var(--suave); font-size: .8em; font-weight: 700; line-height: 1.05; } .fases .agora { background: var(--amarelo); color: var(--escuro); }
 .blocos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 .b { min-width: 0; animation: entra .25s ease-out; }
 .b.parado { animation: none; }
@@ -60,16 +74,17 @@ input:focus, textarea:focus { border-color: var(--amarelo); outline: 0; }
 .tom-bom { color: #8ff0d8; font-weight: 700; } .tom-ruim { color: #ffb0a8; font-weight: 700; }
 .b-emoji { font-size: 4.5em; line-height: 1.1; text-align: center; }
 .b-imagem { width: 100%; border-radius: var(--r); display: block; }
-.carta { width: 100%; min-height: 9rem; display: grid; padding: 0; border-radius: var(--r); background: linear-gradient(135deg, var(--roxo), #6a3fd0); box-shadow: var(--sombra), 0 .5rem 1.2rem #0005; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.carta { position: relative; width: 100%; height: 8rem; display: grid; padding: 0; border-radius: var(--r); background: linear-gradient(135deg, var(--roxo), #6a3fd0); box-shadow: var(--sombra), 0 .5rem 1.2rem #0005; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .carta > span { grid-area: 1/1; display: grid; place-content: center; gap: .3rem; padding: 1rem; border-radius: inherit; }
-.carta b { font-size: 1.3em; } .carta-verso { visibility: hidden; background: #fff; color: var(--escuro); }
+.carta b { font-size: 1.3em; } .carta-verso:not(.explica) { position: absolute; inset: 0 0 auto; min-height: 100%; z-index: 5; } .carta-verso { visibility: hidden; background: #fff; color: var(--escuro); }
 .carta strong { font-size: 1.8em; line-height: 1.1; white-space: pre-line; overflow-wrap: anywhere; }
+.carta.para-cima .carta-verso:not(.explica) { inset: auto 0 0; }
 .carta.aberta .carta-verso { visibility: visible; } .carta.aberta .carta-frente { visibility: hidden; }
 .opcoes { display: grid; gap: .6rem; } .col2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .col3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .opcao { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3.6rem; padding: .5rem .6rem; border-radius: 1.1rem; background: var(--cartao); border: 3px solid var(--linha); font-weight: 700; line-height: 1.15; box-shadow: var(--sombra); overflow-wrap: break-word; }
 .opcao:has(.boneco) { justify-content: flex-start; border-color: var(--cor); }
-.opcao > span:last-child { min-width: 0; }
-.opcao .emoji { font-size: 1.9em; line-height: 1; }
+.opcao > span:last-child { min-width: 0; hyphens: auto; }
+.opcao .emoji { font-size: 1.9em; line-height: 1; } .col3 .opcao:has(.emoji) { flex-direction: column; gap: .15rem; text-align: center; }
 .opcao.com-cor { background: var(--cor); color: var(--escuro); border-color: #0003; }
 .opcao.marcada { background: var(--amarelo); border-color: #fff; color: var(--escuro); }
 .opcao:disabled { opacity: .4; }
@@ -109,3 +124,11 @@ figure.destaque .boneco.da-equipe { box-shadow: 0 0 0 .14em #fff, 0 0 0 .5em var
 .cores { display: flex; justify-content: space-between; gap: .2rem; margin: .7rem 0; } .cores button { flex: 1; max-width: 2.6rem; aspect-ratio: 1; padding: 0; border-radius: 50%; background: var(--cor); border: 3px solid #fff6; } .cores .sim { border-color: #fff; transform: scale(1.15); }
 .noite { margin: 0; padding: 0; list-style: none; display: grid; gap: .4rem; } .noite h2 { margin-bottom: .3rem; font-size: 1.3rem; } .noite small { color: #8ff0d8; font-weight: 800; }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
+
+/* Papéis com habilidade: a carta que explica e a folha com todos. */
+.carta-verso.explica { display: none; position: fixed; left: .75rem; right: .75rem; top: .75rem; z-index: 60; max-width: 34rem; max-height: calc(100dvh - 1rem); margin: 0 auto; overflow: hidden; gap: .45rem; padding: .9rem 1rem; text-align: left; font-size: 1.05rem; line-height: 1.28; font-weight: 500; border: .4rem solid var(--cor); border-radius: var(--r); box-shadow: 0 .6rem 2.4rem #000b; pointer-events: none; }
+.carta.aberta .explica { display: grid; place-content: stretch; } .explica strong { font-size: 1.45rem; } .explica em { justify-self: start; padding: .1rem .7rem; border-radius: 1rem; background: var(--cor); font-style: normal; font-weight: 700; font-size: .95rem; } .explica b { font-size: 1em; font-weight: 800; }
+.recado-secreto { padding: .45rem .7rem; border-radius: .8rem; background: #fff0c2; font-weight: 600; }
+.papeis { display: grid; gap: 1rem; } .papeis section { display: grid; gap: .5rem; } .papeis h3 { margin: 0; justify-self: start; padding: .15rem .9rem; border-radius: 1rem; background: var(--cor); color: var(--escuro); font-size: 1.1rem; font-weight: 800; }
+.papeis article { display: flex; gap: .7rem; padding: .6rem .8rem; border-radius: 1rem; background: #0003; border-left: .35rem solid var(--cor); line-height: 1.25; } .papeis .emoji { font-size: 2rem; line-height: 1.1; } .papeis article > div { flex: 1; min-width: 0; }
+.papeis h4 { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; margin: 0; font-size: 1.15rem; font-weight: 800; } .papeis h4 small { flex: none; font-size: .9rem; color: var(--suave); } .papeis .vence { color: #ffe39a; }

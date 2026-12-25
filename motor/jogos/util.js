@@ -1,7 +1,22 @@
 // Peças que quase todo jogo usa.
-import { Recusa,                                                                                       } from "./contrato.js";
+import { Recusa,                                                                                                                           } from "./contrato.js";
 
 export const seg = (n        ) => n * 1000;
+
+/**
+ * Põe em cada tela o que fazer agora (`fazer`) e, na do dono, o papel dele. Todos os textos de ajuda do jogo ficam juntos, numa função só.
+ * `fazer(e, null)` é a TV. O celular dos outros está à vista: em jogo de papel secreto, `fazer` diz o MESMO para todos os lados, e o que é só de um lado vai no bloco `segredo`.
+ */
+export function explicar   (m           , fazer                                            , papel                                          )            {
+  const junta = (t      , f               , p        )       => ({ ...t, ...(f && { fazer: f }), ...(p && { papel: p }) });
+  return {
+    ...m,
+    visaoDoJogador: (e, id, agora) => junta(m.visaoDoJogador(e, id, agora), fazer(e, id), papel?.(e, id)),
+    visaoDoPalco: (e, agora) => junta(m.visaoDoPalco(e, agora), fazer(e, null)),
+  };
+}
+/** "Ana, Bia e Caio" */
+export const lista = (nomes          ) => (nomes.length < 2 ? nomes.join("") : `${nomes.slice(0, -1).join(", ")} e ${nomes.at(-1)}`);
 
 /** Conteúdo com etiqueta de idade: só o que serve para a sala. */
 export const daIdade =                             (lista              , idade       )      => lista.filter((x) => x.idade <= idade);

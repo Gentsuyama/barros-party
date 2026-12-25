@@ -25,7 +25,10 @@
 .v-instrucao h1, .v-fim h1 { font-size: 2.3rem; text-align: center; } .quantos { text-align: center; color: var(--suave); }
 .pe { margin-top: auto; position: sticky; bottom: 0; display: grid; gap: .6rem; padding: .8rem 0; background: linear-gradient(transparent, #17213f 1.1rem); } .v-instrucao .capa { max-height: 22vh; object-fit: cover; }
 .mesa { padding: 1rem; border-radius: var(--r); background: #0003; } .mesa .titulo { font-size: 1.3em; } .mesa .topo-tela:not(:has(> :not([hidden]))) { display: none; }
-.v-partida .tela { flex: 1; }
+.v-partida .tela { flex: 1; } .mesa .fazer { display: none; } .col2 .opcao .boneco { width: 2.5rem; height: 2.5rem; } .topo-tela:has(> .fazer:not([hidden])) + .blocos > .b-botao + .b-botao { min-height: 3.1rem; margin-top: -.25rem; }
+/* A tela que diz o que fazer fica em cima; a mesa, que só acompanha, vem depois. */
+.v-partida:has(> .tela .fazer:not([hidden])) > .mesa { order: 1; } .v-partida:has(> .tela .fazer:not([hidden])) > .tela { flex: none; }
+ .topo-tela:has(> .fazer:not([hidden])) { margin-bottom: .8rem; } .topo-tela:has(> .fazer:not([hidden])) + .blocos { gap: .75rem; }
 
 .qr { display: block; width: min(70vw, 260px); height: auto; margin: 10px auto; border-radius: 14px; }
 
@@ -43,3 +46,5 @@
 .em-equipe .barra b { font-size: .85rem; line-height: 1; } .em-equipe .minha-equipe { display: block; font-size: 1.3rem; font-weight: 800; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; }
 .em-equipe .barra .codigo-mini { display: none; } .em-equipe .barra .boneco { box-shadow: 0 0 0 2px #fff; } .em-equipe .barra button { background: #fff8; } .em-equipe .barra .ajuda { background: #fff; }
 .em-equipe::before { content: ""; position: fixed; inset: 0; z-index: 19; border: .4rem solid var(--equipe); border-top: 0; pointer-events: none; }
+
+.botao-papeis { align-self: flex-start; margin: -.4rem 0; background: #0004; }

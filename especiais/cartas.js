@@ -1,5 +1,5 @@
 // Cartas ilustradas na mesa ou na mão. Celular: toque para ver grande e confirmar. TV: as cartas enchem a tela.
-// dados: { cartas: [{ v, n, src, alt, cor, virada, nova, minha, dono, certa, votos }], acao, marcada, botao, chave, grande }
+// dados: { cartas: [{ v, n, src, alt, cor, virada, nova, minha, dono, certa, votos }], acao, marcada, botao, chave, grande, colunas }. colunas: a mesma grade em todos os aparelhos
 import { boneco, h } from "../comum/h.js";
 
 export const css = true;
@@ -51,10 +51,10 @@ export function montar(raiz, dados, api) {
   /** Na TV: quantas colunas deixam as cartas maiores no espaço que sobra. */
   function medir() {
     const n = d.cartas.length;
-    if (!api.palco) { grade.style.setProperty("--colunas", d.grande ? (n > 6 ? 3 : 2) : d.chave ? 5 : 4); return; } // o chefe precisa ver tudo com o dedo no botão
-    const L = document.documentElement.clientWidth * 0.93, A = innerHeight * (d.grande ? 0.63 : 0.6), vao = 12;
+    if (!api.palco) { grade.style.setProperty("--colunas", d.colunas ?? (d.grande ? (n > 6 ? 3 : 2) : 4)); return; }
+    const L = document.documentElement.clientWidth * 0.93, A = innerHeight * (d.grande ? 0.63 : d.colunas ? 0.56 : 0.6), vao = 12;
     let melhor = 0, colunas = 1;
-    for (let k = 1; k <= n; k++) {
+    for (let k = d.colunas ?? 1; k <= (d.colunas ?? n); k++) {
       const linhas = Math.ceil(n / k), w = Math.min((L - vao * (k - 1)) / k, ((A - vao * (linhas - 1)) / linhas) * FORMA);
       if (w > melhor) { melhor = w; colunas = k; }
     }

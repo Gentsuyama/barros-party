@@ -5,6 +5,7 @@ import { Rede } from "../comum/rede.js";
 import { qr } from "../comum/qr.js";
 import { calarSom, estaMudo, som } from "../comum/som.js";
 import { Pintor } from "../comum/tela.js";
+import { folhaDePapeis } from "../comum/papeis.js";
 
 const app = document.getElementById("app");
 const jogos = await fetch("api/jogos").then((r) => r.json()).catch(() => []);
@@ -99,6 +100,14 @@ function barra() {
     h("button", { "aria-label": "Som", onclick: (e) => { calarSom(!estaMudo()); e.currentTarget.textContent = estaMudo() ? "🔇" : "🔊"; } }, estaMudo() ? "🔇" : "🔊"),
     sala.fase !== "espera" && h("button", { "aria-label": "Como jogar", class: "ajuda", onclick: () => abrirFolha(j.nome, h("img", { class: "capa", src: capa(j.numero), alt: "" }), comoJogar(j), ouvir(j)) }, "?"),
     h("button", { "aria-label": "Menu", onclick: menu }, "☰"));
+}
+/** Os papéis da partida, abertos só por toque. Com a folha aberta, ela acompanha o elenco enquanto o anfitrião monta. */
+let papeisAbertos = "";
+const botaoPapeis = () => h("button", { class: "bt mini botao-papeis", hidden: !sala.papeis?.length, onclick: () => { papeisAbertos = JSON.stringify(sala.papeis); abrirFolha("🎭 Papéis", folhaDePapeis(sala.papeis)); } }, "🎭 Papéis");
+function papeisDaVez() {
+  app.querySelector(".botao-papeis").hidden = !sala.papeis?.length;
+  const lista = folha?.querySelector(".papeis"), nova = JSON.stringify(sala.papeis);
+  if (lista && sala.papeis?.length && nova !== papeisAbertos) { papeisAbertos = nova; lista.replaceWith(folhaDePapeis(sala.papeis)); }
 }
 const ouvir = (j) => h("button", { class: "bt", onclick: () => falar(j) }, "🔊 Ouvir");
 
@@ -253,12 +262,13 @@ function novoPintor(el, palco) {
 function partida() {
   if (vista !== "partida" || vista.numero !== undefined) {
     const el = h("main", { class: "tela" }), mesa = h("section", { class: "mesa" });
-    trocar("partida", barra(), mesa, el);
+    trocar("partida", barra(), botaoPapeis(), mesa, el);
     pintor = novoPintor(el, false);
     pintorMesa = novoPintor(mesa, false);
   }
   document.body.dataset.fundo = sala.tela.fundo ?? sala.mesa?.fundo ?? "";
   app.querySelector(".minha-equipe").textContent = sala.tela.equipe?.nome ?? "";
+  papeisDaVez();
   pintor.mostrar(sala.tela);
   pintorMesa.el.hidden = !sala.mesa;
   // Na mesma tela, título e relógio só uma vez.
@@ -271,7 +281,7 @@ function fim(antes) {
   document.body.dataset.fundo = "";
   const ordem = [...sala.pessoas].sort((a, b) => (sala.noite[b.id] ?? 0) - (sala.noite[a.id] ?? 0));
   const final = h("div", { class: "final" });
-  trocar("fim", barra(), h("h1", {}, venci ? "Você venceu! 🏆" : "Fim de jogo"), final,
+  trocar("fim", barra(), botaoPapeis(), h("h1", {}, venci ? "Você venceu! 🏆" : "Fim de jogo"), final,
     h("ul", { class: "noite" }, h("h2", {}, "Placar da noite"), ordem.map((p) => h("li", {}, boneco(p.boneco), h("span", {}, p.nome), u.ganhos[p.id] && h("small", {}, "+" + u.ganhos[p.id]), h("b", {}, String(sala.noite[p.id] ?? 0))))),
     mando() ? h("div", { class: "pe" }, sala.fila.length > 0 && h("button", { class: "bt forte grande", onclick: () => enviar("proximo") }, "Próximo: " + porNumero.get(sala.fila[0]).nome),
       h("div", { class: "linha" }, h("button", { class: "bt", onclick: () => enviar("jogo", { v: j.numero }) }, "Jogar de novo"), h("button", { class: "bt" + (sala.fila.length ? "" : " forte"), onclick: () => enviar("parar") }, "Escolher outro")))

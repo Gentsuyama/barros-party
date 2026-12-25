@@ -1,6 +1,6 @@
 // 17. Vampiro no Castelo: o primeiro vampiro converte um por noite. Prendam ele antes que o time vire maioria.
-import { Recusa,                                                     } from "./contrato.js";
-import { contar, escolhaDeJogador, lerEscolha, nomeDe, quemFalta, seg } from "./util.js";
+import { Recusa,                                                                            } from "./contrato.js";
+import { contar, escolhaDeJogador, explicar, lerEscolha, nomeDe, quemFalta, seg } from "./util.js";
 
                                                                               
                
@@ -43,7 +43,6 @@ function amanhecer(e        , s         , agora        ) {
     e.vampiros.push(alvo);
     e.notas.push(`Noite ${e.rodada}: ${nomeDe(e.js, alvo)} entrou no time.`);
   }
-  e.anuncio = "A noite passou. Olhe seu celular: seu lado pode ter mudado.";
   if (!acabou(e)) mudar(e, "manha", 15, agora);
 }
 function apurar(e        , agora        ) {
@@ -65,15 +64,36 @@ function fecharSePronto(e        , s         , agora        ) {
 function carta(e        , id        )                                   {
   const time = () => e.vampiros.filter((i) => i !== id).map((i) => nomeDe(e.js, i)).join(", ");
   if (id === e.primeiro) {
-    return { t: "segredo", titulo: "Seu lado", v: PRIMEIRO, ajuda: ["Não deixe prenderem você.", time() && `Seu time: ${time()}.`, ...e.notas].filter(Boolean).join(" ") };
+    return { t: "segredo", titulo: "Seu lado", v: PRIMEIRO, ajuda: ["Se prenderem você, os vampiros perdem. À noite, ignore a pergunta: quem você tocar é mordido.", time() && `Seu time: ${time()}.`, ...e.notas].filter(Boolean).join(" ") };
   }
-  if (e.vampiros.includes(id)) return { t: "segredo", titulo: "Seu lado", v: CONVERTIDO, ajuda: `Proteja ${nomeDe(e.js, e.primeiro)}, o primeiro vampiro. Time: ${time()}.` };
-  const alho = e.alho.includes(id) ? " Você tem alho: uma mordida não pega." : "";
-  return { t: "segredo", titulo: "Seu lado", v: HUMANO, ajuda: "Achem o primeiro vampiro." + alho };
+  if (e.vampiros.includes(id)) return { t: "segredo", titulo: "Seu lado", v: CONVERTIDO, ajuda: `Você mudou de lado! Não deixe prenderem ${nomeDe(e.js, e.primeiro)}, o primeiro. Time: ${time()}.` };
+  const alho = e.alho.includes(id) ? "Você tem alho: a primeira mordida não pega." : "";
+  return { t: "segredo", titulo: "Seu lado", v: HUMANO, ajuda: alho || "Você não tem alho: uma mordida muda o seu lado." };
 }
 const soltos = (e        ) => e.js.filter((j) => e.livres.includes(j.id));
 
-export const jogo                 = {
+const PAPEIS          = [
+  { nome: "Humano", emoji: "🧄", lado: "Humanos", faz: "Conversa e vota para achar o primeiro vampiro. Alguns têm alho: a 1ª mordida neles falha.", vence: "Os humanos vencem quando o primeiro vampiro vai para o caixão." },
+  { nome: "Primeiro vampiro", emoji: "🧛", lado: "Vampiros", faz: "Toda noite morde uma pessoa, que vira vampira.", vence: "Os vampiros vencem quando são mais que os humanos fora do caixão.", quantos: 1 },
+  { nome: "Vampiro", emoji: "🦇", lado: "Vampiros", faz: "Foi mordido e mudou de lado. Não morde: protege o primeiro vampiro na conversa e no voto.", vence: "Os vampiros vencem quando são mais que os humanos fora do caixão." },
+];
+/** O que fazer agora. O mesmo para humano e vampiro: quem olhar de longe não descobre nada. */
+function fazer(e        , id               )                {
+  const tv = id === null;
+  if (e.fase === "fim") return;
+  if (e.fase === "papel") return !tv && e.prontos.includes(id) ? { agora: "Espere os outros lerem.", porque: "Depois vem a primeira noite." }
+    : { agora: tv ? "Segurem o dedo na carta do celular e vejam seu lado." : "Segure o dedo na carta e veja seu lado.", porque: "Só um começa vampiro. A cada noite ele morde alguém, que muda de lado." };
+  if (!tv && !e.livres.includes(id)) return { agora: "Aposte: quem é vampiro?", porque: "Se acertar na hora do voto, ganha 1 ponto. Não conte nada aos outros." };
+  if (e.fase === "noite") return { agora: tv ? "Todos respondem no celular, tocando em alguém." : "Responda à pergunta tocando em alguém.", porque: "É disfarce: só o toque do primeiro vampiro vale. Ele morde quem tocar." };
+  if (e.fase === "manha") return { agora: tv ? "Segurem o dedo na carta: seu lado pode ter mudado." : "Segure o dedo na carta: seu lado pode ter mudado.", porque: "Quem foi mordido virou vampiro e agora joga para os vampiros." };
+  if (e.fase === "dia") return !tv && e.prontos.includes(id) ? { agora: "Espere os outros para votar.", porque: "Continue conversando: em quem você confia?" }
+    : { agora: tv ? "Conversem: quem é o PRIMEIRO vampiro?" : "Converse: quem é o PRIMEIRO vampiro?", porque: "Prender o primeiro dá a vitória aos humanos. Prender outro não acaba o jogo." };
+  if (e.fase === "voto") return !tv && id in e.votos ? { agora: "Voto feito. Espere os outros.", porque: "Dá para mudar até todos votarem." }
+    : { agora: tv ? "Votem no celular: quem vai para o caixão?" : "Vote em quem vai para o caixão.", porque: "Se for o primeiro vampiro, os humanos vencem. Quem vai para o caixão para de votar." };
+  return { agora: tv ? "Vem aí outra noite. Mais alguém pode mudar de lado." : "Vem aí outra noite. Pense em quem mudou de lado.", porque: "Os vampiros vencem se forem mais que os humanos fora do caixão." };
+}
+
+export const jogo                 = explicar({
   numero: 17,
   iniciar(js, _op, s, agora) {
     const ids = s.embaralhar(js.map((j) => j.id));
@@ -112,25 +132,27 @@ export const jogo                 = {
     const c = carta(e, id);
     if (e.fase === "fim") return { titulo: e.vencedores.includes(id) ? "Você venceu!" : "Não foi dessa vez", blocos: [{ t: "texto", v: e.texto }, c] };
     if (e.fase === "papel") return { titulo: "Leia em segredo", prazo: e.prazo, blocos: [c, { t: "botao", id: "pronto", rotulo: "Já li", off: e.prontos.includes(id) }] };
-    if (!e.livres.includes(id)) return { titulo: "Você está no caixão", prazo: e.prazo, fundo: "noite", blocos: [{ t: "texto", v: "Aposte: quem é vampiro? Não fale nada." }, escolhaDeJogador("aposta", soltos(e), e.apostas[id]), c] };
+    if (!e.livres.includes(id)) return { titulo: "Você está no caixão", prazo: e.prazo, fundo: "noite", blocos: [escolhaDeJogador("aposta", soltos(e), e.apostas[id]), c] };
     if (e.fase === "noite") {
-      const pergunta = id === e.primeiro ? "Quem vai para o seu time?" : BOBAS[(e.rodada + e.js.findIndex((j) => j.id === id)) % BOBAS.length];
+      // O primeiro vampiro também recebe uma pergunta boba: a tela dele não pode ser diferente. A carta diz que o toque morde.
+      const pergunta = BOBAS[(e.rodada + e.js.findIndex((j) => j.id === id)) % BOBAS.length];
       return { titulo: "Noite", prazo: e.prazo, fundo: "noite", blocos: [{ t: "texto", v: pergunta, tom: "grande" }, escolhaDeJogador("noite", soltos(e), e.escolhas[id]), c] };
     }
-    if (e.fase === "dia") return { titulo: "Conversem!", prazo: e.prazo, fundo: "dia", blocos: [c, { t: "botao", id: "falei", rotulo: "Vamos votar", off: e.prontos.includes(id) }] };
+    if (e.fase === "dia") return { titulo: "Conversem!", prazo: e.prazo, fundo: "dia", blocos: [c, { t: "botao", id: "falei", rotulo: "Vamos votar", nota: "Quando todos tocarem, começa a votação", off: e.prontos.includes(id) }] };
     if (e.fase === "voto") return { titulo: "Quem vai pro caixão?", prazo: e.prazo, blocos: [escolhaDeJogador("voto", soltos(e).filter((j) => j.id !== id), e.votos[id]), c] };
-    return { titulo: e.fase === "manha" ? "Olhe seu lado" : "Resultado", prazo: e.prazo, blocos: [{ t: "texto", v: e.anuncio }, c] };
+    return { titulo: e.fase === "manha" ? "Amanheceu!" : "O caixão", prazo: e.prazo, blocos: [...(e.fase === "manha" ? [] : [{ t: "texto"         , v: e.anuncio, tom: "grande"          }]), c] };
   },
   visaoDoPalco(e) {
     const gente        = { t: "jogadores", itens: e.js.map((j) => ({ id: j.id, apagado: !e.livres.includes(j.id), nota: e.livres.includes(j.id) ? undefined : "caixão" })) };
-    if (e.fase === "papel") return { titulo: "O castelo", prazo: e.prazo, blocos: [{ t: "emoji", v: "🏰" }, { t: "texto", v: "Vejam seu lado no celular.", tom: "grande" }, quemFalta(e.js, (i) => e.prontos.includes(i))] };
-    if (e.fase === "noite") return { titulo: "Noite no castelo", prazo: e.prazo, fundo: "noite", som: "noite:" + e.rodada, blocos: [{ t: "emoji", v: "🦇" }, { t: "texto", v: "Todos tocam na tela.", tom: "grande" }, gente] };
-    if (e.fase === "manha") return { titulo: "Amanheceu!", prazo: e.prazo, fundo: "dia", som: "dia:" + e.rodada, blocos: [{ t: "texto", v: e.anuncio, tom: "grande" }, gente] };
-    if (e.fase === "dia") return { titulo: "Quem começou?", prazo: e.prazo, fundo: "dia", blocos: [{ t: "texto", v: "Achem o PRIMEIRO vampiro.", tom: "grande" }, gente] };
+    if (e.fase === "papel") return { titulo: "O castelo", prazo: e.prazo, blocos: [{ t: "emoji", v: "🏰" }, quemFalta(e.js, (i) => e.prontos.includes(i))] };
+    if (e.fase === "noite") return { titulo: "Noite no castelo", prazo: e.prazo, fundo: "noite", som: "noite:" + e.rodada, blocos: [{ t: "emoji", v: "🦇" }, gente] };
+    if (e.fase === "manha") return { titulo: "Amanheceu!", prazo: e.prazo, fundo: "dia", som: "dia:" + e.rodada, blocos: [{ t: "emoji", v: "🌅" }, gente] };
+    if (e.fase === "dia") return { titulo: "Quem começou?", prazo: e.prazo, fundo: "dia", blocos: [gente] };
     if (e.fase === "voto") return { titulo: "Votem no celular", prazo: e.prazo, fundo: "perigo", som: "tambor:" + e.rodada, blocos: [quemFalta(soltos(e), (i) => i in e.votos)] };
     if (e.fase === "veredito") return { titulo: "O caixão", prazo: e.prazo, som: "susto:" + e.rodada, blocos: [{ t: "emoji", v: "⚰️" }, { t: "texto", v: e.anuncio, tom: "grande" }, gente] };
     return { titulo: "Fim de jogo", som: "fim", fundo: "festa", blocos: [{ t: "texto", v: e.texto, tom: "grande" }, { t: "jogadores", itens: e.js.map((j) => ({ id: j.id, nota: j.id === e.primeiro ? "o primeiro" : e.vampiros.includes(j.id) ? "vampiro" : "humano", destaque: e.vampiros.includes(j.id) })) }] };
   },
+  papeis: () => PAPEIS,
   resultado: (e) => (e.fase === "fim" ? { vencedores: e.vencedores, texto: e.texto, pontos: e.pontos } : null),
   segredos(e) {
     if (e.fase === "fim") return [];
@@ -142,4 +164,4 @@ export const jogo                 = {
       ...e.notas.map((n) => ({ texto: n, podem: [e.primeiro] })),
     ];
   },
-};
+}, fazer, (e, id) => PAPEIS[id === e.primeiro ? 1 : e.vampiros.includes(id) ? 2 : 0]);
