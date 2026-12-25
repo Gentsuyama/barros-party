@@ -1,0 +1,31 @@
+/* Jogos 50 e 51. Na tela principal: o palco à esquerda, do tamanho que sobrar, e o resto à direita. */
+.adv { width: 100%; } .adv [hidden] { display: none !important; }
+.adv-palco { container-type: size; position: relative; width: 100%; height: 22rem; min-height: calc(21rem / var(--zoom, 1)); }
+.tela .blocos:has(> .adv) { position: relative; justify-items: stretch; }
+.adv-cortina { position: absolute; inset: 0; z-index: 1; overflow: hidden; border-radius: 1.2rem; background: #14204a; transition: left .4s, bottom .4s; }
+/* O player: nada por cima, sem recorte e sem canto redondo. A cortina sai do lugar dele. */
+.adv-video { position: absolute; z-index: 2; left: 0; bottom: 0; width: 0; height: 0; background: #000; } .adv-video iframe { display: block; width: 100%; height: 100%; border: 0; }
+.com-video .adv-video { width: calc(204px / var(--zoom, 1)); height: calc(204px / var(--zoom, 1)); }
+.com-video:not(.grande) .adv-cortina { left: calc(220px / var(--zoom, 1)); }
+.com-video.grande .adv-video { transition: width .5s, height .5s, bottom .5s; width: 100%; height: min(100cqh, 56.25cqw); bottom: calc((100cqh - min(100cqh, 56.25cqw)) / 2); }
+.com-video.grande .adv-cortina { visibility: hidden; transition: visibility 0s .6s; }
+.adv-pano { position: absolute; top: 0; bottom: 0; width: 50.5%; background: repeating-linear-gradient(90deg, #7d1230 0, #c2264d 1.1rem, #a01a3d 1.9rem, #7d1230 2.8rem); box-shadow: inset 0 -1rem 0 #ffc83d, inset 0 1.2rem 0 #5c0c22; transition: transform .75s ease-in-out; } .adv-pano.e { left: 0; transform-origin: left; } .adv-pano.d { right: 0; transform-origin: right; }
+.aberta .adv-pano { transform: scaleX(.09); }
+.adv-frente { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: .7rem; padding: 1.4rem .6rem; text-align: center; } .adv-frente b { font-size: 9rem; line-height: .9; color: #ffd23d; text-shadow: 0 .4rem 0 #0006; } .aberta .adv-frente > :is(b, .adv-barras) { opacity: 0; }
+[data-fase=inicio] .adv-frente b { font-size: 5rem; }
+.adv-barras { display: flex; align-items: end; gap: .35rem; height: 3.6rem; } .adv-barras i { width: .7rem; height: 100%; border-radius: .4rem; background: #ffd23d; transform: scaleY(.12); transform-origin: bottom; }
+[data-fase=valendo] .adv-barras i { animation: adv-pula .7s ease-in-out infinite alternate; } .adv-barras i:nth-child(3n) { animation-duration: .52s !important; } .adv-barras i:nth-child(3n + 1) { animation-duration: .86s !important; } .adv-barras i:nth-child(2n) { animation-delay: -.4s !important; }
+@keyframes adv-pula { to { transform: scaleY(1); } }
+.adv-disco { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; pointer-events: none; } .adv-disco img { max-width: 78%; height: min(100%, 24em); aspect-ratio: 1; object-fit: contain; border-radius: 1rem; animation: adv-surge .5s; } @keyframes adv-surge { from { opacity: 0; transform: scale(.85); } }
+.adv-ajuda { display: grid; gap: .5rem; justify-items: center; max-width: 34rem; font-size: 1rem; } .adv-ajuda details { padding: .4rem 1rem; border-radius: 1rem; background: #0b1330d9; } .adv-ajuda summary { cursor: pointer; font-weight: 700; } .adv-ajuda p { margin: .4rem 0; } .adv-ajuda a { color: #ffd23d; }
+.adv-minhas { position: relative; overflow: hidden; } .adv-minhas input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; } .adv-ajuda small { padding: .2rem .7rem; border-radius: 1rem; background: #0b1330d9; }
+.adv-recado { margin: .5rem 0 0; font-size: 1rem; }
+.adv-musica.aberta:not(.com-video) ~ .adv-capa { display: none; } /* sem vídeo, a capa já está grande no palco */
+body:has(.com-video) .aviso-flutua { top: 1rem; bottom: auto; }
+@media (min-aspect-ratio: 1/1) {
+  .palco .tela .blocos:has(> .adv) { padding-left: 61%; }
+  .palco .tela .blocos > .adv { position: absolute; left: 0; top: 0; width: 59%; height: 100%; max-width: none; display: flex; flex-direction: column; } .palco .adv-palco { flex: 1; height: auto; }
+  .palco .tela .blocos:has(> .adv) .opcoes { grid-template-columns: 1fr; } .palco .tela .blocos:has(> .adv) .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); } .palco .tela .blocos:has(> .adv) .grade.n1 { grid-template-columns: 1fr; }
+  .palco .tela .blocos:has(> .adv) .grade:is(.n5, .n6, .n7, .n8) .ponto { width: 2.6rem; height: 2.6rem; }
+}
+@media (prefers-reduced-motion: reduce) { .adv-pano, .adv-video, .adv-cortina { transition: none !important; } .adv-barras i, .adv-disco img { animation: none !important; } [data-fase=valendo] .adv-barras i { transform: scaleY(.6); } }

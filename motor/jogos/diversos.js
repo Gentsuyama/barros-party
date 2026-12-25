@@ -14,24 +14,26 @@ import { daIdade, EQUIPES, lerAoVivo, lerEscolha, normal, seg } from "./util.js"
                                                                                       
                                                                                                                                                                                     
   
+/** O pedaço do estado que o placar e a escolha de pessoas usam: os jogos 50 e 51 (adivinha.ts) também têm. */
+                                                                                                                                                                                    
 /** O que muda de uma ferramenta para a outra. */
                                                                                                                                                                            
 
-const TEMPOS                     = [[0, "Sem tempo"], [15, "15 segundos"], [30, "30 segundos"], [60, "1 minuto"], [120, "2 minutos"], [300, "5 minutos"]];
+export const TEMPOS                     = [[0, "Sem tempo"], [15, "15 segundos"], [30, "30 segundos"], [60, "1 minuto"], [120, "2 minutos"], [300, "5 minutos"]];
 const MAX_TIMES = EQUIPES.length, CINZA = "#8fa3c4", FOLGA = seg(2); // quem tocou em "Acertou!" bem na hora em que o tempo acabou não perde
 const LIVRE = "livre";
 
 const temaDe = (id        ) => TEMAS.find((t) => t.id === id);
 const nomeTema = (id        ) => { const t = temaDe(id); return t ? `${t.emoji} ${t.nome}` : "✏️ Desenho livre"; };
 const timeDe = (quantos        , t        ) => (quantos === 1 ? "Todos juntos" : EQUIPES[t].nome);
-const joga = (e        , id        ) => e.js.some((j) => j.id === id);
-const nome = (e        , id        ) => e.js.find((j) => j.id === id)?.nome ?? (id ? "Quem saiu" : "ninguém");
+export const joga = (e                    , id        ) => e.js.some((j) => j.id === id);
+export const nome = (e                    , id        ) => e.js.find((j) => j.id === id)?.nome ?? (id ? "Quem saiu" : "ninguém");
 
 /** Quem pode receber palavra ou papel. Primeiro quem está ligado; o anfitrião por último. */
-const livres = (e        ) => e.js.map((j) => j.id)
+export const livres = (e                                           ) => e.js.map((j) => j.id)
   .sort((a, b) => Number(e.fora.includes(a)) - Number(e.fora.includes(b)) || Number(a === e.anfitriao) - Number(b === e.anfitriao));
 /** A pessoa de cada time: a que o anfitrião escolheu ou, se ele não escolheu, a próxima livre. Com menos celulares que times, alguém fica com mais de uma palavra; papel de desenho é um só por pessoa. */
-function pessoas(e        , tipo      )           {
+export function pessoas(e           , tipo                       )           {
   const todos = livres(e);
   if (e.onde === "um") return [todos.includes(e.um) ? e.um : todos[0] ?? ""];
   const fixos = Array.from({ length: e.times }, (_, t) => (todos.includes(e.cada[t]) ? e.cada[t] : "")), resto = todos.filter((x) => !fixos.includes(x));
@@ -74,7 +76,7 @@ const relogio = (r        , tipo      ) => (r.prazo && !r.acabou && !completa(r,
 
                                               
 /** Só os pontos, em placas baixinhas. */
-const faixaDePontos = (e        , n        )         => ({ t: "placas", faixa: true, itens: Array.from({ length: n }, (_, t) => ({ nome: timeDe(n, t), cor: EQUIPES[t].cor, texto: "", pontos: e.pontos[t] })) });
+export const faixaDePontos = (e           , n        )         => ({ t: "placas", faixa: true, itens: Array.from({ length: n }, (_, t) => ({ nome: timeDe(n, t), cor: EQUIPES[t].cor, texto: "", pontos: e.pontos[t] })) });
 function placas(e        , tipo      )         {
   const r = e.rodada, n = r?.times ?? e.times;
   return { t: "placas", itens: Array.from({ length: n }, (_, t) => {
@@ -106,7 +108,7 @@ const miolo = (e        , tipo      )          => { const b = semPlacar(e, tipo)
   return [...b.map((x) => (x.t === "desenho" && x.time !== undefined ? { ...x, pontos: e.pontos[x.time] } : x)), { ...faixa, itens: faixa.itens.map((i, time) => ({ ...i, time })).filter((i) => !tem(i.time)) }];
 };
 /** Liga os botões de ponto: na tela principal e no celular do anfitrião. */
-const comBotoes = (e        , blocos         , sortear         )          => blocos.map((b) => (!e.placar ? b : b.t === "placas" ? { ...b, mexe: true, desfaz: e.ajustes.length > 0, zera: e.pontos.some(Boolean), sortear } : b.t === "desenho" && b.pontos !== undefined ? { ...b, mexe: true } : b));
+export const comBotoes = (e           , blocos         , sortear         )          => blocos.map((b) => (!e.placar ? b : b.t === "placas" ? { ...b, mexe: true, desfaz: e.ajustes.length > 0, zera: e.pontos.some(Boolean), sortear } : b.t === "desenho" && b.pontos !== undefined ? { ...b, mexe: true } : b));
 const semPlacar = (e        , tipo      )          => {
   const r = e.rodada ;
   if (tipo.desenha) return desenhos(e, tipo);
@@ -170,7 +172,7 @@ function painel(e        , tipo      )       {
 }
 
 /** Os pontos na mão: na tela principal e no painel do anfitrião. Devolve false se a ação não é de pontos. */
-function pontuar(e        , a      )          {
+export function pontuar(e           , a      )          {
   if (!["ponto", "desfazerPonto", "zerar"].includes(a.tipo)) return false;
   if (!e.placar) throw new Recusa("O placar está desligado.");
   if (a.tipo === "zerar") { e.pontos = e.pontos.map(() => 0); e.ajustes = []; return true; }

@@ -1,0 +1,6 @@
+.adv-parar { display: grid; gap: .8rem; width: 100%; }
+.adv-parar button { display: grid; place-content: center; justify-items: center; min-height: min(46vh, 22rem); padding: 1rem; border: 0; border-radius: 2rem; background: var(--cor); color: #1d2b4f; font: inherit; box-shadow: 0 .6rem 0 #0005; touch-action: manipulation; user-select: none; -webkit-user-select: none; cursor: pointer; }
+.adv-parar button + button, .adv-parar button:has(+ button) { min-height: min(24vh, 11rem); }
+.adv-parar strong { font-size: clamp(2.6rem, 17vw, 6rem); line-height: 1; } .adv-parar span { font-size: 1.4rem; font-weight: 700; }
+.adv-parar .foi { transform: translateY(.4rem); box-shadow: 0 .2rem 0 #0005; filter: brightness(.85); }
+.palco .adv-parar button { min-height: 9rem; } .palco .adv-parar strong { font-size: 4rem; }

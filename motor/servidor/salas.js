@@ -32,6 +32,8 @@ const INSTRUCAO = 90_000; // com tempo, o jogo começa sozinho depois disto
                                                                                                                                                     
                                                                                                                                                              
                                            
+                                                                                                          
+                                                                                            
                                                                                                                                                     
                                                                                                           
   
@@ -168,7 +170,7 @@ export class Salas {
   }
 
   /** O jogo que pede (`turma`) fica sabendo quem está ligado e quem manda. Nas ferramentas, a turma é quem está na sala agora, e não quem estava no início. */
-          acertarTurma(sala      ) {
+  acertarTurma(sala      ) {
     const p = sala.partida, m = p && this.modulos.get(p.numero);
     if (sala.fase !== "jogo" || !p || !m?.turma) return;
     if (m.ferramenta) p.ids = this.jogam(sala).map((x) => x.id); // na ferramenta, quem chega participa na hora
@@ -177,7 +179,7 @@ export class Salas {
     const chefe = m.ferramenta || p.ids.includes(sala.anfitriao) ? sala.anfitriao : (jogam.find((x) => x.saiu === null) ?? jogam[0])?.id ?? "";
     m.turma(p.estado, {
       js: jogam.map(({ id, nome, boneco }) => ({ id, nome, boneco, faixa: IDADE })),
-      fora: jogam.filter((x) => x.saiu !== null).map((x) => x.id), anfitriao: chefe,
+      fora: jogam.filter((x) => x.saiu !== null).map((x) => x.id), anfitriao: chefe, temTela: (sala.telas ?? 0) > 0,
     });
   }
 
@@ -187,7 +189,7 @@ export class Salas {
     if (this.jogam(sala).length < j.min && !m.ferramenta) { sala.fase = "espera"; return; }
     const s = new Sorteio(this.semente());
     const js = this.jogam(sala).map(({ id, nome, boneco, time }) => ({ id, nome, boneco, faixa: IDADE, ...(m.times && Number.isInteger(time) ? { time: time  } : {}) }));
-    const opcoes         = { idade: IDADE, modo: sala.modo, camera: sala.camera, ...(this.semTempo(sala) ? { semTempo: true } : {}) };
+    const opcoes         = { idade: IDADE, modo: sala.modo, camera: sala.camera, ...(this.semTempo(sala) ? { semTempo: true } : {}), ...(sala.jaUsadas?.[sala.numero ] ? { jaUsadas: sala.jaUsadas[sala.numero ] } : {}) };
     if (m.preparo) {
       if (sala.preparo?.n !== js.length) this.preparar(sala, js.length, sala.preparo?.v);
       opcoes.preparo = sala.preparo .v;
@@ -314,7 +316,9 @@ export class Salas {
       case "comecar": soAnfitriao();
         if (sala.fase !== "instrucao") throw new Recusa("Agora não dá.");
         this.comecar(sala, agora); return;
-      case "parar": soAnfitriao(); sala.fase = "espera"; sala.partida = null; sala.ultimo = null; return;
+      case "parar": soAnfitriao();
+        if (sala.partida) { const n = sala.partida.numero, l = this.modulos.get(n) .lembrar?.(sala.partida.estado); if (l) (sala.jaUsadas ??= {})[n] = l; }
+        sala.fase = "espera"; sala.partida = null; sala.ultimo = null; return;
       case "expulsar": { soAnfitriao(); naEspera();
         const alvo = sala.pessoas.find((p) => p.id === m.v);
         if (!alvo || alvo.id === quem) throw new Recusa("Não dá para tirar essa pessoa.");

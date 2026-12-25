@@ -1,0 +1,1 @@
+.adv-capa { text-align: center; } .adv-capa:empty { display: none; } .adv-capa img { width: min(11rem, 45vw); aspect-ratio: 1; object-fit: cover; border-radius: 1rem; }

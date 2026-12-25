@@ -40,10 +40,12 @@ export function criarAtendente(salas       , opcoes                      = {}) {
   const envia = (l         , dados         ) => l.enviar(JSON.stringify(dados));
 
   function atualizar(sala      , agora = Date.now()) {
+    const telas = [...ligacoes].filter((x) => x.sala === sala && (x.quem === PALCO || x.quem === sala.principal)).length;
+    if (sala.telas !== telas) { sala.telas = telas; salas.acertarTurma(sala); } // ligou ou desligou uma tela principal: o som muda de aparelho na hora
     for (const l of ligacoes) {
       if (l.sala !== sala) continue;
       if (l.quem !== PALCO && !sala.pessoas.some((p) => p.id === l.quem)) { l.sala = null; envia(l, { t: "fora" }); continue; }
-      const texto = JSON.stringify({ ...salas.visao(sala, l.quem, agora), palcos: [...ligacoes].filter((x) => x.sala === sala && (x.quem === PALCO || x.quem === sala.principal)).length });
+      const texto = JSON.stringify({ ...salas.visao(sala, l.quem, agora), palcos: telas });
       if (texto === l.ultima) continue; // nada mudou para esta tela
       const antes = l.ultima;
       l.ultima = texto;

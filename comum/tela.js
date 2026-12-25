@@ -26,7 +26,7 @@ export class Pintor {
   caber() {
     const raiz = document.documentElement;
     for (let z = 1; ; z -= 0.05) {
-      this.corpo.style.zoom = z;
+      this.corpo.style.zoom = z; this.corpo.style.setProperty("--zoom", z);
       if (z <= 0.45 || raiz.scrollHeight <= innerHeight) return;
     }
   }

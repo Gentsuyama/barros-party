@@ -211,7 +211,7 @@ function entradaDiversos(joga) {
   return h("button", { class: "diversos", onclick: () => abrirFolha("👨‍👩‍👧 Diversos/Família", h("p", {}, "O app monta, e vocês brincam ao vivo. Qualquer número de times, mesmo com um celular só."),
     tres.map((j) => h("button", { class: "ferramenta", onclick: () => { if (joga) { enviar("jogo", { v: j.numero }); fecharFolha(); } else abrirFolha(j.nome, h("img", { class: "capa", src: capa(j.numero), alt: "", onerror: semCapa }), comoJogar(j), ouvir(j)); } },
       h("img", { src: capa(j.numero), alt: "", onerror: semCapa }), h("span", {}, h("b", {}, j.nome), h("small", {}, j.objetivo))))) },
-    h("span", { class: "emoji" }, "👨‍👩‍👧"), h("span", {}, h("b", {}, "Diversos/Família"), h("small", {}, "Sortear palavras e desenhar, para brincar ao vivo")));
+    h("span", { class: "emoji" }, "👨‍👩‍👧"), h("span", {}, h("b", {}, "Diversos/Família"), h("small", {}, "Palavras, desenhos e músicas, para brincar ao vivo")));
 }
 function detalhe(j, joga) {
   const a = joga && acerto(j);
@@ -405,12 +405,12 @@ function desligarTv() {
 function peDaTv() {
   if (!tv) return;
   const livre = sala.ferramenta || sala.fase === "espera" || sala.fase === "fim", preso = somPreso() && !estaMudo(), cheia = !!document.fullscreenElement || !document.fullscreenEnabled;
-  const chave = JSON.stringify([livre, preso, cheia, estaMudo(), mando(), sala.fase, sala.ferramenta, !!sala.tela?.blocos.some((b) => b.sortear)]);
+  const chave = JSON.stringify([livre, preso, cheia, estaMudo(), mando(), sala.fase, sala.ferramenta, !!sala.tela?.blocos.some((b) => b.sortear || b.id === "controle")]);
   if (tv.pe.dataset.chave === chave) return;
   tv.pe.dataset.chave = chave;
   tv.pe.replaceChildren(...[
     mando() && h("button", { class: "bt mini forte", onclick: abrirPainel }, sala.fase === "espera" ? "👑 Escolher o jogo" : sala.ferramenta ? "👑 Opções" : "👑 Painel"),
-    mando() && sala.ferramenta && sala.fase === "jogo" && !sala.tela.blocos.some((b) => b.sortear) && h("button", { class: "bt mini", onclick: () => enviar("acao", { acao: { tipo: "sortear" } }) }, "🎲 Sortear"),
+    mando() && sala.ferramenta && sala.fase === "jogo" && !sala.tela.blocos.some((b) => b.sortear || b.id === "controle") && h("button", { class: "bt mini", onclick: () => enviar("acao", { acao: { tipo: "sortear" } }) }, "🎲 Sortear"),
     preso ? h("button", { class: "bt mini", onclick: telaCheia }, "🔇 Toque para ligar o som") : h("button", { class: "bt mini", "aria-label": "Som", onclick: () => { calarSom(!estaMudo()); peDaTv(); } }, estaMudo() ? "🔇" : "🔊"),
     !cheia && h("button", { class: "bt mini", "aria-label": "Tela cheia", onclick: telaCheia }, "⛶"),
     livre && h("button", { class: "bt mini", onclick: () => enviar("principal", { v: null }) }, "Deixar de ser a TV"),
