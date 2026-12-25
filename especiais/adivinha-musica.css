@@ -7,7 +7,8 @@
 .adv-video { position: absolute; z-index: 2; left: 0; bottom: 0; width: 0; height: 0; background: #000; } .adv-video iframe { display: block; width: 100%; height: 100%; border: 0; }
 .com-video .adv-video { width: calc(204px / var(--zoom, 1)); height: calc(204px / var(--zoom, 1)); }
 .com-video:not(.grande) .adv-cortina { left: calc(220px / var(--zoom, 1)); }
-.com-video.grande .adv-video { transition: width .5s, height .5s, bottom .5s; width: 100%; height: min(100cqh, 56.25cqw); bottom: calc((100cqh - min(100cqh, 56.25cqw)) / 2); }
+.com-video.grande .adv-video { transition: width .5s, height .5s, bottom .5s; width: 100%; --av: max(calc(204px / var(--zoom, 1)), min(100cqh, 56.25cqw)); height: var(--av); bottom: calc((100cqh - var(--av)) / 2); } /* nunca menos de 200 px: é regra do player */
+@supports not (width: 1cqw) { .com-video.grande .adv-video { height: 100%; bottom: 0; } }
 .com-video.grande .adv-cortina { visibility: hidden; transition: visibility 0s .6s; }
 .adv-pano { position: absolute; top: 0; bottom: 0; width: 50.5%; background: repeating-linear-gradient(90deg, #7d1230 0, #c2264d 1.1rem, #a01a3d 1.9rem, #7d1230 2.8rem); box-shadow: inset 0 -1rem 0 #ffc83d, inset 0 1.2rem 0 #5c0c22; transition: transform .75s ease-in-out; } .adv-pano.e { left: 0; transform-origin: left; } .adv-pano.d { right: 0; transform-origin: right; }
 .aberta .adv-pano { transform: scaleX(.09); }
@@ -22,10 +23,4 @@
 .adv-recado { margin: .5rem 0 0; font-size: 1rem; }
 .adv-musica.aberta:not(.com-video) ~ .adv-capa { display: none; } /* sem vídeo, a capa já está grande no palco */
 body:has(.com-video) .aviso-flutua { top: 1rem; bottom: auto; }
-@media (min-aspect-ratio: 1/1) {
-  .palco .tela .blocos:has(> .adv) { padding-left: 61%; }
-  .palco .tela .blocos > .adv { position: absolute; left: 0; top: 0; width: 59%; height: 100%; max-width: none; display: flex; flex-direction: column; } .palco .adv-palco { flex: 1; height: auto; }
-  .palco .tela .blocos:has(> .adv) .opcoes { grid-template-columns: 1fr; } .palco .tela .blocos:has(> .adv) .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); } .palco .tela .blocos:has(> .adv) .grade.n1 { grid-template-columns: 1fr; }
-  .palco .tela .blocos:has(> .adv) .grade:is(.n5, .n6, .n7, .n8) .ponto { width: 2.6rem; height: 2.6rem; }
-}
 @media (prefers-reduced-motion: reduce) { .adv-pano, .adv-video, .adv-cortina { transition: none !important; } .adv-barras i, .adv-disco img { animation: none !important; } [data-fase=valendo] .adv-barras i { transform: scaleY(.6); } }

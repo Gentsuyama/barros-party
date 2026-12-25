@@ -3,6 +3,12 @@ import { boneco, confete, corDe, h } from "./h.js";
 import { musica, som } from "./som.js";
 import { encaixar, versoDoPapel } from "./papeis.js";
 
+/** O CSS de um especial, uma vez só. Quem monta a peça espera por ele: sem isso ela piscava sem estilo. */
+const folhas = new Map();
+export function pedirCss(nome) {
+  if (!folhas.has(nome)) folhas.set(nome, new Promise((ok) => document.head.append(h("link", { rel: "stylesheet", href: `especiais/${nome}.css`, "data-especial": nome, onload: ok, onerror: ok }))));
+  return folhas.get(nome);
+}
 const COM_RASCUNHO = new Set(["entrada", "campos", "desenhar"]);
 
 export class Pintor {
@@ -16,21 +22,8 @@ export class Pintor {
     this.corpo = h("div", { class: "blocos" });
     el.replaceChildren(h("div", { class: "topo-tela" }, this.titulo, this.fazer, this.tempo), this.corpo);
     this.relogio = setInterval(() => this.contar(), 200);
-    if (ctx.palco) {
-      this.vigia = new ResizeObserver(() => this.caber());
-      this.vigia.observe(document.documentElement);
-      this.corpo.addEventListener("load", () => this.caber(), true);
-    }
   }
-  /** Na TV ninguém rola a página: o que não cabe encolhe. */
-  caber() {
-    const raiz = document.documentElement;
-    for (let z = 1; ; z -= 0.05) {
-      this.corpo.style.zoom = z; this.corpo.style.setProperty("--zoom", z);
-      if (z <= 0.45 || raiz.scrollHeight <= innerHeight) return;
-    }
-  }
-  fechar() { this.vigia?.disconnect(); clearInterval(this.relogio); for (const p of this.pecas.values()) p.fim?.(); this.pecas.clear(); this.el.replaceChildren(); musica.parar(); }
+  fechar() { clearInterval(this.relogio); for (const p of this.pecas.values()) p.fim?.(); this.pecas.clear(); this.el.replaceChildren(); musica.parar(); }
   pessoa(id) { return this.ctx.pessoas().find((p) => p.id === id); }
 
   contar() {
@@ -46,6 +39,12 @@ export class Pintor {
   }
 
   mostrar(t) {
+    const passada = { vistos: new Set(), conta: {}, mudou: this.cabeca(t) };
+    this.porBlocos(this.corpo, t.blocos, passada);
+    this.tirarVelhos(passada.vistos);
+  }
+  /** Título, o que fazer, tempo, som e confete. Devolve true se a tela é outra. */
+  cabeca(t) {
     this.titulo.textContent = t.titulo ?? "";
     this.titulo.hidden = !t.titulo;
     this.fazer.hidden = !t.fazer;
@@ -58,13 +57,16 @@ export class Pintor {
     if (t.confete && t.confete !== this.chuva && this.anterior && this.ctx.palco) confete();
     this.chuva = t.confete;
 
-    const vistos = new Set(), conta = {};
-    const nova = JSON.stringify([t.titulo, t.fazer, t.blocos, t.papel]);
-    const mudou = nova !== this.anterior;
+    const nova = JSON.stringify([t.titulo, t.fazer, t.blocos, t.papel]), mudou = nova !== this.anterior;
     this.anterior = nova;
-    let antes = null;
-    const minha = t.papel && t.blocos.find((b) => b.t === "segredo"); // a explicação do papel vai no verso da primeira carta secreta
-    for (const b of minha ? t.blocos.map((b) => (b === minha ? { ...b, papel: t.papel } : b)) : t.blocos) {
+    this.papel = t.papel && t.blocos.find((b) => b.t === "segredo") ? t.papel : null; // a explicação do papel vai no verso da primeira carta secreta
+    return mudou;
+  }
+  /** Põe os blocos em `corpo`, na ordem. A peça que já existe fica: a chave não diz onde ela mora, então mudar de lugar não refaz o desenho nem o vídeo. */
+  porBlocos(corpo, blocos, { vistos, conta, mudou }) {
+    let antes = null, { papel } = this;
+    for (let b of blocos) {
+      if (papel && b.t === "segredo") { b = { ...b, papel }; papel = null; }
       const base = `${b.t}|${b.id ?? b.nome ?? ""}`;
       const chave = `${base}|${(conta[base] = (conta[base] ?? 0) + 1)}`;
       vistos.add(chave);
@@ -79,12 +81,11 @@ export class Pintor {
         this.pecas.set(chave, p);
       } else if (p.texto !== texto) p.atualizar?.(b);
       p.texto = texto; p.b = b;
-      if (p.el.parentNode !== this.corpo || p.el.previousSibling !== antes) antes ? antes.after(p.el) : this.corpo.prepend(p.el);
+      if (p.el.parentNode !== corpo || p.el.previousSibling !== antes) antes ? antes.after(p.el) : corpo.prepend(p.el);
       antes = p.el;
     }
-    for (const [k, p] of this.pecas) if (!vistos.has(k)) { p.fim?.(); p.el.remove(); this.pecas.delete(k); }
-    if (mudou && this.ctx.palco) this.caber();
   }
+  tirarVelhos(vistos) { for (const [k, p] of this.pecas) if (!vistos.has(k)) { p.fim?.(); p.el.remove(); this.pecas.delete(k); } }
   mesmoFormato(a, b) { return a.t !== "campos" || JSON.stringify(a.campos) === JSON.stringify(b.campos); }
   /** O servidor recusou a última ação: o rascunho continua valendo. */
   recusou() { for (const p of this.pecas.values()) { p.mandou = false; p.recusou?.(); } }
@@ -268,9 +269,9 @@ export class Pintor {
     let vivo = null, morto = false, dados = b.dados;
     peca.atualizar = (n) => { dados = n.dados; vivo?.atualizar?.(dados); };
     peca.fim = () => { morto = true; vivo?.desmontar?.(); musica.parar(); };
-    import(`../especiais/${b.nome}.js`).then((m) => {
+    import(`../especiais/${b.nome}.js`).then(async (m) => {
+      if (m.css) await pedirCss(b.nome);
       if (morto) return;
-      if (m.css && !document.querySelector(`link[data-especial="${b.nome}"]`)) document.head.append(h("link", { rel: "stylesheet", href: `especiais/${b.nome}.css`, "data-especial": b.nome }));
       const c = this.ctx;
       vivo = m.montar(el, dados, { enviar: (t, v) => c.enviar(t, v), agora: () => c.agora(), som, musica, palco: c.palco, eu: c.eu, jogadores: c.pessoas().map((p) => ({ id: p.id, nome: p.nome, boneco: p.boneco, cor: corDe(p.boneco), equipe: p.equipe })) });
     }).catch((e) => { console.error(e); el.textContent = "Não consegui abrir esta parte do jogo. Recarregue a página."; });

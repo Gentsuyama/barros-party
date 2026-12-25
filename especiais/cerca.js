@@ -200,14 +200,22 @@ export function montar(el, dados, api) {
     if (!c) { if (carimbos.size > 160) carimbos.clear(); c = document.createElement("canvas"); let z = c.getContext("2d"); const fonte = nome ? `800 ${T}px Baloo, sans-serif` : `${T}px sans-serif`; z.font = fonte; c.width = Math.ceil(z.measureText(v).width + T * 0.5); c.height = Math.ceil(T * 1.5); z = c.getContext("2d"); z.font = fonte; z.textAlign = "center"; z.textBaseline = "middle"; z.lineJoin = "round"; if (nome) { z.lineWidth = T * 0.28; z.strokeStyle = "#0b1330"; z.strokeText(v, c.width / 2, c.height / 2); } z.fillStyle = "#fff"; z.fillText(v, c.width / 2, c.height / 2); carimbos.set(chave, c); }
     const f = t / T, w = c.width * f, h2 = c.height * f; x.drawImage(c, a - w / 2, b - h2 / 2, w, h2); return w;
   }
-  document.fonts?.ready.then(() => carimbos.clear());
+  document.fonts?.ready.then(() => { carimbos.clear(); arrumar(); });
   function medir() {
     const r = tela.getBoundingClientRect(); if (!r.width) return;
     escala = Math.min(devicePixelRatio || 1, NIVEIS[nivel]); larg = r.width; alto = r.height;
     const w = Math.round(larg * escala), a = Math.round(alto * escala); if (tela.width !== w || tela.height !== a) { tela.width = w; tela.height = a; }
   }
   const vigia = new ResizeObserver(() => { arrumar(); medir(); }); vigia.observe(raiz);
-  function arrumar() { if (!jogo) { const r = raiz.getBoundingClientRect(); raiz.classList.toggle("em-pe", r.width < r.height * 1.15); const linhas = dados.times ? 2 : k, cabe = raiz.classList.contains("em-pe") ? 0 : r.height; raiz.style.setProperty("--linha", cabe ? Math.max(15, Math.min(58, (cabe - 150) / linhas, (r.width - r.height) / 6.5)) + "px" : Math.max(15, Math.min(34, (r.height - r.width) / Math.ceil(linhas / 2) - 8)) + "px"); } }
+  /** Na tela que assiste: em pé ou deitada, e a altura de cada linha dos líderes. A linha para de crescer quando o nome mais comprido deixaria de caber. */
+  function arrumar() {
+    if (jogo) return;
+    const r = raiz.getBoundingClientRect(), pe = r.width < r.height * 1.15, linhas = dados.times ? 2 : k, rem = parseFloat(getComputedStyle(document.documentElement).fontSize); raiz.classList.toggle("em-pe", pe);
+    x.save(); x.font = "800 100px Baloo, sans-serif"; const nome = Math.max(...(dados.times ?? gente).map((g) => x.measureText(g.nome).width)) / 100; x.restore();
+    const sobra = pe ? r.height - r.width - 7 * rem : 0, colunas = pe && sobra / linhas < 26 ? 2 : 1, larg = (pe ? r.width / colunas : r.width - r.height - 1.6 * rem) - 1.8 * rem;
+    raiz.style.setProperty("--colunas", colunas);
+    raiz.style.setProperty("--linha", Math.max(18, Math.min(58, pe ? sobra / Math.ceil(linhas / colunas) : (r.height - 150) / linhas, larg / (0.82 + 0.6 * (nome + 5.2)))) + "px");
+  }
 
   function rastro(i, c, z, X, Y) {
     const t = visto.p[i].trilha; if (!t.length) return;

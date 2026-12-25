@@ -3,5 +3,5 @@
 .adv-parar button + button, .adv-parar button:has(+ button) { min-height: min(24vh, 11rem); }
 .adv-parar strong { font-size: clamp(2.6rem, 17vw, 6rem); line-height: 1; } .adv-parar span { font-size: 1.4rem; font-weight: 700; }
 .adv-parar .foi { transform: translateY(.4rem); box-shadow: 0 .2rem 0 #0005; filter: brightness(.85); }
-.palco .adv-parar button { min-height: 9rem; } .palco .adv-parar strong { font-size: 4rem; }
+
 .adv ~ .adv-parar button { min-height: 24dvh; } .adv ~ .adv-parar button:has(+ button), .adv ~ .adv-parar button + button { min-height: 14dvh; } /* com o desenho no mesmo celular, os dois cabem sem rolar */

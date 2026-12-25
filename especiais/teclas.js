@@ -197,7 +197,7 @@ export function montar(el, dados, api) {
     function pintarPlacar() {
       if (!placar) return;
       const l = [...api.jogadores].filter((j) => d.anda[j.id]).sort((a, b) => d.anda[b.id].pts - d.anda[a.id].pts);
-      placar.replaceChildren(...l.map((j) => { const a = d.anda[j.id], i = h("i"); i.style.width = a.pts / 10 + "%"; i.style.background = j.cor; return h("div", {}, h("b", {}, j.nome), h("span", {}, String(a.pts)), h("em", {}, i), h("small", {}, a.combo > 4 ? `🔥 ${a.combo} seguidas` : " ")); }));
+      placar.classList.toggle("muitos", l.length > 6); placar.replaceChildren(...l.map((j) => { const a = d.anda[j.id], i = h("i"); i.style.width = a.pts / 10 + "%"; i.style.background = j.cor; return h("div", {}, h("b", {}, j.nome), h("span", {}, String(a.pts)), h("em", {}, i), h("small", {}, ...(a.combo > 4 ? [`🔥 ${a.combo}`, h("u", {}, " seguidas")] : []))); }));
     }
     pintarPlacar(); pintaSom(); const olhaSom = setInterval(pintaSom, 700); desenhar();
     return { mudou: pintarPlacar, fim() { mandar(true); cancelAnimationFrame(quadro); clearInterval(olhaSom); olho.disconnect(); removeEventListener("keydown", tecla); if (ganho) { const g = ganho, s = fonte; g.gain.setTargetAtTime(0, ctx.currentTime, 0.25); setTimeout(() => { try { s.stop(); } catch { /* já parou */ } }, 1200); } } };

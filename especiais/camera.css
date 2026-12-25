@@ -31,7 +31,4 @@
 .tela .blocos:has(.cam-cheia) > .b-texto { padding: .4rem .9rem; border-radius: 1rem; background: #101430b0; }
 /* Com o bloco dos botões por cima, o jogo fica atrás dele. */
 .tela .blocos:has(.cam-cheia) > .b-especial { position: fixed; inset: 0; z-index: -1; }
-body.palco .v-jogo:has(.cam-cheia) .faixa { position: fixed; top: 1rem; right: 1rem; z-index: 9; } body.palco .v-jogo:has(.cam-cheia) :is(.faixa > b, .faixa > span, .placar-palco) { display: none; } body.palco .v-jogo:has(.cam-cheia) .pergunta { position: absolute; top: calc(100% + .5rem); right: 0; width: max-content; padding: .7rem 1rem; border-radius: 1rem; background: #101430e6; } /* fica só o Continuar; os pontos a própria cena desenha */
-body.palco .tela:has(.cam-cheia) .topo-tela { display: flex; align-items: center; justify-content: center; gap: 2rem; margin: 0; }
-body.palco .tela:has(.cam-cheia) .titulo { font-size: 2.6rem; } body.palco .tela:has(.cam-cheia) .tempo { width: 18rem; margin: 0; }
 .v-partida:has(.cam-cheia) .topo-tela { display: flex; align-items: center; gap: .8rem; margin: 0; } .v-partida:has(.cam-cheia) .topo-tela .titulo { font-size: 1.4rem; } .v-partida:has(.cam-cheia) .topo-tela .tempo { flex: 1; min-width: 5rem; }

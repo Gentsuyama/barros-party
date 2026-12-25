@@ -386,18 +386,18 @@ function ligarTv(antes) {
     trocar("tv");
     document.body.classList.replace("celular", "palco"); document.body.classList.add("tv-daqui");
     document.getElementById("css-tv").media = "all";
-    tv = new Tv(app, rede, porNumero);
-    tv.pe = h("footer", { class: "pe-tv" }); document.body.append(tv.pe);
+    tv = new Tv(app, rede, porNumero, h("div", { class: "barra-tela" })); // os botões deste aparelho entram na linha dos botões do jogo
     manterAceso();
     antes = null;
   }
+  peDaTv(); // antes da tela: ela se mede com os botões já no lugar
   tv.desenhar(sala, antes);
   if (antes && antes.fase !== sala.fase) { if (sala.ferramenta && mando()) abrirPainel(); else fecharPainel(); }
-  peDaTv(); pintarPainel();
+  pintarPainel();
 }
 function desligarTv() {
   if (!tv) return;
-  fecharPainel(); tv.fechar(); tv.pe.remove(); tv = null; vista = null;
+  fecharPainel(); tv.fechar(); tv = null; vista = null;
   document.body.classList.replace("palco", "celular"); document.body.classList.remove("tv-daqui"); document.body.dataset.fundo = "";
   document.getElementById("css-tv").media = "not all";
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -406,14 +406,14 @@ function peDaTv() {
   if (!tv) return;
   const livre = sala.ferramenta || sala.fase === "espera" || sala.fase === "fim", preso = somPreso() && !estaMudo(), cheia = !!document.fullscreenElement || !document.fullscreenEnabled;
   const chave = JSON.stringify([livre, preso, cheia, estaMudo(), mando(), sala.fase, sala.ferramenta, !!sala.tela?.blocos.some((b) => b.sortear || b.id === "controle" || b.nome === "adivinha-parar")]);
-  if (tv.pe.dataset.chave === chave) return;
-  tv.pe.dataset.chave = chave;
-  tv.pe.replaceChildren(...[
+  if (tv.barra.dataset.chave === chave) return;
+  tv.barra.dataset.chave = chave;
+  tv.barra.replaceChildren(...[
     mando() && h("button", { class: "bt mini forte", onclick: abrirPainel }, sala.fase === "espera" ? "👑 Escolher o jogo" : sala.ferramenta ? "👑 Opções" : "👑 Painel"),
     mando() && sala.ferramenta && sala.fase === "jogo" && !sala.tela.blocos.some((b) => b.sortear || b.id === "controle" || b.nome === "adivinha-parar") && h("button", { class: "bt mini", onclick: () => enviar("acao", { acao: { tipo: "sortear" } }) }, "🎲 Sortear"),
-    preso ? h("button", { class: "bt mini", onclick: telaCheia }, "🔇 Toque para ligar o som") : h("button", { class: "bt mini", "aria-label": "Som", onclick: () => { calarSom(!estaMudo()); peDaTv(); } }, estaMudo() ? "🔇" : "🔊"),
+    preso ? h("button", { class: "bt mini", onclick: telaCheia }, "🔇 ", h("span", { class: "longo" }, "Toque para "), "ligar o som") : h("button", { class: "bt mini", "aria-label": "Som", onclick: () => { calarSom(!estaMudo()); peDaTv(); } }, estaMudo() ? "🔇" : "🔊"),
     !cheia && h("button", { class: "bt mini", "aria-label": "Tela cheia", onclick: telaCheia }, "⛶"),
-    livre && h("button", { class: "bt mini", onclick: () => enviar("principal", { v: null }) }, "Deixar de ser a TV"),
+    livre && h("button", { class: "bt mini", "aria-label": "Deixar de ser a TV", onclick: () => enviar("principal", { v: null }) }, h("span", { class: "longo" }, "Deixar de ser a TV"), h("span", { class: "curto" }, "✕")),
   ].filter(Boolean));
   tv.caber(); tv.pintor?.caber();
 }

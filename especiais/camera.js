@@ -193,11 +193,12 @@ export function montar(raiz, dados, api) {
   let medida = "", mediu = 0;
   const proporcao = () => (video.videoWidth ? video.videoWidth / video.videoHeight : 16 / 9);
   function medir() {
-    // HT = a janela toda (é o tamanho da imagem). H = o que sobra entre o título e o aviso (é onde a cena escreve).
+    // HT = a altura toda do lugar dela (é o tamanho da imagem). H = o que sobra entre o título e o aviso (é onde a cena escreve).
     const cabeca = raiz.closest(".tela")?.querySelector(".topo-tela"), alto = Math.max(0, cabeca?.getBoundingClientRect().bottom ?? 0) + 6;
-    let fim = innerHeight - (aviso.hidden ? 0 : aviso.offsetHeight);
+    const JW = raiz.clientWidth || innerWidth, JH = raiz.clientHeight || innerHeight; // o lugar dela, não a janela: embaixo pode haver uma tira de botões
+    let fim = JH - (aviso.hidden ? 0 : aviso.offsetHeight);
     for (const b of raiz.parentElement?.children ?? []) if (b !== raiz && b.offsetHeight) fim = Math.min(fim, b.getBoundingClientRect().top - 6);
-    const nova = [innerWidth, innerHeight, Math.min(alto, innerHeight * 0.3), Math.max(innerHeight * 0.45, fim)].map(Math.round), chave = nova.join();
+    const nova = [JW, JH, Math.min(alto, JH * 0.3), Math.max(JH * 0.45, fim)].map(Math.round), chave = nova.join();
     if (chave === medida) return;
     medida = chave; W = nova[0]; HT = nova[1]; topo = nova[2]; H = nova[3] - topo;
     const z = Math.min(2, devicePixelRatio || 1, Math.max(1, 1920 / W));

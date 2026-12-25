@@ -19,19 +19,19 @@ function pergunta(sala, faltam) {
   return `${nomes.length > 1 ? "Faltam" : "Falta"} ${nomes.length > 3 ? nomes.length + " pessoas" : juntar(nomes)}. Continuar mesmo assim?`;
 }
 
-/** O botão fica sempre no mesmo lugar; quando não há o que pular, ele só some, sem mexer no resto. A pergunta abre na página, embaixo dele. */
-export function continuar(enviar) {
+/** O botão fica sempre no mesmo lugar; quando não há o que pular, ele só some, sem mexer no resto. A pergunta abre na página: embaixo dele, ou onde a TV quiser (`aoMudar` avisa que ela abriu ou fechou). */
+export function continuar(enviar, aoMudar = () => {}) {
   let sala = null, perguntou = null;
   const botao = h("button", { type: "button", class: "bt-continuar", onclick: () => {
     const c = sala.continuar;
     if (!c) return;
     if (!pergunta(sala, c.faltam)) return enviar(c.passo);
-    perguntou = perguntou === null ? c.passo : null; pintar(sala);
+    perguntou = perguntou === null ? c.passo : null; pintar(sala); aoMudar();
   } }, "Continuar ▶");
   const texto = h("span");
   const caixa = h("div", { class: "pergunta", role: "group", "aria-label": "Continuar", hidden: true }, texto,
-    h("button", { type: "button", class: "bt forte", onclick: () => { const c = sala.continuar; perguntou = null; pintar(sala); if (c) enviar(c.passo); } }, "Sim, continuar"),
-    h("button", { type: "button", class: "bt", onclick: () => { perguntou = null; pintar(sala); botao.focus({ preventScroll: true }); } }, "Esperar"));
+    h("button", { type: "button", class: "bt forte", onclick: () => { const c = sala.continuar; perguntou = null; pintar(sala); aoMudar(); if (c) enviar(c.passo); } }, "Sim, continuar"),
+    h("button", { type: "button", class: "bt", onclick: () => { perguntou = null; pintar(sala); aoMudar(); botao.focus({ preventScroll: true }); } }, "Esperar"));
   function pintar(s) {
     sala = s;
     const c = sala.continuar;
@@ -64,15 +64,8 @@ export function tira(sala, abrir) {
 }
 export const listaDoPlacar = (sala) => h("ul", { class: "noite placar-todo" }, emOrdem(sala.placar ?? []).map((x) => h("li", { class: x.jogador === sala.eu ? "minha" : "", cor: x.cor }, h("small", {}, sala.placar.length > 1 ? lugarDe(sala.placar, x) + "º" : ""), caraDe(sala, x) ?? (x.cor && h("i", { class: "cor-equipe" })), h("span", {}, x.nome), mais(x), h("b", {}, String(x.pontos)))));
 
-/** O jogo já está mostrando estes mesmos pontos na TV? Então o rodapé não repete. */
+/** O jogo já está mostrando estes mesmos pontos na TV? Então o pé da tela não repete. */
 export function jaMostra(tela, placar) {
   const linhas = tela.blocos.flatMap((b) => (b.t === "lista" ? b.itens.map((i) => `${i.texto} ${i.extra ?? ""}`) : [b.rotulo ?? "", b.t === "texto" ? b.v : ""]));
   return placar.every((x) => linhas.some((l) => l.includes(x.nome) && l.replace(x.nome, " ").match(/\d+/g)?.includes(String(x.pontos))));
-}
-/** O rodapé da TV. */
-export function rodape(sala, cabem = 10) {
-  const ps = sala.placar;
-  if (!ps?.length || jaMostra(sala.tela, ps)) return [];
-  const o = emOrdem(ps);
-  return [...o.slice(0, cabem).map((x) => chip(sala, x)), o.length > cabem ? h("span", { class: "chip-ponto" }, `e mais ${o.length - cabem}`) : ""];
 }

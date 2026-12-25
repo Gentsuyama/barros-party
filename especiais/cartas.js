@@ -5,7 +5,6 @@ import { boneco, h } from "../comum/h.js";
 export const css = true;
 const SINAL = { a: "★", b: "♥", n: "○", x: "✖" };
 const NOME = { a: "Time Amarelo", b: "Time Vermelho", n: "ninguém", x: "armadilha" };
-const FORMA = 0.89; // largura dividida pela altura
 
 export function montar(raiz, dados, api) {
   let d = dados, janela = null, aberta = null, chave = false;
@@ -48,18 +47,8 @@ export function montar(raiz, dados, api) {
     olho.hidden = !d.chave;
     medir();
   }
-  /** Na TV: quantas colunas deixam as cartas maiores no espaço que sobra. */
-  function medir() {
-    const n = d.cartas.length;
-    if (!api.palco) { grade.style.setProperty("--colunas", d.colunas ?? (d.grande ? (n > 6 ? 3 : 2) : 4)); return; }
-    const L = document.documentElement.clientWidth * 0.93, A = innerHeight * (d.grande ? 0.63 : d.colunas ? 0.56 : 0.6), vao = 12;
-    let melhor = 0, colunas = 1;
-    for (let k = d.colunas ?? 1; k <= (d.colunas ?? n); k++) {
-      const linhas = Math.ceil(n / k), w = Math.min((L - vao * (k - 1)) / k, ((A - vao * (linhas - 1)) / linhas) * FORMA);
-      if (w > melhor) { melhor = w; colunas = k; }
-    }
-    grade.style.setProperty("--colunas", colunas); grade.style.setProperty("--w", Math.floor(melhor) + "px");
-  }
+  /** No celular. Na tela principal quem escolhe as colunas e o tamanho é telao.js, que sabe o lugar que sobrou. */
+  function medir() { if (!api.palco) grade.style.setProperty("--colunas", d.colunas ?? (d.grande ? (d.cartas.length > 6 ? 3 : 2) : 4)); }
   addEventListener("resize", medir);
   pintar();
   return {

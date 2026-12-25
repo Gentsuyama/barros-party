@@ -63,5 +63,4 @@
 .barra:has(.botao-papeis:not([hidden])) .codigo-mini { display: none; } .em-equipe .barra:has(.botao-papeis:not([hidden])) > .boneco { display: none; }
 /* Este aparelho é a TV: a barra dele fica embaixo do palco, sem cobrir nada. */
 .corpo-painel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; } .corpo-painel .pe { position: static; background: none; }
-.tv-daqui { display: flex; flex-direction: column; } .tv-daqui #app { flex: 1; min-height: 0; } .tv-daqui .folha { font-size: 1.15rem; }
-.pe-tv { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; padding: .3rem .6rem max(.4rem, env(safe-area-inset-bottom)); } .pe-tv .bt { min-height: 2.4rem; padding: .15rem .8rem; opacity: .85; }
+.tv-daqui .folha { font-size: 1.15rem; }
