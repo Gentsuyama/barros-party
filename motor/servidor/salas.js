@@ -116,7 +116,7 @@ export class Salas {
   /** As equipes que dá para escolher agora, com quem já entrou em cada uma; null se o jogo não é em equipe. */
           times(sala      ) {
     const m = sala.fase === "instrucao" ? this.modulos.get(sala.numero ) : undefined, jogam = this.jogam(sala), n = jogam.length;
-    const lista = m?.times?.(n, { idade: IDADE, modo: sala.modo, camera: sala.camera });
+    const lista = m?.times?.(n, { idade: IDADE, modo: sala.modo, camera: sala.camera, preparo: sala.preparo?.v });
     if (!lista) return null;
     const cabem = cabemNoTime(n, lista.length, m .minPorTime);
     return lista.map(({ nome, cor }, i) => { const ids = jogam.filter((p) => p.time === i).map((p) => p.id); return { nome, cor, ids, cabem, cheio: ids.length >= cabem }; });
@@ -367,20 +367,27 @@ export class Salas {
       }
       if (sala.fase === "instrucao" && agora >= sala.prazo && !this.semTempo(sala)) { this.comecar(sala, agora); this.mudou = true; }
       if (sala.fase === "jogo" && sala.partida) {
-        const p = sala.partida;
-        const s = new Sorteio(p.sorteio);
-        try {
-          this.acertarTurma(sala);
-          this.modulos.get(p.numero) .tempo(p.estado, hora(p.relogio, agora), s);
-          p.sorteio = s.estado;
-          this.depois(sala, agora);
-        } catch (e) { // um jogo com defeito não derruba as outras salas
-          console.error(`sala com o jogo ${p.numero}:`, e);
-          sala.fase = "espera"; sala.partida = null;
-        }
+        this.acertarTurma(sala);
+        this.andar(sala, agora);
       }
     }
   }
+  /** O relógio do jogo anda. O tique chama para todos; quem tem `ritmo` é chamado mais vezes (atendente.ts). */
+  andar(sala      , agora        ) {
+    const p = sala.partida , s = new Sorteio(p.sorteio);
+    try {
+      this.modulos.get(p.numero) .tempo(p.estado, hora(p.relogio, agora), s);
+      p.sorteio = s.estado;
+      this.depois(sala, agora);
+    } catch (e) { // um jogo com defeito não derruba as outras salas
+      console.error(`sala com o jogo ${p.numero}:`, e);
+      sala.fase = "espera"; sala.partida = null;
+    }
+  }
+  /** Jogo de correr: o intervalo em ms, ou 0. */
+  ritmo(sala      )         { const p = sala.fase === "jogo" ? sala.partida : null; return (p && this.modulos.get(p.numero) .ritmo?.(p.estado)) || 0; }
+  /** O que mudou no jogo de correr, igual para todos os aparelhos; `tudo` para quem acabou de chegar. */
+  vivo(sala      , tudo = false)          { const p = sala.fase === "jogo" ? sala.partida : null; return (p && this.modulos.get(p.numero) .vivo?.(p.estado, tudo)) ?? null; }
 
   /** O prazo que o "Continuar" alcança agora; null se não há o que pular. */
           pulavel(sala      , agora        )                {

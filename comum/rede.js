@@ -29,6 +29,7 @@ export class Rede {
     ws.onmessage = (ev) => {
       let m = JSON.parse(ev.data);
       if (m.t === "mudou") { visao = visao.slice(0, m.i) + m.v + visao.slice(visao.length - m.f); m = JSON.parse(visao); } else if (m.t === "sala") visao = ev.data;
+      if (m.t === "vivo") return void dispatchEvent(new CustomEvent("bp-vivo", { detail: m.v })); // jogo de correr: vai direto para o desenho, sem refazer a página
       if (m.t === "relogio") { // fica a medida de ida e volta mais curta: é a mais certa
         const ida = Date.now() - m.c;
         if (ida < this.melhor) { this.melhor = ida; this.desvio = m.s + ida / 2 - Date.now(); }

@@ -1,0 +1,37 @@
+/* Cerca Tudo. No celular o jogo cobre a página inteira; na TV ocupa o espaço que receber. */
+.cerca-cheia, .cerca-cheia body { overflow: hidden; overscroll-behavior: none; height: 100%; }
+.cerca-cheia body { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.cerca-cheia .b:has(> .cerca) { animation: none; }
+.cerca-jogo { position: fixed; inset: 0; z-index: 30; background: #141d3a; --al: max(.5rem, env(safe-area-inset-top)); --es: max(.6rem, env(safe-area-inset-left)); --di: max(.6rem, env(safe-area-inset-right)); }
+.cerca-jogo .cerca-tela { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.cerca-jogo > :not(canvas, button, .cerca-fim) { pointer-events: none; }
+.cerca-alto { position: absolute; top: var(--al); left: var(--es); display: flex; align-items: center; gap: .5rem; font-weight: 800; line-height: 1; }
+.cerca-minha { padding: .4rem .7rem; border-radius: 1rem; background: var(--cor); color: var(--escuro); font-size: 1.45rem; white-space: pre; box-shadow: 0 .15rem .5rem #0006; font-variant-numeric: tabular-nums; }
+.cerca-jogo .cerca-relogio { padding: .35rem .6rem; border-radius: .9rem; background: #0b1330b0; font-size: 1.15rem; font-variant-numeric: tabular-nums; } .cerca-relogio:empty { visibility: hidden; } .cerca-relogio.acabando { background: var(--coral) !important; }
+.cerca-mini { position: absolute; top: calc(var(--al) + 3.1rem); left: var(--es); width: 5.4rem; height: 5.4rem; border-radius: .7rem; border: 2px solid #fff6; opacity: .9; image-rendering: pixelated; }
+.cerca-jogo .cerca-lideres { position: absolute; top: calc(var(--al) + 3.1rem); right: var(--di); }
+.cerca-lideres { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: .2rem; }
+.cerca-lideres li { display: flex; align-items: center; gap: .3rem; border-radius: .7rem; font-weight: 700; line-height: 1.1; } .cerca-lideres i { font-style: normal; min-width: 1.3em; text-align: center; } .cerca-lideres b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.cerca-lideres span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cerca-jogo .cerca-lideres li { padding: .12rem .45rem .12rem .2rem; background: #0b1330a8; font-size: .85rem; border-left: .3rem solid var(--cor); } .cerca-jogo .cerca-lideres span { max-width: 7.6rem; } .cerca-jogo .cerca-lideres .boneco { display: none; } .cerca-lideres .minha { color: var(--amarelo); }
+.cerca-bonus { position: absolute; top: calc(var(--al) + 8.9rem); left: var(--es); font-size: 1.5rem; }
+.cerca-aviso { font-weight: 800; text-align: center; line-height: 1.15; text-wrap: balance; }
+.cerca-jogo .cerca-aviso { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); width: max-content; max-width: min(88vw, 26rem); padding: .55rem 1rem; border-radius: 1.1rem; background: #0b1330d0; font-size: 1.2rem; } .cerca-jogo .cerca-aviso.bom { background: var(--verde); color: var(--escuro); } .cerca-jogo .cerca-aviso.ruim { background: #b8394b; }
+.cerca-acaba { position: absolute; right: var(--di); bottom: max(.7rem, env(safe-area-inset-bottom)); width: 2.75rem; height: 2.75rem; border-radius: 50%; background: #0b1330a8; font-size: 1.2rem; }
+.cerca-fim { position: absolute; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(22rem, 92vw); display: grid; gap: .6rem; padding: .9rem; border-radius: 1.2rem; background: var(--cartao); text-align: center; } .cerca-fim div { display: flex; gap: .5rem; } .cerca-fim .bt { flex: 1; }
+/* Da barra do alto ficam só o som e o menu, por cima do jogo. */
+.cerca-cheia .barra { position: fixed; z-index: 31; top: max(.5rem, env(safe-area-inset-top)); right: max(.6rem, env(safe-area-inset-right)); left: auto; margin: 0; padding: 0; background: none; box-shadow: none; gap: .35rem; }
+.cerca-cheia .barra > :not([aria-label=Som], [aria-label=Menu]) { display: none; } .cerca-cheia .barra button { background: #0b1330b0; color: #fff; } .cerca-cheia .em-equipe::before { display: none; }
+@media (orientation: landscape) and (max-height: 480px) { .cerca-jogo .cerca-aviso { top: 14%; } }
+/* A TV */
+.tela:has(.cerca-tv:not(.acabou)) .fazer { display: none; } .tela:has(.cerca-tv) .topo-tela:not(:has(> .titulo:not([hidden]))) { display: none; }
+.palco .v-jogo:has(.cerca-tv) .placar-palco { display: none !important; } .palco .v-jogo:has(.cerca-tv) { padding-bottom: .6rem; }
+.palco .tela .blocos:has(> .b-especial > .cerca-tv:not(.acabou)) { display: flex; padding: 0; } .tela .b-especial:has(> .cerca-tv:not(.acabou)) { flex: 1; position: relative; }
+.cerca-tv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.6rem; text-align: left; } .palco .cerca-tv:not(.acabou) { position: absolute; inset: 0; } .celular .cerca-tv, .celular .cerca-jogo.acabou { position: relative; inset: auto; z-index: 0; height: min(70vh, 34rem); background: none; }
+.cerca-quadro { position: relative; height: 100%; aspect-ratio: 1; } .cerca-quadro canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 1rem; }
+.cerca-lado { min-width: 0; display: flex; flex-direction: column; gap: .8rem; justify-content: center; } .cerca-tv .cerca-relogio { font-size: 3.4rem; line-height: 1.1; padding: 0 1.2rem; border-radius: 1.4rem; background: #0b1330b0; align-self: flex-start; font-variant-numeric: tabular-nums; }
+.cerca-tv .cerca-lideres { gap: calc(var(--linha) * .1); } .cerca-tv .cerca-lideres li { height: calc(var(--linha) * .9); padding: 0 .8rem 0 .3rem; background: var(--cor); color: var(--escuro); font-size: calc(var(--linha) * .6); font-weight: 800; } .cerca-tv .cerca-lideres .boneco { width: calc(var(--linha) * .82); height: calc(var(--linha) * .82); }
+.cerca-tv .cerca-aviso { min-height: 2.4em; font-size: 1.6rem; } .cerca-tv .cerca-aviso[hidden] { display: block !important; visibility: hidden; } .cerca-tv .cerca-aviso.contagem { font-size: 6rem; line-height: 1; min-height: 0; color: var(--amarelo); }
+.cerca-tv.em-pe { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: .6rem; } .em-pe .cerca-quadro { width: 100%; height: auto; } .em-pe .cerca-lado { justify-content: flex-start; gap: .4rem; } .em-pe .cerca-relogio { font-size: 2rem !important; } .em-pe .cerca-lideres { grid-template-columns: repeat(2, minmax(0, 1fr)); } .em-pe .cerca-aviso { font-size: 1.2rem !important; }
+.cerca.acabou > :not(.cerca-tela, .cerca-quadro) { display: none; } .palco .cerca-tv.acabou { height: 52vh; grid-template-columns: auto; justify-content: center; } .celular .cerca-jogo.acabou { height: min(86vw, 22rem); border-radius: 1rem; overflow: hidden; } .celular .cerca-tv.acabou { height: min(86vw, 22rem); grid-template-columns: auto; justify-content: center; }
+.cerca.cerca-tv.acabou { grid-template: 100% / auto; justify-content: center; } .cerca.cerca-tv.acabou .cerca-quadro { width: auto; height: 100%; }

@@ -239,7 +239,7 @@ function instrucao() {
       h("button", { class: "bt forte grande sei", disabled: pronto, onclick: () => { som("certo"); enviar("sei"); } }, rotuloSei(pronto))));
   elencoNaInstrucao();
 }
-const rotuloSei = (pronto) => (pronto ? "Esperando os outros..." : sala.preparo ? "Jogar com este elenco" : "Já sei jogar!");
+const rotuloSei = (pronto) => (pronto ? "Esperando os outros..." : sala.preparo && sala.papeis?.length ? "Jogar com este elenco" : "Já sei jogar!");
 /** O elenco já vem sorteado. Todos veem; o anfitrião pode sortear outro ou trocar alguém, sem precisar. */
 function elencoNaInstrucao() {
   atualizarElenco(app, sala.papeis);
@@ -445,7 +445,7 @@ function pintarPainel() {
   if (sala.fase === "instrucao" && sala.preparo) { // o anfitrião é a TV: o elenco se mexe por aqui
     if (!painel.pintor) {
       const el = h("div", { class: "mexer" });
-      corpo.replaceChildren(h("p", {}, porNumero.get(sala.numero).nome), h("button", { class: "bt forte grande", onclick: () => enviar("comecar") }, "Jogar com este elenco"), tempoDoJogo() ?? "", el, parar("Parar este jogo"));
+      corpo.replaceChildren(h("p", {}, porNumero.get(sala.numero).nome), h("button", { class: "bt forte grande", onclick: () => enviar("comecar") }, sala.papeis?.length ? "Jogar com este elenco" : "Começar já"), tempoDoJogo() ?? "", el, parar("Parar este jogo"));
       painel.pintor = novoPintor(el, false, "preparo");
     }
     trocarTempo(corpo);

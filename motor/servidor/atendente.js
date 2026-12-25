@@ -51,6 +51,22 @@ export function criarAtendente(salas       , opcoes                      = {}) {
       l.ultima = texto;
       l.enviar((l.soMudou && antes && oQueMudou(antes, texto)) || texto);
     }
+    if (!corre && salas.ritmo(sala)) corre = setTimeout(correr, salas.ritmo(sala));
+  }
+
+  // Jogo de correr: entre um tique e outro a sala anda mais vezes e manda a todos o mesmo texto curto. Nos outros jogos este relógio nem existe.
+  let corre                                       = null;
+  function correr() {
+    const comeco = Date.now(); let ritmo = 0;
+    corre = null;
+    for (const s of new Set([...ligacoes].map((l) => l.sala))) {
+      if (!s || !salas.ritmo(s) || salas.salas.get(s.codigo) !== s) continue;
+      salas.andar(s, comeco); salas.mudou = true;
+      const v = salas.vivo(s), agora = salas.ritmo(s);
+      if (v) { const texto = JSON.stringify({ t: "vivo", v }); for (const l of ligacoes) if (l.sala === s) l.enviar(texto); }
+      if (!agora) atualizar(s, comeco); else ritmo = ritmo ? Math.min(ritmo, agora) : agora;
+    }
+    if (ritmo && !corre) corre = setTimeout(correr, Math.max(5, ritmo - (Date.now() - comeco)));
   }
 
   function sentar(l         , sala      , quem        , pessoa         ) {
@@ -88,6 +104,7 @@ export function criarAtendente(salas       , opcoes                      = {}) {
       return sentar(l, sala, p.id, p);
     }
     if (!l.sala) throw new Recusa("Entre numa sala primeiro.");
+    if (m.t === "acao" && (m.acao                             )?.tipo === "vivo") { const v = salas.vivo(l.sala, true); if (v) envia(l, { t: "vivo", v }); return; } // também para a TV e para quem só assiste
     if (l.quem === PALCO && m.t !== "acao" && m.t !== "continuar") throw new Recusa("A tela grande não manda nisso.");
     salas.mensagem(l.sala, l.quem, m, agora);
   }
@@ -106,16 +123,18 @@ export function criarAtendente(salas       , opcoes                      = {}) {
       l.fichas = Math.min(60, l.fichas + ((agora - l.em) / 1000) * 30); l.em = agora;
       if (l.fichas < 1) return;
       l.fichas--;
+      let acao = false;
       try {
         let m          ;
         try { m = JSON.parse(bruto ); } catch { throw new Recusa("Não entendi."); }
         if (!m || typeof m !== "object" || typeof m.t !== "string") throw new Recusa("Não entendi.");
+        acao = m.t === "acao";
         receber(l, m, agora);
       } catch (e) {
         if (!(e instanceof Recusa)) console.error("erro numa mensagem:", e);
         envia(l, { t: "recusa", v: e instanceof Recusa ? e.message : "Algo deu errado. Tente de novo." });
       }
-      if (l.sala) atualizar(l.sala, agora);
+      if (l.sala && !(acao && salas.ritmo(l.sala))) atualizar(l.sala, agora); // correndo, a virada vai no próximo `vivo`
     },
     saiu(l         ) {
       ligacoes.delete(l);
