@@ -19,8 +19,9 @@ export function montar(el, dados, api) {
   const cheio = el_("div", "bq-cheio");
   barra.append(cheio);
   const botao = el_("button", "bq-botao");
+  const errou = el_("button", "bq-errou", "Não consegui"); // só sem tempo: errar é o que queima
   const dica = el_("p", "bq-dica");
-  caixa.append(dono, com, batata, desafio, barra, botao, dica);
+  caixa.append(dono, com, batata, desafio, barra, botao, errou, dica);
   el.append(caixa);
 
   const precisaPedir = typeof window.DeviceMotionEvent?.requestPermission === "function";
@@ -70,8 +71,9 @@ export function montar(el, dados, api) {
   function desenhar() {
     const jogando = d.fase === "batata";
     com.textContent = jogando ? `Na mão de ${d.com}` : `Entregue para ${d.com}`;
-    desafio.textContent = jogando ? d.desafio : "Façam uma roda. O apito vem de surpresa!";
+    desafio.textContent = jogando ? d.desafio : d.semTempo ? "Façam uma roda. Quem não conseguir o desafio, queima!" : "Façam uma roda. O apito vem de surpresa!";
     botao.textContent = jogando ? `Passei para ${d.proximo}` : "COMEÇAR";
+    errou.hidden = !jogando || !d.semTempo;
     barra.hidden = !jogando || !temSensor;
     dica.textContent = !jogando ? "Passem com cuidado." : temSensor ? "Suave! Se chacoalhar, queima." : "Cumpra o desafio e passe.";
     caixa.dataset.fase = d.fase;
@@ -83,6 +85,7 @@ export function montar(el, dados, api) {
     manterAcesa();
     api.enviar("comecar");
   });
+  errou.addEventListener("click", () => { if (!errou.hidden) api.enviar("errou", d.n); });
   window.addEventListener("devicemotion", mexeu);
   let vez = dados.n + dados.fase;
   if (dados.fase === "batata") travar(1600);

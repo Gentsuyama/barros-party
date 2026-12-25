@@ -1,7 +1,7 @@
 // 46. Teclas da Música: as teclas caem no ritmo de uma música de verdade, e cada um toca no seu celular.
 // O aparelho do DJ ouve o trecho, escreve as teclas e manda; aqui ficam as fases, a conferência e os pontos.
 import { Recusa,                                                                          } from "./contrato.js";
-import { limparTexto, melhores, nomeDe, placar, seg } from "./util.js";
+import { limparTexto, melhores, nomeDe, placar, seg, pontosDe } from "./util.js";
 
                                                             
                                        // ms, pista 0..3, nível 1..3
@@ -134,6 +134,9 @@ export const jogo                 = {
     return { titulo: e.fase === "carregar" ? "Preparem os dedos" : undefined, prazo: e.fase === "carregar" ? e.prazo : undefined, fundo: "festa", blocos: [especial(e, null)] };
   },
   resultado: (e) => (e.fase === "fim" ? { vencedores: e.vencedores, texto: e.texto, pontos: e.pontos } : null),
+  relogioCorre: (e) => e.fase === "tocar", // a música toca; o resto espera a turma
+  faltam: (e) => (e.fase === "escolher" ? [e.js[e.dj].id] : e.fase === "carregar" ? e.js.filter((j) => !e.pronto.includes(j.id)).map((j) => j.id) : e.fase === "tocar" ? e.js.map((j) => j.id) : []),
+  placar: (e) => pontosDe(e.js, e.pontos),
   segredos: () => [],
   bot(e, id, s, agora) {
     if (!e.js.some((j) => j.id === id)) return null; // a TV só mostra

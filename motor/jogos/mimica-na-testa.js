@@ -1,16 +1,17 @@
 // 11. Mímica na Testa: duas equipes; o celular na testa mostra a palavra para os outros, que fazem mímica.
 import { Recusa,                                      } from "./contrato.js";
 import { MIMICAS } from "./conteudo/mimica-na-testa.js";
-import { daIdade, DOIS_TIMES, nomeDe, placarDosTimes, repartir, seg, timeEm } from "./util.js";
+import { daIdade, DOIS_TIMES, nomeDe, placarDosTimes, repartir, seg, timeEm, pontosDosTimes } from "./util.js";
 
                                         
                
                                                                                                 
                                                                                                     
-                                      
+                                                          
   
 
 const TURNOS = 6;
+const PALAVRAS = 8; // sem tempo, cada vez vale este tanto de palavras
 const TIMES = DOIS_TIMES.map((t) => t.nome);
 
 const timeDaVez = (e        ) => e.turno % 2;
@@ -19,6 +20,7 @@ function dono(e        ) {
   return t[Math.floor(e.turno / 2) % t.length];
 }
 const palavra = (e        ) => e.baralho[e.n % e.baralho.length];
+const ACABOU = (e        ) => (e.semTempo ? "Acabaram as palavras!" : "Tempo!");
 const placarTimes = (e        ) => placarDosTimes(e.pontos);
 
 function comecar(e        , agora        ) { e.fase = "jogando"; e.prazo = agora + seg(60); e.ultima = agora; e.feitas = []; }
@@ -44,7 +46,7 @@ export const jogo                 = {
     return {
       js, times: repartir(js, 2, s),
       baralho: s.embaralhar(daIdade(MIMICAS, op.idade)).map((m) => m.palavra.toUpperCase()),
-      turno: 0, n: 0, ultima: 0, fase: "preparar", prazo: agora + seg(20), pontos: [0, 0], feitas: [], vencedores: [], texto: "",
+      turno: 0, n: 0, ultima: 0, fase: "preparar", prazo: agora + seg(20), pontos: [0, 0], feitas: [], vencedores: [], texto: "", semTempo: op.semTempo,
     };
   },
   agir(e, id, a, _s, agora) {
@@ -55,11 +57,12 @@ export const jogo                 = {
     } else if (e.fase === "jogando" && (a.tipo === "acertou" || a.tipo === "passar")) {
       if (id !== dono(e)) throw new Recusa("Só o celular na testa marca.");
       if (a.v !== e.n) throw new Recusa("Essa palavra já passou.");
-      if (agora - e.ultima < 700) throw new Recusa("Calma, uma de cada vez.");
+      if (!e.semTempo && agora - e.ultima < 700) throw new Recusa("Calma, uma de cada vez.");
       const ok = a.tipo === "acertou";
       e.feitas.push({ p: palavra(e), ok });
       if (ok) e.pontos[timeDaVez(e)]++;
       e.n++; e.ultima = agora;
+      if (e.semTempo && e.feitas.length >= PALAVRAS) { fecharTurno(e, agora); e.n--; } // a última já foi: nenhuma ficou na testa
     } else throw new Recusa("Agora não dá.");
   },
   tempo(e, agora) {
@@ -72,7 +75,7 @@ export const jogo                 = {
     if (e.fase === "fim") return { titulo: e.vencedores.includes(id) ? "Sua equipe venceu!" : "Fim de jogo", blocos: [{ t: "texto", v: e.texto }] };
     const d = dono(e), meu = e.times[0].includes(id) ? 0 : 1, vez = timeDaVez(e);
     if (e.fase === "resumo") {
-      return { titulo: "Tempo!", prazo: e.prazo, som: "fim", blocos: [{ t: "texto", v: `Você é do ${TIMES[meu]}.` }, placarTimes(e)] };
+      return { titulo: ACABOU(e), prazo: e.prazo, som: "fim", blocos: [{ t: "texto", v: `Você é do ${TIMES[meu]}.` }, placarTimes(e)] };
     }
     if (id === d) {
       const dados = { modo: e.fase, palavra: e.fase === "jogando" ? palavra(e) : "", n: e.n, acertos: e.feitas.filter((c) => c.ok).length };
@@ -101,13 +104,15 @@ export const jogo                 = {
       placarTimes(e)] };
     if (e.fase === "jogando") return { titulo: TIMES[vez], prazo: e.prazo, som: e.feitas.length ? (e.feitas.at(-1) .ok ? "certo:" : "tique:") + e.n : undefined, blocos: [
       { t: "emoji", v: "🙆" },
-      { t: "texto", v: `Acertos: ${e.feitas.filter((c) => c.ok).length}`, tom: "grande" },
+      { t: "texto", v: `Acertos: ${e.feitas.filter((c) => c.ok).length}${e.semTempo ? `. Palavra ${Math.min(PALAVRAS, e.feitas.length + 1)} de ${PALAVRAS}` : ""}`, tom: "grande" },
       placarTimes(e)] };
-    return { titulo: "Tempo!", prazo: e.prazo, som: "fim", blocos: [
+    return { titulo: ACABOU(e), prazo: e.prazo, som: "fim", blocos: [
       { t: "lista", itens: e.feitas.length ? e.feitas.slice(-10).map((c) => ({ texto: c.p, extra: c.ok ? "acertou" : "passou", tom: c.ok ? "bom"          : "fraco"          })) : [{ texto: "Nenhuma palavra desta vez." }] },
       placarTimes(e)] };
   },
   resultado: (e) => (e.fase === "fim" ? { vencedores: e.vencedores, texto: e.texto } : null),
+  faltam: (e) => (e.fase === "jogando" ? [dono(e)] : []),
+  placar: (e) => pontosDosTimes(e.pontos),
   segredos: (e) => (e.fase === "jogando" ? [{ texto: palavra(e), podem: [dono(e)] }] : []),
   bot(e, id, s) {
     if (e.fase === "fim" || id !== dono(e)) return null;

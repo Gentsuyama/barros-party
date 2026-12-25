@@ -1,7 +1,7 @@
 // 29. Cantoria: aparece uma palavra; a equipe que lembrar de uma música aperta o botão e canta.
 import { Recusa,                                                  } from "./contrato.js";
 import { MOTES } from "./conteudo/cantoria.js";
-import { daIdade, DOIS_TIMES, lerEscolha, nomeDe, placarDosTimes, repartir, seg, timeEm } from "./util.js";
+import { daIdade, DOIS_TIMES, lerEscolha, nomeDe, placarDosTimes, repartir, seg, timeEm, pontosDosTimes } from "./util.js";
 
                
                                                                                                        
@@ -100,5 +100,7 @@ export const jogo                 = {
     return { titulo: e.valeu ? "Ponto!" : "Sem ponto", prazo: e.prazo, som: (e.valeu ? "aplauso:" : "errado:") + e.rodada, blocos: [{ t: "texto", v: e.aviso, tom: "grande" }, placarTimes(e)] };
   },
   resultado: (e) => (e.fase === "fim" ? { vencedores: e.vencedores, texto: e.texto } : null),
+  faltam: (e) => (e.fase === "cantar" ? [e.quem] : e.fase === "julgar" ? juizes(e).filter((i) => !(i in e.votos)) : []),
+  placar: (e) => pontosDosTimes(e.pontos),
   segredos: () => [],
 };

@@ -129,5 +129,7 @@ export const jogo                 = {
     return { titulo: "Fim de jogo", som: "fim", fundo: "festa", blocos: [{ t: "texto", v: textoFim(e), tom: "grande" }, conta] };
   },
   resultado: (e) => (e.fase === "fim" ? { vencedores: e.acertos >= META ? e.js.map((j) => j.id) : [], texto: textoFim(e) } : null),
+  faltam: (e) => (e.fase === "adivinhar" ? [quemAdivinha(e)] : e.fase === "dicas" || e.fase === "conferir" ? daDicas(e).filter((j) => !Object.hasOwn(e.fase === "dicas" ? e.dicas : e.conferem, j.id)).map((j) => j.id) : []),
+  placar: (e) => [{ nome: "Acertos do grupo", pontos: e.acertos }],
   segredos: (e) => (e.fase === "dicas" || e.fase === "adivinhar" || e.fase === "conferir" ? [{ texto: palavra(e), podem: daDicas(e).map((j) => j.id) }] : []),
 };

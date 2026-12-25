@@ -63,6 +63,7 @@ const regras                    = {
   semRelogio: (e) => e.fase === "danca", // o fim da música é surpresa
   som: (e) => (e.fase === "parada" ? `susto:${e.rodada}` : e.fase === "nota" ? `certo:${e.rodada}` : undefined),
   fundo: (e) => (e.fase === "danca" ? "festa" : e.fase === "parada" ? "perigo" : undefined),
+  placar: (e) => (e.cam.modo === "palco" ? [{ nome: "Pontos da turma", pontos: e.pontos[e.js[0].id] ?? 0 }] : e.js.map((j) => ({ nome: j.nome, pontos: e.pontos[j.id] ?? 0, jogador: j.id }))),
   dados: (e) => ({ nota: e.nota, turma: e.cam.modo === "palco", semente: e.semente + e.rodada, total: e.total }),
 };
 export const jogo = fabricar(regras);

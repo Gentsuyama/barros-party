@@ -1,7 +1,7 @@
 // 9. Quem da Roda?: voto secreto em quem combina mais; ponto para quem votou com a maioria.
 import { Recusa,                           } from "./contrato.js";
 import { PERGUNTAS } from "./conteudo/quem-da-roda.js";
-import { contar, daIdade, escolhaDeJogador, lerEscolha, melhores, nomeDe, placar, quemFalta, seg } from "./util.js";
+import { contar, daIdade, escolhaDeJogador, lerEscolha, melhores, nomeDe, placar, quemFalta, seg, pontosDe } from "./util.js";
 
                
                                                                                                    
@@ -86,5 +86,7 @@ export const jogo                 = {
     return { titulo: "Fim de jogo", som: "fim", fundo: "festa", blocos: [{ t: "texto", v: textoFim(e), tom: "grande" }, placar(e.js, e.pontos)] };
   },
   resultado: (e) => (e.fase === "fim" ? { vencedores: melhores(e.js, e.pontos), texto: textoFim(e), pontos: e.pontos } : null),
+  faltam: (e) => (e.fase === "votar" ? e.js.filter((j) => !(j.id in e.votos)).map((j) => j.id) : []),
+  placar: (e) => pontosDe(e.js, e.pontos),
   segredos: () => [],
 };

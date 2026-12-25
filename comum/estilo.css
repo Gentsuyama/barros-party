@@ -134,6 +134,12 @@ figure.destaque .boneco.da-equipe { box-shadow: 0 0 0 .14em #fff, 0 0 0 .5em var
 .placa.destaque { outline: .3rem solid #fff; outline-offset: -.1rem; }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
 
+/* ---------- a mesa: tempo e continuar ---------- */
+.tempo-mesa:not(.segmento) { text-align: center; font-weight: 700; }
+.bt-continuar { min-height: 2.75rem; padding: 0 .8rem; border-radius: 1.4rem; background: #0005; font-weight: 700; font-size: 1rem; white-space: nowrap; } .bt-continuar.some { visibility: hidden; }
+.pergunta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem; } .pergunta .bt { min-height: 2.75rem; }
+.chip-ponto { display: inline-flex; align-items: center; gap: .3rem; min-width: 0; white-space: nowrap; } .chip-ponto i { font-style: normal; overflow: hidden; text-overflow: ellipsis; } .chip-ponto .boneco { flex: none; width: 1.5em; height: 1.5em; }
+.chip-ponto em, .placar-todo em { font-style: normal; font-weight: 800; color: var(--verde); } .chip-ponto.da-equipe { padding: 0 .5em; border-radius: 1em; background: var(--cor); color: var(--escuro); font-weight: 700; } .chip-ponto.da-equipe em { color: inherit; } .chip-ponto.da-equipe.minha { box-shadow: 0 0 0 2px #fff; }
 /* Papéis com habilidade: a carta que explica e a folha com todos. */
 .carta-verso.explica { display: none; position: fixed; left: .75rem; right: .75rem; top: .75rem; z-index: 60; max-width: 34rem; height: min(24rem, 100dvh - 1rem); max-height: calc(100dvh - 1rem); margin: 0 auto; overflow: hidden; gap: .45em; padding: .9rem 1rem; text-align: left; font-size: 1.05rem; line-height: 1.28; font-weight: 500; border: .4rem solid var(--roxo); border-radius: var(--r); box-shadow: 0 .6rem 2.4rem #000b; pointer-events: none; }
 .carta.aberta .explica { display: grid; align-content: start; } .explica strong { font-size: 1.4em; } .explica em { justify-self: start; padding: .1rem .7rem; border-radius: 1rem; background: #e6dcff; font-style: normal; font-weight: 700; font-size: .92em; } .explica b { font-size: 1em; font-weight: 800; }

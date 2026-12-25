@@ -4,6 +4,7 @@ import { BASE } from "../comum/gaveta.js";
 import { qr } from "../comum/qr.js";
 import { som } from "../comum/som.js";
 import { Pintor } from "../comum/tela.js";
+import { continuar, escolhaDeTempo, rodape } from "../comum/mesa.js";
 import { atualizarElenco, elencoDeHoje } from "../comum/papeis.js";
 
 const { ip } = await fetch("api/endereco").then((r) => r.json()).catch(() => ({}));
@@ -56,18 +57,22 @@ export class Tv {
     } else if (sala.fase === "instrucao") {
       const j = porNumero.get(sala.numero);
       if (this.vista !== "instrucao") {
-        this.trocar("instrucao", fundo(capa(j.numero)), h("img", { class: "capa", src: capa(j.numero), alt: "", onerror: semCapa }), h("main", {}, h("h1", {}, j.nome), comoJogar(j), elencoDeHoje(), h("button", { class: "bt", onclick: () => falar(j) }, "🔊 Ouvir")), h("div", { class: "prontos" }));
+        this.trocar("instrucao", fundo(capa(j.numero)), h("img", { class: "capa", src: capa(j.numero), alt: "", onerror: semCapa }), h("main", {}, h("h1", {}, j.nome), h("p", { class: "tempo-mesa" }), comoJogar(j), elencoDeHoje(), h("button", { class: "bt", onclick: () => falar(j) }, "🔊 Ouvir")), h("div", { class: "prontos" }));
         som("dia");
       }
       atualizarElenco(app, sala.papeis);
+      const t = app.querySelector(".tempo-mesa"); t.textContent = escolhaDeTempo(sala)?.textContent ?? ""; t.hidden = !t.textContent;
       if (sala.times) this.formando(); else app.querySelector(".prontos").replaceChildren(...this.jogam().map((p) => boneco(p.boneco, p.pronto ? "" : "apagado")), h("span", {}, "Toquem em “Já sei jogar!” no celular"));
     } else if (sala.fase === "jogo") {
       if (this.vista !== "jogo") {
         const el = h("main", { class: "tela" });
-        this.trocar("jogo", fundo(capa(sala.numero)), h("header", { class: "faixa" }, h("b", {}, porNumero.get(sala.numero).nome), h("span", {}, sala.codigo)), el);
+        this.seguir = continuar((v) => this.rede.enviar({ t: "continuar", v }));
+        this.trocar("jogo", fundo(capa(sala.numero)), h("header", { class: "faixa" }, h("b", {}, porNumero.get(sala.numero).nome), h("span", {}, sala.codigo), this.seguir.caixa, this.seguir.botao), el, h("footer", { class: "placar-palco" }));
         this.pintor = this.novoPintor(el);
       }
       document.body.dataset.fundo = sala.tela.fundo ?? "";
+      this.seguir.pintar(sala);
+      const pe = app.querySelector(".placar-palco"); pe.replaceChildren(...rodape(sala)); pe.hidden = !pe.firstChild; // antes da tela: ela encolhe até caber com ele
       this.pintor.mostrar(sala.tela);
     } else {
       if (this.vista === "fim") return;

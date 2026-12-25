@@ -181,6 +181,7 @@ export const jogo                 = explicar        ({
     return { titulo: "Fim de jogo", som: "fim", fundo: "festa", blocos: [{ t: "texto", v: e.texto, tom: "grande" }, { t: "jogadores", itens: e.js.map((j) => ({ id: j.id, nota: FICHA[e.papel[j.id]].nome, destaque: doMal(e, j.id) })) }] };
   },
   papeis: (e) => contagem(e.elenco).map(([p, n]) => fichaDe(p, n)),
+  faltam: (e) => (e.fase === "noite" ? null : undefined), // de noite, dizer quem falta entregaria papel
   resultado: (e) => (e.fase === "fim" ? { vencedores: e.vencedores, texto: e.texto, pontos: e.pontos } : null),
   segredos(e) {
     if (e.fase === "fim") return [];

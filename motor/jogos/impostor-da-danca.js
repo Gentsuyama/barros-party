@@ -74,6 +74,9 @@ export const jogo = fabricar        ({
     }
     apurar(e);
   },
+  para: (e) => e.fase === "ler" || e.fase === "votar",
+  faltam: (e) => (e.fase === "ler" ? e.js.filter((j) => !e.prontos.includes(j.id)).map((j) => j.id) : e.fase === "votar" ? e.js.filter((j) => !(j.id in e.votos)).map((j) => j.id) : null),
+  placar: () => undefined, // aqui não há pontos, só o voto
   titulo: (e) => (e.fase === "ler" ? "Leiam o celular em segredo" : e.fase === "danca" ? "Quem está copiando?" : "Quem é o impostor?"),
   som: (e) => (e.fase === "danca" ? `tambor:${e.rodada}` : e.fase === "ler" ? `tique:${e.rodada}` : undefined),
   fundo: (e) => (e.fase === "danca" ? "festa" : e.fase === "votar" ? "perigo" : undefined),

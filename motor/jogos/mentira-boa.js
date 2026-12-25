@@ -1,7 +1,7 @@
 // 7. Mentira Boa: cada um inventa uma resposta falsa; depois todos procuram a verdadeira.
 import { Recusa,                                         } from "./contrato.js";
 import { PERGUNTAS,               } from "./conteudo/mentira-boa.js";
-import { daIdade, lerEscolha, lerTexto, melhores, normal, placar, quemFalta, seg } from "./util.js";
+import { daIdade, lerEscolha, lerTexto, melhores, normal, placar, quemFalta, seg, pontosDe } from "./util.js";
 
                                                                         
                
@@ -123,5 +123,6 @@ export const jogo                 = {
     return { titulo: "Fim de jogo", som: "fim", fundo: "festa", blocos: [{ t: "texto", v: textoFim(e), tom: "grande" }, placar(e.js, e.pontos)] };
   },
   resultado: (e) => (e.fase === "fim" ? { vencedores: melhores(e.js, e.pontos), texto: textoFim(e), pontos: e.pontos } : null),
+  placar: (e) => pontosDe(e.js, e.pontos),
   segredos: (e) => (e.fase === "escrever" ? [{ texto: atual(e).certa, podem: [] }] : []),
 };

@@ -3,8 +3,8 @@
 //
 // Ações do leitor (a tela grande com id PALCO, ou o próprio celular no modo à distância):
 //   calibrado { turno, marcas: [0, 1...] }   medida [[marca, n1, n2...], ...]   semcamera "negada" | ...   pular
-import { PALCO, Recusa,                                                                                        } from "./contrato.js";
-import { melhores, nomeDe, placar, seg } from "./util.js";
+import { PALCO, Recusa,                                                                                                    } from "./contrato.js";
+import { melhores, nomeDe, placar, pontosDe, seg } from "./util.js";
 
                    
                                         
@@ -46,6 +46,10 @@ import { melhores, nomeDe, placar, seg } from "./util.js";
                                        
                                                                                                                              
                                                                      
+                                                                                                                                                                  
+                       
+                                                                                           
+                                                                                                    
                                                         
                                                                                                                
   
@@ -67,6 +71,8 @@ const TROCAS = 6;
 const MOTIVOS = ["negada", "sem-camera", "ocupada", "modelo", "endereco", "sumiu"];
 const PRIMEIRA = 90, DEMAIS = 35, DEMORA = 30, SENTAR = 40, TETO = 150; // segundos de calibração (a primeira carrega o modelo) e quando oferecer "pular"
 
+/** Prazo de uma fase que, sem tempo, só acaba na meta do jogo ou no "Continuar". */
+export const limite = (e      , segundos        ) => (e.op.semTempo ? 24 * 3600 : segundos);
 export function mudar(e      , fase        , segundos        , agora        ) {
   e.fase = fase; e.de = agora; e.prazo = agora + seg(segundos);
 }
@@ -214,8 +220,25 @@ export function fabricar                (d              )            {
     abrirTurno(e.cam, e.grupos[0]); calibrar(e, agora);
   }
 
+  /** O prazo da preparação acabou, ou alguém tocou em "Continuar". */
+  function sairDaPreparacao(e   , agora        , s         ) {
+    if (!e.cam.vistos.length && d.porVez && e.cam.turno > 1) return encerrarGrupo(e, d, agora); // ninguém do grupo apareceu
+    d.comecar(e, agora, s);
+  }
   return {
     numero: d.numero,
+    // A preparação e o jogo precisam do relógio andando; sem tempo, o que some é o limite.
+    relogioCorre: (e) => e.fase !== "fim" && e.fase !== "quantos" && !d.para?.(e),
+    // Na primeira preparação sem ninguém na câmera não há o que continuar: para isso existe o "Pular este jogo".
+    espera: (e) => (e.cam.erro || (e.fase === "calibrar" && e.cam.turno === 1 && !e.cam.vistos.length) ? null : e.prazo),
+    continuar(e, agora, s) {
+      if (e.fase === "quantos") formar(e, d.porVez , agora, s);
+      else if (e.fase === "calibrar") sairDaPreparacao(e, agora, s);
+      else d.passar(e, agora, s);
+      return true;
+    },
+    faltam: (e) => (e.fase === "quantos" ? [] : e.fase === "calibrar" ? e.cam.lugares.filter((i) => !e.cam.vistos.includes(i) && !e.cam.fora.includes(i)) : d.faltam ? d.faltam(e) : d.para?.(e) ? [] : null),
+    placar: (e) => (d.placar ? d.placar(e) : pontosDe(e.js, e.pontos)),
     iniciar(js, op, s, agora) {
       const modo = d.soPalco ? "palco" : op.camera, grupos = agrupar(js.map((j) => j.id), d.porVez, modo);
       const base       = {
@@ -273,6 +296,7 @@ export function fabricar                (d              )            {
       if (e.fase === "quantos") { if (agora >= e.prazo) formar(e, d.porVez , agora, s); return; }
       if (e.fase === "calibrar") {
         if (agora >= e.cam.desde + seg(DEMORA)) e.cam.demora = true;
+        if (e.op.semTempo) return; // sem limite: começa quando a câmera achar a turma, no "Continuar" ou no "Pular"
         // À distância não se espera para sempre pelo último celular: quem chegar depois entra no meio.
         if (e.cam.modo === "aparelho" && e.cam.vistos.length && agora >= e.cam.desde + seg(45)) return d.comecar(e, agora, s);
         if (agora < e.prazo) return;
@@ -280,8 +304,7 @@ export function fabricar                (d              )            {
         const teto = e.cam.desde + seg(TETO), g = e.cam.situacao?.g;
         if (!e.cam.vistos.length && e.cam.turno === 1 && agora < teto && g && ["escondida", "abrindo", "carregando"].includes(g)) { e.prazo = teto; return; }
         if (!e.cam.vistos.length && e.cam.turno === 1) return acabar(e, [], "A câmera não viu ninguém, então o jogo foi pulado. Na próxima, sigam o contorno da tela e confiram a luz.");
-        if (!e.cam.vistos.length && d.porVez) return encerrarGrupo(e, d, agora); // ninguém do grupo apareceu
-        return d.comecar(e, agora, s);
+        return sairDaPreparacao(e, agora, s);
       }
       d.andar?.(e, agora, s);
       if (agora >= e.prazo && (e.fase          ) !== "fim") d.passar(e, agora, s);

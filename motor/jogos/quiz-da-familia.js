@@ -1,12 +1,12 @@
-// 10. Quiz da Família: cada um responde a pergunta da própria faixa. As últimas rodadas são em equipes.
+// 10. Quiz da Família: perguntas fáceis e difíceis misturadas, no celular de cada um. As últimas rodadas são em equipes.
 import { Recusa,                                                                } from "./contrato.js";
 import { QUESTOES } from "./conteudo/quiz-da-familia.js";
-import { DOIS_TIMES, lerEscolha, melhores, nomeDe, placar, quemFalta, repartir, seg, timeEm } from "./util.js";
+import { DOIS_TIMES, lerEscolha, melhores, nomeDe, placar, quemFalta, repartir, seg, timeEm, pontosDe as placarDe } from "./util.js";
 
                                                                   
                
                                                                                                                            
-                                                                                                                                               
+                                                                                                                                                                   
   
 
 const SOLO = 14, FINAL = 6, TEMPO = 25, VALOR = 100, BONUS = 20;
@@ -49,21 +49,21 @@ export const jogo                 = {
   numero: 10,
   times: () => DOIS_TIMES,
   timeDe: (e, id) => timeEm(e.equipes, id),
-  iniciar(js, _op, s         , agora) {
+  iniciar(js, op, s         , agora) {
     const faixas = [...new Set(js.map((j) => j.faixa))];
-    const sorteadas = faixas.map((f) => ({ f, qs: s.varios(QUESTOES.filter((q) => q.idade === f), SOLO + FINAL) }));
+    const sorteadas = faixas.map((f) => ({ f, qs: s.varios(QUESTOES.filter((q) => (f === 12 ? q.idade <= 12 : q.idade === f)), SOLO + FINAL) }));
     const rodadas = Array.from({ length: SOLO + FINAL }, (_, r) => Object.fromEntries(sorteadas.map(({ f, qs }) => {
       const ordem = s.embaralhar([0, 1, 2, 3]);
       return [f, { pergunta: qs[r].pergunta, opcoes: ordem.map((i) => qs[r].opcoes[i]), certa: ordem.indexOf(0) }];
     }))                             );
-    return { js, rodadas, rodada: 0, fase: "responder", prazo: agora + seg(TEMPO), respostas: {}, equipes: repartir(js, 2, s), pontos: {}, ganhos: {} };
+    return { js, rodadas, rodada: 0, fase: "responder", prazo: agora + seg(TEMPO), respostas: {}, equipes: repartir(js, 2, s), pontos: {}, ganhos: {}, semTempo: op.semTempo };
   },
   agir(e, id, a, _s, agora) {
     if (!e.js.some((j) => j.id === id)) throw new Recusa("Você não está no jogo.");
     if (e.fase !== "responder" || a.tipo !== "resposta") throw new Recusa("Agora não dá.");
     if (Object.hasOwn(e.respostas, id)) throw new Recusa("Você já respondeu.");
     const v = Number(lerEscolha(a, ["0", "1", "2", "3"]));
-    const resto = Math.max(0, Math.min(1, (e.prazo - agora) / seg(TEMPO)));
+    const resto = e.semTempo ? 0 : Math.max(0, Math.min(1, (e.prazo - agora) / seg(TEMPO)));
     e.respostas[id] = { v, bonus: Math.round(BONUS * resto) };
     if (Object.keys(e.respostas).length === e.js.length) ver(e, agora);
   },
@@ -116,5 +116,6 @@ export const jogo                 = {
     return { titulo: "Fim do quiz", som: "fim", fundo: "festa", blocos: [{ t: "texto", v: textoFim(e), tom: "grande" }, placar(e.js, e.pontos)] };
   },
   resultado: (e) => (e.fase === "fim" ? { vencedores: melhores(e.js, e.pontos), texto: textoFim(e), pontos: e.pontos } : null),
+  placar: (e) => placarDe(e.js, e.pontos),
   segredos: () => [],
 };

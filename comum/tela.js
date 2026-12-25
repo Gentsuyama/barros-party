@@ -35,8 +35,8 @@ export class Pintor {
 
   contar() {
     const p = this.prazo;
-    this.tempo.hidden = !p;
-    if (!p) return;
+    this.tempo.hidden = !p || this.dura <= 2100; // o instante final de um "Continuar" não vira contagem
+    if (this.tempo.hidden) return;
     const falta = Math.max(0, p - this.ctx.agora()), s = Math.ceil(falta / 1000);
     this.tempo.lastChild.textContent = s > 90 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : s;
     this.tempo.firstChild.style.transform = `scaleX(${Math.min(1, falta / this.dura)})`;

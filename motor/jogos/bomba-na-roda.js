@@ -6,7 +6,7 @@ import { daIdade, lerEscolha, nomeDe, seg } from "./util.js";
                
                                                                                                                       
                                                                                                                                
-                                                                                                                           
+                                                                                                                                                                                            
   
 
 const FRASE_ACEL = "Você é o ACELERADOR secreto";
@@ -53,7 +53,7 @@ export const jogo                 = {
     const e         = {
       js, temas: s.embaralhar(daIdade(TEMAS, op.idade).map((t) => t.tema)), rodada: 0, vidas: Object.fromEntries(js.map((j) => [j.id, vidas])),
       acelerador: s.um(js).id, sopros: [], fase: "bomba", prazo: 0, estoura: 0, com: "", de: null, desde: 0, passes: 0,
-      contra: [], palpites: {}, acertos: {}, vencedores: [], texto: "",
+      contra: [], palpites: {}, acertos: {}, vencedores: [], texto: "", semTempo: op.semTempo,
     };
     rodada(e, s.um(js).id, s, agora);
     return e;
@@ -64,15 +64,19 @@ export const jogo                 = {
     if (a.tipo === "passar") {
       if (id !== e.com) throw new Recusa("A bomba não está com você.");
       const alvo = lerEscolha(a, alvos(e).map((j) => j.id));
-      if (agora - e.desde < seg(T_MIN_NA_MAO)) throw new Recusa("Diga a palavra primeiro.");
+      if (!e.semTempo && agora - e.desde < seg(T_MIN_NA_MAO)) throw new Recusa("Diga a palavra primeiro.");
       e.de = id; e.com = alvo; e.desde = agora; e.passes++; e.contra = [];
     } else if (a.tipo === "naovaleu") {
       if (!e.de || !podeReclamar(e, id)) throw new Recusa("Não há passe para contestar.");
       if (e.contra.includes(id)) throw new Recusa("Você já reclamou.");
       e.contra.push(id);
       // a maioria decidiu: a bomba volta para quem repetiu
-      if (e.contra.length >= precisa(e)) { e.com = e.de; e.de = null; e.desde = agora; e.passes++; e.contra = []; }
-    } else if (a.tipo === "soprar") {
+      if (e.contra.length >= precisa(e) && e.semTempo) { e.com = e.de; estourar(e, agora); } // sem pavio, errar é que estoura
+      else if (e.contra.length >= precisa(e)) { e.com = e.de; e.de = null; e.desde = agora; e.passes++; e.contra = []; }
+    } else if (a.tipo === "naosei" && e.semTempo) {
+      if (id !== e.com) throw new Recusa("A bomba não está com você.");
+      estourar(e, agora);
+    } else if (a.tipo === "soprar" && !e.semTempo) {
       // o botão é igual para todo mundo; só o do acelerador faz efeito
       if (e.sopros.includes(id)) throw new Recusa("Você já soprou.");
       e.sopros.push(id);
@@ -90,22 +94,23 @@ export const jogo                 = {
   visaoDoJogador(e, id)       {
     if (e.fase === "fim") return { titulo: e.vencedores.includes(id) ? "Você venceu!" : "Bum! Fim de jogo", blocos: [{ t: "texto", v: e.texto }, ...(e.acertos[id] ? [{ t: "texto"         , v: `Seus palpites certos: ${e.acertos[id]}` }] : [])] };
     const eu = e.vidas[id];
-    const carta        = {
+    // Sem pavio não há o que soprar: o acelerador fica de fora desta partida.
+    const carta               = e.semTempo ? null : {
       t: "segredo", titulo: "Seu papel", v: id === e.acelerador ? FRASE_ACEL : FRASE_COMUM,
       ajuda: id === e.acelerador ? "Toque em Soprar o pavio para ele queimar bem mais rápido. Uma vez só." : "Soprar o pavio não muda nada para você. Mas faça suspense.",
     };
     if (e.fase === "bum") return {
       titulo: id === e.com ? "BUM! Foi em você" : "BUM!", prazo: e.prazo, fundo: "perigo", som: "susto:" + e.rodada,
-      blocos: [{ t: "emoji", v: "💥" }, { t: "texto", v: eu > 0 ? `Suas vidas: ${eu}` : "Você saiu, mas ainda dá palpite e reclama." }, carta],
+      blocos: [{ t: "emoji", v: "💥" }, { t: "texto", v: eu > 0 ? `Suas vidas: ${eu}` : "Você saiu, mas ainda dá palpite e reclama." }, ...(carta ? [carta] : [])],
     };
-    const soprar        = { t: "botao", id: "soprar", rotulo: "Soprar o pavio", off: e.sopros.includes(id) };
+    const poder          = !carta ? [] : [{ t: "botao", id: "soprar", rotulo: "Soprar o pavio", off: e.sopros.includes(id) }, carta];
     const reclamar          = podeReclamar(e, id) ? [{ t: "botao", id: "naovaleu", rotulo: "Não valeu! Repetiu", off: e.contra.includes(id) }] : [];
     if (id === e.com) return {
       titulo: "A bomba é sua!", som: "tique:" + e.passes, fundo: "perigo", blocos: [
         { t: "texto", v: `Diga em voz alta: ${tema(e)}`, tom: "grande" },
         { t: "texto", v: "Depois, mande para:" },
         { t: "escolha", id: "passar", colunas: 2, opcoes: alvos(e).map((j) => ({ v: j.id, rotulo: j.nome, jogador: j.id })) },
-        ...reclamar, soprar, carta,
+        ...(e.semTempo ? [{ t: "botao", id: "naosei", rotulo: "Não sei outra palavra", cor: "#8fa3c4" }         ] : []), ...reclamar, ...poder,
       ],
     };
     const blocos          = [{ t: "texto", v: `Tema: ${tema(e)}` }, { t: "texto", v: `Bomba com ${nomeDe(e.js, e.com)}.` }, ...reclamar];
@@ -113,7 +118,7 @@ export const jogo                 = {
       { t: "texto", v: "Quem vai explodir?" },
       { t: "escolha", id: "palpite", colunas: 2, marcada: e.palpites[id], opcoes: vivos(e).map((j) => ({ v: j.id, rotulo: j.nome, jogador: j.id, off: id in e.palpites })) },
     );
-    blocos.push(soprar, carta);
+    blocos.push(...poder);
     return { titulo: eu > 0 ? "Fique de olho" : "Você é da torcida", blocos };
   },
   visaoDoPalco(e)       {
@@ -123,14 +128,16 @@ export const jogo                 = {
       titulo: `Bomba com ${nomeDe(e.js, e.com)}`, som: "tique:" + e.passes, fundo: "noite", blocos: [
         { t: "emoji", v: "💣" },
         { t: "texto", v: tema(e), tom: "grande" },
-        { t: "texto", v: "Não vale repetir palavra." },
+        { t: "texto", v: e.semTempo ? "Sem pavio: a bomba estoura com quem repetir ou não souber." : "Não vale repetir palavra." },
         roda(e),
       ],
     };
   },
   resultado: (e) => (e.fase === "fim" ? { vencedores: e.vencedores, texto: e.texto } : null),
+  espera: (e) => (e.fase === "bum" ? e.prazo : e.semTempo ? e.estoura : null), // com tempo, a hora do estouro é segredo
+  faltam: (e) => (e.fase === "bomba" ? [e.com] : []),
   segredos(e) {
-    if (e.fase === "fim") return [];
+    if (e.fase === "fim" || e.semTempo) return [];
     return [
       { texto: FRASE_ACEL, podem: [e.acelerador] },
       { texto: FRASE_COMUM, podem: e.js.map((j) => j.id).filter((i) => i !== e.acelerador) },

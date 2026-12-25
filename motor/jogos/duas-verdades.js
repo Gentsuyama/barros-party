@@ -1,7 +1,7 @@
 // 21. Duas Verdades e uma Mentira: cada um escreve três histórias e os outros caçam a inventada.
 import { Recusa,                                                                } from "./contrato.js";
 import { SUGESTOES } from "./conteudo/duas-verdades.js";
-import { daIdade, estaoJuntos, lerEscolha, limparTexto, melhores, nomeDe, normal, placar, quemFalta, seg } from "./util.js";
+import { daIdade, estaoJuntos, lerEscolha, limparTexto, melhores, nomeDe, normal, placar, quemFalta, seg, pontosDe } from "./util.js";
 
                                                                         
                
@@ -139,6 +139,7 @@ export const jogo                 = {
     return { titulo: "Fim das histórias", som: "fim", fundo: "festa", blocos: [{ t: "texto", v: e.texto, tom: "grande" }, placar(e.js, e.pontos)] };
   },
   resultado: (e) => (e.fase === "fim" ? { vencedores: e.vencedores, texto: e.texto, pontos: e.pontos } : null),
+  placar: (e) => pontosDe(e.js, e.pontos),
   segredos(e) {
     const ids = e.fase === "escrever" ? Object.keys(e.historias) : e.fase === "votar" ? [autor(e)] : [];
     return ids.map((i) => ({ texto: fraseSecreta(e, i), podem: [i] }));

@@ -2,13 +2,13 @@
 // quem desenha toca em "Acertou!" quando o seu grupo adivinha, e a rodada acaba quando os dois terminam.
 import { Recusa,                                                                 } from "./contrato.js";
 import { TEMAS } from "./conteudo/duelo-de-rabiscos.js";
-import { daIdade, DOIS_TIMES, lerAoVivo, lerEscolha, nomeDe, normal, placarDosTimes, repartir, seg, timeEm } from "./util.js";
+import { daIdade, DOIS_TIMES, lerAoVivo, lerEscolha, nomeDe, normal, placarDosTimes, repartir, seg, timeEm, pontosDosTimes } from "./util.js";
 
                                                                                                                                 
                
                                                                                                     
                                                                                                                            
-                                                                                                                            
+                                                                                                                                                
   
 
 const TIMES = DOIS_TIMES.map((t) => t.nome), CORES = DOIS_TIMES.map((t) => t.cor), TROCAS = 3;
@@ -72,7 +72,7 @@ export const jogo                 = {
     return {
       js, times: repartir(js, 2, s, 2), vez: [0, 0],
       temas: s.embaralhar(daIdade(TEMAS, op.idade).map((t) => t.id)), escolhido: "sortear", tema: "", fase: "montar", desde: agora, ultima: agora,
-      rodada: 0, total: 0, papel: 0, lados: [], ordem: [], ganhou: [0, 0], pontos: [0, 0], usadas: [], vencedores: [], texto: "",
+      rodada: 0, total: 0, papel: 0, lados: [], ordem: [], ganhou: [0, 0], pontos: [0, 0], usadas: [], vencedores: [], texto: "", semTempo: op.semTempo,
     };
   },
   agir(e, id, a, s, agora) {
@@ -111,7 +111,7 @@ export const jogo                 = {
     e.ultima = agora;
   },
   tempo(e, agora, s) {
-    if (e.fase === "fim" || agora < e.ultima + ABANDONO) return;
+    if (e.fase === "fim" || e.semTempo || agora < e.ultima + ABANDONO) return;
     if (e.fase === "montar" && cheios(e)) { e.ultima = agora; return comecar(e, agora, s); }
     acabar(e);
   },
@@ -157,5 +157,18 @@ export const jogo                 = {
     return { titulo: "Fim de jogo", som: "fim", fundo: "festa", blocos: [{ t: "texto", v: e.texto, tom: "grande" }, placar(e)] };
   },
   resultado: (e) => (e.fase === "fim" ? { vencedores: e.vencedores, texto: e.texto } : null),
+  // Já nasceu sem contagem; o relógio só serve para saber quem sumiu. "Continuar" encerra a fase de vez.
+  semContagem: true,
+  relogioCorre: () => true,
+  espera: (e) => (e.fase === "montar" && !cheios(e) ? null : e.desde),
+  continuar(e, agora, s) {
+    e.ultima = agora;
+    if (e.fase === "montar") comecar(e, agora, s);
+    else if (e.fase === "desenhar") { for (const l of e.lados) l.fim ||= "desistiu"; fechar(e, agora); }
+    else if (e.rodada < e.total) rodar(e, agora, s); else acabar(e);
+    return true;
+  },
+  faltam: (e) => (e.fase === "desenhar" ? e.lados.filter((l) => !l.fim).map((l) => l.quem) : []),
+  placar: (e) => pontosDosTimes(e.pontos),
   segredos: (e) => (e.fase === "desenhar" ? e.lados.map((l) => ({ texto: l.palavra, podem: [l.quem] })) : []),
 };

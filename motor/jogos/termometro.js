@@ -1,7 +1,7 @@
 // 28. Termômetro: um vê o ponto secreto da escala e dá uma dica; a equipe move o ponteiro.
 import { Recusa,                                                  } from "./contrato.js";
 import { ESCALAS,             } from "./conteudo/termometro.js";
-import { daIdade, DOIS_TIMES, estaoJuntos, FALEI, lerNumero, lerTexto, nomeDe, placarDosTimes, repartir, seg, timeEm } from "./util.js";
+import { daIdade, DOIS_TIMES, estaoJuntos, FALEI, lerNumero, lerTexto, nomeDe, placarDosTimes, repartir, seg, timeEm, pontosDosTimes } from "./util.js";
 
                
                                                                                                                                     
@@ -122,5 +122,7 @@ export const jogo                 = {
       placarTimes(e)] };
   },
   resultado: (e) => (e.fase === "fim" ? { vencedores: e.vencedores, texto: e.texto } : null),
+  faltam: (e) => (e.fase === "dica" ? [guia(e)] : e.fase === "mover" ? movem(e).filter((i) => !(i in e.chutes)) : []),
+  placar: (e) => pontosDosTimes(e.pontos),
   segredos: (e) => (e.fase === "dica" || e.fase === "mover" ? [{ texto: segredoDe(e), podem: e.fase === "dica" ? [guia(e)] : [] }] : []),
 };

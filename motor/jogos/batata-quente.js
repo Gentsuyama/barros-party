@@ -5,8 +5,8 @@ import { daIdade, lerEscolha, nomeDe, seg } from "./util.js";
 
                
                                                                                                           
-                                                                                                                                           
-                                                                                                      
+                                                                                                                                                     
+                                                                                                                                                                                       
   
 
 /** O celular da batata: o da primeira pessoa sorteada, mesmo depois que ela sai. */
@@ -51,7 +51,7 @@ export const jogo                 = {
     return {
       js, roda, vidas: Object.fromEntries(roda.map((i) => [i, js.length <= 6 ? 2 : 1])), com: roda[0], n: 0,
       baralho: s.embaralhar(daIdade(DESAFIOS, op.idade)).map((d) => d.texto), apito: 0, passouEm: 0, queimado: "", motivo: "apito",
-      palpites: {}, acertaram: [], fase: "preparar", prazo: agora + seg(25), vencedores: [], texto: "",
+      palpites: {}, acertaram: [], fase: "preparar", prazo: agora + seg(25), vencedores: [], texto: "", semTempo: op.semTempo,
     };
   },
   agir(e, id, a, s, agora) {
@@ -63,23 +63,23 @@ export const jogo                 = {
     }
     if (id !== aparelho(e)) throw new Recusa("Só o celular da batata.");
     if (e.fase === "preparar" && a.tipo === "comecar") comecar(e, s.int(15, 40) * 1000, agora);
-    else if (e.fase === "batata" && (a.tipo === "passei" || a.tipo === "chacoalhou")) {
+    else if (e.fase === "batata" && (a.tipo === "passei" || a.tipo === "chacoalhou" || (a.tipo === "errou" && e.semTempo))) {
       if (a.v !== e.n) throw new Recusa("Essa vez já passou.");
-      if (agora - e.passouEm < 1500) throw new Recusa("Calma, faça o desafio.");
-      if (a.tipo === "chacoalhou") queimar(e, "chacoalhou", agora);
+      if (!e.semTempo && agora - e.passouEm < 1500) throw new Recusa("Calma, faça o desafio.");
+      if (a.tipo !== "passei") queimar(e, a.tipo                    , agora);
       else { e.com = depois(e, e.com); e.n++; e.passouEm = agora; }
     } else throw new Recusa("Agora não dá.");
   },
   tempo(e, agora, s) {
     if (e.fase === "fim" || agora < e.prazo) return;
     if (e.fase === "preparar") comecar(e, s.int(15, 40) * 1000, agora);
-    else if (e.fase === "batata") queimar(e, "apito", agora);
+    else if (e.fase === "batata") queimar(e, e.semTempo ? "errou" : "apito", agora);
     else seguir(e, agora);
   },
   visaoDoJogador(e, id)       {
     if (e.fase === "fim") return { titulo: e.vencedores.includes(id) ? "Você venceu!" : "Fim da batata", blocos: [{ t: "texto", v: e.texto }] };
     if (id === aparelho(e) && e.fase !== "queimou") {
-      const dados = { fase: e.fase, com: nomeDe(e.js, e.com), proximo: nomeDe(e.js, depois(e, e.com)), desafio: e.fase === "batata" ? desafio(e) : "", n: e.n };
+      const dados = { fase: e.fase, com: nomeDe(e.js, e.com), proximo: nomeDe(e.js, depois(e, e.com)), desafio: e.fase === "batata" ? desafio(e) : "", n: e.n, semTempo: e.semTempo };
       // Sem prazo: a hora do apito é segredo.
       return { som: e.fase === "batata" ? "tique:" + e.n : undefined, blocos: [{ t: "especial", nome: "batata", dados }] };
     }
@@ -102,17 +102,19 @@ export const jogo                 = {
       lista(e, e.com)] };
     if (e.fase === "batata") return { titulo: `Com ${nomeDe(e.js, e.com)}`, som: "tique:" + e.n, fundo: "perigo", blocos: [
       { t: "texto", v: desafio(e), tom: "grande" }, { t: "texto", v: `Depois: ${nomeDe(e.js, depois(e, e.com))}` }, lista(e, e.com)] };
-    return { titulo: "PIIIII! Queimou!", prazo: e.prazo, som: "fim:" + e.n, fundo: "perigo", blocos: [
+    return { titulo: e.motivo === "errou" ? "Queimou!" : "PIIIII! Queimou!", prazo: e.prazo, som: "fim:" + e.n, fundo: "perigo", blocos: [
       { t: "emoji", v: "🔥" },
-      { t: "texto", v: e.motivo === "apito" ? `O apito pegou ${nomeDe(e.js, e.queimado)}!` : `${nomeDe(e.js, e.queimado)} chacoalhou demais!`, tom: "grande" },
+      { t: "texto", v: e.motivo === "apito" ? `O apito pegou ${nomeDe(e.js, e.queimado)}!` : e.motivo === "errou" ? `${nomeDe(e.js, e.queimado)} não conseguiu!` : `${nomeDe(e.js, e.queimado)} chacoalhou demais!`, tom: "grande" },
       lista(e, e.queimado)] };
   },
   resultado: (e) => (e.fase === "fim" ? { vencedores: e.vencedores, texto: e.texto } : null),
+  espera: (e) => (e.fase === "batata" && !e.semTempo ? null : e.prazo), // com tempo, a hora do apito é segredo
+  faltam: (e) => (e.fase === "batata" ? [e.com] : []),
   segredos: () => [],
   bot(e, id, s) {
     if (id !== aparelho(e)) return null;
     if (e.fase === "preparar") return { tipo: "comecar" };
-    if (e.fase === "batata") return { tipo: s.real() < 0.03 ? "chacoalhou" : "passei", v: e.n };
+    if (e.fase === "batata") return { tipo: s.real() < 0.03 ? "chacoalhou" : e.semTempo && s.real() < 0.1 ? "errou" : "passei", v: e.n };
     return null;
   },
 };

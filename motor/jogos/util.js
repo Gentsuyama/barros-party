@@ -1,5 +1,5 @@
 // Peças que quase todo jogo usa.
-import { Recusa,                                                                                                                           } from "./contrato.js";
+import { Recusa,                                                                                                                                       } from "./contrato.js";
 
 export const seg = (n        ) => n * 1000;
 
@@ -125,6 +125,9 @@ export function repartir(js           , nTimes        , s         , min = 1)    
 /** A equipe de alguém, ou null se não está em nenhuma. */
 export const timeEm = (times            , id        )                => { const i = times.findIndex((t) => t.includes(id)); return i < 0 ? null : i; };
 /** Os pontos de cada equipe, cada linha na cor dela. */
+/** O placar que a sala deixa à vista (`Modulo.placar`): de cada pessoa ou de cada equipe. */
+export const pontosDe = (js           , pontos                        )          => js.map((j) => ({ nome: j.nome, pontos: pontos[j.id] ?? 0, jogador: j.id }));
+export const pontosDosTimes = (pontos          )          => pontos.map((p, i) => ({ nome: EQUIPES[i].nome, pontos: p, cor: EQUIPES[i].cor }));
 export const placarDosTimes = (pontos          )        => ({ t: "lista", itens: pontos.map((p, i) => ({ texto: EQUIPES[i].nome, extra: String(p), cor: EQUIPES[i].cor })) });
 
 /**

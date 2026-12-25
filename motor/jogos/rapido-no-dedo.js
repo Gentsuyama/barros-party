@@ -6,10 +6,10 @@ import { lerEscolha, nomeDe, seg } from "./util.js";
                
                                                                                                             
                                                                                                        
-                                                                                        
+                                                                                                            
   
 
-const LIMITE = 45;
+const LIMITE = 45, SEM_TEMPO = 15; // sem tempo só se perde vida errando: são menos rodadas
 const BICHOS                     = [["🐱", "gato"], ["🐶", "cachorro"], ["🐸", "sapo"], ["🐮", "boi"], ["🐷", "porco"], ["🐵", "macaco"], ["🦁", "leão"], ["🐔", "galo"], ["🐟", "peixe"], ["🐰", "coelho"], ["🐘", "elefante"], ["🦆", "pato"]];
 const CORES                     = [["AZUL", "#4aa8ff"], ["VERMELHO", "#ff5a52"], ["VERDE", "#48c774"], ["ROXO", "#b48cff"], ["ROSA", "#ff8ad0"], ["LARANJA", "#ff9f43"]];
 const PARES                     = [["🍎", "🍅"], ["🌝", "🌚"], ["😀", "😃"], ["🐝", "🐞"], ["🍊", "🍋"], ["⭐", "🌟"], ["🐶", "🐺"], ["🍩", "🍪"], ["🌲", "🌳"], ["⚽", "🏀"]];
@@ -18,9 +18,9 @@ const op = (rotulos          )          => rotulos.map((rotulo, i) => ({ v: Stri
 // Só a figura, bem grande.
 const figuras = (emojis          )          => emojis.map((emoji, i) => ({ v: String(i), rotulo: "", emoji }));
 
-function criar(s         , rodada        )          {
-  // A primeira rodada nunca é de "não toque": começa fácil.
-  const tipo = rodada === 0 ? "bicho" : s.um(["bicho", "bicho", "nao", "conta", "cor", "maior", "intruso"]);
+function criar(s         , rodada        , semTempo = false)          {
+  // A primeira rodada nunca é de "não toque": começa fácil. Sem tempo não há "não toque": ninguém saberia quando parar de esperar.
+  const tipo = rodada === 0 ? "bicho" : s.um(["bicho", semTempo ? "conta" : "bicho", semTempo ? "intruso" : "nao", "conta", "cor", "maior", "intruso"]);
   if (tipo === "bicho" || tipo === "nao") {
     const bs = s.varios(BICHOS, 9), alvo = s.int(0, 8);
     const opcoes = figuras(bs.map((b) => b[0]));
@@ -57,7 +57,7 @@ const vidas = (e        , id        ) => "❤️".repeat(Math.max(0, 3 - (e.erro
 const lista = (e        )        => ({ t: "jogadores", itens: e.js.map((j) => ({ id: j.id, nota: vidas(e, j.id), apagado: (e.erros[j.id] ?? 0) >= 3 })) });
 
 function abrir(e        , s         , agora        ) {
-  e.d = criar(s, e.rodada); e.respostas = {}; e.errou = []; e.saiu = []; e.fase = "desafio";
+  e.d = criar(s, e.rodada, e.semTempo); e.respostas = {}; e.errou = []; e.saiu = []; e.fase = "desafio";
   e.prazo = agora + seg(Math.max(3, 8 - e.rodada * 0.25));
 }
 function fechar(e        , agora        ) {
@@ -88,10 +88,10 @@ function acabar(e        ) {
 
 export const jogo                 = {
   numero: 32,
-  iniciar(js, _op, s, agora) {
+  iniciar(js, op, s, agora) {
     const e         = {
       js, rodada: 0, d: { ordem: "", opcoes: [], certa: null }, erros: {}, acertos: {}, respostas: {}, palpites: {}, errou: [], saiu: [],
-      fase: "desafio", prazo: 0, vencedores: [], texto: "",
+      fase: "desafio", prazo: 0, vencedores: [], texto: "", semTempo: op.semTempo,
     };
     abrir(e, s, agora);
     return e;
@@ -111,7 +111,7 @@ export const jogo                 = {
   tempo(e, agora, s) {
     if (e.fase === "fim" || agora < e.prazo) return;
     if (e.fase === "desafio") fechar(e, agora);
-    else if (vivos(e).length <= 1 || e.rodada + 1 >= LIMITE) acabar(e);
+    else if (vivos(e).length <= 1 || e.rodada + 1 >= (e.semTempo ? SEM_TEMPO : LIMITE)) acabar(e);
     else { e.rodada++; abrir(e, s, agora); }
   },
   visaoDoJogador(e, id)       {
@@ -135,8 +135,10 @@ export const jogo                 = {
     if (e.fase === "fim") return { titulo: "Fim de jogo", som: "aplauso", fundo: "festa", blocos: [{ t: "texto", v: e.texto, tom: "grande" }, lista(e)] };
     if (e.fase === "entre") return { titulo: e.errou.length ? "Teve erro!" : "Todos acertaram!", prazo: e.prazo, som: "tambor:" + e.rodada, blocos: [
       { t: "texto", v: e.saiu.length ? `Saiu: ${e.saiu.map((i) => nomeDe(e.js, i)).join(", ")}` : e.errou.length ? `Erraram: ${e.errou.map((i) => nomeDe(e.js, i)).join(", ")}` : "Ninguém perdeu vida." }, lista(e)] };
-    return { titulo: `Rodada ${e.rodada + 1}`, prazo: e.prazo, som: "tique:" + e.rodada, blocos: [{ t: "texto", v: e.d.ordem, tom: "grande" }, lista(e)] };
+    return { titulo: `Rodada ${e.rodada + 1}${e.semTempo ? ` de ${SEM_TEMPO}` : ""}`, prazo: e.prazo, som: "tique:" + e.rodada, blocos: [{ t: "texto", v: e.d.ordem, tom: "grande" }, lista(e)] };
   },
   resultado: (e) => (e.fase === "fim" ? { vencedores: e.vencedores, texto: e.texto } : null),
+  relogioCorre: (e) => e.fase === "entre", // três segundos de respiro entre dois cartões
+  faltam: (e) => (e.fase === "desafio" && e.d.certa !== null ? vivos(e).filter((i) => !(i in e.respostas)) : []),
   segredos: () => [],
 };

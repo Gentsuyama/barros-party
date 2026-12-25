@@ -1,5 +1,5 @@
 // 37. Careta Espelho: imite a careta da tela e segure por 2 segundos. Cinco rodadas.
-import { acabarPorPontos, encerrarGrupo, fabricar, mudar,                           } from "./camera.js";
+import { acabarPorPontos, encerrarGrupo, fabricar, limite, mudar,                           } from "./camera.js";
 import { CARETAS } from "./conteudo/careta-espelho.js";
 import { daIdade } from "./util.js";
 
@@ -7,6 +7,7 @@ import { daIdade } from "./util.js";
 
 const RODADAS = 5;
 const SEGURAR = 2000;
+const BOA = 92, BOA_SEM_TEMPO = 80; // todos fizeram esta nota: não precisa esperar o fim
 
 function ver(e        , agora        ) {
   e.rodada++; e.ultimas = {}; e.melhor = {};
@@ -33,10 +34,10 @@ const regras                    = {
       const segurou = agora - l[0][0] >= SEGURAR && l.length >= 4;
       e.melhor[id] = Math.max(e.melhor[id] ?? 0, segurou ? Math.min(...l.map((x) => x[1])) : 0, Math.round(v / 2));
     }
-    if (e.cam.vistos.length && e.cam.lugares.every((id) => (e.melhor[id] ?? 0) >= 92 || e.cam.fora.includes(id))) fechar(e, agora);
+    if (e.cam.vistos.length && e.cam.lugares.every((id) => (e.melhor[id] ?? 0) >= (e.op.semTempo ? BOA_SEM_TEMPO : BOA) || e.cam.fora.includes(id))) fechar(e, agora);
   },
   passar(e, agora) {
-    if (e.fase === "ver") return mudar(e, "imitar", e.grupos.length > 1 ? 14 : 22, agora);
+    if (e.fase === "ver") return mudar(e, "imitar", limite(e, e.grupos.length > 1 ? 14 : 22), agora);
     if (e.fase === "imitar") return fechar(e, agora);
     if (e.rodada < RODADAS) return ver(e, agora);
     encerrarGrupo(e, regras, agora);

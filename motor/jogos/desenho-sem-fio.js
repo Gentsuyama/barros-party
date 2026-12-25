@@ -155,6 +155,7 @@ export const jogo                 = {
     return { titulo: "Fim!", som: "fim", fundo: "festa", blocos: [{ t: "texto", v: textoFim(e), tom: "grande" }] };
   },
   resultado: (e) => (e.fase === "fim" ? { vencedores: e.js.map((j) => j.id), texto: textoFim(e) } : null),
+  faltam: (e) => (e.fase === "criar" ? e.js.filter((j) => !Object.hasOwn(e.feitos, j.id)).map((j) => j.id) : e.fase === "votar" ? e.js.filter((j) => !votouTudo(e, j.id)).map((j) => j.id) : []),
   segredos(e) {
     if (e.fase !== "criar") return [];
     // Só textos que não se repetem dentro de outro, para não confundir a conferência.

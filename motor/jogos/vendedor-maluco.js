@@ -1,7 +1,7 @@
 // 31. Vendedor Maluco: desenhe uma invenção, venda e receba investimento.
 import { Recusa,                                                              } from "./contrato.js";
 import { PROBLEMAS } from "./conteudo/vendedor-maluco.js";
-import { daIdade, estaoJuntos, lerDesenho, lerEscolha, lerTexto, melhores, nomeDe, placar, quemFalta, seg } from "./util.js";
+import { daIdade, estaoJuntos, lerDesenho, lerEscolha, lerTexto, melhores, nomeDe, placar, quemFalta, seg, pontosDe } from "./util.js";
 
                                                                                                           
                
@@ -130,5 +130,7 @@ export const jogo                 = {
     return { titulo: "Caixa da feira", prazo: e.prazo, som: "certo:" + e.rodada, blocos: [placar(e.js, e.pontos)] };
   },
   resultado: (e) => (e.fase === "fim" ? { vencedores: e.vencedores, texto: e.texto, pontos: e.pontos } : null),
+  faltam: (e) => (e.fase === "desenhar" ? e.inv.filter((i) => !i.tracos || !i.nome).map((i) => i.dono) : e.fase === "vender" ? [prontas(e)[e.vez].dono] : e.fase === "investir" ? e.js.filter((j) => opcoesDe(e, j.id).length && gastas(e, j.id) < MOEDAS).map((j) => j.id) : []),
+  placar: (e) => pontosDe(e.js, e.pontos),
   segredos: () => [],
 };

@@ -1,6 +1,6 @@
 // 34. Memória do Caos: olhe a cena, ela some e volta diferente. Marque o que mudou.
 import { Recusa,                                                    } from "./contrato.js";
-import { melhores, nomeDe, placar, quemFalta, seg } from "./util.js";
+import { melhores, nomeDe, placar, quemFalta, seg, pontosDe } from "./util.js";
 
                
                                                                                                                       
@@ -102,6 +102,8 @@ export const jogo                 = {
       quadro(e.depois, { certas: e.mudou, antes: e.antes }), placar(e.js, e.pontos)] };
   },
   resultado: (e) => (e.fase === "fim" ? { vencedores: e.vencedores, texto: e.texto, pontos: e.pontos } : null),
+  relogioCorre: (e) => e.fase === "apagou", // o susto de 3 segundos faz parte
+  placar: (e) => pontosDe(e.js, e.pontos),
   segredos: () => [],
   bot(e, id, s) {
     if (e.fase !== "marcar" || !e.js.some((j) => j.id === id) || id in e.marcas) return null;

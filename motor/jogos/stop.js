@@ -1,12 +1,12 @@
 // 26. Stop: letra sorteada, seis temas. Quem completa tudo dá STOP; o grupo recusa o que não vale.
 import { Recusa,                                                    } from "./contrato.js";
 import { LETRAS, TEMAS } from "./conteudo/stop.js";
-import { daIdade, lerEscolhas, limparTexto, melhores, nomeDe, normal, placar, quemFalta, seg } from "./util.js";
+import { daIdade, lerEscolhas, limparTexto, melhores, nomeDe, normal, placar, quemFalta, seg, pontosDe } from "./util.js";
 
                
                                                                                                                                  
                                                                                                                                   
-                                                                 
+                                                                                                                                      
   
 
 const RODADAS = 6, TEMAS_POR_RODADA = 6, MAX = 25, ESCREVER = 90, FOLGA = 10;
@@ -33,6 +33,7 @@ function unicas(e        )          {
   });
   return [...m.values()];
 }
+const completo = (e        , id        ) => !!e.respostas[id]?.every((x) => x && comeca(e, x));
 const alheias = (e        , id        ) => e.lista.filter((u) => !u.autores.includes(id));
 const juizes = (e        ) => e.js.filter((j) => alheias(e, j.id).length);
 
@@ -69,7 +70,7 @@ export const jogo                 = {
     const lista = daIdade(TEMAS, op.idade).map((t) => t.tema);
     return {
       js, letras: s.varios(LETRAS, RODADAS), temas: Array.from({ length: RODADAS }, () => s.varios(lista, TEMAS_POR_RODADA)),
-      rodada: 0, fase: "escrever", prazo: agora + seg(ESCREVER), respostas: {}, lista: [], parou: null, votos: {}, recusadas: [], pontos: {}, ganhos: {},
+      rodada: 0, fase: "escrever", prazo: agora + seg(ESCREVER), respostas: {}, lista: [], parou: null, votos: {}, recusadas: [], pontos: {}, ganhos: {}, semTempo: op.semTempo,
     };
   },
   agir(e, id, a, _s, agora) {
@@ -84,12 +85,17 @@ export const jogo                 = {
       });
       if (!lista.some(Boolean)) throw new Recusa("Escreva alguma coisa.");
       e.respostas[id] = lista;
+      if (e.semTempo) return; // as respostas chegam enquanto a pessoa digita: completar não é gritar
       if (e.parou === null && lista.every((x) => x && comeca(e, x))) {
         e.parou = id;
         e.prazo = Math.min(e.prazo, agora + seg(FOLGA));
       }
       // Passa na hora quando todos completaram tudo.
       if (e.js.every((j) => e.respostas[j.id]?.every((x) => x && comeca(e, x)))) julgar(e, agora);
+    } else if (e.fase === "escrever" && a.tipo === "stop" && e.semTempo) {
+      if (!completo(e, id)) throw new Recusa(`Complete os ${TEMAS_POR_RODADA} temas com a letra ${letra(e)}.`);
+      e.parou = id;
+      julgar(e, agora);
     } else if (e.fase === "julgar" && a.tipo === "recusar") {
       const validas = alheias(e, id).map((u) => u.v);
       if (!validas.length) throw new Recusa("Nada para julgar.");
@@ -108,12 +114,13 @@ export const jogo                 = {
       const minhas = e.respostas[id];
       const blocos                 = [];
       if (e.parou !== null && e.parou !== id) blocos.push({ t: "texto", v: `${nomeDe(e.js, e.parou)} deu STOP! Envie já.`, tom: "alerta" });
-      if (minhas) {
+      if (minhas && (!e.semTempo || minhas.some((x) => x && !comeca(e, x)))) {
         const erradas = minhas.filter((x) => x && !comeca(e, x));
-        blocos.push({ t: "texto", v: `Salvo: ${minhas.filter(Boolean).join(", ")}`, tom: "bom" });
+        if (!e.semTempo) blocos.push({ t: "texto", v: `Salvo: ${minhas.filter(Boolean).join(", ")}`, tom: "bom" });
         if (erradas.length) blocos.push({ t: "texto", v: `Não começa com ${letra(e)}: ${erradas.join(", ")}`, tom: "ruim" });
       }
-      blocos.push({ t: "campos", id: "respostas", max: MAX, botao: "STOP", parcial: true, campos: temas(e).map((rotulo, i) => ({ k: "t" + i, rotulo })) });
+      blocos.push({ t: "campos", id: "respostas", max: MAX, botao: e.semTempo ? "" : "STOP", parcial: true, campos: temas(e).map((rotulo, i) => ({ k: "t" + i, rotulo })) });
+      if (e.semTempo) blocos.push({ t: "botao", id: "stop", rotulo: completo(e, id) ? "✋ STOP!" : `Complete os ${TEMAS_POR_RODADA} para dar STOP`, off: !completo(e, id) });
       return { titulo: `Letra ${letra(e)}`, prazo: e.prazo, som: e.parou === null ? undefined : "susto:" + e.rodada, blocos };
     }
     if (e.fase === "julgar") {
@@ -130,7 +137,7 @@ export const jogo                 = {
   visaoDoPalco(e) {
     const num = `Rodada ${e.rodada + 1} de ${RODADAS}`;
     if (e.fase === "escrever") return { titulo: `Letra ${letra(e)}`, prazo: e.prazo, som: (e.parou === null ? "tambor:" : "susto:") + e.rodada, blocos: [
-      { t: "texto", v: e.parou === null ? `${num}. Preencham no celular!` : `STOP de ${nomeDe(e.js, e.parou)}!`, tom: e.parou === null ? "normal" : "alerta" },
+      { t: "texto", v: e.parou === null ? `${num}. ${e.semTempo ? "Quem completar tudo grita STOP!" : "Preencham no celular!"}` : `STOP de ${nomeDe(e.js, e.parou)}!`, tom: e.parou === null ? "normal" : "alerta" },
       { t: "texto", v: temas(e).join(" · "), tom: "grande" },
       quemFalta(e.js, (i) => Object.hasOwn(e.respostas, i))] };
     if (e.fase === "julgar") return { titulo: "Vale ou não vale?", prazo: e.prazo, blocos: [
@@ -144,6 +151,8 @@ export const jogo                 = {
     return { titulo: "Fim de jogo", som: "fim", fundo: "festa", blocos: [{ t: "texto", v: textoFim(e), tom: "grande" }, placar(e.js, e.pontos)] };
   },
   resultado: (e) => (e.fase === "fim" ? { vencedores: melhores(e.js, e.pontos), texto: textoFim(e), pontos: e.pontos } : null),
+  faltam: (e) => (e.fase === "escrever" ? e.js.filter((j) => !completo(e, j.id)) : e.fase === "julgar" ? juizes(e).filter((j) => !Object.hasOwn(e.votos, j.id)) : []).map((j) => j.id),
+  placar: (e) => pontosDe(e.js, e.pontos),
   segredos(e) {
     if (e.fase !== "escrever") return [];
     const todas = Object.values(e.respostas).flat().filter(Boolean);

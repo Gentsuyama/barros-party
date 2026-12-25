@@ -72,6 +72,8 @@ const regras                    = {
     if (e.rodada < e.trechos) return correr(e, agora);
     encerrarGrupo(e, regras, agora);
   },
+  para: (e) => e.fase === "descanso" && e.rodada < e.trechos,
+  placar: (e) => e.js.map((j) => ({ nome: j.nome, pontos: e.corre[j.id].moedas, jogador: j.id })),
   final(e) {
     for (const j of e.js) e.pontos[j.id] = e.corre[j.id].moedas;
     const b = e.js.reduce((t, j) => t + e.corre[j.id].batidas, 0);

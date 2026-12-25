@@ -1,7 +1,7 @@
 // 43. Carta dos Sonhos: o narrador diz uma frase para uma carta da mão; os outros põem cartas parecidas e todos tentam achar a dele.
 import { Recusa,                                                                } from "./contrato.js";
 import { ALT, CARTAS, FRASES, figuraDe } from "./conteudo/cartas.js";
-import { daIdade, estaoJuntos, FALEI, lerEscolha, lerTexto, melhores, nomeDe, placar, quemFalta, seg } from "./util.js";
+import { daIdade, estaoJuntos, FALEI, lerEscolha, lerTexto, melhores, nomeDe, placar, quemFalta, seg, pontosDe } from "./util.js";
 
                                           
                
@@ -151,7 +151,9 @@ export const jogo                 = {
     return { titulo: "Fim de jogo", som: "fim", fundo: "festa", blocos: [{ t: "texto", v: textoFim(e), tom: "grande" }, placar(e.js, e.pontos)] };
   },
   resultado: (e) => (e.fase === "fim" ? { vencedores: melhores(e.js, e.pontos), texto: textoFim(e), pontos: e.pontos } : null),
+  faltam: (e) => (e.fase === "contar" ? [narrador(e)] : e.fase === "escolher" ? outros(e).filter((j) => (e.postas[j.id]?.length ?? 0) < quantasPoe(e)).map((j) => j.id) : e.fase === "votar" ? outros(e).filter((j) => !Object.hasOwn(e.votos, j.id)).map((j) => j.id) : []),
   /** A mão é só do dono. Depois que as cartas vão para a mesa, o segredo é de quem é cada uma, e isso nenhuma tela diz. */
+  placar: (e) => pontosDe(e.js, e.pontos),
   segredos: (e) => (e.fase === "fim" ? [] : e.ordem.flatMap((id) => e.maos[id].map((n) => ({ texto: figuraDe(n), podem: [id] })))),
   bot(e, id, s) {
     if (e.fase === "contar") return id === narrador(e) ? { tipo: "carta", v: String(s.um(e.maos[id])) } : null;

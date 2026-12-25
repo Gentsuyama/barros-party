@@ -50,6 +50,10 @@ html { scrollbar-width: none; }
 .prontos.times { flex-wrap: wrap; align-items: stretch; gap: 1rem; } .prontos.times > span { flex-basis: 100%; margin: 0; text-align: center; }
 .time { flex: 1; min-width: 14rem; padding: .7rem 1rem; border-radius: 1.5rem; background: var(--cor); color: var(--escuro); box-shadow: var(--sombra); text-align: center; } .time h2 { font-size: 2rem; } .time.soltos { background: #0b1330cc; color: #fff; }
 .time > div { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem .6rem; min-height: 5.2rem; margin-top: .4rem; } .time figure { width: 5rem; font-size: 1.05rem; } .time .boneco { width: 3.4rem; height: 3.4rem; box-shadow: 0 0 0 3px #fff; }
+
+/* O Continuar mora no canto da faixa do alto; a pergunta abre ao lado dele. */
+.faixa { align-items: center; gap: 1rem; min-height: 2.9rem; opacity: 1; } .faixa > b, .faixa > span { opacity: .8; } .faixa > span { margin-left: auto; } .faixa .pergunta span { letter-spacing: 0; } .faixa .pergunta .bt { min-height: 2.4rem; padding: .2rem .9rem; } .faixa .bt-continuar { min-height: 2.4rem; font-size: 1.1rem; }
+.v-jogo .placar-palco { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem 1.6rem; padding: .5rem 1.2rem; margin-top: .5rem; border-radius: 1.4rem; background: #0b1330b0; font-size: 1.35rem; }
 /* A TV num celular deitado: a altura é pouca, e o QR não pode mandar nela. */
 @media (orientation: landscape) and (max-height: 480px) { .v-espera { grid-template-columns: 14rem 1fr; gap: 1.5rem; padding: .6rem 1.5rem; } .entrada { padding: 1rem; } .v-espera h1 { font-size: 4rem; } .letras { font-size: 4.2rem; } .v-espera main { gap: 1rem; } .v-instrucao { padding: .6rem 1.5rem; gap: .6rem 1.5rem; } .v-jogo { padding: .3rem 1.5rem .5rem; } .tela .placa { min-height: 5rem; } .tela .titulo { font-size: 2.2rem; } .tela .titulo { line-height: 1.1; } .tela .tempo { font-size: .6em; } .tela .pe-pontos { margin-top: .4rem; } .tela .blocos:has(> .par:nth-child(5)) .par canvas { width: 32vh; } }
 /* A TV num celular ou tablet em pé: tudo em uma coluna. */

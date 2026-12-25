@@ -1,7 +1,7 @@
 // 35. Caça em Casa: ache o objeto pedido, mostre e os outros aprovam. Os três primeiros pontuam.
 import { Recusa,                                                  } from "./contrato.js";
 import { PEDIDOS } from "./conteudo/caca-em-casa.js";
-import { daIdade, lerEscolha, melhores, nomeDe, placar, seg } from "./util.js";
+import { daIdade, lerEscolha, melhores, nomeDe, placar, seg, pontosDe } from "./util.js";
 
                
                                                                                                                
@@ -102,5 +102,7 @@ export const jogo                 = {
     return { titulo: "Placar", prazo: e.prazo, som: (e.aprovados.length ? "aplauso:" : "errado:") + e.rodada, blocos: [{ t: "texto", v: e.aviso }, placar(e.js, e.pontos)] };
   },
   resultado: (e) => (e.fase === "fim" ? { vencedores: e.vencedores, texto: e.texto, pontos: e.pontos } : null),
+  faltam: (e) => (e.fase === "procurar" ? e.js.filter((j) => !e.fila.includes(j.id)).map((j) => j.id) : e.fase === "mostrar" ? juizes(e).filter((i) => !(i in e.votos)) : []),
+  placar: (e) => pontosDe(e.js, e.pontos),
   segredos: () => [],
 };

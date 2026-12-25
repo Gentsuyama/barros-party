@@ -51,6 +51,12 @@
 .em-equipe .barra .codigo-mini { display: none; } .em-equipe .barra .boneco { box-shadow: 0 0 0 2px #fff; } .em-equipe .barra button { background: #fff8; } .em-equipe .barra .ajuda { background: #fff; }
 .em-equipe::before { content: ""; position: fixed; inset: 0; z-index: 19; border: .4rem solid var(--equipe); border-top: 0; pointer-events: none; }
 
+/* ---------- a linha da mesa ---------- */
+.linha-mesa { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .4rem .6rem; margin: -.4rem 0; } .linha-mesa:not(:has(> :not([hidden]))) { display: none; }
+.linha-mesa .pergunta { flex-basis: 100%; padding: .7rem; border-radius: 1rem; background: var(--cartao); text-align: center; } .linha-mesa .pergunta span { flex-basis: 100%; }
+.lugar-tira { flex: 1; min-width: 0; } /* O que não couber na linha desce e fica escondido inteiro, sem cortar no meio. */ .tira { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .7rem; max-width: 100%; height: 2.75rem; line-height: 2.75rem; padding: 0 .8rem; border-radius: 1.4rem; background: #0005; font-size: .95rem; overflow: hidden; }
+.tira .chip-ponto { flex: 0 1 auto; } .tira.equipes { flex-wrap: nowrap; gap: .3rem; padding: 0 .4rem; font-size: .85rem; line-height: 1.7; } .tira.equipes .chip-ponto { gap: .2rem; } .tira > .minha:not(.da-equipe) { flex: none; color: var(--amarelo); } .tira .chip-ponto .boneco { width: 1.4rem; height: 1.4rem; }
+.placar-todo li.minha span { color: var(--amarelo); font-weight: 800; } .cor-equipe { width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--cor); }
 .mexer .blocos { grid-template-columns: 1fr 1fr; gap: .7rem; } .mexer .blocos > :not(.b-botao) { grid-column: 1/-1; } .mexer .b-botao { min-height: 3.4rem; font-size: 1.05rem; line-height: 1.1; }
 .mexer .topo-tela { margin: 0; } .mexer .topo-tela:not(:has(> :not([hidden]))) { display: none; }
 .barra .botao-papeis { width: 3.4rem; border-radius: 1rem; display: grid; place-content: center; justify-items: center; line-height: 1; } .barra .botao-papeis[hidden] { display: none; } .botao-papeis small { font-size: .7rem; font-weight: 700; line-height: 1.1; }

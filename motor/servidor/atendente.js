@@ -86,7 +86,7 @@ export function criarAtendente(salas       , opcoes                      = {}) {
       return sentar(l, sala, p.id, p);
     }
     if (!l.sala) throw new Recusa("Entre numa sala primeiro.");
-    if (l.quem === PALCO && m.t !== "acao") throw new Recusa("A tela grande não manda nisso.");
+    if (l.quem === PALCO && m.t !== "acao" && m.t !== "continuar") throw new Recusa("A tela grande não manda nisso.");
     salas.mensagem(l.sala, l.quem, m, agora);
   }
 

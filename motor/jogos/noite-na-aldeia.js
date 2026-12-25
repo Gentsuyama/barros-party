@@ -377,7 +377,7 @@ function fazer(e        , id               )                {
   if (e.fase === "fim") return { agora: "Veja quem ganhou e quem era quem", porque: "Quem abriu a sala pode chamar outra partida." };
   if (e.fase === "papel") return id === null ? { agora: "Leiam o papel no celular, em segredo", porque: `${e.prontos.length} de ${e.js.length} já leram. Quando todos lerem, a noite começa.` }
     : { agora: "Segure a carta e leia em segredo", porque: "Ela diz o que você faz e como ganha. Quando todos lerem, a noite começa." };
-  if (e.fase === "cacada" && id === e.cacador) return { agora: "Caçador, escolha quem sai com você", porque: "Essa pessoa sai do jogo agora. Se o tempo acabar, ninguém sai." };
+  if (e.fase === "cacada" && id === e.cacador) return { agora: "Caçador, escolha quem sai com você", porque: "Essa pessoa sai do jogo agora. Se você não escolher, ninguém sai." };
   if (id !== null && !e.vivos.includes(id)) return { agora: "Aposte: quem é lobo?", porque: "De manhã todos veem em quem os fantasmas mais apostam. Não conte nada do que você sabe!" };
   switch (e.fase) {
     case "amores": return id === null ? { agora: "Todos escolhem no celular", porque: "Só alguns papéis agem agora. Os outros tocam para disfarçar." } : { agora: "Leia a carta e escolha 1 ou 2 pessoas", porque: "A carta diz quantas e para quê. Todos tocam, para ninguém saber quem tem poder." };
@@ -480,6 +480,7 @@ export const jogo                 = explicar        ({
   },
   /** Só os que estão no jogo. A lista não muda quando alguém vira lobo. */
   papeis: (e) => contagem(e.elenco).filter(([, n]) => n).map(([p, n]) => fichaDe(p, n)),
+  faltam: (e) => (e.fase === "amores" || e.fase === "noite" || e.fase === "madrugada" ? null : undefined), // de noite, dizer quem falta entregaria papel
   resultado: (e) => (e.fase === "fim" ? { vencedores: e.vencedores, texto: e.texto, pontos: e.pontos } : null),
   segredos(e) {
     if (e.fase === "fim") return [];

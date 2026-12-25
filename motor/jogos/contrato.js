@@ -3,7 +3,7 @@
 
                                 
                                                                                                  // time: a equipe que a pessoa escolheu antes de começar (índice em `times`)
-                                                                                                                                       
+                                                                                                                                                            // semTempo: a casa escolheu jogar sem contagem (o relógio fica parado: veja `relogioCorre`)
                                                  
 /**
  * O que já vem pronto na tela de instruções e o anfitrião PODE mexer (o elenco de personagens). Ninguém é obrigado: quem só toca em jogar usa o que veio.
@@ -94,9 +94,17 @@ export const PALCO = "@palco";
                                                                                                                                 
                               
                                                                                                                             
-                              
+                                          
                                                                                                                                              
                                     
+                                                                                           
+                     
+                                                                                                                                                  
+                                                   
+                                                                                                           
+                                                            
+                                                                                                                                                 
+                                                                                                                       
                                                                                                                                                                                                                                                                                      
                                                                                        
                             

@@ -1,7 +1,7 @@
 // 30. Tribunal da Família: acusação absurda, defesa com prova maluca, júri no celular.
 import { Recusa,                                                  } from "./contrato.js";
 import { ACUSACOES, PROVAS } from "./conteudo/tribunal-da-familia.js";
-import { daIdade, lerEscolha, melhores, nomeDe, placar, seg } from "./util.js";
+import { daIdade, lerEscolha, melhores, nomeDe, placar, seg, pontosDe } from "./util.js";
 
                
                                                                                                                               
@@ -114,5 +114,7 @@ export const jogo                 = {
       { t: "emoji", v: e.culpado ? "🔨" : "😇" }, { t: "texto", v: e.sentenca, tom: "grande" }, placar(e.js, e.pontos)] };
   },
   resultado: (e) => (e.fase === "fim" ? { vencedores: e.vencedores, texto: e.texto, pontos: e.pontos } : null),
+  faltam: (e) => (e.fase === "ler" ? [acusador(e), reu(e)].filter((i) => !e.prontos.includes(i)) : e.fase === "acusacao" ? [acusador(e)] : e.fase === "defesa" ? [reu(e)] : e.fase === "juri" ? juri(e).filter((i) => !(i in e.votos)) : []),
+  placar: (e) => pontosDe(e.js, e.pontos),
   segredos: (e) => (e.fase === "ler" || e.fase === "acusacao" ? [{ texto: prova(e), podem: [reu(e)] }] : []),
 };

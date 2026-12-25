@@ -191,7 +191,9 @@ export const jogo                 = explicar({
     return { titulo: "Fim de jogo", som: "fim", fundo: "festa", blocos: [trilha(e), { t: "texto", v: e.texto, tom: "grande" }, { t: "jogadores", itens: e.traidores.map((i) => ({ id: i, nota: "traidor", destaque: true })) }] };
   },
   papeis: (e) => papeis(e.js.length),
-  placar: (e) => [{ nome: "Leais", pontos: boas(e) }, { nome: "Traidores", pontos: ruins(e) }],
+  // Nas telas de resultado não falta ninguém: o "Continuar" da sala segue direto. Na missão, dizer quem falta entregaria demais.
+  faltam: (e) => (e.fase === "contagem" || e.fase === "balanco" ? [] : e.fase === "montar" ? [chefe(e)] : e.fase === "votar" ? e.js.filter((j) => !(j.id in e.votos)).map((j) => j.id) : e.fase === "papel" ? e.js.filter((j) => !e.prontos.includes(j.id)).map((j) => j.id) : null),
+  // Sem `placar`: a trilha das missões, em todas as telas, já mostra quem está na frente.
   resultado: (e) => (e.fase === "fim" ? { vencedores: e.vencedores, texto: e.texto } : null),
   segredos(e) {
     if (e.fase === "fim") return [];

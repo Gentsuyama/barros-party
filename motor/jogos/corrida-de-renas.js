@@ -1,5 +1,5 @@
 // 40. Corrida de Renas: corra parado para puxar o trenó e levante os braços para saltar. Três trechos com descanso.
-import { acabar, encerrarGrupo, fabricar, mudar,                           } from "./camera.js";
+import { acabar, encerrarGrupo, fabricar, limite, mudar,                           } from "./camera.js";
 import { nomeDe } from "./util.js";
 
                                                                                                                                 
@@ -14,7 +14,7 @@ const TOMBO = 1500;
 
 function correr(e        , agora        ) {
   e.rodada++; e.relogio = agora + 3000; // 3, 2, 1
-  mudar(e, "corrida", DURA + 3, agora);
+  mudar(e, "corrida", limite(e, DURA + 3), agora);
 }
 function fim(e        ) {
   const topo = Math.max(...e.js.map((j) => e.renas[j.id].pos));
@@ -64,12 +64,16 @@ const regras                    = {
       if (vai >= e.chegada) chegou = true;
     }
     if (chegou) mudar(e, "chegada", 5, agora);
+    // Sem tempo, o trecho acaba quando a primeira rena faz a parte dele no caminho; o último vai até a chegada.
+    else if (e.op.semTempo && e.rodada < e.trechos && e.cam.lugares.some((id) => e.renas[id].pos >= (e.chegada * e.rodada) / e.trechos)) mudar(e, "descanso", 15, agora);
   },
   passar(e, agora) {
     if (e.fase === "corrida" && e.rodada < e.trechos) return mudar(e, "descanso", 15, agora);
     if (e.fase === "descanso") return correr(e, agora);
     encerrarGrupo(e, regras, agora);
   },
+  para: (e) => e.fase === "descanso",
+  placar: () => undefined, // a posição na pista já é o placar
   final: fim,
   titulo: (e) => (e.fase === "corrida" ? `Corra! Trecho ${e.rodada} de ${e.trechos}` : e.fase === "descanso" ? "Descanse as renas" : "Chegou!"),
   som: (e) => (e.fase === "chegada" ? "aplauso" : e.fase === "corrida" ? `tambor:${e.rodada}` : `certo:${e.rodada}`),

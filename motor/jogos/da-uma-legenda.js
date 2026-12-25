@@ -1,7 +1,7 @@
 // 27. Dá uma Legenda: uma ilustração maluca, legendas sem nome e voto na melhor (nunca na própria).
 import { Recusa,                                                     } from "./contrato.js";
 import { IMAGENS,             } from "./conteudo/da-uma-legenda.js";
-import { daIdade, lerEscolha, lerTexto, melhores, nomeDe, placar, quemFalta, seg } from "./util.js";
+import { daIdade, lerEscolha, lerTexto, melhores, nomeDe, placar, quemFalta, seg, pontosDe } from "./util.js";
 
                
                                                                                                               
@@ -87,6 +87,8 @@ export const jogo                 = {
     return { titulo: "Fim de jogo", som: "fim", fundo: "festa", blocos: [{ t: "texto", v: textoFim(e), tom: "grande" }, placar(e.js, e.pontos)] };
   },
   resultado: (e) => (e.fase === "fim" ? { vencedores: melhores(e.js, e.pontos), texto: textoFim(e), pontos: e.pontos } : null),
+  faltam: (e) => (e.fase === "escrever" ? e.js.filter((j) => !Object.hasOwn(e.legendas, j.id)) : e.fase === "votar" ? votantes(e).filter((j) => !(j.id in e.votos)) : []).map((j) => j.id),
+  placar: (e) => pontosDe(e.js, e.pontos),
   segredos(e) {
     if (e.fase !== "escrever") return [];
     const todas = Object.values(e.legendas);

@@ -1,17 +1,17 @@
 // 14. Estoura Balão: cada um na sua faixa, encosta nos balões da sua cor e foge dos espinhos.
-import { acabarPorPontos, atrasada, encerrarGrupo, fabricar, lerMarcas, mudar, ritmo,                           } from "./camera.js";
+import { acabarPorPontos, atrasada, encerrarGrupo, fabricar, lerMarcas, limite, mudar, ritmo,                           } from "./camera.js";
 
                                                                                                   
-                                                                                                                                                         
+                                                                                                                                                                         // meta = pontos que acabam a rodada quando se joga sem tempo
 
-const RODADAS = [3, 2], DURA = 60; // rodadas por número de grupos; de 3 em diante, 1
+const RODADAS = [3, 2], DURA = 60, META = 30; // META: sem tempo, a rodada vai até alguém passar quem ia na frente por este tanto. Rodadas por número de grupos; de 3 em diante, 1
 // Por rodada: tempo entre dois balões e tempo de queda, em ms. É para ter uma chuva deles.
 const CADA = [380, 300, 240], QUEDA = [4800, 4100, 3500];
 const FOLGA = 500; // ms de tolerância da rede
 
 function jogar(e        , agora        ) {
-  e.rodada++; e.baloes = []; e.foi = {}; e.proximo = agora + 1500;
-  mudar(e, "jogo", DURA, agora);
+  e.rodada++; e.baloes = []; e.foi = {}; e.proximo = agora + 1500; e.meta = Math.max(...e.cam.lugares.map((i) => e.pontos[i])) + META;
+  mudar(e, "jogo", limite(e, DURA), agora);
 }
 
 const regras                    = {
@@ -33,7 +33,7 @@ const regras                    = {
       e.proximo += CADA[e.rodada - 1];
     }
   },
-  agir(e, id, a, agora) {
+  agir(e, id, a, agora, s) {
     if (a.tipo !== "estouro") return false;
     if (e.fase !== "jogo" && atrasada(e, id)) return true;
     const m = lerMarcas(e.cam, id, a.v, 1, 12, 1e6);
@@ -46,8 +46,10 @@ const regras                    = {
       if (b.tipo === "cor") e.pontos[quem]++;
       if (b.tipo === "espinho") { e.pontos[quem] = Math.max(0, e.pontos[quem] - 1); e.espinhos[quem] = (e.espinhos[quem] ?? 0) + 1; }
     }
+    if (e.op.semTempo && e.cam.lugares.some((i) => e.pontos[i] >= e.meta )) regras.passar(e, agora, s);
     return true;
   },
+  para: (e) => e.fase === "descanso",
   passar(e, agora) {
     if (e.fase === "jogo" && e.rodada < e.total) return mudar(e, "descanso", 12, agora);
     if (e.fase === "descanso") return jogar(e, agora);
@@ -57,7 +59,7 @@ const regras                    = {
     const furou = Object.values(e.espinhos).reduce((t, x) => t + x, 0);
     acabarPorPontos(e, "balões", furou ? `Espinhos cutucados: ${furou}. Ai!` : "E ninguém encostou em espinho!");
   },
-  titulo: (e) => (e.fase === "jogo" ? "Estoure a sua cor!" : "Respira!"),
+  titulo: (e) => (e.fase === "jogo" ? e.op.semTempo ? `Estoure a sua cor! Até ${e.meta}` : "Estoure a sua cor!" : "Respira!"),
   som: (e) => (e.fase === "descanso" ? `aplauso:${e.rodada}` : `tambor:${e.rodada}`),
   dados: (e) => ({ baloes: e.baloes, foi: e.foi, total: e.total }),
   bot(e, _id, s) {

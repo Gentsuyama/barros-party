@@ -49,6 +49,8 @@ const regras                    = {
     const n = estrelas(e);
     acabar(e, n >= 3 ? e.js.map((j) => j.id) : [], `${"⭐".repeat(n) || "Nenhuma estrela"}${n ? "" : " desta vez"}. A orquestra acertou ${e.juntos} de ${e.pedidos.length} pedidos do maestro. ${n >= 3 ? "Bravo!" : "O maestro pede mais um ensaio!"}`);
   },
+  para: (e) => e.fase === "aplauso",
+  placar: (e) => [{ nome: "Acertos da orquestra", pontos: e.juntos }],
   titulo: (e) => (e.fase === "tocar" ? { forte: "FORTE!", fraco: "Fraquinho...", silencio: "SILÊNCIO!" }[e.pedidos[e.rodada - 1]] : "Bravo! Descansem."),
   som: (e) => (e.fase === "aplauso" ? `aplauso:${e.rodada}` : undefined),
   dados: (e) => ({

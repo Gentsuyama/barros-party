@@ -2,11 +2,14 @@
 import { PALCO, Recusa, Sorteio,                                                                            } from "../jogos/contrato.js";
 import { cabemNoTime, limparTexto } from "../jogos/util.js";
                                           
+import { acertar, alvo, continuar, doAparelho, hora, naHoraDeVerdade, passo, quemFalta, relogioNovo,              } from "./relogio.js";
 
 export const MAX_JOGADORES = 20;
 const LETRAS = "ABCDEFGHJKLMNPRSTUVXZ"; // sem I, O, Q, W e Y: confundem ao ler em voz alta
 const PROIBIDOS = /CU|PUT|PNT|PAU|FDP|KKK|SEX|MRD|BCT|VSF|TNC|CRL|PQP|NAZ|GAY|MAC|XOT|RAB|PEN/;
 export const BONECOS = 16;
+/** Ninguém escolhe mais idade. Isto vale para toda sala e toda pessoa: o conteúdo marcado 16 não aparece sozinho numa casa com criança. */
+export const IDADE        = 12;
 const bytes = (n        ) => crypto.getRandomValues(new Uint8Array(n));
 const inteiro = (n        ) => crypto.getRandomValues(new Uint32Array(1))[0] % n;
 export const chaveNova = () => btoa(String.fromCharCode(...bytes(18))).replaceAll("+", "-").replaceAll("/", "_");
@@ -18,12 +21,15 @@ export function codigoNovo()         {
 }
 const HORA_DE_TROCAR_ANFITRIAO = 20_000;
 const SALA_VAZIA = 30 * 60_000;
+const INSTRUCAO = 90_000; // com tempo, o jogo começa sozinho depois disto
 
-                                                                                                                                                            // time: a equipe escolhida na tela de instruções
-                                                                                                                    
+                                                                                                                                              // time: a equipe escolhida na tela de instruções
+                                                                                                                                                       
+/** O último placar visto e o que cada um ganhou nesta fase: é o "+2" ao lado do ponto, que fica parado até a fase seguinte. */
+                                                                                             
                     
-                                                                                                               
-                                                                                                                                 
+                                                                                                 
+                                                                                                                                                    
                                                                                                                                                              
                                            
                                                                                                                                                     
@@ -32,13 +38,12 @@ const SALA_VAZIA = 30 * 60_000;
 
                                                            
 
-const idadeMinima = (j      )        => (j.idades[0] === "todas" ? 8 : (parseInt(j.idades[0])         ));
-
 export class Salas {
   salas = new Map              ();
   mudou = false;
   jogos                   ;
   modulos                     ;
+  semente = () => inteiro(2 ** 32); // os testes trocam, para repetir uma partida
   constructor(jogos        , modulos                     ) {
     this.jogos = new Map(jogos.map((j) => [j.numero, j]));
     this.modulos = modulos;
@@ -49,8 +54,8 @@ export class Salas {
     let codigo = pronto ?? codigoNovo();
     while (this.salas.has(codigo)) codigo = codigoNovo();
     const sala       = {
-      codigo, pessoas: [], anfitriao: "", chavePalco: chaveNova(), idade: 8, modo: "festa", fase: "espera", numero: null, prazo: 0,
-      treino: false, camera: "palco", fila: [], noite: {}, jogados: [], partida: null, ultimo: null, vazia: agora, expulsos: [],
+      codigo, pessoas: [], anfitriao: "", chavePalco: chaveNova(), modo: "festa", fase: "espera", numero: null, prazo: 0,
+      treino: false, semTempo: false, camera: "palco", fila: [], noite: {}, jogados: [], partida: null, ultimo: null, vazia: agora, expulsos: [],
     };
     this.salas.set(codigo, sala);
     this.mudou = true;
@@ -63,6 +68,8 @@ export class Salas {
     for (const p of s.pessoas) p.saiu ??= agora;
     s.vazia ??= agora;
     if (s.partida && !this.modulos.has(s.partida.numero)) { s.partida = null; s.fase = "espera"; }
+    if (s.partida) s.partida.relogio ??= relogioNovo(); // guardada antes de existir o jogo sem tempo
+    s.semTempo ??= false;
     this.salas.set(s.codigo, s);
     return s;
   }
@@ -73,7 +80,7 @@ export class Salas {
     return s;
   }
 
-  entrar(sala      , dados                                                       , agora        )         {
+  entrar(sala      , dados                                      , agora        )         {
     if (sala.pessoas.length >= MAX_JOGADORES) throw new Recusa("A sala está cheia.");
     const nome = limparTexto(typeof dados.nome === "string" ? dados.nome : "", 12);
     if (sala.pessoas.some((p) => p.nome.toLowerCase() === nome.toLowerCase())) throw new Recusa("Já tem alguém com esse nome.");
@@ -81,8 +88,7 @@ export class Salas {
     let boneco = Number.isInteger(dados.boneco) ? (dados.boneco          ) : 0;
     if (boneco < 0 || boneco >= BONECOS) boneco = 0;
     for (let i = 0; usados.has(boneco) && i < BONECOS; i++) boneco = (boneco + 1) % BONECOS;
-    const faixa = ([8, 12, 16]             ).includes(dados.faixa) ? (dados.faixa         ) : 8;
-    const pessoa         = { id: "p" + Array.from(bytes(5), (b) => b.toString(16).padStart(2, "0")).join(""), chave: chaveNova(), nome, boneco, faixa, saiu: null, pronto: false };
+    const pessoa         = { id: "p" + Array.from(bytes(5), (b) => b.toString(16).padStart(2, "0")).join(""), chave: chaveNova(), nome, boneco, saiu: null, pronto: false };
     sala.pessoas.push(pessoa);
     if (!sala.anfitriao) sala.anfitriao = pessoa.id;
     sala.vazia = null;
@@ -108,7 +114,7 @@ export class Salas {
   /** As equipes que dá para escolher agora, com quem já entrou em cada uma; null se o jogo não é em equipe. */
           times(sala      ) {
     const m = sala.fase === "instrucao" ? this.modulos.get(sala.numero ) : undefined, jogam = this.jogam(sala), n = jogam.length;
-    const lista = m?.times?.(n, { idade: sala.idade, modo: sala.modo, camera: sala.camera });
+    const lista = m?.times?.(n, { idade: IDADE, modo: sala.modo, camera: sala.camera });
     if (!lista) return null;
     const cabem = cabemNoTime(n, lista.length, m .minPorTime);
     return lista.map(({ nome, cor }, i) => { const ids = jogam.filter((p) => p.time === i).map((p) => p.id); return { nome, cor, ids, cabem, cheio: ids.length >= cabem }; });
@@ -124,17 +130,24 @@ export class Salas {
   porque(sala      , j      )                {
     const n = this.jogam(sala).length;
     if (!this.modulos.has(j.numero)) return "em construção";
-    if (idadeMinima(j) > sala.idade) return `para ${idadeMinima(j)}+`;
     if (!j.modos.includes(sala.modo)) return sala.modo === "festa" ? "não é de festa" : sala.modo === "so-celulares" ? "precisa da tela grande" : "não dá à distância";
     if (n < j.min && !this.modulos.get(j.numero) .ferramenta) return `faltam ${j.min - n}`;
     if (n > j.max && j.familia !== "camera") return `até ${j.max} pessoas`;
     return null;
   }
 
-  /** Mudou a idade ou o modo: a sequência perde só o que não serve mais. */
+  /** Mudou o modo: a sequência perde só o que não serve mais. */
           enxugarFila(sala      ) {
-    sala.fila = sala.fila.filter((n) => { const j = this.jogos.get(n) ; return idadeMinima(j) <= sala.idade && j.modos.includes(sala.modo); });
+    sala.fila = sala.fila.filter((n) => { const j = this.jogos.get(n) ; return j.modos.includes(sala.modo); });
   }
+
+  /** O jogo aceita a escolha de tempo? "nunca": já não tem contagem. null: não se aplica (ferramenta, ou câmera que ainda não sabe parar). */
+          tempoDe(numero        )                             {
+    const m = this.modulos.get(numero) ;
+    if (m.ferramenta || (this.jogos.get(numero)?.familia === "camera" && !m.relogioCorre)) return null;
+    return m.semContagem ? "nunca" : "escolhe";
+  }
+          semTempo(sala      ) { return !!sala.semTempo && this.tempoDe(sala.numero ) !== null; }
 
           escolher(sala      , numero        , agora        ) {
     const j = this.jogos.get(numero);
@@ -145,7 +158,7 @@ export class Salas {
     sala.numero = numero;
     sala.fase = "instrucao";
     sala.camera = j.familia === "camera" && sala.modo === "a-distancia" ? "aparelho" : "palco";
-    sala.prazo = agora + 90_000;
+    sala.prazo = agora + INSTRUCAO;
     sala.partida = null;
     sala.ultimo = null;
     for (const p of sala.pessoas) p.pronto = false;
@@ -163,7 +176,7 @@ export class Salas {
     // Nos jogos comuns quem escolhe precisa jogar: se o anfitrião é a TV, a vez é de quem estiver ligado.
     const chefe = m.ferramenta || p.ids.includes(sala.anfitriao) ? sala.anfitriao : (jogam.find((x) => x.saiu === null) ?? jogam[0])?.id ?? "";
     m.turma(p.estado, {
-      js: jogam.map(({ id, nome, boneco, faixa }) => ({ id, nome, boneco, faixa: Math.min(faixa, sala.idade)          })),
+      js: jogam.map(({ id, nome, boneco }) => ({ id, nome, boneco, faixa: IDADE })),
       fora: jogam.filter((x) => x.saiu !== null).map((x) => x.id), anfitriao: chefe,
     });
   }
@@ -172,25 +185,42 @@ export class Salas {
     const m = this.modulos.get(sala.numero ) ;
     const j = this.jogos.get(sala.numero ) ;
     if (this.jogam(sala).length < j.min && !m.ferramenta) { sala.fase = "espera"; return; }
-    const s = new Sorteio(inteiro(2 ** 32));
-    const js = this.jogam(sala).map(({ id, nome, boneco, faixa, time }) => ({ id, nome, boneco, faixa: Math.min(faixa, sala.idade)         , ...(m.times && Number.isInteger(time) ? { time: time  } : {}) }));
-    const opcoes         = { idade: sala.idade, modo: sala.modo, camera: sala.camera };
+    const s = new Sorteio(this.semente());
+    const js = this.jogam(sala).map(({ id, nome, boneco, time }) => ({ id, nome, boneco, faixa: IDADE, ...(m.times && Number.isInteger(time) ? { time: time  } : {}) }));
+    const opcoes         = { idade: IDADE, modo: sala.modo, camera: sala.camera, ...(this.semTempo(sala) ? { semTempo: true } : {}) };
     if (m.preparo) {
       if (sala.preparo?.n !== js.length) this.preparar(sala, js.length, sala.preparo?.v);
       opcoes.preparo = sala.preparo .v;
       (sala.preparos ??= {})[sala.numero ] = opcoes.preparo;
     }
     const estado = m.iniciar(js, opcoes, s, agora);
-    sala.partida = { numero: sala.numero , estado, sorteio: s.estado, opcoes, ids: js.map((x) => x.id), treino: sala.treino };
+    sala.partida = { numero: sala.numero , estado, sorteio: s.estado, opcoes, ids: js.map((x) => x.id), treino: sala.treino, relogio: relogioNovo() };
+    acertar(m, estado, sala.partida.relogio, !!opcoes.semTempo, agora);
+    this.contarPontos(sala.partida);
     sala.fase = "jogo";
     this.acertarTurma(sala);
   }
   /** O elenco que já vem pronto na tela de instruções. Mudou o número de pessoas: outro sorteio, ou o montado à mão com um a mais ou a menos. */
           preparar(sala      , quantos        , antes          ) {
     const m = this.modulos.get(sala.numero ) ;
-    sala.preparo = m.preparo ? { n: quantos, v: m.preparo.novo(quantos, new Sorteio(inteiro(2 ** 32)), antes) } : null;
+    sala.preparo = m.preparo ? { n: quantos, v: m.preparo.novo(quantos, new Sorteio(this.semente()), antes) } : null;
   }
 
+  /** Depois de cada mudança no jogo: o relógio anda ou para, e a partida pode ter acabado. */
+          depois(sala      , agora        ) {
+    const p = sala.partida ;
+    acertar(this.modulos.get(p.numero) , p.estado, p.relogio, !!p.opcoes.semTempo, agora);
+    this.contarPontos(p);
+    this.conferirFim(sala);
+  }
+          contarPontos(p         ) {
+    const lista = this.modulos.get(p.numero) .placar?.(p.estado);
+    if (!lista) return;
+    const e = p.estado                           , fase = JSON.stringify([e.fase, e.rodada, e.turno, e.vez]), antes = p.placar;
+    const mais = antes?.fase === fase ? antes.mais : {}, pontos                   = {};
+    for (const x of lista) { const k = x.jogador ?? x.nome, d = x.pontos - (antes ? antes.pontos[k] ?? 0 : x.pontos); pontos[k] = x.pontos; if (d) mais[k] = (mais[k] ?? 0) + d; }
+    p.placar = { fase, pontos, mais };
+  }
           conferirFim(sala      ) {
     const p = sala.partida ;
     const r = this.modulos.get(p.numero) .resultado(p.estado);
@@ -222,14 +252,27 @@ export class Salas {
         if (!a || typeof a !== "object" || typeof a.tipo !== "string") throw new Recusa("Ação inválida.");
         const p = sala.partida;
         const s = new Sorteio(p.sorteio);
-        this.modulos.get(p.numero) .agir(p.estado, quem, { tipo: a.tipo, v: a.v }, s, agora);
+        this.modulos.get(p.numero) .agir(p.estado, quem, { tipo: a.tipo, v: doAparelho(a.v, p.relogio, agora) }, s, hora(p.relogio, agora));
         p.sorteio = s.estado;
-        this.conferirFim(sala);
+        this.depois(sala, agora);
         return;
       }
-      case "idade": soAnfitriao(); naEspera();
-        if (![8, 12, 16].includes(m.v          )) throw new Recusa("Faixa inválida.");
-        sala.idade = m.v         ; this.enxugarFila(sala); return;
+      case "continuar": {
+        if (!manda && quem !== PALCO && quem !== sala.principal) throw new Recusa("Só o anfitrião pode fazer isso.");
+        if (sala.fase !== "jogo" || !sala.partida) throw new Recusa("O jogo já acabou.");
+        const p = sala.partida, mod = this.modulos.get(p.numero) , ate = this.pulavel(sala, agora);
+        if (ate === null || m.v !== passo(ate)) return; // a fase já mudou enquanto o dedo descia: não pula a seguinte
+        const s = new Sorteio(p.sorteio);
+        continuar(mod, p.estado, p.relogio, p.ids, s, agora);
+        p.sorteio = s.estado;
+        this.depois(sala, agora);
+        return;
+      }
+      case "semTempo": soAnfitriao();
+        if (sala.fase === "jogo") throw new Recusa("Isso se escolhe antes de o jogo começar.");
+        if (sala.semTempo !== (m.v === true)) { sala.semTempo = m.v === true; sala.prazo = agora + INSTRUCAO; }
+        return;
+      case "idade": return; // página velha aberta em algum aparelho: a escolha não existe mais
       case "modo": soAnfitriao(); naEspera();
         if (!["festa", "so-celulares", "a-distancia"].includes(m.v          )) throw new Recusa("Modo inválido.");
         sala.modo = m.v                  ; this.enxugarFila(sala); return;
@@ -260,7 +303,7 @@ export class Salas {
         if (sala.fase !== "instrucao" || !g || !sala.preparo) throw new Recusa("Agora não dá.");
         const a = m.acao        ;
         if (!a || typeof a !== "object" || typeof a.tipo !== "string") throw new Recusa("Ação inválida.");
-        g.agir(sala.preparo.v, { tipo: a.tipo, v: a.v }, new Sorteio(inteiro(2 ** 32)));
+        g.agir(sala.preparo.v, { tipo: a.tipo, v: a.v }, new Sorteio(this.semente()));
         if (eu) eu.pronto = false;
         sala.prazo = Math.max(sala.prazo, agora + 90_000); return; }
       case "sei":
@@ -295,7 +338,6 @@ export class Salas {
       case "mudar": {
         if (!eu) throw new Recusa("Agora não dá.");
         naEspera();
-        if ([8, 12, 16].includes(m.faixa          )) eu.faixa = m.faixa         ;
         if (Number.isInteger(m.boneco) && (m.boneco          ) >= 0 && (m.boneco          ) < BONECOS && !sala.pessoas.some((p) => p.boneco === m.boneco)) eu.boneco = m.boneco          ;
         return; }
       case "sair":
@@ -319,21 +361,28 @@ export class Salas {
         sala.anfitriao = sala.pessoas.find((p) => p.saiu === null) .id;
         this.mudou = true;
       }
-      if (sala.fase === "instrucao" && agora >= sala.prazo) { this.comecar(sala, agora); this.mudou = true; }
+      if (sala.fase === "instrucao" && agora >= sala.prazo && !this.semTempo(sala)) { this.comecar(sala, agora); this.mudou = true; }
       if (sala.fase === "jogo" && sala.partida) {
         const p = sala.partida;
         const s = new Sorteio(p.sorteio);
         try {
           this.acertarTurma(sala);
-          this.modulos.get(p.numero) .tempo(p.estado, agora, s);
+          this.modulos.get(p.numero) .tempo(p.estado, hora(p.relogio, agora), s);
           p.sorteio = s.estado;
-          this.conferirFim(sala);
+          this.depois(sala, agora);
         } catch (e) { // um jogo com defeito não derruba as outras salas
           console.error(`sala com o jogo ${p.numero}:`, e);
           sala.fase = "espera"; sala.partida = null;
         }
       }
     }
+  }
+
+  /** O prazo que o "Continuar" alcança agora; null se não há o que pular. */
+          pulavel(sala      , agora        )                {
+    const p = sala.partida , m = this.modulos.get(p.numero) ;
+    if (sala.fase !== "jogo" || p.relogio.salto !== null || this.tempoDe(p.numero) === null) return null;
+    return alvo(m, p.estado, hora(p.relogio, agora));
   }
 
           verPreparo(sala      , quem        ) {
@@ -344,20 +393,21 @@ export class Salas {
   visao(sala      , quem        , agora        )                          {
     const eu = sala.pessoas.find((p) => p.id === quem);
     const comum = {
-      t: "sala", codigo: sala.codigo, fase: sala.fase, eu: eu ? quem : null, anfitriao: sala.anfitriao, idade: sala.idade, modo: sala.modo, treino: sala.treino,
-      principal: sala.principal ?? null, numero: sala.numero, noite: sala.noite, jogados: sala.jogados, fila: sala.fila, faixa: eu?.faixa,
+      t: "sala", codigo: sala.codigo, fase: sala.fase, eu: eu ? quem : null, anfitriao: sala.anfitriao, modo: sala.modo, treino: sala.treino, semTempo: !!sala.semTempo,
+      principal: sala.principal ?? null, numero: sala.numero, noite: sala.noite, jogados: sala.jogados, fila: sala.fila,
       pessoas: sala.pessoas.map((p) => ({ id: p.id, nome: p.nome, boneco: p.boneco, fora: p.saiu !== null, pronto: p.pronto, equipe: undefined                       })),
     };
     if (sala.fase === "espera") return comum;
-    if (sala.fase === "instrucao") return { ...comum, prazo: sala.prazo, ...this.verPreparo(sala, quem), times: this.times(sala)?.map(({ nome, cor, ids, cheio }) => ({ nome, cor, ids, cheio })) };
+    if (sala.fase === "instrucao") return { ...comum, prazo: this.semTempo(sala) ? undefined : sala.prazo, tempo: this.tempoDe(sala.numero ), ...this.verPreparo(sala, quem), times: this.times(sala)?.map(({ nome, cor, ids, cheio }) => ({ nome, cor, ids, cheio })) };
     const p = sala.partida ;
     const m = this.modulos.get(p.numero) ;
     const participa = p.ids.includes(quem);
-    const palco       = m.visaoDoPalco(p.estado, agora);
+    const h = hora(p.relogio, agora), certa = (t      ) => naHoraDeVerdade(t, p.relogio, !!p.opcoes.semTempo, agora);
+    const palco       = certa(m.visaoDoPalco(p.estado, h));
     const tv = quem === PALCO || quem === sala.principal; // o dispositivo principal vê o que o palco vê
     let tela       = palco, mesa              = null;
     if (!tv) {
-      tela = participa ? m.visaoDoJogador(p.estado, quem, agora) : { titulo: "Você entra no próximo", blocos: [{ t: "texto", v: "Assista a esta partida com o pessoal." }] };
+      tela = participa ? certa(m.visaoDoJogador(p.estado, quem, h)) : { titulo: "Você entra no próximo", blocos: [{ t: "texto", v: "Assista a esta partida com o pessoal." }] };
       // Sem tela grande, o celular mostra também a mesa. A câmera do palco não: essa só roda na tela grande.
       const cameraDaqui = this.jogos.get(p.numero)?.familia === "camera" && p.opcoes.camera === "palco";
       if ((sala.modo !== "festa" || !participa) && !tela.semMesa) mesa = { ...palco, blocos: palco.blocos.filter((b) => b.t !== "especial" || !cameraDaqui) };
@@ -365,6 +415,8 @@ export class Salas {
     // Equipe que todos podem saber: a faixa no celular e o anel nos bonecos saem daqui.
     const cores = m.timeDe ? m.times?.(p.ids.length, p.opcoes) : undefined, equipeDe = (id        ) => { const t = cores && p.ids.includes(id) ? m.timeDe (p.estado, id) : null; return t === null ? undefined : cores [t]; };
     if (cores) { tela = { ...tela, equipe: equipeDe(quem) }; comum.pessoas = comum.pessoas.map((x) => ({ ...x, equipe: equipeDe(x.id)?.cor })); }
-    return { ...comum, papeis: m.papeis?.(p.estado), ferramenta: m.ferramenta, painel: tv && m.ferramenta && quem === sala.anfitriao ? m.visaoDoJogador(p.estado, quem, agora) : undefined, camera: p.opcoes.camera, tela, mesa, ultimo: sala.fase === "fim" ? sala.ultimo : null };
+    const ate = tv || quem === sala.anfitriao ? this.pulavel(sala, agora) : null, fora = (id        ) => sala.pessoas.every((x) => x.id !== id || x.saiu !== null);
+    const continuarAte = ate === null ? undefined : { passo: passo(ate), faltam: quemFalta(m, p.estado, p.ids, h)?.filter((id) => !fora(id)) ?? null };
+    return { ...comum, papeis: m.papeis?.(p.estado), ferramenta: m.ferramenta, painel: tv && m.ferramenta && quem === sala.anfitriao ? m.visaoDoJogador(p.estado, quem, h) : undefined, continuar: continuarAte, placar: m.ferramenta ? undefined : m.placar?.(p.estado)?.map((x) => ({ ...x, mais: p.placar?.mais[x.jogador ?? x.nome] })), camera: p.opcoes.camera, tela, mesa, ultimo: sala.fase === "fim" ? sala.ultimo : null };
   }
 }

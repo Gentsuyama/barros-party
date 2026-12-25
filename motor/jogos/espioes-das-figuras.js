@@ -160,7 +160,7 @@ export const jogo                 = explicar({
     };
   },
   papeis: () => PAPEIS,
-  placar: (e) => DOIS_TIMES.map(({ nome, cor }, i) => ({ nome, cor, pontos: (i ? CONTA.b : CONTA.a) - faltam(e, i) })),
+  // Sem `placar`: quantas figuras faltam para cada time já está em todas as telas.
   resultado: (e) => (e.fase === "fim" ? { vencedores: e.vencedor === null ? [] : [...e.times[e.vencedor]], texto: e.texto } : null),
   segredos: (e) => (e.fase === "fim" ? [] : [{ texto: e.cores, podem: [...e.chefes] }]),
   bot(e, id, s) {

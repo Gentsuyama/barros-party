@@ -2,7 +2,7 @@
 import { Recusa,                                                   } from "./contrato.js";
 import { DESENHOS } from "./conteudo/rabisco-relampago.js";
 import { iguais } from "./dica-repetida.js";
-import { daIdade, DOIS_TIMES, lerAoVivo, lerEscolha, lerTexto, estaoJuntos, nomeDe, normal, placarDosTimes, repartir, seg, timeEm } from "./util.js";
+import { daIdade, DOIS_TIMES, lerAoVivo, lerEscolha, lerTexto, estaoJuntos, nomeDe, normal, placarDosTimes, repartir, seg, timeEm, pontosDosTimes } from "./util.js";
 
                                                  
                                                                
@@ -122,7 +122,7 @@ export const jogo                 = {
         { t: "escolha", id: "nivel", colunas: 1, opcoes: opcoes(e).map((o, i) => ({ v: String(i), rotulo: `${o.palavra} (${pts(i)})` })) }] }
       : { titulo: meu ? "Prepare-se!" : "Vez do outro time", prazo: e.prazo, blocos: [
         { t: "texto", v: `Você é do ${TIMES[timeDe(e, id)]}.`, tom: "fraco" },
-        { t: "texto", v: meu ? `${nomeDe(e.js, quem)} vai desenhar para vocês.` : "Olhe bem: no fim do tempo dá para roubar." }] };
+        { t: "texto", v: meu ? `${nomeDe(e.js, quem)} vai desenhar para vocês.` : "Olhe bem: depois dá para roubar." }] };
     if (e.fase === "desenhar") {
       // O desenho aparece ao vivo em todo celular, com ou sem TV, logo abaixo do campo de palpite.
       const papel          = [{ t: "desenho", tracos: e.tracos }, { t: "texto", v: `${palavra(e).tipo}, vale ${pts(e.nivel)}. ${ultimo(e)}`, tom: "fraco" }];
@@ -153,7 +153,7 @@ export const jogo                 = {
           rouba ? { texto: "Todos podem adivinhar", tom: "alerta" } : { texto: `${TIMES[vez(e)]} adivinha`, cor: DOIS_TIMES[vez(e)].cor },
           ...e.palpites.slice(-3).map((p) => ({ texto: p.texto, jogador: p.quem, extra: p.quase ? "quase!" : undefined }))] }] };
     }
-    if (e.fase === "ver") return { titulo: timeQueAcertou(e) !== null ? `Era ${palavra(e).palavra}!` : `Tempo! Era ${palavra(e).palavra}`, som: (timeQueAcertou(e) !== null ? "aplauso:" : "errado:") + e.turno, fundo: timeQueAcertou(e) !== null ? "festa" : undefined, blocos: [
+    if (e.fase === "ver") return { titulo: timeQueAcertou(e) !== null ? `Era ${palavra(e).palavra}!` : `Ninguém acertou: ${palavra(e).palavra}`, som: (timeQueAcertou(e) !== null ? "aplauso:" : "errado:") + e.turno, fundo: timeQueAcertou(e) !== null ? "festa" : undefined, blocos: [
       { t: "desenho", tracos: e.tracos },
       { t: "lista", itens: [
         e.acertou ? { texto: `${nomeDe(e.js, e.acertou)} acertou!`, jogador: e.acertou, extra: "+" + (e.nivel + 1), tom: "bom" } : timeQueAcertou(e) !== null ? { texto: `${TIMES[timeQueAcertou(e) ]} acertou!`, extra: "+" + (e.nivel + 1), tom: "bom" } : { texto: "Ninguém acertou desta vez." },
@@ -161,6 +161,9 @@ export const jogo                 = {
     return { titulo: "Fim de jogo", som: "fim", fundo: "festa", blocos: [{ t: "texto", v: e.texto, tom: "grande" }, placarTimes(e)] };
   },
   resultado: (e) => (e.fase === "fim" ? { vencedores: e.vencedores, texto: e.texto } : null),
+  espera: (e, agora) => (e.fase === "desenhar" && agora < e.roubo ? e.roubo : e.prazo), // primeiro abre o roubo, depois encerra
+  faltam: (e) => (e.fase === "escolher" || e.fase === "desenhar" ? [artista(e)] : []),
+  placar: (e) => pontosDosTimes(e.pontos),
   segredos(e) {
     const podem = [artista(e)];
     if (e.fase === "escolher") return opcoes(e).map((o) => ({ texto: o.palavra, podem }));

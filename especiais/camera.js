@@ -94,6 +94,7 @@ export function montar(raiz, dados, api) {
     g.fillStyle = COR.cartao; g.fillRect(0, 0, 480, 270);
     l.pessoas.forEach((x, m) => {
       const pontos = espelhar(x.pontos, l.aspecto), corpo = medirCorpo(pontos), eu = q.gente[m];
+      if (!eu) return; // quem só passou na frente (simulação) não tem boneco
       eu.cru = { pontos, corpo }; eu.visto = true;
       boneco(g, normalizar(pontos, corpo), { x: corpo.x * 270, y: corpo.y * 270, s: corpo.t * 270, cor: eu.cor, sombra: false, agora: 0 });
     });

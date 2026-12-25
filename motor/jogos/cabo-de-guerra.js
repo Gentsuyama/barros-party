@@ -1,12 +1,12 @@
 // 33. Cabo de Guerra: toque no ritmo do tambor. Equipe junta puxa mais que equipe apressada.
 import { PALCO, Recusa,                                      } from "./contrato.js";
-import { DOIS_TIMES, repartir, seg, timeEm } from "./util.js";
+import { DOIS_TIMES, repartir, seg, timeEm, pontosDosTimes } from "./util.js";
 
                                       
                
                                                                                                                
                                                                                                                      
-                                                                                                              
+                                                                                                                                                                                                
   
 
 const TIMES = DOIS_TIMES.map((t) => t.nome);
@@ -68,10 +68,10 @@ export const jogo                 = {
   numero: 33,
   times: () => DOIS_TIMES,
   timeDe: (e, id) => timeEm(e.times, id),
-  iniciar(js, _op, s, agora) {
+  iniciar(js, op, s, agora) {
     return {
       js, times: repartir(js, 2, s), rodada: 0, t0: 0, periodo: 750, pos: 0,
-      fechadas: 0, batidas: {}, ultimo: {}, vitorias: [0, 0], ganhou: -1, fase: "times", prazo: agora + seg(8), vencedores: [], texto: "",
+      fechadas: 0, batidas: {}, ultimo: {}, vitorias: [0, 0], ganhou: -1, fase: "times", prazo: agora + seg(8), vencedores: [], texto: "", semTempo: op.semTempo,
     };
   },
   agir(e, id, a, _s, agora) {
@@ -93,7 +93,7 @@ export const jogo                 = {
     if (e.fase === "fim") return;
     if (e.fase === "puxar") {
       fecharBatidas(e, agora);
-      if (Math.abs(e.pos) >= 100 || agora >= e.prazo) fecharRodada(e, agora);
+      if (Math.abs(e.pos) >= 100 || (!e.semTempo && agora >= e.prazo)) fecharRodada(e, agora);
       return;
     }
     if (agora < e.prazo) return;
@@ -115,6 +115,9 @@ export const jogo                 = {
     return { titulo, prazo: e.prazo, som: e.fase === "placar" ? "aplauso:" + e.rodada : undefined, blocos: [dadosCorda(e), { t: "texto", v: placarTexto(e), tom: "grande" }] };
   },
   resultado: (e) => (e.fase === "fim" ? { vencedores: e.vencedores, texto: e.texto } : null),
+  relogioCorre: (e) => e.fase === "preparar" || e.fase === "puxar", // o tambor é o relógio
+  continuar(e, agora) { if (e.fase !== "puxar") return false; fecharRodada(e, agora); return true; },
+  placar: (e) => pontosDosTimes(e.vitorias),
   segredos: () => [],
   bot(e, id, s, agora) {
     if (id === PALCO || (e.fase !== "puxar" && e.fase !== "preparar")) return null;

@@ -1,12 +1,12 @@
 // 38. Não Ria: um segura o riso na câmera, outro conta piadas e faz graça. Sorriu, acabou o tempo.
 import { Recusa,            } from "./contrato.js";
-import { abrirTurno, acabarPorPontos, calibrar, fabricar, mudar,           } from "./camera.js";
+import { abrirTurno, acabarPorPontos, calibrar, fabricar, limite, mudar,           } from "./camera.js";
 import { PIADAS } from "./conteudo/nao-ria.js";
 import { daIdade, nomeDe } from "./util.js";
 
                                                                                                                                                        
 
-const DURA = 45;
+const DURA = 45, PEDRA = 120; // PEDRA: sem tempo, quem segura isto tudo já provou
 const SORRISO = 50; // a partir daqui (0 a 100) é sorriso; precisa de duas leituras seguidas
 
 function novaDupla(e        , agora        ) {
@@ -33,7 +33,7 @@ export const jogo = fabricar        ({
     return { duplas, vez: 0, piadas: s.embaralhar(daIdade(PIADAS, op.idade).map((p) => PIADAS.indexOf(p))), qual: -1, ms: 0, lida: 0, riso: 0, riu: false };
   },
   abrir: (e, agora) => novaDupla(e, agora),
-  comecar(e, agora) { mudar(e, "segurar", e.js.length > 8 ? 25 : DURA, agora); e.lida = agora; },
+  comecar(e, agora) { mudar(e, "segurar", limite(e, e.js.length > 8 ? 25 : DURA), agora); e.lida = agora; },
   receber(e, m, agora) {
     if (e.fase !== "segurar") return;
     const eu = m.find((x) => x.id === e.duplas[e.vez][0]);
@@ -42,6 +42,7 @@ export const jogo = fabricar        ({
     e.lida = agora;
     e.riso = eu.n[0] >= SORRISO ? e.riso + 1 : 0;
     if (e.riso >= 2) fechar(e, true, agora);
+    else if (e.op.semTempo && e.ms >= PEDRA * 1000) fechar(e, false, agora);
   },
   agir(e, id, a) {
     if (a.tipo !== "outra") return false;

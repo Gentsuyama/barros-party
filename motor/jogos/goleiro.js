@@ -74,6 +74,8 @@ export const jogo = fabricar        ({
     const artilheiro = Object.keys(e.gols).sort((a, b) => e.gols[b] - e.gols[a])[0];
     acabarPorPontos(e, "defesas", artilheiro ? `Mais gols: ${nomeDe(e.js, artilheiro)}, com ${e.gols[artilheiro]}.` : "");
   },
+  para: (e) => e.fase === "mira", // quem chuta mira com calma
+  faltam: (e) => (e.fase === "mira" ? [e.batedores[e.quem]] : null),
   titulo: (e) => (e.fase === "mira" ? `${nomeDe(e.js, e.batedores[e.quem])} vai chutar...` : e.fase === "voo" ? "Defende!" : e.defendeu ? "DEFENDEU!" : "GOOOL!"),
   som: (e) => (e.fase === "nota" ? (e.defendeu ? `aplauso:${e.total}` : `errado:${e.total}`) : e.fase === "voo" ? `tambor:${e.total}` : undefined),
   dados: (e) => ({ bola: e.bola, chute: e.chute, chutes: CHUTES, n: e.total, defendeu: e.defendeu, batedor: e.batedores[e.quem], raio: RAIO }),
