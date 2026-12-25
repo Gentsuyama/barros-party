@@ -1,5 +1,5 @@
 // Peças que quase todo jogo usa.
-import { Recusa,                                                                         } from "./contrato.js";
+import { Recusa,                                                                                       } from "./contrato.js";
 
 export const seg = (n        ) => n * 1000;
 
@@ -90,6 +90,27 @@ export function lerNumero(acao      , min        , max        )         {
 /** As cores das equipes, na ordem. Toda equipe do sistema sai daqui, com o nome igual à cor. */
 export const EQUIPES = [["Amarelo", "#ffc83d"], ["Vermelho", "#ff5a4f"], ["Azul", "#4aa8ff"], ["Verde", "#48c774"], ["Roxo", "#a87bff"], ["Laranja", "#ff9f1c"], ["Rosa", "#ff8fcf"], ["Ciano", "#3fd6d0"]]
   .map(([n, cor]) => ({ nome: "Time " + n, cor }));
+/** Quase todo jogo em equipe é de dois times. */
+export const DOIS_TIMES = EQUIPES.slice(0, 2);
+/** Quantas pessoas cabem numa equipe, deixando o mínimo para as outras. A lista do celular fecha a equipe cheia com este número. */
+export const cabemNoTime = (quantos        , nTimes        , min = 1) => quantos - Math.max(0, Math.min(min, Math.floor(quantos / nTimes))) * (nTimes - 1);
+/**
+ * Monta as equipes: quem escolheu fica onde quis, o resto vai para a menor. Se ainda assim uma equipe não tem o mínimo, vem gente da maior,
+ * o menor número possível. A ordem dentro da equipe é sorteada.
+ */
+export function repartir(js           , nTimes        , s         , min = 1)             {
+  const times = Array.from({ length: nTimes }, () => []            ), fila = s.embaralhar(js), piso = Math.min(min, Math.floor(js.length / nTimes));
+  const escolheu = (j         ) => Number.isInteger(j.time) && j.time  >= 0 && j.time  < nTimes;
+  const ponta = (sinal        ) => times.reduce((a, b) => ((b.length - a.length) * sinal > 0 ? b : a)); // 1 = a maior, -1 = a menor
+  for (const j of fila) if (escolheu(j)) times[j.time ].push(j.id);
+  for (const j of fila) if (!escolheu(j)) ponta(-1).push(j.id);
+  while (ponta(-1).length < piso) ponta(-1).push(ponta(1).pop() ); // só acontece com escolhas demais no mesmo lugar: quem não escolheu já está nas menores
+  return times.map((t) => s.embaralhar(t));
+}
+/** A equipe de alguém, ou null se não está em nenhuma. */
+export const timeEm = (times            , id        )                => { const i = times.findIndex((t) => t.includes(id)); return i < 0 ? null : i; };
+/** Os pontos de cada equipe, cada linha na cor dela. */
+export const placarDosTimes = (pontos          )        => ({ t: "lista", itens: pontos.map((p, i) => ({ texto: EQUIPES[i].nome, extra: String(p), cor: EQUIPES[i].cor })) });
 
 /**
  * Desenho ao vivo: `v` é o desenho inteiro (Traco[], [] = apagou) ou só o que mudou: { desde, tracos }, que troca tudo do traço `desde` em diante.

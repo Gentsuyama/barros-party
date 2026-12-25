@@ -90,7 +90,7 @@ export class Pintor {
     return peca;
   }
 
-  gente(id, classe) { const p = this.pessoa(id); return p ? boneco(p.boneco, classe) : null; }
+  gente(id, classe) { const p = this.pessoa(id); return p ? boneco(p.boneco, classe, p.equipe) : null; }
 
   b_texto(b) { return h("p", { class: "tom-" + (b.tom ?? "normal") }, b.v); }
   b_emoji(b) { return h("div", { "aria-hidden": "true" }, b.v); }
@@ -149,12 +149,12 @@ export class Pintor {
   }
   b_botao(b, mandar) { return h("button", { type: "button", class: "bt forte", disabled: b.off, cor: b.cor, onclick: () => mandar(b.v) }, b.rotulo); }
   b_lista(b) {
-    return h("ul", {}, b.itens.map((i) => h("li", { class: `tom-${i.tom ?? "normal"}${i.riscado ? " riscado" : ""}` }, i.jogador && this.gente(i.jogador), h("span", {}, i.texto), i.extra && h("b", {}, i.extra))));
+    return h("ul", {}, b.itens.map((i) => h("li", { class: `tom-${i.tom ?? "normal"}${i.riscado ? " riscado" : ""}${i.cor ? " com-cor" : ""}`, cor: i.cor }, i.jogador && this.gente(i.jogador), h("span", {}, i.texto), i.extra && h("b", {}, i.extra))));
   }
   b_jogadores(b) {
     return h("div", {}, b.itens.map((i) => {
       const p = this.pessoa(i.id);
-      return h("figure", { class: (i.apagado ? "apagado " : "") + (i.destaque ? "destaque" : ""), cor: corDe(p?.boneco) }, boneco(p?.boneco), h("figcaption", {}, h("b", {}, p?.nome ?? "?"), i.nota && h("small", {}, i.nota)));
+      return h("figure", { class: (i.apagado ? "apagado " : "") + (i.destaque ? "destaque" : ""), cor: corDe(p?.boneco) }, boneco(p?.boneco, "", p?.equipe), h("figcaption", {}, h("b", {}, p?.nome ?? "?"), i.nota && h("small", {}, i.nota)));
     }));
   }
   b_barra(b, _m, peca) {
@@ -231,7 +231,7 @@ export class Pintor {
       if (morto) return;
       if (m.css && !document.querySelector(`link[data-especial="${b.nome}"]`)) document.head.append(h("link", { rel: "stylesheet", href: `especiais/${b.nome}.css`, "data-especial": b.nome }));
       const c = this.ctx;
-      vivo = m.montar(el, dados, { enviar: (t, v) => c.enviar(t, v), agora: () => c.agora(), som, musica, palco: c.palco, eu: c.eu, jogadores: c.pessoas().map((p) => ({ id: p.id, nome: p.nome, boneco: p.boneco, cor: corDe(p.boneco) })) });
+      vivo = m.montar(el, dados, { enviar: (t, v) => c.enviar(t, v), agora: () => c.agora(), som, musica, palco: c.palco, eu: c.eu, jogadores: c.pessoas().map((p) => ({ id: p.id, nome: p.nome, boneco: p.boneco, cor: corDe(p.boneco), equipe: p.equipe })) });
     }).catch((e) => { console.error(e); el.textContent = "Não consegui abrir esta parte do jogo. Recarregue a página."; });
     return el;
   }

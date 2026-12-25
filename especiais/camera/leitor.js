@@ -1,6 +1,7 @@
 // Câmera -> pontos, tudo neste aparelho. Um pedido por vez, sempre com o quadro mais novo; GPU com volta para CPU;
 // Worker com volta para a página. `fechar` desliga a câmera de verdade, mesmo no meio da abertura.
-import { Movimento, canais, escuro, espelhar, faixasDaCamera, medirCorpo, oQueFalta, quemEQuem, P, semRepetidos, sentar, Suave, temBusto, temTronco, tombaDe } from "./medidas.js";
+import { Movimento, canais, escuro, espelhar, medirCorpo, oQueFalta, P, sentar, Suave, temBusto, temTronco, tombaDe } from "./medidas.js";
+import { MINI, semRepetidos, Trava } from "./rastreio.js";
 
 export class SemCamera extends Error { constructor(motivo) { super(motivo); this.motivo = motivo; } }
 const prazo = (promessa, ms, motivo) => { let r; return Promise.race([promessa, new Promise((_, erro) => { r = setTimeout(() => erro(new Error(motivo)), ms); })]).finally(() => clearTimeout(r)); };
@@ -56,11 +57,17 @@ async function abrirFluxo(muitos) {
   throw new SemCamera({ NotAllowedError: "negada", SecurityError: "negada", NotFoundError: "sem-camera" }[nome] ?? "ocupada");
 }
 
+/** A miniatura do quadro (de onde saem as cores) e os pedaços que o pedido quer: um por dono seguido e, no fim, o da procura. */
+export const recortar = (fonte, w, h, { seguir, olhar }) => Promise.all([createImageBitmap(fonte, 0, 0, w, h, { resizeWidth: MINI.w, resizeHeight: MINI.h, resizeQuality: "low" }), ...[...seguir.map((s) => s.area), ...(olhar ? [olhar] : [])].map((f) => {
+  const x = Math.floor(f.x * w), y = Math.floor(f.y * h);
+  return createImageBitmap(fonte, x, y, Math.max(1, Math.min(w - x, Math.round(f.l * w))), Math.max(1, Math.min(h - y, Math.round(f.a * h))));
+})]);
+
 /**
- * Abre tudo. `aoLer({ t, aspecto, pessoas })` a cada leitura; `aoCair(motivo)` se a câmera sumir depois.
+ * Abre tudo. `pedir(t, aspecto)` diz o que olhar (Turma.pedido); `aoLer({ t, aspecto, pessoas, pedido })` a cada leitura; `aoCair(motivo)` se a câmera sumir depois.
  * Devolve na hora { fechar, pronto }: `pronto` é a promessa da abertura (rejeita com SemCamera).
  */
-export function abrirLeitor({ detector, n, video, aoAbrir = () => {}, aoLer, aoCair = () => {}, aoLuz = () => {} }) {
+export function abrirLeitor({ detector, n, video, pedir, aoAbrir = () => {}, aoLer, aoCair = () => {}, aoLuz = () => {} }) {
   let vivo = true, fluxo = null, motor = null, ocupado = false, falhas = 0, quadroMarcado = 0, luz = 0;
   const comRVFC = "requestVideoFrameCallback" in HTMLVideoElement.prototype;
   const fechar = () => {
@@ -76,13 +83,13 @@ export function abrirLeitor({ detector, n, video, aoAbrir = () => {}, aoLer, aoC
 
   async function ler() {
     const t = performance.now(), aspecto = video.videoWidth / video.videoHeight;
-    const w = video.videoWidth, h = video.videoHeight, faixas = faixasDaCamera(n);
-    const quadros = await Promise.all(faixas.map((f) => createImageBitmap(video, Math.round(f.x * w), 0, Math.round(f.l * w), h)));
+    const w = video.videoWidth, h = video.videoHeight, pedido = pedir(t, aspecto);
+    const quadros = await recortar(video, w, h, pedido);
     if (!vivo) return quadros.forEach((q) => q.close());
     try {
-      const r = await prazo(motor.canal.pedir({ tipo: "ler", quadros, faixas }, motor.canal.separado ? quadros : []), 10000, "a leitura parou");
+      const r = await prazo(motor.canal.pedir({ tipo: "ler", quadros, pedido }, motor.canal.separado ? quadros : []), 10000, "a leitura parou");
       falhas = 0;
-      if (vivo) aoLer({ t, aspecto, pessoas: r.pessoas });
+      if (vivo) aoLer({ t, aspecto, pessoas: r.pessoas, pedido });
     } catch (e) {
       if (!vivo) return;
       console.warn("leitura falhou:", e.message);
@@ -161,42 +168,47 @@ export function abrirMovimento({ video, aoAbrir = () => {}, aoLer, aoCair = () =
   return { fechar, pronto };
 }
 
-/** De leitura solta para gente em cada marca: tira repetidos, reconhece quem é quem, suaviza. */
+/** De leitura solta para gente em cada marca: a Trava diz quem é quem, e aqui a leitura do dono fica firme. */
 export class Turma {
   /** `sentados[m]`: quem está na marca m joga sentado. */
   constructor(marcas, detector, sentados = []) {
     this.sentados = sentados;
     this.quase = Array(marcas).fill(null); // vistos pela metade: { t, falta, pontos }, para dizer à pessoa o que fazer
     this.detector = detector; this.marcas = marcas;
-    this.antes = Array(marcas).fill(null); this.visto = Array(marcas).fill(-Infinity);
+    this.trava = new Trava(marcas, { detector, sentados });
     this.suaves = Array.from({ length: marcas }, () => new Suave());
     this.faces = Array(marcas).fill(null);
   }
+  pedido(t, aspecto) { return this.trava.pedido(t, aspecto); }
+  comecar() { this.trava.comecar(); }
+  /** Quem está na marca mas ainda não foi escolhido. */
+  esperando(m, t) { return !this.trava.donos[m] && this.trava.vistos[m].some((v) => t - v.t < 1500); }
   /** Devolve, por marca, null ou { x (0 a 1), pontos, corpo: {x,y,t} } (corpo) ou { x, canais, corpo } (rosto). */
-  por({ t, aspecto, pessoas }) {
+  por({ t, aspecto, pessoas, pedido }) {
+    const daMarca = (x) => Math.min(this.marcas - 1, Math.max(0, Math.floor((x / aspecto) * this.marcas)));
     let gente = pessoas.map((p) => {
+      const de = p.m ?? -1;
       if (this.detector === "corpo") {
-        const pontos = espelhar(p.pontos, aspecto);
-        const meio = (pontos[P.ombroE].x + pontos[P.ombroD].x) / 2 / aspecto, m = Math.min(this.marcas - 1, Math.max(0, Math.floor(meio * this.marcas)));
-        const sentado = !!this.sentados[m], bom = sentado ? temBusto(pontos) : temTronco(pontos), inteiros = sentado ? sentar(pontos) : pontos;
+        const pontos = espelhar(p.pontos, aspecto), m = de >= 0 ? de : daMarca((pontos[P.ombroE].x + pontos[P.ombroD].x) / 2);
+        const sentado = !!this.sentados[m], bom = sentado ? temBusto(pontos) : temTronco(pontos), inteiros = sentado ? sentar(pontos) : pontos, corpo = medirCorpo(inteiros);
         if (!bom) this.quase[m] = { t, falta: oQueFalta(pontos, { sentado, largura: aspecto / this.marcas }) ?? "ombros", pontos };
-        return { pontos: inteiros, corpo: medirCorpo(inteiros), bom };
+        const alto = Math.min(...[P.punhoE, P.punhoD].map((k) => (pontos[k].v >= 0.5 ? pontos[k].y : Infinity)));
+        return { m: de, pontos: inteiros, corpo, cor: p.cor, bom, mao: alto < pontos[P.nariz].y - 0.2 * corpo.t };
       }
       const pontos = Object.fromEntries(Object.entries(p.pontos).map(([k, q]) => [k, { x: (1 - q.x) * aspecto, y: q.y }]));
       const corpo = { x: pontos[1].x, y: pontos[1].y, t: Math.hypot(pontos[10].x - pontos[152].x, pontos[10].y - pontos[152].y) };
-      return { corpo, canais: canais(p.formas, tombaDe(pontos)), bom: Object.keys(p.formas).length > 0 };
-    }).filter((g) => g.bom);
-    gente = semRepetidos(gente.map((g) => g.corpo)).map((i) => gente[i]);
-    // Depois de 1,5 s sumida, a pessoa volta a ser procurada pela marca.
-    const antes = this.antes.map((x, m) => (t - this.visto[m] < 1500 ? x : null));
-    const quem = quemEQuem(gente.map((g) => g.corpo.x / aspecto), this.marcas, antes);
-    return quem.map((i, m) => {
+      const c = canais(p.formas, tombaDe(pontos));
+      return { m: de, corpo, cor: p.cor, canais: c, bom: Object.keys(p.formas).length > 0, mao: this.trava.jogando && c.boca > 0.5 }; // sem mãos à vista, o sinal é abrir a boca
+    });
+    // A leitura firme do seguidor vale mais que a solta, da procura: vem antes, e a repetida sai.
+    gente.sort((a, b) => (a.m < 0) - (b.m < 0));
+    gente = semRepetidos(gente).map((i) => gente[i]);
+    return this.trava.por(t, gente, aspecto, pedido?.seguir.map((s) => s.m)).map((i, m) => {
       if (i < 0) return null;
       const g = gente[i], x = g.corpo.x / aspecto;
-      this.antes[m] = x; this.visto[m] = t;
       if (this.detector === "corpo") return { x, corpo: g.corpo, pontos: this.suaves[m].por(t, g.pontos, g.corpo.t) };
-      const f = this.faces[m];
-      const c = f && t - f.t < 500 ? Object.fromEntries(Object.entries(g.canais).map(([k, v]) => [k, f.c[k] + 0.55 * (v - f.c[k])])) : g.canais;
+      const f = this.faces[m], k = f ? 1 - Math.exp((f.t - t) / 50) : 1; // pelo tempo, não por leitura: aparelho lento não fica atrasado
+      const c = f && t - f.t < 500 ? Object.fromEntries(Object.entries(g.canais).map(([n, v]) => [n, f.c[n] + k * (v - f.c[n])])) : g.canais;
       this.faces[m] = { t, c };
       return { x, corpo: g.corpo, canais: c };
     });

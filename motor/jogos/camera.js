@@ -61,6 +61,7 @@ const VENDO                         = {
   ninguem: "Não estou vendo você. Fique na frente da câmera.", ombros: "Mostre os dois ombros na câmera.", quadril: "Vejo seus ombros. Afaste até aparecer a cintura.",
   maos: "Quase! Deixe as mãos aparecerem.", pes: "Quase! Vá para trás até aparecerem os pés.", cabeca: "Quase! Sua cabeça ficou de fora.", perto: "Quase! Vá um pouco para trás.",
   rosto: "Não estou vendo seu rosto.", serio: "Estou vendo você! Faça cara séria.",
+  parado: "Estou vendo você! Fique parado na marca.",
 };
 const TROCAS = 6;
 const MOTIVOS = ["negada", "sem-camera", "ocupada", "modelo", "endereco", "sumiu"];
@@ -201,7 +202,7 @@ export function fabricar                (d              )            {
     ? [{ t: "botao", id: "camera", v: e.cam.modo === "palco" ? "aparelho" : "palco", rotulo: e.cam.modo === "palco" ? e.js.length > 1 ? "📷 Cada um com a câmera do seu aparelho" : "📷 Usar a câmera deste aparelho" : "📺 Usar a câmera da tela grande" }] : []);
   const contar = (e   , marca        )          => {
     const s = e.cam.situacao;
-    const v = !s ? "Esperando a câmera da tela grande. Ela precisa estar aberta e à vista." : GERAL[s.g] || (s.m[marca] ? VENDO[s.m[marca] ] : "Estou vendo você! Não saia daí.");
+    const v = !s ? "Esperando a câmera da tela grande. Ela precisa estar aberta e à vista." : GERAL[s.g] || (s.m[marca] ? VENDO[s.m[marca] ] : "Te achei! Não saia daí.");
     return [{ t: "texto", v: "👁️ " + v, tom: "alerta" }];
   };
   const moldura = (e   ) => ({ titulo: e.fase === "calibrar" ? "Preparar!" : d.titulo(e), prazo: d.semRelogio?.(e) ? undefined : e.prazo, som: d.som?.(e), fundo: d.fundo?.(e) });

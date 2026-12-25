@@ -1,19 +1,31 @@
 // O reconhecimento em si (MediaPipe, servido por nós). Roda no Worker; se ele falhar, a mesma função roda na página.
 // Só devolve pontos e números: o quadro é fechado aqui e nunca sai do aparelho.
-// Um leitor por faixa da câmera, cada um cuidando de uma pessoa: lendo o quadro inteiro, o modelo perde quem está longe
-// (medido: 4 pessoas a dois terços da altura, só 2 achadas; em faixas, as 4).
+// Um leitor por jogador, cada um recebendo só o pedaço da imagem em volta do seu dono, e mais um, o que procura gente.
+// Medido (GPU / CPU, ms por leitura): seguir uma pessoa 10 / 25; pedir 2 poses ao mesmo leitor 23 / 50, para sempre, porque ele procura
+// a segunda a cada quadro; procurar até 3 pessoas num quadro solto 32 / 70. Por isso se segue sempre e só se procura quando falta alguém.
+import { caixaDaGola, caixasDaRoupa, MINI, roupaDe } from "./rastreio.js";
+
 const daqui = (p) => new URL("../../" + p, import.meta.url).href;
 const MODELO = { corpo: daqui("modelos/corpo.task"), rosto: daqui("modelos/rosto.task") };
 
 export function criarMotor(responder) {
-  let mp, arquivos, config, carimbo = 0, vazio;
-  const leitores = [], trocou = [];
-  const criar = (delegate) => {
-    const comum = { baseOptions: { modelAssetPath: MODELO[config.detector], delegate }, runningMode: "VIDEO" };
+  let mp, arquivos, config, carimbo = 0, vazio, olheiro, tinta;
+  const leitores = [];
+  const criar = (delegate, procura = false) => {
+    const comum = { baseOptions: { modelAssetPath: MODELO[config.detector], delegate }, runningMode: procura ? "IMAGE" : "VIDEO" };
     return config.detector === "corpo"
-      ? mp.PoseLandmarker.createFromOptions(arquivos, { ...comum, numPoses: 1, minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5 })
-      : mp.FaceLandmarker.createFromOptions(arquivos, { ...comum, numFaces: 1, outputFaceBlendshapes: true });
+      ? mp.PoseLandmarker.createFromOptions(arquivos, { ...comum, numPoses: procura ? 3 : 1, minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5 })
+      : mp.FaceLandmarker.createFromOptions(arquivos, { ...comum, numFaces: procura ? 3 : 1, outputFaceBlendshapes: true });
   };
+  /** Tudo o que um leitor viu num pedaço, de volta às coordenadas do quadro inteiro (0 a 1). `m` = -1 para a procura. */
+  function pessoas(r, f, m, mini) {
+    const inteiro = (q) => ({ x: f.x + q.x * f.l, y: f.y + q.y * f.a, visibility: q.visibility }), { width: w, height: h } = mini;
+    if (config.detector === "corpo") return r.landmarks.map((l) => { const pontos = l.map(inteiro); return { m, pontos, cor: roupaDe(mini, caixasDaRoupa(pontos, w, h)) }; });
+    return r.faceLandmarks.map((p, i) => ({
+      m, pontos: Object.fromEntries([1, 10, 33, 152, 263].map((k) => [k, inteiro(p[k])])), cor: roupaDe(mini, [caixaDaGola(inteiro(p[10]), inteiro(p[152]), w, h), null, null]),
+      formas: Object.fromEntries((r.faceBlendshapes[i]?.categories ?? []).map((c) => [c.categoryName, c.score])),
+    }));
+  }
   return async function tratar(m) {
     try {
       if (m.tipo === "iniciar") {
@@ -26,31 +38,23 @@ export function criarMotor(responder) {
           leitores.push(await criar(onde = "CPU"));
         }
         while (leitores.length < m.n) leitores.push(await criar(onde));
+        olheiro = await criar(onde, true);
         responder({ tipo: "pronto", onde });
       } else if (m.tipo === "ler") {
         carimbo = Math.max(performance.now(), carimbo + 1); // o MediaPipe exige tempo sempre crescente
-        // De volta às coordenadas do quadro inteiro (0 a 1), como se fosse uma leitura só.
-        const inteiro = (q, f) => ({ x: f.x + q.x * f.l, y: q.y, visibility: q.visibility });
-        const pessoas = m.quadros.map((quadro, i) => {
-          const r = leitores[i].detectForVideo(quadro, carimbo), f = m.faixas[i];
-          if (config.detector === "corpo") return r.landmarks[0] && { pontos: r.landmarks[0].map((q) => inteiro(q, f)) };
-          const p = r.faceLandmarks[0];
-          return p && {
-            pontos: Object.fromEntries([1, 10, 33, 152, 263].map((k) => [k, inteiro(p[k], f)])),
-            formas: Object.fromEntries((r.faceBlendshapes[0]?.categories ?? []).map((c) => [c.categoryName, c.score])),
-          };
+        const { seguir, olhar } = m.pedido, lidas = [];
+        // As cores das roupas saem desta miniatura, que é desenhada por cima na leitura seguinte e nunca é guardada.
+        tinta ??= Object.assign(typeof OffscreenCanvas === "undefined" ? document.createElement("canvas") : new OffscreenCanvas(1, 1), { width: MINI.w, height: MINI.h }).getContext("2d", { willReadFrequently: true });
+        tinta.drawImage(m.quadros[0], 0, 0, MINI.w, MINI.h);
+        const mini = tinta.getImageData(0, 0, MINI.w, MINI.h), quadros = m.quadros.slice(1);
+        seguir.forEach(({ m: marca, area, zerar }, i) => {
+          // Um quadro vazio faz o leitor largar quem seguia e procurar de novo, agora só em volta do dono.
+          if (zerar) { vazio ??= new ImageData(64, 64); leitores[marca].detectForVideo(vazio, carimbo++); }
+          lidas.push(...pessoas(leitores[marca].detectForVideo(quadros[i], carimbo), area, marca, mini));
         });
-        // Faixa presa no vizinho não veria o dono chegar: um quadro vazio faz o leitor procurar de novo.
-        const onde = pessoas.map((p) => p && (config.detector === "corpo" ? (p.pontos[23].x + p.pontos[24].x) / 2 : p.pontos[1].x));
-        onde.forEach((x, i) => {
-          if (x === undefined || Math.floor(x * onde.length) === i || carimbo - (trocou[i] ?? 0) < 700) return;
-          if (!onde.some((y, k) => k !== i && y !== undefined && Math.abs(x - y) < 0.4 / onde.length)) return;
-          trocou[i] = carimbo;
-          vazio ??= new ImageData(64, 64);
-          leitores[i].detectForVideo(vazio, ++carimbo);
-        });
-        responder({ tipo: "lido", pessoas: pessoas.filter(Boolean) });
-      } else if (m.tipo === "fechar") leitores.forEach((l) => l.close());
+        if (olhar) lidas.push(...pessoas(olheiro.detect(quadros.at(-1)), olhar, -1, mini));
+        responder({ tipo: "lido", pessoas: lidas });
+      } else if (m.tipo === "fechar") { leitores.forEach((l) => l.close()); olheiro?.close(); }
     } catch (e) {
       responder({ tipo: "erro", mensagem: String(e?.message ?? e) });
     } finally {

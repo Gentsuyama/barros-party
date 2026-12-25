@@ -1,7 +1,7 @@
 // 11. Mímica na Testa: duas equipes; o celular na testa mostra a palavra para os outros, que fazem mímica.
-import { Recusa,                                                  } from "./contrato.js";
+import { Recusa,                                      } from "./contrato.js";
 import { MIMICAS } from "./conteudo/mimica-na-testa.js";
-import { daIdade, nomeDe, seg } from "./util.js";
+import { daIdade, DOIS_TIMES, nomeDe, placarDosTimes, repartir, seg, timeEm } from "./util.js";
 
                                         
                
@@ -11,7 +11,7 @@ import { daIdade, nomeDe, seg } from "./util.js";
   
 
 const TURNOS = 6;
-const TIMES = ["Time Amarelo", "Time Coral"];
+const TIMES = DOIS_TIMES.map((t) => t.nome);
 
 const timeDaVez = (e        ) => e.turno % 2;
 function dono(e        ) {
@@ -19,7 +19,7 @@ function dono(e        ) {
   return t[Math.floor(e.turno / 2) % t.length];
 }
 const palavra = (e        ) => e.baralho[e.n % e.baralho.length];
-const placarTimes = (e        )        => ({ t: "lista", itens: TIMES.map((texto, i) => ({ texto, extra: String(e.pontos[i]) })) });
+const placarTimes = (e        ) => placarDosTimes(e.pontos);
 
 function comecar(e        , agora        ) { e.fase = "jogando"; e.prazo = agora + seg(60); e.ultima = agora; e.feitas = []; }
 function fecharTurno(e        , agora        ) {
@@ -38,10 +38,11 @@ function proximo(e        , agora        ) {
 
 export const jogo                 = {
   numero: 11,
+  times: () => DOIS_TIMES,
+  timeDe: (e, id) => timeEm(e.times, id),
   iniciar(js, op, s, agora) {
-    const ids = s.embaralhar(js.map((j) => j.id));
     return {
-      js, times: [ids.filter((_, i) => i % 2 === 0), ids.filter((_, i) => i % 2 === 1)],
+      js, times: repartir(js, 2, s),
       baralho: s.embaralhar(daIdade(MIMICAS, op.idade)).map((m) => m.palavra.toUpperCase()),
       turno: 0, n: 0, ultima: 0, fase: "preparar", prazo: agora + seg(20), pontos: [0, 0], feitas: [], vencedores: [], texto: "",
     };

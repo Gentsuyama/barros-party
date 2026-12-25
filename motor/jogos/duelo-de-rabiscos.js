@@ -2,7 +2,7 @@
 // quem desenha toca em "Acertou!" quando o seu grupo adivinha, e a rodada acaba quando os dois terminam.
 import { Recusa,                                                                 } from "./contrato.js";
 import { TEMAS } from "./conteudo/duelo-de-rabiscos.js";
-import { daIdade, lerAoVivo, lerEscolha, nomeDe, normal, seg } from "./util.js";
+import { daIdade, DOIS_TIMES, lerAoVivo, lerEscolha, nomeDe, normal, placarDosTimes, repartir, seg, timeEm } from "./util.js";
 
                                                                                                                                 
                
@@ -11,7 +11,7 @@ import { daIdade, lerAoVivo, lerEscolha, nomeDe, normal, seg } from "./util.js";
                                                                                                                             
   
 
-const TIMES = ["Time Amarelo", "Time Coral"], CORES = ["#ffc83d", "#ff6b5e"], TROCAS = 3;
+const TIMES = DOIS_TIMES.map((t) => t.nome), CORES = DOIS_TIMES.map((t) => t.cor), TROCAS = 3;
 const SUMIU = seg(60);        // sem mexer no papel por este tempo, o grupo pode trocar quem desenha
 const ABANDONO = seg(10 * 60); // o jogo não tem relógio; isto só fecha a sala que todo mundo largou
 
@@ -20,7 +20,7 @@ const temaDe = (id        ) => TEMAS.find((t) => t.id === id) ;
 const cheios = (e        ) => e.times.every((t) => t.length >= 2);
 const proximo = (e        , t        ) => e.times[t][e.vez[t] % e.times[t].length];
 const papelDe = (e        , t        ) => `papel${t}-${e.papel}-${e.lados[t].trocas}-${e.vez[t]}`;
-const placar = (e        )        => ({ t: "lista", itens: TIMES.map((texto, i) => ({ texto, extra: String(e.pontos[i]) })) });
+const placar = (e        ) => placarDosTimes(e.pontos);
 
 /** Uma palavra do tema que ainda não saiu, e que não entrega a do outro grupo. */
 function sortear(e        , t        , s         ) {
@@ -65,10 +65,12 @@ const oTema = (e        ) => `${temaDe(e.tema).emoji} ${temaDe(e.tema).nome}`;
 
 export const jogo                 = {
   numero: 44,
+  times: () => DOIS_TIMES,
+  minPorTime: 2,
+  timeDe: (e, id) => timeEm(e.times, id),
   iniciar(js, op, s, agora) {
-    const ids = s.embaralhar(js.map((j) => j.id));
     return {
-      js, times: [ids.filter((_, i) => i % 2 === 0), ids.filter((_, i) => i % 2 === 1)], vez: [0, 0],
+      js, times: repartir(js, 2, s, 2), vez: [0, 0],
       temas: s.embaralhar(daIdade(TEMAS, op.idade).map((t) => t.id)), escolhido: "sortear", tema: "", fase: "montar", desde: agora, ultima: agora,
       rodada: 0, total: 0, papel: 0, lados: [], ordem: [], ganhou: [0, 0], pontos: [0, 0], usadas: [], vencedores: [], texto: "",
     };
@@ -78,10 +80,7 @@ export const jogo                 = {
     const t = timeDe(e, id), l = e.lados[t], meu = l?.quem === id;
     if (e.fase === "montar") {
       if (a.tipo === "tema") e.escolhido = lerEscolha(a, ["sortear", ...e.temas]);
-      else if (a.tipo === "mudar") {
-        e.times[t] = e.times[t].filter((x) => x !== id);
-        e.times[1 - t].push(id);
-      } else if (a.tipo === "comecar") {
+      else if (a.tipo === "comecar") {
         if (!cheios(e)) throw new Recusa("Cada grupo precisa de pelo menos 2 pessoas.");
         comecar(e, agora, s);
       } else throw new Recusa("Agora não dá.");
@@ -118,10 +117,8 @@ export const jogo                 = {
   },
   visaoDoJogador(e, id, agora) {
     const t = timeDe(e, id);
-    if (e.fase === "montar") return { titulo: `Você é do ${TIMES[t]}`, semMesa: true, blocos: [
-      ...TIMES.map((nome, i)        => ({ t: "texto", v: `${nome}: ${e.times[i].map((x) => nomeDe(e.js, x)).join(", ") || "ninguém"}`, tom: i === t ? "normal" : "fraco" })),
-      { t: "botao", id: "mudar", rotulo: `Mudar para o ${TIMES[1 - t]}`, cor: CORES[1 - t] },
-      { t: "texto", v: "Tema das palavras:" },
+    if (e.fase === "montar") return { titulo: "Escolham o tema", semMesa: true, blocos: [
+      { t: "texto", v: `Com você no ${TIMES[t]}: ${e.times[t].filter((x) => x !== id).map((x) => nomeDe(e.js, x)).join(", ") || "ninguém"}.` },
       { t: "escolha", id: "tema", colunas: 2, marcada: e.escolhido, opcoes: [{ v: "sortear", rotulo: "Sortear", emoji: "🎲" }, ...TEMAS.filter((x) => e.temas.includes(x.id)).map((x) => ({ v: x.id, rotulo: x.nome, emoji: x.emoji }))] },
       { t: "botao", id: "comecar", rotulo: cheios(e) ? "Começar" : "Faltam pessoas em um grupo", off: !cheios(e) }] };
     if (e.fase === "desenhar") {
@@ -136,7 +133,7 @@ export const jogo                 = {
         { t: "texto", v: `Agora falta o ${TIMES[1 - t]} terminar.` }, { t: "botao", id: "voltar", rotulo: "Foi sem querer, voltar a desenhar", cor: "#8fa3c4" }, ...vejo] };
       return { titulo: l.fim === "acertou" ? "Vocês acertaram!" : l.fim ? "Fica para a próxima" : "O que é?", semMesa: true, blocos: [
         { t: "texto", v: l.fim ? `Agora falta o ${TIMES[1 - t]} terminar.` : `${nomeDe(e.js, l.quem)} desenha para o seu grupo. Falem os palpites em voz alta!` },
-        { t: "texto", v: `Tema: ${oTema(e)}. Você é do ${TIMES[t]}.`, tom: "fraco" },
+        { t: "texto", v: `Tema: ${oTema(e)}.`, tom: "fraco" },
         ...(!l.fim && agora >= l.mexeu + SUMIU ? [{ t: "botao", id: "sumiu", rotulo: `${nomeDe(e.js, l.quem)} sumiu? Trocar quem desenha`, cor: "#8fa3c4" }         ] : []), ...vejo] };
     }
     if (e.fase === "ver") {
@@ -149,9 +146,9 @@ export const jogo                 = {
     return { titulo: "Fim de jogo", blocos: [{ t: "texto", v: e.texto }] };
   },
   visaoDoPalco(e, agora) {
-    if (e.fase === "montar") return { titulo: "Montem os dois grupos", blocos: [
-      ...[0, 1].flatMap((t)          => [{ t: "texto", v: TIMES[t], tom: "grande" }, ...(e.times[t].length ? [{ t: "jogadores", itens: e.times[t].map((id) => ({ id })) }         ] : [{ t: "texto", v: "Ninguém ainda", tom: "fraco" }         ])]),
-      { t: "texto", v: `Tema: ${e.escolhido === "sortear" ? "🎲 Sorteado a cada rodada" : `${temaDe(e.escolhido).emoji} ${temaDe(e.escolhido).nome}`}. Mudem de grupo e de tema pelo celular.` }] };
+    if (e.fase === "montar") return { titulo: "Escolham o tema", blocos: [
+      ...[0, 1].flatMap((t)          => [{ t: "lista", itens: [{ texto: TIMES[t], cor: CORES[t] }] }, ...(e.times[t].length ? [{ t: "jogadores", itens: e.times[t].map((id) => ({ id })) }         ] : [{ t: "texto", v: "Ninguém ainda", tom: "fraco" }         ])]),
+      { t: "texto", v: `Tema: ${e.escolhido === "sortear" ? "🎲 Sorteado a cada rodada" : `${temaDe(e.escolhido).emoji} ${temaDe(e.escolhido).nome}`}. Mudem o tema pelo celular.` }] };
     if (e.fase === "desenhar") return { titulo: `Tema: ${oTema(e)}`, som: e.ordem.length ? `certo:${e.papel}-${e.ordem[0]}` : `tique:${e.papel}`, blocos: [
       desenho(e, 0, agora), desenho(e, 1, agora), { t: "texto", v: `Rodada ${e.rodada} de ${e.total}. Quem acertar primeiro ganha 2 pontos.`, tom: "fraco" }] };
     if (e.fase === "ver") return { titulo: e.ordem.length ? `${TIMES[e.ordem[0]]} acertou primeiro!` : "Ninguém acertou", som: (e.ordem.length ? "aplauso:" : "errado:") + e.papel, fundo: e.ordem.length ? "festa" : undefined, blocos: [

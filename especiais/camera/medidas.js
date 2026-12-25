@@ -51,56 +51,27 @@ export const faixasDaCamera = (n, sobra = 0.3) => Array.from({ length: n }, (_, 
   return { x, l: Math.min(1, (i + 1 + sobra) / n) - x };
 });
 
-/** A mesma pessoa lida duas vezes: fica só uma. `centros` = [{x, y, t}]; devolve os índices que valem. */
-export function semRepetidos(centros) {
-  const ficam = [];
-  centros.forEach((c, i) => { if (!ficam.some((j) => dist(c, centros[j]) < 0.45 * Math.max(c.t, centros[j].t))) ficam.push(i); });
-  return ficam;
-}
-
-/**
- * Quem é quem: liga cada pessoa vista a uma marca do chão, pela menor distância somada.
- * `xs` = posição horizontal (0 a 1) de cada pessoa; `antes[m]` = onde a marca m foi vista por último, ou null.
- * Devolve, por marca, o índice da pessoa ou -1.
- */
-export function quemEQuem(xs, marcas, antes = []) {
-  const custo = (i, m) => {
-    const marca = Math.abs(xs[i] - (m + 0.5) / marcas);
-    return antes[m] == null ? marca : Math.abs(xs[i] - antes[m]) + marca * 0.25;
-  };
-  let melhor = null;
-  const usar = Array(marcas).fill(-1);
-  (function tentar(m, livres, total, sentados) {
-    if (m === marcas) {
-      const nota = total + (Math.min(xs.length, marcas) - sentados) * 10; // deixar gente de fora custa caro
-      if (!melhor || nota < melhor.nota) melhor = { nota, usar: [...usar] };
-      return;
-    }
-    for (const i of livres) {
-      usar[m] = i;
-      tentar(m + 1, livres.filter((x) => x !== i), total + custo(i, m), sentados + 1);
-    }
-    usar[m] = -1;
-    tentar(m + 1, livres, total, sentados);
-  })(0, xs.map((_, i) => i), 0, 0);
-  // Longe demais de onde a pessoa estava: é outra pessoa passando.
-  return melhor.usar.map((i, m) => (i >= 0 && antes[m] != null && Math.abs(xs[i] - antes[m]) > 0.4 ? -1 : i));
-}
+/** O tronco (ou o rosto) de quem está bem no contorno da sua marca, na medida dos pontos. `larga` = a parte do quadro que é dele. */
+export const espacoDaMarca = (detector, larga, sentado) => (detector !== "corpo" ? Math.min(0.51, larga * 0.77) : sentado ? Math.min(0.42, (larga * 0.36) / 0.72) : Math.min(0.24, larga / 2.1));
 
 // ---------- Suavização (filtro One Euro: firme parado, rápido em movimento) ----------
+// Escolhido medindo (25 leituras por segundo): com 1,6/1,2/1,2 o tremor parado era 0,0066 tronco e o erro dançando 0,106; com 1/2/6, 0,0065 e 0,053.
 
 const alfa = (corte, dt) => 1 / (1 + 1 / (2 * Math.PI * corte * dt));
 export class Suave {
-  constructor(minimo = 1.6, beta = 1.2) { this.minimo = minimo; this.beta = beta; this.antes = null; }
+  constructor(minimo = 1, beta = 2, pressa = 6) { Object.assign(this, { minimo, beta, pressa, antes: null }); }
   por(t, pontos, escala = 1) {
     const a = this.antes;
     if (!a || t - a.t > 500 || t <= a.t) { this.antes = { t, p: pontos.map((q) => ({ ...q, dx: 0, dy: 0 })) }; return pontos; }
-    const dt = (t - a.t) / 1000, ad = alfa(1.2, dt);
+    const dt = (t - a.t) / 1000, ad = alfa(this.pressa, dt), pulo = (0.6 + 22 * dt) * escala;
     const p = pontos.map((q, i) => {
-      const o = a.p[i];
+      const o = a.p[i], v = Math.max(q.v, Math.min(o.v, 1) - dt / 0.3); // ponto que some por uma leitura (braço rápido, borrado) não derruba o gesto
+      // Mais longe do que um braço alcança nesse tempo é erro de leitura: espera a próxima confirmar.
+      if (Math.hypot(q.x - o.x, q.y - o.y) > pulo && !(o.salto && Math.hypot(q.x - o.salto.x, q.y - o.salto.y) < pulo)) return { ...o, v, salto: { x: q.x, y: q.y } };
+      if (o.salto) return { x: q.x, y: q.y, v, dx: 0, dy: 0 };
       const dx = o.dx + ad * ((q.x - o.x) / dt / escala - o.dx), dy = o.dy + ad * ((q.y - o.y) / dt / escala - o.dy);
       const k = alfa(this.minimo + this.beta * Math.hypot(dx, dy), dt);
-      return { x: o.x + k * (q.x - o.x), y: o.y + k * (q.y - o.y), v: q.v, dx, dy };
+      return { x: o.x + k * (q.x - o.x), y: o.y + k * (q.y - o.y), v, dx, dy };
     });
     this.antes = { t, p };
     return p.map(({ x, y, v }) => ({ x, y, v }));
@@ -216,12 +187,13 @@ export class Corrida {
 
 /** Salto: os DOIS punhos sobem acima da testa. Para saltar de novo é preciso baixar os braços. */
 export class Salto {
-  constructor() { this.armado = true; this.firme = 0; this.quando = -Infinity; }
+  constructor() { this.armado = true; this.firme = 0; this.antes = this.quando = -Infinity; }
   por(t, c) {
     if (!vistos(c, P.punhoE, P.punhoD)) { this.firme = 0; return false; }
     const alto = Math.max(c[P.punhoE].y, c[P.punhoD].y), testa = c[P.nariz].y - 0.1;
     if (alto > c[P.nariz].y + 0.25) this.armado = true;
-    this.firme = alto < testa ? this.firme + 1 : 0;
+    this.firme = alto < testa ? this.firme + (t - this.antes > 90 ? 2 : 1) : 0; // aparelho lento: uma leitura já basta
+    this.antes = t;
     if (!this.armado || this.firme < 2) return false;
     this.armado = false; this.quando = t;
     return true;

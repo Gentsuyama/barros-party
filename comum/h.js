@@ -15,7 +15,9 @@ export function h(tag, props = {}, ...filhos) {
 
 export const CORES = ["#ffd23d", "#ff6b5e", "#5ed3b8", "#a87bff", "#ff9f1c", "#4aa8ff", "#ff8fab", "#d94fd5", "#d8e04a", "#8ff0c8", "#ff7f3f", "#7f8cff", "#2fb5c8", "#f2a07b", "#ffe88a", "#8a5cf0"];
 export const corDe = (boneco) => CORES[(boneco ?? 0) % CORES.length];
-export const boneco = (n, classe = "") => h("img", { class: "boneco " + classe, src: `img/bonecos/${(n ?? 0) % 16}.webp`, alt: "", cor: corDe(n), draggable: false });
+/** `equipe`: a cor da equipe, um anel em volta do boneco. */
+export const boneco = (n, classe = "", equipe = null) => { const e = umBoneco(n, equipe ? classe + " da-equipe" : classe); if (equipe) e.style.setProperty("--equipe", equipe); return e; };
+const umBoneco = (n, classe) => h("img", { class: "boneco " + classe, src: `img/bonecos/${(n ?? 0) % 16}.webp`, alt: "", cor: corDe(n), draggable: false });
 export const capa = (numero) => `img/capas/${numero}.jpg`;
 export const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 

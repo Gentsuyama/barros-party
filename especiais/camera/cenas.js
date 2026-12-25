@@ -47,14 +47,13 @@ function turma(ctx, W, H, q, op = {}, cada = () => ({})) {
   const fs = faixas(q, W, H, op);
   if (q.v) {
     // O nome e os pontos ficam no lugar de cada um, embaixo; a pessoa já está no fundo.
-    for (const f of fs) { f.x = f.x0 + f.L / 2; if (!f.g.visto) texto(ctx, "Volte para a câmera!", f.x, H * 0.5, q.u, COR.amarelo, { largura: f.L * 0.95 }); }
+    for (const f of fs) { f.x = f.x0 + f.L / 2;  }
     return fs;
   }
   for (const f of fs) {
     bola(ctx, f.x, H * (op.chao ?? 0.86) + f.s * 0.12, f.s * 1.25, f.s * 0.26); ctx.fillStyle = tom(f.g.cor, -0.35); ctx.fill();
     const jeito = cada(f) ?? {};
     boneco(ctx, f.g.corpo, { x: f.x, y: f.y, s: f.s, cor: f.g.cor, apagado: !f.g.visto, agora: q.agora, sombra: false, ...jeito });
-    if (!f.g.visto) texto(ctx, "Volte para a câmera!", f.x, f.y - f.s, q.u * 0.75, COR.amarelo, { largura: f.L * 0.95 });
   }
   return fs;
 }
@@ -152,7 +151,7 @@ export const CENAS = {
       if (q.d.fase !== "jogo" || !q.v) return;
       const feitos = vale(g, "feitos", () => new Map());
       for (const b of q.d.baloes) {
-        const p = balaoNoQuadro(b, q.agora, g.ref, ...pedaco(q, g));
+        const p = balaoNoQuadro(b, q.lida, g.ref, ...pedaco(q, g));
         if (!p || feitos.has(b.i) || q.d.foi[g.id]?.includes(b.i) || !(b.tipo === "espinho" ? acertou(g.cru.pontos, antes, { ...p, r: p.r * 0.75 }, true) : acertou(g.cru.pontos, antes, p))) continue; // espinho: só com a mão e encostando mesmo, senão o pé parado perde ponto
         feitos.set(b.i, { ...p, tipo: b.tipo, quando: q.agora, enviado: 0 });
         q.api.som(b.tipo === "cor" ? "certo" : b.tipo === "espinho" ? "errado" : "tique");
@@ -215,12 +214,17 @@ export const CENAS = {
       const { bola: b, n, fase } = q.d, m = g.mem;
       if (fase !== "voo" || !b) return;
       if (m.n !== n) { m.n = n; m.d = Infinity; m.feito = false; }
-      // A leitura chega uns 100 ms atrasada: vale o melhor toque logo antes e logo depois da chegada.
-      if (q.agora > b.chega - 80 && q.agora < b.chega + 260) { const p = noGol(b.x, b.y); m.d = Math.min(m.d, distancia(g.corpo, p.x, p.y)); }
+      // Vale o melhor toque logo antes e logo depois da chegada, pela hora em que a imagem foi feita, não pela hora em que ficou lida.
+      // Mergulho rápido passa pela bola entre duas leituras: conta também o meio do caminho.
+      const antes = m.corpo; m.corpo = g.corpo;
+      if (q.lida > b.chega - 120 && q.lida < b.chega + 200) {
+        const p = noGol(b.x, b.y), entre = antes && g.lidaAntes > b.chega - 220 ? [antes.map((o, k) => ({ x: (o.x + g.corpo[k].x) / 2, y: (o.y + g.corpo[k].y) / 2, v: Math.min(o.v, g.corpo[k].v) }))] : [];
+        for (const c of [g.corpo, ...entre]) m.d = Math.min(m.d, distancia(c, p.x, p.y));
+      }
     },
     enviar(q) {
       const { bola: b, n, fase } = q.d, m = q.gente[0]?.mem;
-      if (fase !== "voo" || !b || !m || m.n !== n || m.feito || q.agora < b.chega + 270 || m.d === Infinity) return null;
+      if (fase !== "voo" || !b || !m || m.n !== n || m.feito || q.agora < b.chega + 300 || m.d === Infinity) return null;
       m.feito = true;
       return { tipo: "defesa", v: { n, d: Math.min(9999, Math.round(m.d * 100)) } };
     },
@@ -280,6 +284,7 @@ export const CENAS = {
 
   // ---------- 37 ----------
   careta: {
+    onde: (q, W, H, i) => { const empe = W < H * 1.2, x0 = empe ? 0 : W * 0.28, l = (W - x0) / q.gente.length; return { x: x0 + l * (i + 0.5), y: H * (empe ? 0.67 : 0.44), l }; },
     ler(q, g) { g.mem.nota = parecida(q.d.alvo, g.canais, g.base); },
     enviar: (q) => (q.d.fase === "imitar" ? medidas(q, (g) => g.mem.nota ?? null) : null),
     desenhar(ctx, W, H, q) {
@@ -319,7 +324,7 @@ export const CENAS = {
         if (serio) {
           const v = g.mem.riso ?? 0;
           barra(ctx, x - W / n * 0.38, H * 0.8, (W / n) * 0.76, q.u, v / q.d.limite, v > q.d.limite * 0.7 ? COR.coral : COR.agua);
-          if (!g.visto && q.d.fase === "segurar") texto(ctx, "Mostre o rosto! O tempo parou.", x, H * 0.1, q.u * 1.1, COR.coral, { largura: (W / n) * 0.95 });
+          if (!g.visto && q.d.fase === "segurar") texto(ctx, "O tempo parou!", x, H * 0.1, q.u * 1.1, COR.coral, { largura: (W / n) * 0.95 });
         }
       });
       const s = `${q.d.segundos} s`;
@@ -379,8 +384,10 @@ export const CENAS = {
       if (q.d.fase !== "corrida") return;
       if (m.trecho !== q.d.de) { m.trecho = q.d.de; m.n = Math.max(0, q.d.pista.findIndex((l) => q.d.de + l[0] > q.agora)); m.fila = []; }
       const l = q.d.pista[m.n];
-      if (!l || q.agora < q.d.de + l[0] + 260) return;
-      const r = p.melhor(t - (q.agora - q.d.de - l[0]), l[1]);
+      if (!l || q.lida < q.d.de + l[0] + 260) return;
+      const passou = t - (q.lida - q.d.de - l[0]);
+      if (!p.l.some((x) => Math.abs(x.t - passou) < 500)) { m.n++; return; } // ninguém na câmera quando a linha passou: não ganha nem tromba
+      const r = p.melhor(passou, l[1]);
       if (r) {
         m.fila.push([m.n, r.pista, r.acao]);
         const c = l[1][r.pista], ima = m.n <= (q.d.corre[g.id]?.ima ?? -1) && l[1].includes("1");
@@ -467,6 +474,7 @@ export const CENAS = {
   },
   renas: {
     pes: true,
+    onde: (q, W, H, i) => { const topo = q.u * 2.6, A = (H - topo) / q.gente.length; return { x: W / 2, y: topo + A * (i + 0.5), l: W }; }, // um embaixo do outro
     ler(q, g, t) {
       vale(g, "corrida", () => new Corrida()).por(t, g.corpo);
       if (vale(g, "salto", () => new Salto()).por(t, g.corpo)) { g.mem.pulou = true; g.mem.alto = q.agora; q.api.som("tique"); }

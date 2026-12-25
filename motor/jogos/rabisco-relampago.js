@@ -2,7 +2,7 @@
 import { Recusa,                                                   } from "./contrato.js";
 import { DESENHOS } from "./conteudo/rabisco-relampago.js";
 import { iguais } from "./dica-repetida.js";
-import { daIdade, lerAoVivo, lerEscolha, lerTexto, estaoJuntos, nomeDe, normal, seg } from "./util.js";
+import { daIdade, DOIS_TIMES, lerAoVivo, lerEscolha, lerTexto, estaoJuntos, nomeDe, normal, placarDosTimes, repartir, seg, timeEm } from "./util.js";
 
                                                  
                                                                
@@ -13,7 +13,7 @@ import { daIdade, lerAoVivo, lerEscolha, lerTexto, estaoJuntos, nomeDe, normal, 
                                                                                                                       
   
 
-const TIMES = ["Time Amarelo", "Time Coral"], NIVEIS = ["Fácil", "Médio", "Difícil"], MAX = 40;
+const TIMES = DOIS_TIMES.map((t) => t.nome), NIVEIS = ["Fácil", "Médio", "Difícil"], MAX = 40;
 const PEQUENAS = new Set(["o", "a", "os", "as", "um", "uma", "de", "do", "da", "dos", "das", "no", "na", "em", "e", "com"]);
 
 const vez = (e        ) => e.turno % 2;
@@ -23,7 +23,7 @@ const artista = (e        ) => { const t = e.times[vez(e)]; return t[Math.floor(
 const opcoes = (e        ) => e.baralhos.map((b) => b[e.turno % b.length]);
 const palavra = (e        ) => opcoes(e)[e.nivel];
 const pts = (n        ) => `${n + 1} ${n ? "pontos" : "ponto"}`;
-const placarTimes = (e        )        => ({ t: "lista", itens: TIMES.map((texto, i) => ({ texto, extra: String(e.pontos[i]) })) });
+const placarTimes = (e        ) => placarDosTimes(e.pontos);
 
 const partes = (s        ) => normal(s).split(" ").filter((p) => p && !PEQUENAS.has(p));
 /** Letras trocadas, a mais ou a menos entre duas palavras. */
@@ -72,10 +72,13 @@ function seguir(e        , agora        ) {
 
 export const jogo                 = {
   numero: 41,
+  times: () => DOIS_TIMES,
+  minPorTime: 2,
+  timeDe: (e, id) => timeEm(e.times, id),
   iniciar(js, op, s, agora) {
-    const ids = s.embaralhar(js.map((j) => j.id)), lista = daIdade(DESENHOS, op.idade);
+    const lista = daIdade(DESENHOS, op.idade);
     const e         = {
-      js, juntos: estaoJuntos(op), falado: null, times: [ids.filter((_, i) => i % 2 === 0), ids.filter((_, i) => i % 2 === 1)],
+      js, juntos: estaoJuntos(op), falado: null, times: repartir(js, 2, s, 2),
       baralhos: [1, 2, 3].map((n) => s.varios(lista.filter((d) => d.nivel === n), 16).map((d) => ({ palavra: d.palavra.toUpperCase(), tipo: d.tipo }))),
       turno: 0, turnos: Math.max(8, 2 * Math.ceil(js.length / 2)), fase: "escolher", prazo: 0, roubo: 0, nivel: 0,
       tracos: [], palpites: [], acertou: null, pontos: [0, 0], vencedores: [], texto: "",
@@ -126,7 +129,7 @@ export const jogo                 = {
       if (id === quem) return { titulo: palavra(e).palavra, prazo: e.prazo, semMesa: true, blocos: [
         { t: "desenhar", id: "desenho", aoVivo: true, tracos: e.tracos },
         { t: "texto", v: e.juntos ? "Sem letras, números nem fala. Alguém falou a palavra certa? Avise:" : "Sem letras, números nem fala.", tom: "fraco" },
-        ...(e.juntos ? [vez(e), ...(agora >= e.roubo ? [1 - vez(e)] : [])].map((t)        => ({ t: "botao", id: "falaram", v: String(t), rotulo: `🗣️ ${TIMES[t]} acertou`, cor: t ? "#ff6b5e" : undefined })) : [])] };
+        ...(e.juntos ? [vez(e), ...(agora >= e.roubo ? [1 - vez(e)] : [])].map((t)        => ({ t: "botao", id: "falaram", v: String(t), rotulo: `🗣️ ${TIMES[t]} acertou`, cor: DOIS_TIMES[t].cor })) : [])] };
       if (!meu && agora < e.roubo) return { titulo: "Prepare o roubo", prazo: e.roubo, semMesa: true, blocos: [{ t: "texto", v: "Já sabe o que é? Guarde segredo e espere a sua hora." }, ...papel] };
       return { titulo: meu ? "O que é?" : "Vale roubo!", prazo: meu && agora < e.roubo ? e.roubo : e.prazo, semMesa: true, som: agora < e.roubo ? undefined : "tambor:r" + e.turno, blocos: [
         { t: "entrada", id: "palpite", dica: e.juntos ? "Fale ou escreva" : "Seu palpite", max: MAX, botao: "Enviar", rapida: true },
@@ -147,14 +150,14 @@ export const jogo                 = {
         { t: "desenho", tracos: e.tracos },
         { t: "lista", itens: [
           { texto: palavra(e).tipo, extra: `${NIVEIS[e.nivel]}, ${pts(e.nivel)}` },
-          { texto: rouba ? "Todos podem adivinhar" : `${TIMES[vez(e)]} adivinha`, tom: "alerta" },
+          rouba ? { texto: "Todos podem adivinhar", tom: "alerta" } : { texto: `${TIMES[vez(e)]} adivinha`, cor: DOIS_TIMES[vez(e)].cor },
           ...e.palpites.slice(-3).map((p) => ({ texto: p.texto, jogador: p.quem, extra: p.quase ? "quase!" : undefined }))] }] };
     }
     if (e.fase === "ver") return { titulo: timeQueAcertou(e) !== null ? `Era ${palavra(e).palavra}!` : `Tempo! Era ${palavra(e).palavra}`, som: (timeQueAcertou(e) !== null ? "aplauso:" : "errado:") + e.turno, fundo: timeQueAcertou(e) !== null ? "festa" : undefined, blocos: [
       { t: "desenho", tracos: e.tracos },
       { t: "lista", itens: [
         e.acertou ? { texto: `${nomeDe(e.js, e.acertou)} acertou!`, jogador: e.acertou, extra: "+" + (e.nivel + 1), tom: "bom" } : timeQueAcertou(e) !== null ? { texto: `${TIMES[timeQueAcertou(e) ]} acertou!`, extra: "+" + (e.nivel + 1), tom: "bom" } : { texto: "Ninguém acertou desta vez." },
-        ...TIMES.map((texto, i) => ({ texto, extra: String(e.pontos[i]) }))] }] };
+        ...DOIS_TIMES.map((t, i) => ({ texto: t.nome, extra: String(e.pontos[i]), cor: t.cor }))] }] };
     return { titulo: "Fim de jogo", som: "fim", fundo: "festa", blocos: [{ t: "texto", v: e.texto, tom: "grande" }, placarTimes(e)] };
   },
   resultado: (e) => (e.fase === "fim" ? { vencedores: e.vencedores, texto: e.texto } : null),

@@ -58,7 +58,7 @@ function desenhar(antes) {
       trocar("instrucao", fundo(capa(j.numero)), h("img", { class: "capa", src: capa(j.numero), alt: "" }), h("main", {}, h("h1", {}, j.nome), comoJogar(j), h("button", { class: "bt", onclick: () => falar(j) }, "🔊 Ouvir")), h("div", { class: "prontos" }));
       som("dia");
     }
-    app.querySelector(".prontos").replaceChildren(...sala.pessoas.map((p) => boneco(p.boneco, p.pronto ? "" : "apagado")), h("span", {}, "Toquem em “Já sei jogar!” no celular"));
+    if (sala.times) formando(); else app.querySelector(".prontos").replaceChildren(...sala.pessoas.map((p) => boneco(p.boneco, p.pronto ? "" : "apagado")), h("span", {}, "Toquem em “Já sei jogar!” no celular"));
   } else if (sala.fase === "jogo") {
     if (vista !== "jogo") {
       const el = h("main", { class: "tela" });
@@ -72,12 +72,21 @@ function desenhar(antes) {
     const u = sala.ultimo, el = h("main", { class: "tela" });
     document.body.dataset.fundo = "";
     const ordem = [...sala.pessoas].sort((a, b) => (sala.noite[b.id] ?? 0) - (sala.noite[a.id] ?? 0));
-    trocar("fim", fundo(capa(sala.numero)), el, h("aside", {}, u.vencedores.length > 0 && h("div", { class: "campeoes" }, h("h2", {}, "🏆 " + (u.vencedores.length > 1 ? "Venceram" : "Venceu")), h("div", { class: "roda" }, u.vencedores.map((id) => { const p = sala.pessoas.find((x) => x.id === id); return p && h("figure", { cor: corDe(p.boneco) }, boneco(p.boneco), h("figcaption", {}, p.nome)); }))),
+    trocar("fim", fundo(capa(sala.numero)), el, h("aside", {}, u.vencedores.length > 0 && h("div", { class: "campeoes" }, h("h2", {}, "🏆 " + (u.vencedores.length > 1 ? "Venceram" : "Venceu")), h("div", { class: "roda" }, u.vencedores.map((id) => { const p = sala.pessoas.find((x) => x.id === id); return p && h("figure", { cor: corDe(p.boneco) }, boneco(p.boneco, "", p.equipe), h("figcaption", {}, p.nome)); }))),
       h("ul", { class: "noite" }, h("h2", {}, "Placar da noite"), ordem.slice(0, 8).map((p) => h("li", {}, boneco(p.boneco), h("span", {}, p.nome), h("b", {}, String(sala.noite[p.id] ?? 0)))))));
     pintor = novoPintor(el);
     pintor.mostrar(sala.tela);
     if (antes?.fase === "jogo") { confete(); som("aplauso"); }
   }
+}
+/** As equipes se formando antes do jogo: cada uma na sua cor, com quem já entrou. */
+function formando() {
+  const caras = (ps) => ps.map((p) => h("figure", { class: p.pronto ? "" : "apagado" }, boneco(p.boneco), h("figcaption", {}, p.nome)));
+  const soltos = sala.pessoas.filter((p) => !sala.times.some((t) => t.ids.includes(p.id)));
+  const el = app.querySelector(".prontos");
+  el.classList.add("times");
+  el.replaceChildren(...sala.times.map((t) => h("section", { class: "time", cor: t.cor }, h("h2", {}, t.nome), h("div", {}, caras(sala.pessoas.filter((p) => t.ids.includes(p.id)))))),
+    ...(soltos.length ? [h("section", { class: "time soltos" }, h("h2", {}, "Sem equipe"), h("div", {}, caras(soltos)))] : []), h("span", {}, "Escolham a equipe no celular e toquem em “Já sei jogar!”"));
 }
 const dica = () => (sala.pessoas.length === 0 ? "Aponte a câmera do celular para o QR ou digite o código." : sala.pessoas.length < 2 ? "Chame mais gente!" : `${plural(sala.pessoas.length, "pessoa", "pessoas")} na sala. O anfitrião escolhe o jogo no celular.`);
 const novoPintor = (el) => new Pintor(el, { enviar: (tipo, v) => rede.enviar({ t: "acao", acao: { tipo, v } }), agora: () => rede.agora(), pessoas: () => sala?.pessoas ?? [], eu: null, palco: true });

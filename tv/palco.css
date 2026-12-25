@@ -23,3 +23,7 @@ html { scrollbar-width: none; }
 .tela .blocos:has(> .b-desenho.par) { grid-template-columns: auto auto; justify-content: center; gap: 1rem 2rem; }
 .tela .blocos:has(> .b-desenho.par) > :not(.par) { grid-column: 1 / -1; }
 .tela .b-desenho.par { width: auto; max-width: none; font-size: 1.5rem; } .tela .b-desenho.par canvas { width: min(62vh, 43vw); max-width: none; }
+/* As equipes se formando, na tela de instruções. */
+.prontos.times { flex-wrap: wrap; align-items: stretch; gap: 1rem; } .prontos.times > span { flex-basis: 100%; margin: 0; text-align: center; }
+.time { flex: 1; min-width: 14rem; padding: .7rem 1rem; border-radius: 1.5rem; background: var(--cor); color: var(--escuro); box-shadow: var(--sombra); text-align: center; } .time h2 { font-size: 2rem; } .time.soltos { background: #0b1330cc; color: #fff; }
+.time > div { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem .6rem; min-height: 5.2rem; margin-top: .4rem; } .time figure { width: 5rem; font-size: 1.05rem; } .time .boneco { width: 3.4rem; height: 3.4rem; box-shadow: 0 0 0 3px #fff; }

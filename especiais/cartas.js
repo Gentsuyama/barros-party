@@ -4,7 +4,7 @@ import { boneco, h } from "../comum/h.js";
 
 export const css = true;
 const SINAL = { a: "★", b: "♥", n: "○", x: "✖" };
-const NOME = { a: "Time Amarelo", b: "Time Coral", n: "ninguém", x: "armadilha" };
+const NOME = { a: "Time Amarelo", b: "Time Vermelho", n: "ninguém", x: "armadilha" };
 const FORMA = 0.89; // largura dividida pela altura
 
 export function montar(raiz, dados, api) {
@@ -41,7 +41,7 @@ export function montar(raiz, dados, api) {
         class: ["figura", cor && "cor-" + cor, c.virada && "virada", c.nova && "nova", c.certa && "certa", c.minha && "minha", d.marcada === c.v && "marcada"].filter(Boolean).join(" ") },
         h("img", { src: c.src, alt: (c.alt ?? "") + (cor ? `, de ${NOME[cor]}` : ""), draggable: false }),
         c.n && h("b", { class: "num" }, c.n), cor && h("i", { class: "sinal", "aria-hidden": "true" }, SINAL[cor]), c.minha && h("small", {}, "sua"),
-        dono && h("small", {}, dono.nome), gente.length > 0 && h("span", { class: "votos" }, gente.map((p) => boneco(p.boneco))));
+        dono && h("small", {}, dono.nome), gente.length > 0 && h("span", { class: "votos" }, gente.map((p) => boneco(p.boneco, "", p.equipe))));
       pecas[i] ? pecas[i].el.replaceWith(el) : grade.append(el);
       pecas[i] = { el, texto };
     });

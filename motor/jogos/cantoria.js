@@ -1,7 +1,7 @@
 // 29. Cantoria: aparece uma palavra; a equipe que lembrar de uma música aperta o botão e canta.
 import { Recusa,                                                  } from "./contrato.js";
 import { MOTES } from "./conteudo/cantoria.js";
-import { daIdade, lerEscolha, nomeDe, seg } from "./util.js";
+import { daIdade, DOIS_TIMES, lerEscolha, nomeDe, placarDosTimes, repartir, seg, timeEm } from "./util.js";
 
                
                                                                                                        
@@ -10,10 +10,10 @@ import { daIdade, lerEscolha, nomeDe, seg } from "./util.js";
   
 
 const RODADAS = 12;
-const TIMES = ["Time Amarelo", "Time Coral"];
+const TIMES = DOIS_TIMES.map((t) => t.nome);
 const meuTime = (e        , id        ) => (e.times[0].includes(id) ? 0 : 1);
 const juizes = (e        ) => e.times[1 - e.cantando];
-const placarTimes = (e        )        => ({ t: "lista", itens: TIMES.map((texto, i) => ({ texto, extra: String(e.pontos[i]) })) });
+const placarTimes = (e        ) => placarDosTimes(e.pontos);
 const palavraBloco = (e        )        => ({ t: "texto", v: e.palavras[e.rodada].toUpperCase(), tom: "grande" });
 
 function fechar(e        , valeu         , aviso        , agora        ) {
@@ -42,10 +42,12 @@ function proxima(e        , agora        ) {
 
 export const jogo                 = {
   numero: 29,
+  times: () => DOIS_TIMES,
+  minPorTime: 2,
+  timeDe: (e, id) => timeEm(e.times, id),
   iniciar(js, op, s, agora) {
-    const ids = s.embaralhar(js.map((j) => j.id));
     return {
-      js, times: [ids.filter((_, i) => i % 2 === 0), ids.filter((_, i) => i % 2 === 1)],
+      js, times: repartir(js, 2, s, 2),
       palavras: s.varios(daIdade(MOTES, op.idade), RODADAS).map((m) => m.palavra), rodada: 0, cantando: -1, quem: "",
       votos: {}, pontos: [0, 0], aviso: "", valeu: false, fase: "lembrar", prazo: agora + seg(30), vencedores: [], texto: "",
     };
@@ -73,9 +75,9 @@ export const jogo                 = {
   visaoDoJogador(e, id)       {
     if (e.fase === "fim") return { titulo: e.vencedores.includes(id) ? "Sua equipe venceu!" : "Fim de jogo", blocos: [{ t: "texto", v: e.texto }] };
     const meu = meuTime(e, id);
-    if (e.fase === "lembrar") return { titulo: `Você é ${TIMES[meu]}`, prazo: e.prazo, blocos: [
+    if (e.fase === "lembrar") return { titulo: `Você é do ${TIMES[meu]}`, prazo: e.prazo, blocos: [
       palavraBloco(e),
-      { t: "botao", id: "lembrei", rotulo: "LEMBREI!", cor: meu === 0 ? "#ffc83d" : "#ff6b5e" }] };
+      { t: "botao", id: "lembrei", rotulo: "LEMBREI!", cor: DOIS_TIMES[meu].cor }] };
     if (e.fase === "cantar") {
       if (meu === e.cantando) return { titulo: "Cantem!", prazo: e.prazo, blocos: [palavraBloco(e), { t: "texto", v: "Cantem um trecho com essa palavra." }, { t: "botao", id: "cantei", rotulo: "Já cantamos" }] };
       return { titulo: "Escute bem", prazo: e.prazo, blocos: [{ t: "emoji", v: "👂" }, { t: "texto", v: `O ${TIMES[e.cantando]} vai cantar.` }] };

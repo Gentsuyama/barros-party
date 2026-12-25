@@ -1,7 +1,7 @@
 // 42. Espiões das Figuras: dois times, 21 figuras na mesa. Só os chefes sabem de quem é cada uma e dão pistas de uma palavra.
 import { Recusa,                                                                } from "./contrato.js";
 import { ALT_DESENHO, desenhoDe, FIGURAS } from "./conteudo/cartas.js";
-import { contar, daIdade, estaoJuntos, lerEscolha, lerTexto, nomeDe, seg } from "./util.js";
+import { contar, daIdade, DOIS_TIMES, estaoJuntos, lerEscolha, lerTexto, nomeDe, repartir, seg, timeEm } from "./util.js";
 
                
                                                                                                                            
@@ -10,7 +10,7 @@ import { contar, daIdade, estaoJuntos, lerEscolha, lerTexto, nomeDe, seg } from 
                                         
   
 
-const TIMES = ["Time Amarelo", "Time Coral"], LETRA = ["a", "b"], TURNOS = 20, MAX = 20;
+const TIMES = DOIS_TIMES.map((t) => t.nome), LETRA = ["a", "b"], TURNOS = 20, MAX = 20;
 export const CONTA = { a: 8, b: 7, n: 5, x: 1 }; // 8 de quem começa, 7 do outro, 5 de ninguém e 1 armadilha
 
 const timeDe = (e        , id        ) => (e.times[0].includes(id) ? 0 : 1);
@@ -61,7 +61,7 @@ function mesa(e        , extra                          = {})        {
       votos: e.fase === "palpite" ? Object.keys(e.marcas).filter((id) => e.marcas[id] === String(i)) : [],
     })), ...extra } };
 }
-const resta = (e        )        => ({ t: "lista", itens: TIMES.map((texto, i) => ({ texto, extra: `${e.fase === "palpite" && e.vez === i ? `palpite ${e.feitos + 1} de ${e.numero + 1}, ` : ""}faltam ${faltam(e, i)}`, tom: e.fase !== "fim" && e.vez === i ? "alerta" : "normal" })) });
+const resta = (e        )        => ({ t: "lista", itens: DOIS_TIMES.map(({ nome, cor }, i) => ({ texto: (e.fase !== "fim" && e.vez === i ? "👉 " : "") + nome, cor, extra: `${e.fase === "palpite" && e.vez === i ? `palpite ${e.feitos + 1} de ${e.numero + 1}, ` : ""}faltam ${faltam(e, i)}` })) });
 const aPista = (e        ) => `${e.pista ? e.pista.toUpperCase() : "🗣️ Pista falada"}: ${e.numero}`;
 const resultadoDaVirada = (e        ) => {
   const c = e.cores[e.ultima];
@@ -70,8 +70,11 @@ const resultadoDaVirada = (e        ) => {
 
 export const jogo                 = {
   numero: 42,
+  times: () => DOIS_TIMES,
+  minPorTime: 2,
+  timeDe: (e, id) => timeEm(e.times, id),
   iniciar(js, op, s         , agora) {
-    const ids = s.embaralhar(js.map((j) => j.id)), times = [ids.filter((_, i) => i % 2 === 0), ids.filter((_, i) => i % 2 === 1)];
+    const times = repartir(js, 2, s, 2);
     const cores = s.embaralhar(Object.entries(CONTA).flatMap(([c, n]) => Array        (n).fill(c))).join("");
     const e         = {
       js, juntos: estaoJuntos(op), times, chefes: times.map((t) => t[0]), cartas: s.varios(daIdade(FIGURAS, op.idade), cores.length).map((c) => c.n), cores, viradas: [...cores].map(() => false),

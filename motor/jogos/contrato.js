@@ -10,7 +10,11 @@
 export const PALCO = "@palco";
 
                                                                             
-                                                                                                                 
+                                                                                                                                 // nota: o que acontece se eu escolher isto, em poucas palavras
+/** Um papel com habilidade. `lado` e `vence` em palavras de criança. As regras de todos são públicas; de quem é cada papel, não. */
+                                                                                                                
+/** Uma linha do placar que fica à vista durante o jogo: de uma pessoa ou de uma equipe. */
+                                                                                     
                                                            // cor, largura e pontos [x,y,x,y...] inteiros de 0 a 1000
 
                    
@@ -21,7 +25,7 @@ export const PALCO = "@palco";
                                                                                                                                                                       
                                                                                                                         
                                                                                        
-                                                                                                              
+                                                                                                                                                                            
                                                                                                      
                                                                                                                                                                               
                                                                                                                                                        
@@ -40,6 +44,10 @@ export const PALCO = "@palco";
                   
                                                                                                                         
                                          
+                                                                                                                                
+                                             
+                                                                                                           
+                
                                                                                              
                     
   
@@ -57,8 +65,16 @@ export const PALCO = "@palco";
                                                
                                                                                                                                          
                                                                            
+                                                                                                                 
+                      
                                                                                                               
                                                        
+                                                                                                                                
+                              
+                                                                                                                            
+                              
+                                                                                                                                             
+                                    
                             
                                          
                                                                                                                       

@@ -1,7 +1,7 @@
 // 28. Termômetro: um vê o ponto secreto da escala e dá uma dica; a equipe move o ponteiro.
 import { Recusa,                                                  } from "./contrato.js";
 import { ESCALAS,             } from "./conteudo/termometro.js";
-import { daIdade, estaoJuntos, FALEI, lerNumero, lerTexto, nomeDe, seg } from "./util.js";
+import { daIdade, DOIS_TIMES, estaoJuntos, FALEI, lerNumero, lerTexto, nomeDe, placarDosTimes, repartir, seg, timeEm } from "./util.js";
 
                
                                                                                                                                     
@@ -10,7 +10,7 @@ import { daIdade, estaoJuntos, FALEI, lerNumero, lerTexto, nomeDe, seg } from ".
   
 
 const RODADAS = 8;
-const TIMES = ["Time Amarelo", "Time Coral"];
+const TIMES = DOIS_TIMES.map((t) => t.nome);
 
 const vez = (e        ) => e.rodada % 2;
 function guia(e        ) {
@@ -25,7 +25,7 @@ const ponteiro = (e        ) => {
 const escala = (e        ) => e.escalas[e.rodada];
 const regua = (e        , extra                                          = {})        =>
   ({ t: "regua", esquerda: escala(e).esquerda, direita: escala(e).direita, valor: ponteiro(e), ...extra });
-const placarTimes = (e        )        => ({ t: "lista", itens: TIMES.map((texto, i) => ({ texto, extra: String(e.pontos[i]) })) });
+const placarTimes = (e        ) => placarDosTimes(e.pontos);
 /** A dica que todos veem; falada em voz alta, o app só lembra de quem foi. */
 const aDica = (e        ) => (e.falada ? `🗣️ A dica que ${nomeDe(e.js, guia(e))} falou` : e.dica);
 const segredoDe = (e        ) => `Ponto secreto: ${e.alvo} de 100`;
@@ -53,10 +53,12 @@ const FRASES = ["Passou longe!", "Quase morno.", "Chegou perto!", "Muito bom!", 
 
 export const jogo                 = {
   numero: 28,
+  times: () => DOIS_TIMES,
+  minPorTime: 2,
+  timeDe: (e, id) => timeEm(e.times, id),
   iniciar(js, op, s, agora) {
-    const ids = s.embaralhar(js.map((j) => j.id));
     const e         = {
-      js, juntos: estaoJuntos(op), falada: false, times: [ids.filter((_, i) => i % 2 === 0), ids.filter((_, i) => i % 2 === 1)],
+      js, juntos: estaoJuntos(op), falada: false, times: repartir(js, 2, s, 2),
       escalas: s.varios(daIdade(ESCALAS, op.idade), RODADAS), rodada: 0, alvo: 0, dica: "", chutes: {}, ganhou: 0, pontos: [0, 0],
       fase: "dica", prazo: 0, vencedores: [], texto: "",
     };

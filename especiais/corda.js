@@ -2,7 +2,6 @@
 export const css = true;
 
 const NS = "http://www.w3.org/2000/svg";
-const CORES = ["#ffc83d", "#ff6b5e"];
 const s_ = (tag, atributos = {}, pai) => {
   const n = document.createElementNS(NS, tag);
   for (const [k, v] of Object.entries(atributos)) n.setAttribute(k, v);
@@ -32,7 +31,7 @@ export function montar(el, dados, api) {
     const x = 500 + lado * (90 + passo * i + passo / 2);
     const g = s_("g", {}, times);
     const corpo = s_("g", {}, g);
-    const cor = CORES[time];
+    const cor = d.equipes[time].cor;
     s_("path", { d: "M-6 40 L-26 78 M6 40 L20 78", class: "cd-perna", stroke: cor }, corpo);
     s_("ellipse", { cx: 0, cy: 22, rx: 27, ry: 28, fill: cor }, corpo);
     s_("image", { href: `img/bonecos/${(j?.boneco ?? 0) % 16}t.webp`, x: -45, y: -72, width: 90, height: 90 }, corpo);
@@ -55,7 +54,7 @@ export function montar(el, dados, api) {
       d.times.forEach((t, time) => t.forEach((id, i) => boneco(time, i, t.length, id)));
     }
     vitorias.forEach((v, i) => { v.textContent = "⭐".repeat(d.vitorias[i]) || "☆"; });
-    festa.textContent = (d.fase === "placar" || d.fase === "fim") && d.ganhou >= 0 ? (d.ganhou === 0 ? "🎉 Amarelo!" : "Coral! 🎉") : "";
+    festa.textContent = (d.fase === "placar" || d.fase === "fim") && d.ganhou >= 0 ? `🎉 ${d.equipes[d.ganhou].nome}!` : "";
   }
 
   function animar() {

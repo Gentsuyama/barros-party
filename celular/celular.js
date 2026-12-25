@@ -12,7 +12,7 @@ const porNumero = new Map(jogos.map((j) => [j.numero, j]));
 const pedida = new URLSearchParams(location.search).get("sala")?.toUpperCase().slice(0, 4) ?? "";
 const eu = { nome: localStorage.getItem(gaveta("bp-nome")) ?? "", faixa: Number(localStorage.getItem(gaveta("bp-faixa"))) || 0, boneco: Number(localStorage.getItem(gaveta("bp-boneco")) ?? Math.floor(Math.random() * 16)) };
 
-let sala = null, vista = null, pintor = null, pintorMesa = null, grupo = null, filtros = {}, filtrando = false, folha = null;
+let sala = null, vista = null, pintor = null, pintorMesa = null, grupo = null, filtros = {}, filtrando = false, folha = null, tantoFaz = false;
 const enviar = (t, dados = {}) => rede.enviar({ t, ...dados });
 
 const rede = new Rede(gaveta("bp-lugar"), (m) => {
@@ -33,6 +33,7 @@ function trocar(nome, ...filhos) {
 
 // ---------- fora da sala ----------
 function inicio(recado = "") {
+  vestir(null);
   trocar("inicio",
     h("img", { class: "capa-inicio", src: "img/festa.jpg", alt: "" }),
     h("h1", {}, "Barros Party"),
@@ -77,16 +78,23 @@ const pessoa = (id) => sala.pessoas.find((p) => p.id === id);
 
 function desenhar(antes) {
   if (antes?.fase !== sala.fase) { calar(); fecharFolha(); }
+  vestir(sala.tela?.equipe);
   if (sala.fase === "espera") espera();
   else if (sala.fase === "instrucao") instrucao();
   else if (sala.fase === "jogo") partida();
   else fim(antes);
 }
 
+/** A cor da equipe veste o celular durante o jogo: a barra do alto vira a faixa da equipe e a tela ganha um contorno. */
+function vestir(equipe) {
+  document.body.classList.toggle("em-equipe", !!equipe);
+  if (equipe) document.body.style.setProperty("--equipe", equipe.cor);
+}
+
 function barra() {
   const j = porNumero.get(sala.numero);
   return h("header", { class: "barra" },
-    boneco(pessoa(sala.eu)?.boneco), h("b", {}, pessoa(sala.eu)?.nome ?? ""),
+    boneco(pessoa(sala.eu)?.boneco), h("b", {}, pessoa(sala.eu)?.nome ?? "", h("strong", { class: "minha-equipe" }, sala.tela?.equipe?.nome ?? "")),
     h("span", { class: "codigo-mini" }, sala.codigo),
     h("button", { "aria-label": "Som", onclick: (e) => { calarSom(!estaMudo()); e.currentTarget.textContent = estaMudo() ? "🔇" : "🔊"; } }, estaMudo() ? "🔇" : "🔊"),
     sala.fase !== "espera" && h("button", { "aria-label": "Como jogar", class: "ajuda", onclick: () => abrirFolha(j.nome, h("img", { class: "capa", src: capa(j.numero), alt: "" }), comoJogar(j), ouvir(j)) }, "?"),
@@ -200,11 +208,42 @@ function instrucao() {
     app.querySelector(".sei").disabled = pronto;
     app.querySelector(".sei").textContent = pronto ? "Esperando os outros..." : "Já sei jogar!";
     app.querySelector(".quantos").textContent = quantosProntos();
+    app.querySelector(".escolha-time")?.pintar();
     return;
   }
   trocar("instrucao", barra(), h("img", { class: "capa", src: capa(j.numero), alt: "" }), h("h1", {}, j.nome), comoJogar(j), h("p", { class: "quantos" }, quantosProntos()),
-    h("div", { class: "pe" }, h("div", { class: "linha" }, ouvir(j), mando() && h("button", { class: "bt", onclick: () => enviar("comecar") }, "Começar já")),
+    h("div", { class: "pe" }, sala.times && escolhaDeTime(), h("div", { class: "linha" }, ouvir(j), mando() && h("button", { class: "bt", onclick: () => enviar("comecar") }, "Começar já")),
       h("button", { class: "bt forte grande sei", disabled: pronto, onclick: () => { som("certo"); enviar("sei"); } }, pronto ? "Esperando os outros..." : "Já sei jogar!")));
+}
+/** Botão que abre a lista de equipes, cada linha na cor da equipe. As linhas são feitas uma vez só e repintadas: a lista aberta não pisca nem fecha. */
+function escolhaDeTime() {
+  const minha = () => sala.times.findIndex((t) => t.ids.includes(sala.eu));
+  let antes = minha();
+  tantoFaz = false;
+  const abre = (v) => { lista.hidden = !v; botao.setAttribute("aria-expanded", String(v)); if (v) lista.scrollIntoView({ block: "nearest" }); };
+  const escolher = (v) => { tantoFaz = v === null; som("certo"); enviar("time", { v }); abre(false); botao.focus({ preventScroll: true }); pintar(); };
+  const nome = h("span"), botao = h("button", { type: "button", class: "bt grande botao-time", "aria-expanded": "false", "aria-controls": "lista-times", onclick: () => abre(lista.hidden) }, nome, h("i", { "aria-hidden": "true" }, "▾"));
+  const linhas = sala.times.map((t, i) => { const nota = h("small"), gente = h("span", { class: "gente" }); return { nota, gente, el: h("button", { type: "button", class: "linha-time", cor: t.cor, onclick: () => escolher(i) }, h("b", {}, t.nome), nota, gente) }; });
+  const tanto = h("button", { type: "button", class: "linha-time tanto", onclick: () => escolher(null) }, h("b", {}, "Tanto faz"), h("small", {}, "o jogo escolhe"));
+  const lista = h("div", { id: "lista-times", role: "group", "aria-label": "Equipes", hidden: true, onkeydown: (e) => { if (e.key === "Escape") { abre(false); botao.focus(); } } }, linhas.map((l) => l.el), tanto);
+  function pintar() {
+    const eu = minha(), t = sala.times[eu];
+    if (antes >= 0 && eu < 0 && !tantoFaz) aviso("Saiu gente da sala. Escolha sua equipe de novo.");
+    antes = eu;
+    nome.textContent = t ? "Você é do " + t.nome : tantoFaz ? "Tanto faz: o jogo escolhe" : "Escolha sua equipe";
+    botao.classList.toggle("escolhido", !!t);
+    if (t) botao.style.setProperty("--cor", t.cor);
+    sala.times.forEach((x, i) => {
+      const { el, nota, gente } = linhas[i], fechada = x.cheio && i !== eu;
+      el.disabled = fechada; el.setAttribute("aria-pressed", String(i === eu));
+      nota.textContent = i === eu ? "✓ sua equipe" : fechada ? "🔒 cheia" : "";
+      const quem = x.ids.join();
+      if (gente.dataset.quem !== quem) { gente.dataset.quem = quem; gente.replaceChildren(...x.ids.map((id) => boneco(pessoa(id)?.boneco))); gente.setAttribute("aria-label", x.ids.map((id) => pessoa(id)?.nome).join(", ")); }
+    });
+    tanto.setAttribute("aria-pressed", String(tantoFaz && !t));
+  }
+  pintar();
+  return Object.assign(h("div", { class: "escolha-time" }, botao, lista), { pintar });
 }
 const quantosProntos = () => `${sala.pessoas.filter((p) => p.pronto).length} de ${sala.pessoas.length} prontos`;
 
@@ -219,6 +258,7 @@ function partida() {
     pintorMesa = novoPintor(mesa, false);
   }
   document.body.dataset.fundo = sala.tela.fundo ?? sala.mesa?.fundo ?? "";
+  app.querySelector(".minha-equipe").textContent = sala.tela.equipe?.nome ?? "";
   pintor.mostrar(sala.tela);
   pintorMesa.el.hidden = !sala.mesa;
   // Na mesma tela, título e relógio só uma vez.

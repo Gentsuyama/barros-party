@@ -1,7 +1,7 @@
 // 10. Quiz da Família: cada um responde a pergunta da própria faixa. As últimas rodadas são em equipes.
 import { Recusa,                                                                } from "./contrato.js";
 import { QUESTOES } from "./conteudo/quiz-da-familia.js";
-import { lerEscolha, melhores, nomeDe, placar, quemFalta, seg } from "./util.js";
+import { DOIS_TIMES, lerEscolha, melhores, nomeDe, placar, quemFalta, repartir, seg, timeEm } from "./util.js";
 
                                                                   
                
@@ -10,7 +10,7 @@ import { lerEscolha, melhores, nomeDe, placar, quemFalta, seg } from "./util.js"
   
 
 const SOLO = 14, FINAL = 6, TEMPO = 25, VALOR = 100, BONUS = 20;
-const NOMES = ["Equipe Sol", "Equipe Lua"];
+const NOMES = DOIS_TIMES.map((t) => t.nome);
 
 const item = (e        , id        ) => e.rodadas[e.rodada][e.js.find((j) => j.id === id) .faixa] ;
 const naFinal = (e        ) => e.rodada >= SOLO;
@@ -19,12 +19,6 @@ const pontosDe = (e        , id        ) => {
   return r && r.v === item(e, id).certa ? VALOR + r.bonus : 0;
 };
 
-/** Duas equipes parelhas pelo placar: 1º e 4º de um lado, 2º e 3º do outro, e assim por diante. */
-function formarEquipes(e        ) {
-  const fila = [...e.js].sort((a, b) => (e.pontos[b.id] ?? 0) - (e.pontos[a.id] ?? 0));
-  e.equipes = [[], []];
-  fila.forEach((j, i) => e.equipes[(i + (i >> 1)) % 2].push(j.id));
-}
 function ver(e        , agora        ) {
   e.ganhos = {};
   // Na final, cada um ganha a média da equipe: assim equipe maior não leva vantagem.
@@ -35,10 +29,10 @@ function ver(e        , agora        ) {
   for (const [id, n] of Object.entries(e.ganhos)) e.pontos[id] = (e.pontos[id] ?? 0) + n;
   e.fase = "ver"; e.prazo = agora + seg(9);
 }
-function seguir(e        , agora        ) {
+function seguir(e        , agora        , s         ) {
   if (e.rodada + 1 >= e.rodadas.length) { e.fase = "fim"; return; }
   e.rodada++;
-  if (e.rodada === SOLO) formarEquipes(e);
+  if (naFinal(e) && !e.equipes.length) e.equipes = repartir(e.js, 2, s); // partida guardada de antes de as equipes saírem no começo
   e.fase = "responder"; e.prazo = agora + seg(TEMPO); e.respostas = {}; e.ganhos = {};
 }
 const textoFim = (e        ) => {
@@ -48,11 +42,13 @@ const textoFim = (e        ) => {
 };
 const titulo = (e        ) => (naFinal(e) ? `Final ${e.rodada - SOLO + 1} de ${FINAL}` : `Pergunta ${e.rodada + 1} de ${SOLO}`);
 const listaEquipes = (e        )                         => ({
-  t: "lista", itens: e.equipes.map((time, i) => ({ texto: NOMES[i], extra: time.map((id) => nomeDe(e.js, id)).join(", ") })),
+  t: "lista", itens: e.equipes.map((time, i) => ({ texto: NOMES[i], cor: DOIS_TIMES[i].cor, extra: time.map((id) => nomeDe(e.js, id)).join(", ") })),
 });
 
 export const jogo                 = {
   numero: 10,
+  times: () => DOIS_TIMES,
+  timeDe: (e, id) => timeEm(e.equipes, id),
   iniciar(js, _op, s         , agora) {
     const faixas = [...new Set(js.map((j) => j.faixa))];
     const sorteadas = faixas.map((f) => ({ f, qs: s.varios(QUESTOES.filter((q) => q.idade === f), SOLO + FINAL) }));
@@ -60,7 +56,7 @@ export const jogo                 = {
       const ordem = s.embaralhar([0, 1, 2, 3]);
       return [f, { pergunta: qs[r].pergunta, opcoes: ordem.map((i) => qs[r].opcoes[i]), certa: ordem.indexOf(0) }];
     }))                             );
-    return { js, rodadas, rodada: 0, fase: "responder", prazo: agora + seg(TEMPO), respostas: {}, equipes: [], pontos: {}, ganhos: {} };
+    return { js, rodadas, rodada: 0, fase: "responder", prazo: agora + seg(TEMPO), respostas: {}, equipes: repartir(js, 2, s), pontos: {}, ganhos: {} };
   },
   agir(e, id, a, _s, agora) {
     if (!e.js.some((j) => j.id === id)) throw new Recusa("Você não está no jogo.");
@@ -71,10 +67,10 @@ export const jogo                 = {
     e.respostas[id] = { v, bonus: Math.round(BONUS * resto) };
     if (Object.keys(e.respostas).length === e.js.length) ver(e, agora);
   },
-  tempo(e, agora) {
+  tempo(e, agora, s) {
     if (e.fase === "fim" || agora < e.prazo) return;
     if (e.fase === "responder") ver(e, agora);
-    else seguir(e, agora);
+    else seguir(e, agora, s);
   },
   visaoDoJogador(e, id) {
     if (e.fase === "fim") return { titulo: "Fim do quiz", blocos: [{ t: "texto", v: textoFim(e) }, placar(e.js, e.pontos)] };

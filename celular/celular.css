@@ -28,3 +28,18 @@
 .v-partida .tela { flex: 1; }
 
 .qr { display: block; width: min(70vw, 260px); height: auto; margin: 10px auto; border-radius: 14px; }
+
+/* ---------- equipes ---------- */
+.escolha-time { display: grid; gap: .5rem; }
+.botao-time { width: 100%; justify-content: space-between; gap: .6rem; border: 3px solid #fff; line-height: 1.1; } .botao-time i { font-style: normal; font-size: 1.5em; line-height: 1; transition: transform .15s; } .botao-time[aria-expanded=true] i { transform: rotate(180deg); }
+.botao-time.escolhido { background: var(--cor); color: var(--escuro); font-weight: 800; }
+#lista-times { display: grid; gap: .4rem; max-height: 46dvh; overflow-y: auto; overscroll-behavior: contain; }
+.linha-time { display: flex; align-items: center; flex-wrap: wrap; gap: .15rem .6rem; min-height: 3.4rem; padding: .35rem .9rem; border-radius: 1rem; border: 3px solid transparent; background: var(--cor); color: var(--escuro); text-align: left; box-shadow: var(--sombra); }
+.linha-time b { font-size: 1.2rem; font-weight: 800; } .linha-time small { font-weight: 700; } .linha-time[aria-pressed=true] { border-color: #fff; } .linha-time:disabled { cursor: default; }
+.linha-time .gente { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .15rem; } .linha-time .boneco { width: 1.9rem; height: 1.9rem; box-shadow: 0 0 0 2px #fff; }
+.linha-time.tanto { background: #465a92; color: #fff; }
+.minha-equipe { display: none; }
+.em-equipe .barra { position: sticky; top: 0; z-index: 20; margin: calc(-1 * max(.75rem, env(safe-area-inset-top))) -1rem 0; padding: max(.4rem, env(safe-area-inset-top)) .8rem .4rem; background: var(--equipe); color: var(--escuro); box-shadow: 0 .2rem .6rem #0006; }
+.em-equipe .barra b { font-size: .85rem; line-height: 1; } .em-equipe .minha-equipe { display: block; font-size: 1.3rem; font-weight: 800; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; }
+.em-equipe .barra .codigo-mini { display: none; } .em-equipe .barra .boneco { box-shadow: 0 0 0 2px #fff; } .em-equipe .barra button { background: #fff8; } .em-equipe .barra .ajuda { background: #fff; }
+.em-equipe::before { content: ""; position: fixed; inset: 0; z-index: 19; border: .4rem solid var(--equipe); border-top: 0; pointer-events: none; }
