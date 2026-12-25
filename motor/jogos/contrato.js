@@ -3,8 +3,22 @@
 
                                 
                                                                                                  // time: a equipe que a pessoa escolheu antes de começar (índice em `times`)
-                                                                                                                    
+                                                                                                                                       
                                                  
+/**
+ * O que já vem pronto na tela de instruções e o anfitrião PODE mexer (o elenco de personagens). Ninguém é obrigado: quem só toca em jogar usa o que veio.
+ * `P` vira JSON e chega ao jogo em `opcoes.preparo`.
+ */
+                                
+                                                                                                                                                      
+                                                  
+                                                                             
+                                                 
+                                                   
+                         
+                                                    
+                              
+  
 
 /** Quem age quando a ação vem da tela grande (jogos em que a câmera é a do palco). */
 export const PALCO = "@palco";
@@ -69,6 +83,8 @@ export const PALCO = "@palco";
                                                
                                                                                                                                          
                                                                            
+                                                                            
+                    
                                                                                                                  
                       
                                                                                                               

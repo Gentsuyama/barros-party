@@ -50,8 +50,12 @@
 .em-equipe .barra b { font-size: .85rem; line-height: 1; } .em-equipe .minha-equipe { display: block; font-size: 1.3rem; font-weight: 800; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; }
 .em-equipe .barra .codigo-mini { display: none; } .em-equipe .barra .boneco { box-shadow: 0 0 0 2px #fff; } .em-equipe .barra button { background: #fff8; } .em-equipe .barra .ajuda { background: #fff; }
 .em-equipe::before { content: ""; position: fixed; inset: 0; z-index: 19; border: .4rem solid var(--equipe); border-top: 0; pointer-events: none; }
+
+.mexer .blocos { grid-template-columns: 1fr 1fr; gap: .7rem; } .mexer .blocos > :not(.b-botao) { grid-column: 1/-1; } .mexer .b-botao { min-height: 3.4rem; font-size: 1.05rem; line-height: 1.1; }
+.mexer .topo-tela { margin: 0; } .mexer .topo-tela:not(:has(> :not([hidden]))) { display: none; }
+.barra .botao-papeis { width: 3.4rem; border-radius: 1rem; display: grid; place-content: center; justify-items: center; line-height: 1; } .barra .botao-papeis[hidden] { display: none; } .botao-papeis small { font-size: .7rem; font-weight: 700; line-height: 1.1; }
+.barra:has(.botao-papeis:not([hidden])) .codigo-mini { display: none; } .em-equipe .barra:has(.botao-papeis:not([hidden])) > .boneco { display: none; }
 /* Este aparelho é a TV: a barra dele fica embaixo do palco, sem cobrir nada. */
 .corpo-painel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; } .corpo-painel .pe { position: static; background: none; }
 .tv-daqui { display: flex; flex-direction: column; } .tv-daqui #app { flex: 1; min-height: 0; } .tv-daqui .folha { font-size: 1.15rem; }
 .pe-tv { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; padding: .3rem .6rem max(.4rem, env(safe-area-inset-bottom)); } .pe-tv .bt { min-height: 2.4rem; padding: .15rem .8rem; opacity: .85; }
-.botao-papeis { align-self: flex-start; margin: -.4rem 0; background: #0004; }

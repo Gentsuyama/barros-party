@@ -19,16 +19,30 @@ export function folhaDePapeis(papeis) {
         h("div", {}, h("h4", {}, p.nome, p.quantos > 1 && h("small", {}, `são ${p.quantos}`), p.quantos === 0 && h("small", {}, "fora")), h("p", {}, p.faz), h("p", { class: "vence" }, h("b", {}, "Ganha: "), p.vence)))))));
 }
 
+/** O elenco de hoje na tela de instruções, em fichas pequenas: todos veem. `atualizarElenco` só mexe se mudou. */
+export function atualizarElenco(raiz, papeis) {
+  const el = raiz.querySelector(".elenco-hoje"), nova = JSON.stringify(papeis ?? []);
+  if (!el || el.dataset.feito === nova) return;
+  el.dataset.feito = nova; el.hidden = !papeis?.length;
+  const cores = coresDosLados(papeis ?? []);
+  el.replaceChildren(h("h3", {}, "🎭 Personagens de hoje"), h("div", {}, (papeis ?? []).map((p) => h("span", { cor: cores[p.lado] }, `${p.emoji} ${p.nome}`, p.quantos > 1 && h("b", {}, `x${p.quantos}`)))));
+}
+export const elencoDeHoje = () => h("section", { class: "elenco-hoje", hidden: true });
+
 /** O que vai no verso da carta secreta: nome, o que faz, como ganha e o recado do jogo (`ajuda`). */
 export function versoDoPapel(b) {
-  const p = b.papel;
-  return h("span", { class: "carta-verso explica", cor: coresDosLados([p])[p.lado] },
+  const p = b.papel; // sem cor do lado: de longe, toda carta aberta é igual
+  return h("span", { class: "carta-verso explica" },
     h("strong", {}, `${p.emoji} ${b.v}`), h("em", {}, p.lado), h("span", {}, h("b", {}, "O que faz: "), p.faz), h("span", {}, h("b", {}, "Como ganha: "), p.vence), b.ajuda && h("span", { class: "recado-secreto" }, b.ajuda));
 }
 
-/** O verso abre acima ou abaixo da carta, onde há mais espaço: o dedo que segura não tapa a leitura, e a carta tem o mesmo tamanho para todos. */
+/** O verso abre acima ou abaixo da carta, onde há mais espaço, para o dedo não tapar a leitura. O tamanho é o mesmo para todos: texto comprido encolhe a letra, não estica a carta. */
 export function encaixar(carta) {
-  const v = carta.querySelector(".explica"), r = carta.getBoundingClientRect(), alto = v.offsetHeight, m = 8;
+  const v = carta.querySelector(".explica");
+  let letra = 17; v.style.height = "";
+  do v.style.fontSize = letra + "px"; while (v.scrollHeight > v.clientHeight && --letra >= 13);
+  if (letra < 13) v.style.height = "auto"; // só com anotação demais: melhor crescer do que cortar
+  const r = carta.getBoundingClientRect(), alto = v.offsetHeight, m = 8;
   const y = r.top > innerHeight - r.bottom ? r.top - alto - m : r.bottom + m;
   v.style.top = Math.max(m, Math.min(innerHeight - alto - m, y)) + "px";
 }

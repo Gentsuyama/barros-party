@@ -26,6 +26,7 @@ const SALA_VAZIA = 30 * 60_000;
                                                                                                                                  
                                                                                                                                                              
                                            
+                                                                                                                                                    
                                                                                                           
   
 
@@ -85,6 +86,7 @@ export class Salas {
     sala.pessoas.push(pessoa);
     if (!sala.anfitriao) sala.anfitriao = pessoa.id;
     sala.vazia = null;
+    this.conferirPreparo(sala);
     this.mudou = true;
     void agora;
     this.acertarTurma(sala);
@@ -96,6 +98,7 @@ export class Salas {
     if (sala.principal === id) sala.principal = null;
     if (sala.anfitriao === id) sala.anfitriao = (sala.pessoas.find((p) => p.saiu === null) ?? sala.pessoas[0])?.id ?? "";
     this.folgarTimes(sala);
+    this.conferirPreparo(sala);
     this.mudou = true;
     this.acertarTurma(sala);
   }
@@ -114,6 +117,8 @@ export class Salas {
           folgarTimes(sala      ) {
     for (const t of this.times(sala) ?? []) for (const id of t.ids.slice(t.cabem)) sala.pessoas.find((p) => p.id === id) .time = null;
   }
+
+          conferirPreparo(sala      ) { if (sala.fase === "instrucao" && sala.preparo && this.jogam(sala).length !== sala.preparo.n) this.preparar(sala, this.jogam(sala).length, sala.preparo.v); }
 
   /** O que impede de jogar agora, em palavras; null se pode. */
   porque(sala      , j      )                {
@@ -144,6 +149,7 @@ export class Salas {
     sala.partida = null;
     sala.ultimo = null;
     for (const p of sala.pessoas) p.pronto = false;
+    this.preparar(sala, this.jogam(sala).length, sala.preparos?.[numero]);
     this.folgarTimes(sala);
     if (this.modulos.get(numero) .ferramenta) this.comecar(sala, agora); // abre direto: as regras ficam no "?"
   }
@@ -169,10 +175,20 @@ export class Salas {
     const s = new Sorteio(inteiro(2 ** 32));
     const js = this.jogam(sala).map(({ id, nome, boneco, faixa, time }) => ({ id, nome, boneco, faixa: Math.min(faixa, sala.idade)         , ...(m.times && Number.isInteger(time) ? { time: time  } : {}) }));
     const opcoes         = { idade: sala.idade, modo: sala.modo, camera: sala.camera };
+    if (m.preparo) {
+      if (sala.preparo?.n !== js.length) this.preparar(sala, js.length, sala.preparo?.v);
+      opcoes.preparo = sala.preparo .v;
+      (sala.preparos ??= {})[sala.numero ] = opcoes.preparo;
+    }
     const estado = m.iniciar(js, opcoes, s, agora);
     sala.partida = { numero: sala.numero , estado, sorteio: s.estado, opcoes, ids: js.map((x) => x.id), treino: sala.treino };
     sala.fase = "jogo";
     this.acertarTurma(sala);
+  }
+  /** O elenco que já vem pronto na tela de instruções. Mudou o número de pessoas: outro sorteio, ou o montado à mão com um a mais ou a menos. */
+          preparar(sala      , quantos        , antes          ) {
+    const m = this.modulos.get(sala.numero ) ;
+    sala.preparo = m.preparo ? { n: quantos, v: m.preparo.novo(quantos, new Sorteio(inteiro(2 ** 32)), antes) } : null;
   }
 
           conferirFim(sala      ) {
@@ -239,6 +255,14 @@ export class Salas {
         if (!alvo) throw new Recusa("Essa equipe não existe.");
         if (alvo.cheio && eu.time !== m.v) throw new Recusa(`O ${alvo.nome} está cheio. Escolha outra equipe.`);
         eu.time = m.v          ; return; }
+      case "preparo": { soAnfitriao(); // mexer no elenco é opcional; quem mexe volta a não estar pronto e ganha mais tempo
+        const g = this.modulos.get(sala.numero )?.preparo;
+        if (sala.fase !== "instrucao" || !g || !sala.preparo) throw new Recusa("Agora não dá.");
+        const a = m.acao        ;
+        if (!a || typeof a !== "object" || typeof a.tipo !== "string") throw new Recusa("Ação inválida.");
+        g.agir(sala.preparo.v, { tipo: a.tipo, v: a.v }, new Sorteio(inteiro(2 ** 32)));
+        if (eu) eu.pronto = false;
+        sala.prazo = Math.max(sala.prazo, agora + 90_000); return; }
       case "sei":
         if (sala.fase !== "instrucao" || !eu || quem === sala.principal) throw new Recusa("Agora não dá.");
         eu.pronto = true;
@@ -312,6 +336,10 @@ export class Salas {
     }
   }
 
+          verPreparo(sala      , quem        ) {
+    const m = this.modulos.get(sala.numero ) , p = sala.preparo;
+    return m.preparo && p ? { papeis: m.preparo.papeis(p.v), preparo: quem === sala.anfitriao ? m.preparo.tela(p.v) : undefined } : {};
+  }
   /** O que vai para uma tela. Só daqui sai informação para a rede. */
   visao(sala      , quem        , agora        )                          {
     const eu = sala.pessoas.find((p) => p.id === quem);
@@ -321,7 +349,7 @@ export class Salas {
       pessoas: sala.pessoas.map((p) => ({ id: p.id, nome: p.nome, boneco: p.boneco, fora: p.saiu !== null, pronto: p.pronto, equipe: undefined                       })),
     };
     if (sala.fase === "espera") return comum;
-    if (sala.fase === "instrucao") return { ...comum, prazo: sala.prazo, times: this.times(sala)?.map(({ nome, cor, ids, cheio }) => ({ nome, cor, ids, cheio })) };
+    if (sala.fase === "instrucao") return { ...comum, prazo: sala.prazo, ...this.verPreparo(sala, quem), times: this.times(sala)?.map(({ nome, cor, ids, cheio }) => ({ nome, cor, ids, cheio })) };
     const p = sala.partida ;
     const m = this.modulos.get(p.numero) ;
     const participa = p.ids.includes(quem);

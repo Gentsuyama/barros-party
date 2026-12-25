@@ -6,7 +6,7 @@ import { qr } from "../comum/qr.js";
 import { calarSom, estaMudo, som, somPreso } from "../comum/som.js";
 import { Pintor } from "../comum/tela.js";
 import { Tv } from "../comum/tv.js";
-import { folhaDePapeis } from "../comum/papeis.js";
+import { atualizarElenco, elencoDeHoje, folhaDePapeis } from "../comum/papeis.js";
 
 const app = document.getElementById("app");
 const jogos = await fetch("api/jogos").then((r) => r.json()).catch(() => []);
@@ -102,13 +102,14 @@ function barra() {
   return h("header", { class: "barra" },
     boneco(pessoa(sala.eu)?.boneco), h("b", {}, pessoa(sala.eu)?.nome ?? "", h("strong", { class: "minha-equipe" }, sala.tela?.equipe?.nome ?? "")),
     h("span", { class: "codigo-mini" }, sala.codigo),
+    sala.fase !== "espera" && botaoPapeis(),
     h("button", { "aria-label": "Som", onclick: (e) => { calarSom(!estaMudo()); e.currentTarget.textContent = estaMudo() ? "🔇" : "🔊"; } }, estaMudo() ? "🔇" : "🔊"),
     sala.fase !== "espera" && h("button", { "aria-label": "Como jogar", class: "ajuda", onclick: () => abrirFolha(j.nome, h("img", { class: "capa", src: capa(j.numero), alt: "", onerror: semCapa }), comoJogar(j), ouvir(j)) }, "?"),
     h("button", { "aria-label": "Menu", onclick: menu }, "☰"));
 }
 /** Os papéis da partida, abertos só por toque. Com a folha aberta, ela acompanha o elenco enquanto o anfitrião monta. */
 let papeisAbertos = "";
-const botaoPapeis = () => h("button", { class: "bt mini botao-papeis", hidden: !sala.papeis?.length, onclick: () => { papeisAbertos = JSON.stringify(sala.papeis); abrirFolha("🎭 Papéis", folhaDePapeis(sala.papeis)); } }, "🎭 Papéis");
+const botaoPapeis = () => h("button", { class: "botao-papeis", hidden: !sala.papeis?.length, onclick: () => { papeisAbertos = JSON.stringify(sala.papeis); abrirFolha("🎭 Papéis", folhaDePapeis(sala.papeis)); } }, "🎭", h("small", {}, "Papéis"));
 function papeisDaVez() {
   app.querySelector(".botao-papeis").hidden = !sala.papeis?.length;
   const lista = folha?.querySelector(".papeis"), nova = JSON.stringify(sala.papeis);
@@ -232,14 +233,27 @@ function instrucao() {
   const j = porNumero.get(sala.numero), pronto = pessoa(sala.eu)?.pronto;
   if (vista === "instrucao") {
     app.querySelector(".sei").disabled = pronto;
-    app.querySelector(".sei").textContent = pronto ? "Esperando os outros..." : "Já sei jogar!";
+    app.querySelector(".sei").textContent = rotuloSei(pronto);
     app.querySelector(".quantos").textContent = quantosProntos();
     app.querySelector(".escolha-time")?.pintar();
+    elencoNaInstrucao();
     return;
   }
-  trocar("instrucao", barra(), h("img", { class: "capa", src: capa(j.numero), alt: "" }), h("h1", {}, j.nome), comoJogar(j), h("p", { class: "quantos" }, quantosProntos()),
+  trocar("instrucao", barra(), h("img", { class: "capa", src: capa(j.numero), alt: "" }), h("h1", {}, j.nome), elencoDeHoje(), h("main", { class: "mexer", hidden: true }), comoJogar(j), h("p", { class: "quantos" }, quantosProntos()),
     h("div", { class: "pe" }, sala.times && escolhaDeTime(), h("div", { class: "linha" }, ouvir(j), mando() && h("button", { class: "bt", onclick: () => enviar("comecar") }, "Começar já")),
-      h("button", { class: "bt forte grande sei", disabled: pronto, onclick: () => { som("certo"); enviar("sei"); } }, pronto ? "Esperando os outros..." : "Já sei jogar!")));
+      h("button", { class: "bt forte grande sei", disabled: pronto, onclick: () => { som("certo"); enviar("sei"); } }, rotuloSei(pronto))));
+  elencoNaInstrucao();
+}
+const rotuloSei = (pronto) => (pronto ? "Esperando os outros..." : sala.preparo ? "Jogar com este elenco" : "Já sei jogar!");
+/** O elenco já vem sorteado. Todos veem; o anfitrião pode sortear outro ou trocar alguém, sem precisar. */
+function elencoNaInstrucao() {
+  atualizarElenco(app, sala.papeis);
+  papeisDaVez();
+  const el = app.querySelector(".mexer");
+  el.hidden = !sala.preparo;
+  if (!sala.preparo) { pintor?.fechar(); pintor = null; return; }
+  pintor ??= novoPintor(el, false, "preparo");
+  pintor.mostrar(sala.preparo);
 }
 /** Botão que abre a lista de equipes, cada linha na cor da equipe. As linhas são feitas uma vez só e repintadas: a lista aberta não pisca nem fecha. */
 function escolhaDeTime() {
@@ -273,8 +287,8 @@ function escolhaDeTime() {
 }
 const quantosProntos = () => `${jogam().filter((p) => p.pronto).length} de ${jogam().length} prontos`;
 
-function novoPintor(el, palco) {
-  return new Pintor(el, { enviar: (tipo, v) => enviar("acao", { acao: { tipo, v } }), agora: () => rede.agora(), pessoas: () => sala?.pessoas ?? [], eu: sala.eu, palco });
+function novoPintor(el, palco, t = "acao") {
+  return new Pintor(el, { enviar: (tipo, v) => enviar(t, { acao: { tipo, v } }), agora: () => rede.agora(), pessoas: () => sala?.pessoas ?? [], eu: sala.eu, palco });
 }
 /** Embaixo de cada ferramenta: a tela principal e, para o anfitrião, a saída para outro jogo. */
 function peDeFerramenta() {
@@ -288,7 +302,7 @@ function peDeFerramenta() {
 function partida() {
   if (vista !== "partida" || vista.numero !== undefined) {
     const el = h("main", { class: "tela" }), mesa = h("section", { class: "mesa" });
-    trocar("partida", barra(), botaoPapeis(), mesa, el, h("footer", { class: "pe-ferramenta", hidden: true }));
+    trocar("partida", barra(), mesa, el, h("footer", { class: "pe-ferramenta", hidden: true }));
     pintor = novoPintor(el, false);
     pintorMesa = novoPintor(mesa, false);
   }
@@ -310,7 +324,7 @@ function fim(antes) {
   document.body.dataset.fundo = "";
   const ordem = jogam().sort((a, b) => (sala.noite[b.id] ?? 0) - (sala.noite[a.id] ?? 0));
   const final = h("div", { class: "final" });
-  trocar("fim", barra(), botaoPapeis(), h("h1", {}, venci ? "Você venceu! 🏆" : "Fim de jogo"), final,
+  trocar("fim", barra(), h("h1", {}, venci ? "Você venceu! 🏆" : "Fim de jogo"), final,
     h("ul", { class: "noite" }, h("h2", {}, "Placar da noite"), ordem.map((p) => h("li", {}, boneco(p.boneco), h("span", {}, p.nome), u.ganhos[p.id] && h("small", {}, "+" + u.ganhos[p.id]), h("b", {}, String(sala.noite[p.id] ?? 0))))),
     mando() ? depoisDoJogo()
       : h("p", { class: "recado" }, "O anfitrião escolhe o próximo."));
@@ -419,6 +433,14 @@ function pintarPainel() {
     }
     seletorDaTela();
     return painel.pintor.mostrar(sala.painel);
+  }
+  if (sala.fase === "instrucao" && sala.preparo) { // o anfitrião é a TV: o elenco se mexe por aqui
+    if (!painel.pintor) {
+      const el = h("div", { class: "mexer" });
+      corpo.replaceChildren(h("p", {}, porNumero.get(sala.numero).nome), h("button", { class: "bt forte grande", onclick: () => enviar("comecar") }, "Jogar com este elenco"), el, parar("Parar este jogo"));
+      painel.pintor = novoPintor(el, false, "preparo");
+    }
+    return painel.pintor.mostrar(sala.preparo);
   }
   painel.pintor?.fechar(); painel.pintor = null;
   const r = dlg.scrollTop;
