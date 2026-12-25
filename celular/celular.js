@@ -405,12 +405,12 @@ function desligarTv() {
 function peDaTv() {
   if (!tv) return;
   const livre = sala.ferramenta || sala.fase === "espera" || sala.fase === "fim", preso = somPreso() && !estaMudo(), cheia = !!document.fullscreenElement || !document.fullscreenEnabled;
-  const chave = JSON.stringify([livre, preso, cheia, estaMudo(), mando(), sala.fase, sala.ferramenta, !!sala.tela?.blocos.some((b) => b.sortear || b.id === "controle")]);
+  const chave = JSON.stringify([livre, preso, cheia, estaMudo(), mando(), sala.fase, sala.ferramenta, !!sala.tela?.blocos.some((b) => b.sortear || b.id === "controle" || b.nome === "adivinha-parar")]);
   if (tv.pe.dataset.chave === chave) return;
   tv.pe.dataset.chave = chave;
   tv.pe.replaceChildren(...[
     mando() && h("button", { class: "bt mini forte", onclick: abrirPainel }, sala.fase === "espera" ? "👑 Escolher o jogo" : sala.ferramenta ? "👑 Opções" : "👑 Painel"),
-    mando() && sala.ferramenta && sala.fase === "jogo" && !sala.tela.blocos.some((b) => b.sortear || b.id === "controle") && h("button", { class: "bt mini", onclick: () => enviar("acao", { acao: { tipo: "sortear" } }) }, "🎲 Sortear"),
+    mando() && sala.ferramenta && sala.fase === "jogo" && !sala.tela.blocos.some((b) => b.sortear || b.id === "controle" || b.nome === "adivinha-parar") && h("button", { class: "bt mini", onclick: () => enviar("acao", { acao: { tipo: "sortear" } }) }, "🎲 Sortear"),
     preso ? h("button", { class: "bt mini", onclick: telaCheia }, "🔇 Toque para ligar o som") : h("button", { class: "bt mini", "aria-label": "Som", onclick: () => { calarSom(!estaMudo()); peDaTv(); } }, estaMudo() ? "🔇" : "🔊"),
     !cheia && h("button", { class: "bt mini", "aria-label": "Tela cheia", onclick: telaCheia }, "⛶"),
     livre && h("button", { class: "bt mini", onclick: () => enviar("principal", { v: null }) }, "Deixar de ser a TV"),

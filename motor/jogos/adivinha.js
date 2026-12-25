@@ -1,6 +1,6 @@
 // "Aperte PARAR e adivinhe" (50 e 51): algo se revela aos poucos na tela principal, alguém para, fala a resposta em voz alta, e o anfitrião revela.
 // É ferramenta de Diversos/Família: times, placar e quem tem o botão vêm de diversos.ts. Nenhuma etapa obriga a esperar: de qualquer fase dá para ir adiante.
-// O segredo é o nome. Até o Revelar ele não sai daqui, nem para o anfitrião, que também joga; só a tela principal recebe o número da música ou o código do vídeo, para tocar.
+// O segredo é o nome. Até o "Ver resposta" ele não sai daqui, nem para o anfitrião, que também joga; só a tela principal recebe o número da música ou o código do vídeo, para tocar.
 import { PALCO, Recusa,                                                                                       } from "./contrato.js";
 import { comBotoes, faixaDePontos, joga, livres, nome, pessoas, pontuar, TEMPOS } from "./diversos.js";
 import { EQUIPES, lerEscolha, seg } from "./util.js";
@@ -8,7 +8,7 @@ import { EQUIPES, lerEscolha, seg } from "./util.js";
                                                                                 // vídeo: o código no YouTube e o segundo em que ele começa
 /** carregando: a tela principal ainda não está tocando (abrindo, anúncio, falta o toque que liga o som), e o tempo não anda. */
                                                                                          
-                                                                                                                                                                                                                
+                                                                                                                                                                                                                                  
                                                      // a música inteira com o vídeo pequeno no canto, só os 30 segundos da Apple, ou o vídeo grande
                       
                                                                      
@@ -19,7 +19,7 @@ import { EQUIPES, lerEscolha, seg } from "./util.js";
                                                                                                                                                                                      
   
                     
-                                                                                                                                                                        
+                                                                                                                                                     
                                                                                                                                                                
   
 
@@ -95,13 +95,17 @@ function peca(e        , tipo      , agora        )        {
     tocador: e.tocador, minhas: e.estilo === "minhas" ? e.minhas : null, ...mostra } };
 }
 function controles(r        , tipo      )          {
-  const outra = { v: "sortear", rotulo: tipo.outra, emoji: "⏭️" }, revelar = { v: "revelar", rotulo: "Revelar", emoji: "👀" };
+  const outra = { v: "sortear", rotulo: tipo.outra, emoji: "⏭️" }, revelar = { v: "revelar", rotulo: "Ver resposta", emoji: "👀" };
   if (r.fase === "carregando") return [...(r.comVideo && r.chave.startsWith("a:") ? [{ v: "trecho", rotulo: "Tocar só o trecho", emoji: "⏱️" }] : []), outra];
   if (r.fase === "falhou") return [outra];
-  if (r.fase === "valendo") return [revelar];
+  if (r.fase === "valendo") return [{ v: "pausar", rotulo: "Parar", emoji: "✋" }]; // primeiro para, depois vê a resposta
   if (r.fase === "revelada") return [outra, ...(tipo.musica ? [{ v: "quieta", rotulo: r.quieta ? "Ligar o som" : "Parar o som", emoji: r.quieta ? "🔊" : "🔇" }] : [])];
-  return [{ v: "continuar", rotulo: r.fase === "tempo" ? "Tocar mais" : tipo.continuar, emoji: "▶️" }, revelar];
+  return [{ v: "continuar", rotulo: r.fase === "tempo" ? "Tocar mais" : "Continuar", emoji: "▶️" }, revelar];
 }
+/** Quem já tem o PARAR grande na tela não precisa de outro. */
+const comControles = (blocos         , r        , tipo      , colunas        )          => (r.fase === "valendo" && blocos.some((b) => b.t === "especial" && b.nome === "adivinha-parar") ? [] : [escolha("controle", controles(r, tipo).map((c) => (colunas === 2 ? { ...c, emoji: undefined } : c)), undefined, colunas)]);
+/** O toque que parou não vale para o botão que nasce embaixo do dedo. */
+const FOLGA = 800;
 const placaDeQuem = (e        , r        )        => ({ t: "placas", itens: [{ nome: r.time >= 0 && e.times > 1 ? EQUIPES[r.time].nome : "", cor: r.time >= 0 && e.times > 1 ? EQUIPES[r.time].cor : CLARO, texto: r.quem === PALCO ? "Parou!" : nome(e, r.quem) }] });
 const parar = (r        , times          , e        )        => ({ t: "especial", nome: "adivinha-parar", dados: { ficha: ficha(r), botoes: times.map((t) => ({ time: t, nome: t >= 0 && e.times > 1 ? EQUIPES[t].nome : "", cor: t >= 0 && e.times > 1 ? EQUIPES[t].cor : "#ff5a4f" })) } });
 
@@ -128,7 +132,7 @@ function telaPrincipal(e        , tipo      , agora        )       {
   return { titulo: titulo(e, tipo), prazo: r.fase === "valendo" && r.dura && gasto(r, agora) < r.dura ? r.desde + r.dura - r.ouvido : undefined, fundo: revelou(r) ? "festa" : r.fase === "tempo" ? "perigo" : undefined,
     // Na música, o silêncio é o aviso: nenhum som por cima. O confete cobriria o vídeo, então só no desenho.
     som: tipo.musica ? undefined : revelou(r) ? `fim:${r.vez}` : r.fase === "parada" ? `susto:${ficha(r)}` : `tambor:${r.vez}`, confete: !tipo.musica && revelou(r) ? String(r.vez) : undefined,
-    blocos: [...blocos, escolha("controle", controles(r, tipo)), ...pontos] };
+    blocos: [...blocos, ...comControles(blocos, r, tipo), ...pontos] };
 }
 
 function celular(e        , tipo      , id        , agora        )       {
@@ -142,7 +146,7 @@ function celular(e        , tipo      , id        , agora        )       {
   else if (r.fase === "falhou") blocos.push({ t: "texto", v: "Confira a internet ou toque outra." });
   else if (revelou(r)) blocos.push(...revelado(r));
   if (manda && r?.semVideo && !revelou(r)) blocos.push({ t: "texto", v: r.fase === "falhou" ? "O vídeo não abriu neste aparelho." : "O vídeo não abriu: está tocando só o trecho de 30 segundos.", tom: "fraco" });
-  if (manda && r) blocos.push(escolha("controle", controles(r, tipo), undefined, controles(r, tipo).length > 1 ? 2 : 1));
+  if (manda && r) blocos.push(...comControles(blocos, r, tipo, controles(r, tipo).length > 1 ? 2 : 1));
   if (e.placar) { const f = faixaDePontos(e, e.times); blocos.push(...(manda && r && r.fase !== "valendo" ? comBotoes(e, [f]) : [f])); }
   if (e.onde === "todos" && e.times > 1 && joga(e, id) && r?.fase !== "valendo") {
     const t = timeDele(e, id);
@@ -203,13 +207,16 @@ function mandar(e        , tipo      , a      ) {
   else throw new Recusa("Agora não dá.");
   e.menu = "";
 }
-/** Revelar, continuar, próxima: no celular do anfitrião e na tela principal. */
-function controlar(e        , tipo      , a      , s         , agora        ) {
-  const r = e.rodada, v = a.tipo === "sortear" ? "sortear" : lerEscolha(a, ["sortear", "revelar", "continuar", "quieta", "trecho"]);
+/** Parar, ver a resposta, continuar, próxima: no celular do anfitrião e na tela principal. */
+function parou(r        , tipo      , quem        , time        , agora        ) { r.ouvido = tipo.musica ? gasto(r, agora) : Math.min(r.dura, gasto(r, agora)); r.fase = "parada"; r.quem = quem; r.time = time; r.parouEm = agora; }
+function controlar(e        , tipo      , id        , a      , s         , agora        ) {
+  const r = e.rodada, v = a.tipo === "sortear" ? "sortear" : lerEscolha(a, ["sortear", "pausar", "revelar", "continuar", "quieta", "trecho"]);
   if (v === "sortear") return sortear(e, tipo, s, agora);
   if (!r) throw new Recusa("Agora não dá.");
   if (!controles(r, tipo).some((c) => c.v === v)) return; // dois toques seguidos, ou a tela mudou debaixo do dedo
-  if (v === "revelar") { r.ouvido = gasto(r, agora); r.fase = "revelada"; }
+  if (r.fase === "parada" && agora - (r.parouEm ?? 0) < FOLGA) return;
+  if (v === "pausar") parou(r, tipo, id, -1, agora);
+  else if (v === "revelar") { r.ouvido = gasto(r, agora); r.fase = "revelada"; }
   else if (v === "quieta") r.quieta = !r.quieta;
   else if (v === "trecho") { r.comVideo = false; r.ouvido = 0; r.toques++; }
   else { // continuar: o vídeo precisa abrir de novo; o resto segue na hora
@@ -262,7 +269,7 @@ export const adivinha = (tipo      )                 => ({
       const sozinha = !e.js.length && (palco || manda); // só há a tela principal: o botão fica nela
       if (!sozinha && !botoesDe(e, id).includes(v.time)) throw new Recusa("O botão PARAR está com outra pessoa.");
       if (r.fase !== "valendo" || v.ficha !== ficha(r)) return; // alguém parou antes: a tela já mostra quem
-      r.ouvido = tipo.musica ? gasto(r, agora) : Math.min(r.dura, gasto(r, agora)); r.fase = "parada"; r.quem = sozinha ? PALCO : id; r.time = v.time;
+      parou(r, tipo, sozinha ? PALCO : id, v.time, agora);
       return;
     }
     if (a.tipo === "meuTime" && joga(e, id)) {
@@ -272,7 +279,7 @@ export const adivinha = (tipo      )                 => ({
     }
     if (!palco && !manda) throw new Recusa("Só o anfitrião pode fazer isso.");
     if ((tipo.musica && tocadorDiz(e, tipo, a, s, agora)) || pontuar(e, a)) return;
-    if (a.tipo === "controle" || a.tipo === "sortear") return controlar(e, tipo, a, s, agora);
+    if (a.tipo === "controle" || a.tipo === "sortear") return controlar(e, tipo, id, a, s, agora);
     if (palco) throw new Recusa("Isso é com o anfitrião.");
     mandar(e, tipo, a);
   },

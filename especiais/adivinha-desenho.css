@@ -1,6 +1,6 @@
 .adv { width: 100%; } .adv [hidden] { display: none !important; }
-.adv-folha { position: relative; width: min(100%, 52vh); margin: 0 auto; } .adv-folha canvas { display: block; width: 100%; border-radius: 1.2rem; background: #fff; }
-.adv-mao { position: absolute; font-size: 2.6rem; line-height: 1; transform: translate(-.15em, -.85em) scaleX(-1); transform-origin: .15em 50%; pointer-events: none; }
+.adv-folha { position: relative; width: min(100%, 38dvh); margin: 0 auto; } .adv-folha canvas { display: block; width: 100%; border-radius: 1.2rem; background: #fff; }
+.adv-mao { position: absolute; width: 20%; height: 20%; overflow: visible; transform: translate(0, -100%); pointer-events: none; }
 @media (min-aspect-ratio: 1/1) {
   .palco .tela .blocos:has(> .adv) { position: relative; padding-left: 54%; justify-items: stretch; } .palco .tela .blocos > .adv { position: absolute; left: 0; top: 0; width: 52%; height: 100%; display: grid; place-items: center; }
   .palco .adv-folha { width: min(100%, 70vh); }

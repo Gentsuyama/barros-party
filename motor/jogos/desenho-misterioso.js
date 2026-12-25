@@ -11,7 +11,7 @@ const TEMAS                             = [["animais", "Animais", "🐶"], ["com
 const chaves = (tema        ) => [...todos].filter(([, x]) => tema === "tudo" || x.tema === tema).map(([nome]) => nome);
 
 export const jogo = adivinha({
-  numero: 51, nome: "Desenho Misterioso", emoji: "✏️", musica: false, pergunta: "✏️ O que é isso?", comecar: "Desenhar", outra: "Próximo desenho", continuar: "Continuar o desenho", revelada: "🎉 Era isso!", credito: DESENHOS.credito,
+  numero: 51, nome: "Desenho Misterioso", emoji: "✏️", musica: false, pergunta: "✏️ O que é isso?", comecar: "Desenhar", outra: "Próximo desenho", revelada: "🎉 Era isso!", credito: DESENHOS.credito,
   estilos: [{ v: "tudo", rotulo: "Tudo", emoji: "🎲" }, ...TEMAS.map(([v, rotulo, emoji]) => ({ v, rotulo, emoji }))],
   chaves,
   item: (chave) => { const n = todos.get(chave) .nome; return { nome: n[0].toUpperCase() + n.slice(1), artista: "" }; },

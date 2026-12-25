@@ -10,7 +10,7 @@ const ESTILOS                             = [["sertanejo", "Sertanejo", "🤠"],
 const todas = new Map(Object.values(lista).flat().map((m) => ["a:" + m[0], m])), soClipe = new Map(Object.values(clipes).flat().map((c) => ["v:" + c[0], c]));
 
 export const jogo = adivinha({
-  numero: 50, nome: "Que Música É Essa?", emoji: "🎧", musica: true, pergunta: "🎵 Que música é essa?", comecar: "Tocar", outra: "Próxima música", continuar: "Continuar a música", revelada: "🎉 Era essa!",
+  numero: 50, nome: "Que Música É Essa?", emoji: "🎧", musica: true, pergunta: "🎵 Que música é essa?", comecar: "Tocar", outra: "Próxima música", revelada: "🎉 Era essa!",
   estilos: [{ v: "tudo", rotulo: "Tudo misturado", emoji: "🎲" }, ...ESTILOS.map(([v, rotulo, emoji]) => ({ v, rotulo, emoji }))],
   chaves(estilo, soVideo) {
     const de =    (x                     ) => (estilo === "tudo" ? Object.values(x).flat() : x[estilo] ?? []), ids = de(lista).map((m) => m[0]);
