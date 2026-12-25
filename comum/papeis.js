@@ -2,7 +2,7 @@
 import { h } from "./h.js";
 
 // Os lados mais comuns têm cor fixa; os outros recebem uma cor pela ordem em que aparecem na lista.
-const FIXAS = [[/lobo|alcateia|culpad|ladr|vampir|impostor|vil/i, "#ff8a80"], [/aldeia|cidade|morador|equipe|grupo|turma/i, "#5ed3b8"], [/sozinh|solit/i, "#c9a8ff"]];
+const FIXAS = [[/lobo|alcateia|culpad|assassin|ladr|vampir|impostor|vil/i, "#ff8a80"], [/aldeia|cidade|morador|equipe|grupo|turma/i, "#5ed3b8"], [/sozinh|solit/i, "#c9a8ff"]];
 const LIVRES = ["#ffc83d", "#4aa8ff", "#ff9f1c", "#ff8fcf", "#3fd6d0"];
 export function coresDosLados(papeis) {
   const cores = {}; let k = 0;

@@ -1,4 +1,4 @@
-// 1. Cidade Dorme: culpados atacam à noite, a cidade investiga e vota de dia. É o mais simples dos dois jogos de papéis: oito papéis, elenco pronto.
+// 1. Cidade Dorme, no jeito clássico: assassino ataca à noite, detetive investiga, anjo protege, e a cidade vota de dia.
 import { Recusa,                                                                            } from "./contrato.js";
 import { FICHA, ORDEM, PISTAS,        } from "./conteudo/cidade-dorme.js";
 import { explicar, contar, escolhaDeJogador, lerEscolha, nomeDe, quemFalta, seg } from "./util.js";
@@ -6,74 +6,46 @@ import { explicar, contar, escolhaDeJogador, lerEscolha, nomeDe, quemFalta, seg 
                                                                               
                
                                                                                                                    
-                                                                                                                                                                          
+                                                                                                                           
                                                                                                                                                    
-                                                                             
+                                                                               
   
 
-export const quantosCulpados = (n        ) => (n >= 11 ? 2 : 1);
-/** Com quantas pessoas cada papel entra; o resto é morador. Medido com testes/equilibrio.ts: com 6, detetive e anjo juntos deixam a cidade forte demais, e com 11 dois culpados não precisam do falsário. */
-const ENTRA                                = [["detetive", (n) => n !== 6], ["testemunha", () => true], ["anjo", (n) => n >= 7], ["perita", (n) => n >= 6], ["falsario", (n) => n >= 7 && n !== 11], ["delegada", (n) => n === 7 || n >= 9]];
-export function elencoDe(n        )      {
-  const r      = [...Array   (quantosCulpados(n)).fill("culpado"), ...ENTRA.filter(([, entra]) => entra(n)).map(([p]) => p)];
-  while (r.length < n) r.push("morador");
-  return r.sort((a, b) => ORDEM.indexOf(a) - ORDEM.indexOf(b));
-}
+export const quantosAssassinos = (n        ) => (n >= 12 ? 2 : 1);
+export const elencoDe = (n        )      => Array.from({ length: n }, (_, i) => { const c = quantosAssassinos(n); return i < c ? "assassino" : i === c ? "detetive" : i === c + 1 && n >= 6 ? "anjo" : "morador"; });
 const saida = (e        , id        ) => `${nomeDe(e.js, id)} saiu do jogo.`;
-const culpadosVivos = (e        ) => e.vivos.filter((i) => e.papel[i] === "culpado");
-const doMal = (e        , id        ) => FICHA[e.papel[id]].lado === "Culpados";
+const assassinosVivos = (e        ) => e.vivos.filter((i) => doMal(e, i));
+const doMal = (e        , id        ) => e.papel[id] === "assassino";
 const anotar = (e        , id        , t        ) => { (e.notas[id] ??= []).push(t); };
-/** Quem usa o poder fora de casa deixa pegadas. */
-const deixaPegadas = (p   ) => p !== "morador" && p !== "testemunha";
 
 function mudar(e        , fase      , segundos        , agora        ) {
   e.fase = fase; e.prazo = agora + seg(segundos); e.prontos = [];
 }
 function anoitecer(e        , agora        ) {
-  e.rodada++; e.escolhas = {}; e.votos = {}; e.saiu = null; e.suspeito = null;
+  e.rodada++; e.escolhas = {}; e.votos = {}; e.saiu = null;
   mudar(e, "noite", 35, agora);
 }
 function acabou(e        )          {
-  const cidade = culpadosVivos(e).length === 0, mal = e.vivos.filter((i) => doMal(e, i)).length;
+  const mal = assassinosVivos(e).length, cidade = mal === 0;
   if (!cidade && mal < e.vivos.length - mal) return false;
-  const nomes = e.js.filter((j) => e.papel[j.id] === "culpado").map((j) => j.nome).join(" e "), cumplice = e.js.find((j) => e.papel[j.id] === "falsario");
-  e.fase = "fim"; e.vitoria = cidade ? "cidade" : "culpados";
+  const nomes = e.js.filter((j) => doMal(e, j.id)).map((j) => j.nome).join(" e ");
+  e.fase = "fim"; e.vitoria = cidade ? "cidade" : "assassinos";
   e.vencedores = e.js.map((j) => j.id).filter((i) => doMal(e, i) !== cidade);
-  e.texto = (cidade ? `A cidade venceu! ${nomes}: fim da linha.` : `Os culpados venceram! Era ${nomes} o tempo todo.`) + (cumplice ? ` O falsário era ${cumplice.nome}.` : "");
+  e.texto = cidade ? `A cidade venceu! ${nomes}: fim da linha.` : `${quantosAssassinos(e.js.length) > 1 ? "Os assassinos venceram! Eram" : "O assassino venceu! Era"} ${nomes} o tempo todo.`;
   return true;
 }
-/**
- * A noite se resolve sempre nesta ordem: 1) delegada prende, e o poder de quem está preso não vale; 2) falsário planta a pista;
- * 3) detetive, perita e testemunha descobrem; 4) moradores e testemunha apontam; 5) culpados atacam, e o anjo barra.
- */
+/** O detetive descobre primeiro; depois vem o ataque, e o anjo pode barrar. */
 function amanhecer(e        , s         , agora        ) {
-  const nome = (i        ) => nomeDe(e.js, i), noite = `Noite ${e.rodada}: `;
-  const delegada = e.vivos.find((i) => e.papel[i] === "delegada");
-  e.preso = (delegada && e.escolhas[delegada]) || null;
-  if (e.preso) anotar(e, e.preso, `${noite}a delegada prendeu você em casa.`);
-  const de = (p   ) => { const i = e.vivos.find((x) => e.papel[x] === p); return i && i !== e.preso && e.escolhas[i] ? { i, alvo: e.escolhas[i] } : null; };
-  const falso = de("falsario")?.alvo, d = de("detetive"), p = de("perita");
-  if (d) anotar(e, d.i, `${noite}${nome(d.alvo)} ${e.papel[d.alvo] === "culpado" || d.alvo === falso ? "É culpado" : "não é culpado"}.`);
-  if (p) anotar(e, p.i, `${noite}${nome(p.alvo)} ${deixaPegadas(e.papel[p.alvo]) && p.alvo !== e.preso ? "saiu de casa" : "ficou em casa"}.`);
-  const viu = e.vivos.find((i) => e.papel[i] === "testemunha");
-  if (viu && e.rodada === 1) {
-    const um = s.um(culpadosVivos(e)), trio = s.embaralhar([um, ...s.varios(e.vivos.filter((i) => i !== viu && i !== um), 2)]);
-    anotar(e, viu, `Você viu um vulto. O culpado é ${nome(trio[0])}, ${nome(trio[1])} ou ${nome(trio[2])}.`);
-  }
-  const apontam = e.vivos.filter((i) => !deixaPegadas(e.papel[i]) && e.escolhas[i]);
-  for (const i of apontam) e.apostas[i] = e.escolhas[i];
-  const { lider } = contar(Object.fromEntries(apontam.map((i) => [i, e.escolhas[i]])));
-
-  const soltos = culpadosVivos(e).filter((i) => i !== e.preso);
-  const { mais } = contar(Object.fromEntries(soltos.filter((i) => e.escolhas[i]).map((i) => [i, e.escolhas[i]])));
-  const alvo = soltos.length ? s.um(mais.length ? mais : e.vivos.filter((i) => !doMal(e, i))) : null;
-  if (!alvo) e.anuncio = "Noite calma. Ninguém foi atacado!";
-  else if (de("anjo")?.alvo === alvo) e.anuncio = "O anjo protegeu a pessoa certa. Ninguém saiu!";
+  const nome = (i        ) => nomeDe(e.js, i), de = (p   ) => { const i = e.vivos.find((x) => e.papel[x] === p); return i && e.escolhas[i] ? { i, alvo: e.escolhas[i] } : null; };
+  const d = de("detetive");
+  if (d) anotar(e, d.i, `Noite ${e.rodada}: ${nome(d.alvo)} ${doMal(e, d.alvo) ? "É assassino" : "não é assassino"}.`);
+  const { mais } = contar(Object.fromEntries(assassinosVivos(e).filter((i) => e.escolhas[i]).map((i) => [i, e.escolhas[i]])));
+  const alvo = s.um(mais.length ? mais : e.vivos.filter((i) => !doMal(e, i)));
+  if (de("anjo")?.alvo === alvo) e.anuncio = "O anjo protegeu a pessoa certa. Ninguém saiu!";
   else {
     e.vivos = e.vivos.filter((i) => i !== alvo); e.saiu = alvo;
     e.anuncio = `Atacaram ${nome(alvo)} durante a noite. ${saida(e, alvo)}`;
   }
-  e.suspeito = lider && e.vivos.includes(lider) ? lider : null;
   if (!acabou(e)) mudar(e, "manha", 15, agora);
 }
 function apurar(e        , agora        ) {
@@ -81,10 +53,10 @@ function apurar(e        , agora        ) {
   e.saiu = lider;
   if (lider) {
     e.vivos = e.vivos.filter((i) => i !== lider);
-    e.anuncio = `${saida(e, lider)} ${e.papel[lider] === "culpado" ? "Era culpado!" : e.papel[lider] === "falsario" ? "Era o falsário!" : "Não era culpado..."}`;
+    e.anuncio = `${saida(e, lider)} ${doMal(e, lider) ? "Era assassino!" : "Não era assassino..."}`;
   } else e.anuncio = "Empate ou ninguém votou. Ninguém sai hoje.";
-  // Apostas dos fantasmas e palpites dos moradores valem ponto na rodada.
-  for (const [quem, em] of Object.entries(e.apostas)) if (!doMal(e, quem) && e.papel[em] === "culpado") e.pontos[quem] = (e.pontos[quem] ?? 0) + 1;
+  // Apostas dos fantasmas valem ponto na rodada.
+  for (const [quem, em] of Object.entries(e.apostas)) if (!doMal(e, quem) && doMal(e, em)) e.pontos[quem] = (e.pontos[quem] ?? 0) + 1;
   if (!acabou(e)) mudar(e, "veredito", 12, agora);
 }
 function fecharSePronto(e        , s         , agora        ) {
@@ -99,7 +71,7 @@ const contagem = (elenco     ) => ORDEM.map((p) => [p, elenco.filter((x) => x ==
 function carta(e        , id        )                                   {
   const linhas = [...(e.notas[id] ?? []).slice(-6)];
   if (doMal(e, id)) {
-    const outros = e.js.filter((j) => j.id !== id && doMal(e, j.id)).map((j) => `${j.nome} (${FICHA[e.papel[j.id]].nome.toLowerCase()})`);
+    const outros = e.js.filter((j) => j.id !== id && doMal(e, j.id)).map((j) => j.nome);
     linhas.unshift(outros.length ? `Com você: ${outros.join(", ")}. Disfarcem!` : "Você age sozinho. Disfarce!");
   }
   return { t: "segredo", titulo: "Seu papel", v: FICHA[e.papel[id]].carta, ajuda: linhas.join(" ") };
@@ -125,20 +97,20 @@ function telaFantasma(e        , id        )       {
 /** O que tocar esta noite, só na carta: a tela por fora é igual para todos. */
 function ordemDaNoite(e        , id        )         {
   const p = e.papel[id], nome = (i        ) => nomeDe(e.js, i);
-  return "Agora: " + FICHA[p].noite + (doMal(e, id) ? " Não vale quem está com você." : p === "delegada" ? ` Não vale você${e.preso ? ` nem ${nome(e.preso)}` : ""}.` : "")
-    + (p === "culpado" ? culpadosVivos(e).filter((i) => i !== id && e.escolhas[i]).map((i) => ` ${nome(i)} escolheu ${nome(e.escolhas[i])}.`).join("") : "");
+  return "Agora: " + FICHA[p].noite + (doMal(e, id) ? " Não vale quem está com você." : "")
+    + (p === "assassino" ? assassinosVivos(e).filter((i) => i !== id && e.escolhas[i]).map((i) => ` ${nome(i)} escolheu ${nome(e.escolhas[i])}.`).join("") : "");
 }
 /** O que fazer agora. Igual para todos os lados: o celular fica à vista. `id` null é a TV. */
 function fazer(e        , id               )                {
   if (e.fase === "fim") return { agora: "Veja quem ganhou e quem era quem", porque: "Quem abriu a sala pode chamar outra partida." };
   if (e.fase === "papel") return id === null ? { agora: "Leiam o papel no celular, em segredo", porque: `${e.prontos.length} de ${e.js.length} já leram. Quando todos lerem, a noite começa.` }
     : { agora: "Segure a carta e leia em segredo", porque: "Ela diz o que você faz e como ganha. Quando todos lerem, a noite começa." };
-  if (id !== null && !e.vivos.includes(id)) return { agora: "Aposte: quem é culpado?", porque: e.fase === "dia" || e.fase === "voto" ? "Acertar vale ponto. Mande também uma pista: ela aparece para todos." : "Acertar vale ponto. De dia você também pode mandar uma pista." };
+  if (id !== null && !e.vivos.includes(id)) return { agora: "Aposte: quem é o assassino?", porque: e.fase === "dia" || e.fase === "voto" ? "Acertar vale ponto. Mande também uma pista: ela aparece para todos." : "Acertar vale ponto. De dia você também pode mandar uma pista." };
   switch (e.fase) {
     case "noite": return id === null ? { agora: "Todos escolhem alguém no celular", porque: "Não mostrem a tela. De manhã vocês descobrem o que aconteceu." } : { agora: "Leia a carta e escolha uma pessoa", porque: "A carta diz para que serve a escolha. Dá para mudar até todos escolherem." };
     case "manha": return { agora: "Veja o que aconteceu na noite", porque: "Daqui a pouco vocês conversam para descobrir quem foi." };
     case "dia": return { agora: "Conversem em voz alta: quem foi?", porque: "Conte o que descobriu ou invente. Depois cada um vota em quem deve sair." };
-    case "voto": return { agora: id === null ? "Votem no celular: quem é culpado?" : "Vote: quem é culpado?", porque: "O mais votado sai. No empate, ninguém sai. Dá para mudar até todos votarem." };
+    case "voto": return { agora: id === null ? "Votem no celular: quem é o assassino?" : "Vote: quem é o assassino?", porque: "O mais votado sai. No empate, ninguém sai. Dá para mudar até todos votarem." };
     default: return { agora: "Veja o que a cidade decidiu", porque: "Depois a cidade dorme de novo, e quem tem poder age." };
   }
 }
@@ -150,7 +122,7 @@ export const jogo                 = explicar        ({
     const elenco = elencoDe(js.length), ids = s.embaralhar(js.map((j) => j.id));
     return {
       js, elenco, papel: Object.fromEntries(ids.map((id, i) => [id, elenco[i]])), vivos: js.map((j) => j.id), fase: "papel", prazo: agora + seg(35), rodada: 0, prontos: [], escolhas: {},
-      votos: {}, anuncio: "", saiu: null, preso: null, suspeito: null, notas: {}, apostas: {}, pontos: {}, pistas: [], vitoria: null, vencedores: [], texto: "",
+      votos: {}, anuncio: "", saiu: null, notas: {}, apostas: {}, pontos: {}, pistas: [], vitoria: null, vencedores: [], texto: "",
     };
   },
   agir(e, id, a, s, agora) {
@@ -167,8 +139,6 @@ export const jogo                 = explicar        ({
     } else if (vivo && e.fase === "noite" && a.tipo === "noite") {
       const v = lerEscolha(a, e.vivos);
       if (doMal(e, id) && doMal(e, v)) throw new Recusa(NAO_VALE);
-      if (e.papel[id] === "delegada" && v === id) throw new Recusa(NAO_VALE);
-      if (e.papel[id] === "delegada" && v === e.preso) throw new Recusa(NAO_VALE);
       e.escolhas[id] = v;
     } else if (vivo && e.fase === "dia" && a.tipo === "falei") {
       if (!e.prontos.includes(id)) e.prontos.push(id);
@@ -205,7 +175,7 @@ export const jogo                 = explicar        ({
     if (e.fase === "papel") return { titulo: "Quem está na cidade", prazo: e.prazo, blocos: [{ t: "lista", itens: elenco }] };
     if (e.fase === "noite") return { titulo: "A cidade dorme...", prazo: e.prazo, fundo: "noite", som: "noite:" + e.rodada, blocos: [{ t: "emoji", v: "🌙" }, gente, { t: "texto", tom: "fraco", v: elenco.map((x) => `${x.texto} ${x.extra}`.trim()).join("  ·  ") }] };
     if (e.fase === "manha") return { titulo: "Amanheceu!", prazo: e.prazo, fundo: "dia", som: "dia:" + e.rodada, blocos: [{ t: "emoji", v: e.saiu ? "🚨" : "😇" }, { t: "texto", v: e.anuncio, tom: "grande" }, gente] };
-    if (e.fase === "dia") return { titulo: "Quem foi?", prazo: e.prazo, fundo: "dia", blocos: [...(e.suspeito ? [{ t: "texto", v: `🏠 Os moradores desconfiam de ${nomeDe(e.js, e.suspeito)}.` }         ] : []), ...pistasDaRodada(e), gente] };
+    if (e.fase === "dia") return { titulo: "Quem foi?", prazo: e.prazo, fundo: "dia", blocos: [...pistasDaRodada(e), gente] };
     if (e.fase === "voto") return { titulo: "Votem no celular", prazo: e.prazo, fundo: "perigo", som: "tambor:" + e.rodada, blocos: [quemFalta(e.js.filter((j) => e.vivos.includes(j.id)), (i) => i in e.votos), ...pistasDaRodada(e)] };
     if (e.fase === "veredito") return { titulo: "A cidade decidiu", prazo: e.prazo, som: "susto:" + e.rodada, blocos: [{ t: "texto", v: e.anuncio, tom: "grande" }, gente] };
     return { titulo: "Fim de jogo", som: "fim", fundo: "festa", blocos: [{ t: "texto", v: e.texto, tom: "grande" }, { t: "jogadores", itens: e.js.map((j) => ({ id: j.id, nota: FICHA[e.papel[j.id]].nome, destaque: doMal(e, j.id) })) }] };
