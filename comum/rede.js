@@ -14,7 +14,7 @@ export class Rede {
   acertar() { this.melhor = Infinity; for (let i = 0; i < 4; i++) setTimeout(() => this.relogio(), i * 250); }
   /** A sala mora neste aparelho (só no site online). */
   get casa() { return this.ws.casa === true; }
-  relogio() { this.enviar({ t: "relogio", c: Date.now() }, false); }
+  relogio() { this.enviar({ t: "relogio", c: Date.now(), d: 1 }, false); }
   abrir() {
     clearTimeout(this.espera);
     const ws = this.ws = abrirLigacao(this.lugar);
@@ -25,8 +25,10 @@ export class Rede {
       this.aoReceber({ t: "ligou", voltando: !!l });
       for (const m of this.fila.splice(0)) this.enviar(m);
     };
+    let visao = ""; // a última visão inteira, para montar a próxima quando vem só o que mudou
     ws.onmessage = (ev) => {
-      const m = JSON.parse(ev.data);
+      let m = JSON.parse(ev.data);
+      if (m.t === "mudou") { visao = visao.slice(0, m.i) + m.v + visao.slice(visao.length - m.f); m = JSON.parse(visao); } else if (m.t === "sala") visao = ev.data;
       if (m.t === "relogio") { // fica a medida de ida e volta mais curta: é a mais certa
         const ida = Date.now() - m.c;
         if (ida < this.melhor) { this.melhor = ida; this.desvio = m.s + ida / 2 - Date.now(); }

@@ -2,16 +2,16 @@
 // quem desenha toca em "Acertou!" quando o seu grupo adivinha, e a rodada acaba quando os dois terminam.
 import { Recusa,                                                                 } from "./contrato.js";
 import { TEMAS } from "./conteudo/duelo-de-rabiscos.js";
-import { daIdade, lerDesenho, lerEscolha, nomeDe, normal, seg } from "./util.js";
+import { daIdade, lerAoVivo, lerEscolha, nomeDe, normal, seg } from "./util.js";
 
                                                                                                                                 
                
-                                                                                                                    
+                                                                                                    
                                                                                                                            
                                                                                                                             
   
 
-const TIMES = ["Time Amarelo", "Time Coral"], CORES = ["#ffc83d", "#ff6b5e"], TROCAS = 3, MAX_NUMEROS = 6000;
+const TIMES = ["Time Amarelo", "Time Coral"], CORES = ["#ffc83d", "#ff6b5e"], TROCAS = 3;
 const SUMIU = seg(60);        // sem mexer no papel por este tempo, o grupo pode trocar quem desenha
 const ABANDONO = seg(10 * 60); // o jogo não tem relógio; isto só fecha a sala que todo mundo largou
 
@@ -68,7 +68,7 @@ export const jogo                 = {
   iniciar(js, op, s, agora) {
     const ids = s.embaralhar(js.map((j) => j.id));
     return {
-      js, semTv: op.modo !== "festa", times: [ids.filter((_, i) => i % 2 === 0), ids.filter((_, i) => i % 2 === 1)], vez: [0, 0],
+      js, times: [ids.filter((_, i) => i % 2 === 0), ids.filter((_, i) => i % 2 === 1)], vez: [0, 0],
       temas: s.embaralhar(daIdade(TEMAS, op.idade).map((t) => t.id)), escolhido: "sortear", tema: "", fase: "montar", desde: agora, ultima: agora,
       rodada: 0, total: 0, papel: 0, lados: [], ordem: [], ganhou: [0, 0], pontos: [0, 0], usadas: [], vencedores: [], texto: "",
     };
@@ -96,9 +96,7 @@ export const jogo                 = {
         l.fim = ""; l.mexeu = agora; e.ordem = e.ordem.filter((x) => x !== t);
       } else if (l.fim) throw new Recusa("Você já terminou esta rodada.");
       else if (a.tipo === papelDe(e, t)) {
-        const v = Array.isArray(a.v) && !a.v.length ? [] : lerDesenho(a); // vazio: apagou tudo
-        if (v.reduce((n, x) => n + x.p.length, 0) > MAX_NUMEROS) throw new Recusa("O papel encheu.");
-        l.tracos = v; l.mexeu = agora;
+        l.tracos = lerAoVivo(a, l.tracos); l.mexeu = agora;
       } else if (a.tipo === "acertou") { l.fim = "acertou"; e.ordem.push(t); fechar(e, agora); }
       else if (a.tipo === "trocar") {
         if (l.trocas >= TROCAS) throw new Recusa("As trocas acabaram.");
@@ -127,7 +125,7 @@ export const jogo                 = {
       { t: "escolha", id: "tema", colunas: 2, marcada: e.escolhido, opcoes: [{ v: "sortear", rotulo: "Sortear", emoji: "🎲" }, ...TEMAS.filter((x) => e.temas.includes(x.id)).map((x) => ({ v: x.id, rotulo: x.nome, emoji: x.emoji }))] },
       { t: "botao", id: "comecar", rotulo: cheios(e) ? "Começar" : "Faltam pessoas em um grupo", off: !cheios(e) }] };
     if (e.fase === "desenhar") {
-      const l = e.lados[t], outro = e.lados[1 - t], vejo          = e.semTv ? [desenho(e, t, agora), desenho(e, 1 - t, agora)] : [];
+      const l = e.lados[t], outro = e.lados[1 - t], vejo          = [{ ...desenho(e, t, agora), par: false }         , desenho(e, 1 - t, agora)]; // ao vivo em todo celular: o do seu grupo, grande
       if (l.quem === id && !l.fim) return { titulo: l.palavra, semMesa: true, som: `tambor:${papelDe(e, t)}`, blocos: [
         { t: "desenhar", id: papelDe(e, t), aoVivo: true, tracos: l.tracos },
         { t: "botao", id: "acertou", rotulo: "✅ Acertou!" },
@@ -137,7 +135,7 @@ export const jogo                 = {
       if (l.quem === id) return { titulo: l.fim === "acertou" ? "Boa!" : "Tudo bem!", semMesa: true, blocos: [
         { t: "texto", v: `Agora falta o ${TIMES[1 - t]} terminar.` }, { t: "botao", id: "voltar", rotulo: "Foi sem querer, voltar a desenhar", cor: "#8fa3c4" }, ...vejo] };
       return { titulo: l.fim === "acertou" ? "Vocês acertaram!" : l.fim ? "Fica para a próxima" : "O que é?", semMesa: true, blocos: [
-        { t: "texto", v: l.fim ? `Agora falta o ${TIMES[1 - t]} terminar.` : `${nomeDe(e.js, l.quem)} desenha para o seu grupo. ${e.semTv ? "Falem" : "Olhem a tela grande e falem"} os palpites em voz alta!` },
+        { t: "texto", v: l.fim ? `Agora falta o ${TIMES[1 - t]} terminar.` : `${nomeDe(e.js, l.quem)} desenha para o seu grupo. Falem os palpites em voz alta!` },
         { t: "texto", v: `Tema: ${oTema(e)}. Você é do ${TIMES[t]}.`, tom: "fraco" },
         ...(!l.fim && agora >= l.mexeu + SUMIU ? [{ t: "botao", id: "sumiu", rotulo: `${nomeDe(e.js, l.quem)} sumiu? Trocar quem desenha`, cor: "#8fa3c4" }         ] : []), ...vejo] };
     }
@@ -146,7 +144,7 @@ export const jogo                 = {
       return { titulo: e.ganhou[t] ? `+${e.ganhou[t]} para o seu grupo!` : "Não foi desta vez", semMesa: true, blocos: [
         { t: "texto", v: `As palavras eram ${e.lados[0].palavra} e ${e.lados[1].palavra}.` }, placar(e),
         ...(acaba ? [] : [{ t: "texto", v: `Agora desenham ${nomeDe(e.js, proximo(e, 0))} e ${nomeDe(e.js, proximo(e, 1))}.`, tom: "fraco" }         ]),
-        { t: "botao", id: "seguir", rotulo: acaba ? "Ver quem venceu" : "Próxima rodada" }, ...(e.semTv ? [desenho(e, 0, agora), desenho(e, 1, agora)] : [])] };
+        { t: "botao", id: "seguir", rotulo: acaba ? "Ver quem venceu" : "Próxima rodada" }, desenho(e, 0, agora), desenho(e, 1, agora)] };
     }
     return { titulo: "Fim de jogo", blocos: [{ t: "texto", v: e.texto }] };
   },

@@ -78,7 +78,7 @@ export class Pintor {
   }
   mesmoFormato(a, b) { return a.t !== "campos" || JSON.stringify(a.campos) === JSON.stringify(b.campos); }
   /** O servidor recusou a última ação: o rascunho continua valendo. */
-  recusou() { for (const p of this.pecas.values()) p.mandou = false; }
+  recusou() { for (const p of this.pecas.values()) { p.mandou = false; p.recusou?.(); } }
 
   criar(b) {
     const peca = { mandou: false };
@@ -190,28 +190,37 @@ export class Pintor {
     // Desenho que ficou sem "Pronto" vai sozinho pouco antes de o tempo acabar.
     let foi = false;
     const mandarJa = () => { if (tracos.length && !foi) { foi = true; mandar(tracos.slice(-400)); } };
-    // Ao vivo: manda o desenho inteiro quando mudou, umas 3 vezes por segundo.
-    let enviado = "";
-    const aoVivo = () => { const t = JSON.stringify(tracos); if (t !== enviado && (tracos.length || enviado)) { enviado = t; this.ctx.enviar(b.id, tracos); } };
-    const vigia = b.aoVivo ? setInterval(aoVivo, 350) : setInterval(() => { if (this.prazo && this.prazo - this.ctx.agora() < 1200) mandarJa(); }, 200);
+    // Ao vivo: 10 vezes por segundo, só os traços que mudaram; de tempos em tempos o desenho inteiro, caso um pedaço tenha se perdido.
+    let enviado = [], inteiro = 0, sujo = false;
+    const aoVivo = () => {
+      const agora = tracos.map((x) => JSON.stringify(x)), n = agora.findIndex((x, i) => x !== enviado[i]), desde = n < 0 ? agora.length : n;
+      if (desde === agora.length && agora.length === enviado.length) { if (sujo && Date.now() - inteiro > 2000) { sujo = false; this.ctx.enviar(b.id, tracos); } return; }
+      enviado = agora; sujo = true; inteiro = Date.now();
+      this.ctx.enviar(b.id, { desde, tracos: tracos.slice(desde) });
+    };
+    peca.recusou = () => { enviado = []; };
+    const vigia = b.aoVivo ? setInterval(aoVivo, 100) : setInterval(() => { if (this.prazo && this.prazo - this.ctx.agora() < 1200) mandarJa(); }, 200);
     peca.fim = () => clearInterval(vigia);
     const tracos = structuredClone(b.tracos ?? []), cheio = b.aoVivo ? 5900 : 11_900; let cor = "#1d2b4f", larg = 14, atual = null;
+    const riscos = tracos.map((_, i) => i); // onde cada risco começou: um risco comprido vira vários traços, e "Desfazer" tira todos
     const ponto = (ev) => { const r = c.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top].map((v) => Math.max(0, Math.min(1000, Math.round((v / r.width) * 1000)))); };
     if (tracos.length) pintarTracos(c, tracos); // voltou no meio do desenho
-    c.addEventListener("pointerdown", (ev) => { if (b.aoVivo && (tracos.length >= 400 || tracos.reduce((t, q) => t + q.p.length, 0) > cheio)) return; c.setPointerCapture(ev.pointerId); atual = { c: cor, l: larg, p: ponto(ev) }; tracos.push(atual); pintarTracos(c, tracos); });
+    c.addEventListener("pointerdown", (ev) => { if (b.aoVivo && (tracos.length >= 400 || tracos.reduce((t, q) => t + q.p.length, 0) > cheio)) return; c.setPointerCapture(ev.pointerId); atual = { c: cor, l: larg, p: ponto(ev) }; riscos.push(tracos.length); tracos.push(atual); pintarTracos(c, tracos); });
     c.addEventListener("pointermove", (ev) => {
       if (!atual) return;
       const [x, y] = ponto(ev), n = atual.p.length;
       if (Math.hypot(x - atual.p[n - 2], y - atual.p[n - 1]) < 6 || tracos.reduce((t, q) => t + q.p.length, 0) > cheio) return;
-      atual.p.push(x, y); pintarTracos(c, tracos);
+      atual.p.push(x, y);
+      if (b.aoVivo && atual.p.length >= 160 && tracos.length < 400) { atual = { c: atual.c, l: atual.l, p: [x, y] }; tracos.push(atual); }
+      pintarTracos(c, tracos);
     });
     for (const e of ["pointerup", "pointercancel"]) c.addEventListener(e, () => { atual = null; });
     const cores = h("div", { class: "cores" }, ["#1d2b4f", "#e5484d", "#ff9f43", "#ffc83d", "#48c774", "#4aa8ff", "#9b6bff", "#8a5a33", "#ffffff"].map((x) =>
       h("button", { type: "button", cor: x, class: x === cor ? "sim" : "", "aria-label": x === "#ffffff" ? "borracha" : "cor", onclick: (ev) => { cor = x; for (const y of cores.children) y.classList.remove("sim"); ev.currentTarget.classList.add("sim"); } })));
     const grossura = h("button", { type: "button", class: "bt", onclick: () => { larg = larg === 14 ? 36 : larg === 36 ? 6 : 14; grossura.textContent = larg === 6 ? "Fino" : larg === 14 ? "Médio" : "Grosso"; } }, "Médio");
     return h("div", {}, c, cores, h("div", { class: "linha" }, grossura,
-      h("button", { type: "button", class: "bt", onclick: () => { tracos.pop(); pintarTracos(c, tracos); } }, "Desfazer"),
-      b.aoVivo ? h("button", { type: "button", class: "bt", onclick: () => { tracos.length = 0; pintarTracos(c, tracos); } }, "Limpar") : h("button", { type: "button", class: "bt forte", onclick: () => { foi = false; mandarJa(); } }, b.botao ?? "Pronto")));
+      h("button", { type: "button", class: "bt", onclick: () => { tracos.length = riscos.pop() ?? 0; pintarTracos(c, tracos); } }, "Desfazer"),
+      b.aoVivo ? h("button", { type: "button", class: "bt", onclick: () => { tracos.length = riscos.length = 0; pintarTracos(c, tracos); } }, "Limpar") : h("button", { type: "button", class: "bt forte", onclick: () => { foi = false; mandarJa(); } }, b.botao ?? "Pronto")));
   }
   b_especial(b, _m, peca) {
     const el = h("div");

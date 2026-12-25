@@ -4,7 +4,17 @@ import { PALCO, Recusa } from "../jogos/contrato.js";
                                                                 
 
 export const MAX_MENSAGEM = 256 * 1024;
-                                                                                                                                                                  
+                                                                                                                                                                                    
+
+/** Visão grande (um desenho ao vivo) em que quase nada mudou: vai só o miolo diferente. null = não compensa. */
+export function oQueMudou(antes        , texto        )                {
+  if (texto.length < 1500) return null;
+  const max = Math.min(antes.length, texto.length);
+  let i = 0, f = 0;
+  while (i < max && antes.charCodeAt(i) === texto.charCodeAt(i)) i++;
+  while (f < max - i && antes.charCodeAt(antes.length - 1 - f) === texto.charCodeAt(texto.length - 1 - f)) f++;
+  return i + f > texto.length / 2 ? JSON.stringify({ t: "mudou", i, f, v: texto.slice(i, texto.length - f) }) : null;
+}
 
 /** Limite de tentativas por endereço: ninguém adivinha salas. */
 export class Tentativas {
@@ -35,8 +45,9 @@ export function criarAtendente(salas       , opcoes                      = {}) {
       if (l.quem !== PALCO && !sala.pessoas.some((p) => p.id === l.quem)) { l.sala = null; envia(l, { t: "fora" }); continue; }
       const texto = JSON.stringify({ ...salas.visao(sala, l.quem, agora), palcos: [...ligacoes].filter((x) => x.sala === sala && x.quem === PALCO).length });
       if (texto === l.ultima) continue; // nada mudou para esta tela
+      const antes = l.ultima;
       l.ultima = texto;
-      l.enviar(texto);
+      l.enviar((l.soMudou && antes && oQueMudou(antes, texto)) || texto);
     }
   }
 
@@ -48,6 +59,7 @@ export function criarAtendente(salas       , opcoes                      = {}) {
   }
 
   function receber(l         , m          , agora        ) {
+    if (m.t === "relogio" && m.d === 1) l.soMudou = true; // esta tela sabe montar a visão só com o pedaço novo
     if (m.t === "relogio") return envia(l, { t: "relogio", c: m.c, s: agora });
     if (["criar", "entrar", "voltar", "palco"].includes(m.t)) {
       if (l.sala) throw new Recusa("Você já está numa sala.");
@@ -81,7 +93,7 @@ export function criarAtendente(salas       , opcoes                      = {}) {
   return {
     ligacoes,
     chegou(enviar                         , ip        , dono = false)          {
-      const l          = { enviar, ip, dono, sala: null, quem: "", ultima: "", fichas: 60, em: Date.now() };
+      const l          = { enviar, ip, dono, sala: null, quem: "", ultima: "", soMudou: false, fichas: 60, em: Date.now() };
       ligacoes.add(l);
       return l;
     },

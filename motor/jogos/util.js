@@ -87,6 +87,24 @@ export function lerNumero(acao      , min        , max        )         {
   return acao.v;
 }
 
+/** As cores das equipes, na ordem. Toda equipe do sistema sai daqui, com o nome igual à cor. */
+export const EQUIPES = [["Amarelo", "#ffc83d"], ["Vermelho", "#ff5a4f"], ["Azul", "#4aa8ff"], ["Verde", "#48c774"], ["Roxo", "#a87bff"], ["Laranja", "#ff9f1c"], ["Rosa", "#ff8fcf"], ["Ciano", "#3fd6d0"]]
+  .map(([n, cor]) => ({ nome: "Time " + n, cor }));
+
+/**
+ * Desenho ao vivo: `v` é o desenho inteiro (Traco[], [] = apagou) ou só o que mudou: { desde, tracos }, que troca tudo do traço `desde` em diante.
+ * Se faltou um pedaço no caminho, recusa, e o papel manda tudo de novo.
+ */
+export function lerAoVivo(acao      , antes         )          {
+  const v = acao.v       , parte = v && !Array.isArray(v) && Array.isArray(v.tracos);
+  if (parte && !(Number.isInteger(v.desde) && v.desde >= 0 && v.desde <= antes.length)) throw new Recusa("Faltou um pedaço do desenho.");
+  const novos = parte ? v.tracos : v;
+  const lidos = Array.isArray(novos) && !novos.length ? [] : lerDesenho({ tipo: acao.tipo, v: novos });
+  const tudo = parte ? [...antes.slice(0, v.desde), ...lidos] : lidos;
+  if (tudo.length > 400 || tudo.reduce((n, x) => n + x.p.length, 0) > 6000) throw new Recusa("O papel encheu.");
+  return tudo;
+}
+
 /** Lê e confere um desenho: no máximo 400 traços e 12 mil números. */
 export function lerDesenho(acao      )          {
   const v = acao.v;

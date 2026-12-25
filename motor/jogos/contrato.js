@@ -2,7 +2,7 @@
 // o relógio (`agora`, em ms) e o sorteio vêm de fora, para testar rápido e repetir uma partida pela mesma semente.
 
                                 
-                                                                                 
+                                                                                                 // time: a equipe que a pessoa escolheu antes de começar (índice em `times`)
                                                                                                                     
                                                  
 
@@ -38,6 +38,8 @@ export const PALCO = "@palco";
                
                                                
                   
+                                                                                                                        
+                                         
                                                                                              
                     
   
@@ -53,6 +55,10 @@ export const PALCO = "@palco";
                                                     
                                                                     
                                                
+                                                                                                                                         
+                                                                           
+                                                                                                              
+                                                       
                             
                                          
                                                                                                                       

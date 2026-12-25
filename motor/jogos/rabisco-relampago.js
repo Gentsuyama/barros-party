@@ -2,18 +2,18 @@
 import { Recusa,                                                   } from "./contrato.js";
 import { DESENHOS } from "./conteudo/rabisco-relampago.js";
 import { iguais } from "./dica-repetida.js";
-import { daIdade, lerDesenho, lerEscolha, lerTexto, estaoJuntos, nomeDe, normal, seg } from "./util.js";
+import { daIdade, lerAoVivo, lerEscolha, lerTexto, estaoJuntos, nomeDe, normal, seg } from "./util.js";
 
                                                  
                                                                
                
-                                                                                                                        
+                                                                                                        
                                                                           
                                                                                              
                                                                                                                       
   
 
-const TIMES = ["Time Amarelo", "Time Coral"], NIVEIS = ["Fácil", "Médio", "Difícil"], MAX = 40, MAX_NUMEROS = 6000;
+const TIMES = ["Time Amarelo", "Time Coral"], NIVEIS = ["Fácil", "Médio", "Difícil"], MAX = 40;
 const PEQUENAS = new Set(["o", "a", "os", "as", "um", "uma", "de", "do", "da", "dos", "das", "no", "na", "em", "e", "com"]);
 
 const vez = (e        ) => e.turno % 2;
@@ -75,7 +75,7 @@ export const jogo                 = {
   iniciar(js, op, s, agora) {
     const ids = s.embaralhar(js.map((j) => j.id)), lista = daIdade(DESENHOS, op.idade);
     const e         = {
-      js, semTv: op.modo !== "festa", juntos: estaoJuntos(op), falado: null, times: [ids.filter((_, i) => i % 2 === 0), ids.filter((_, i) => i % 2 === 1)],
+      js, juntos: estaoJuntos(op), falado: null, times: [ids.filter((_, i) => i % 2 === 0), ids.filter((_, i) => i % 2 === 1)],
       baralhos: [1, 2, 3].map((n) => s.varios(lista.filter((d) => d.nivel === n), 16).map((d) => ({ palavra: d.palavra.toUpperCase(), tipo: d.tipo }))),
       turno: 0, turnos: Math.max(8, 2 * Math.ceil(js.length / 2)), fase: "escolher", prazo: 0, roubo: 0, nivel: 0,
       tracos: [], palpites: [], acertou: null, pontos: [0, 0], vencedores: [], texto: "",
@@ -91,10 +91,7 @@ export const jogo                 = {
       desenhar(e, Number(lerEscolha(a, ["0", "1", "2"])), agora);
     } else if (e.fase === "desenhar" && a.tipo === "desenho") {
       if (!desenha) throw new Recusa("Só quem desenha mexe no papel.");
-      if (Array.isArray(a.v) && !a.v.length) { e.tracos = []; return; } // apagou tudo
-      const t = lerDesenho(a);
-      if (t.reduce((n, x) => n + x.p.length, 0) > MAX_NUMEROS) throw new Recusa("O papel encheu.");
-      e.tracos = t;
+      e.tracos = lerAoVivo(a, e.tracos);
     } else if (e.fase === "desenhar" && a.tipo === "falaram" && e.juntos) {
       if (!desenha) throw new Recusa("Quem desenha avisa.");
       const t = Number(lerEscolha(a, ["0", "1"]));
@@ -124,8 +121,8 @@ export const jogo                 = {
         { t: "texto", v: `Você é do ${TIMES[timeDe(e, id)]}.`, tom: "fraco" },
         { t: "texto", v: meu ? `${nomeDe(e.js, quem)} vai desenhar para vocês.` : "Olhe bem: no fim do tempo dá para roubar." }] };
     if (e.fase === "desenhar") {
-      // Sem TV, o desenho vem logo abaixo do campo de palpite, para os dois caberem na tela.
-      const papel          = e.semTv ? [{ t: "desenho", tracos: e.tracos }, { t: "texto", v: `${palavra(e).tipo}, vale ${pts(e.nivel)}. ${ultimo(e)}`, tom: "fraco" }] : [];
+      // O desenho aparece ao vivo em todo celular, com ou sem TV, logo abaixo do campo de palpite.
+      const papel          = [{ t: "desenho", tracos: e.tracos }, { t: "texto", v: `${palavra(e).tipo}, vale ${pts(e.nivel)}. ${ultimo(e)}`, tom: "fraco" }];
       if (id === quem) return { titulo: palavra(e).palavra, prazo: e.prazo, semMesa: true, blocos: [
         { t: "desenhar", id: "desenho", aoVivo: true, tracos: e.tracos },
         { t: "texto", v: e.juntos ? "Sem letras, números nem fala. Alguém falou a palavra certa? Avise:" : "Sem letras, números nem fala.", tom: "fraco" },
