@@ -1,10 +1,11 @@
-import { aviso, boneco, calar, capa, comoJogar, confete, corDe, falar, h, manterAceso, plural } from "../comum/h.js";
-import { cabe, FILTROS, GRUPOS, idadeDe, ligados, passa } from "../comum/filtros.js";
+import { aviso, boneco, calar, capa, comoJogar, confete, corDe, falar, h, manterAceso, plural, semCapa } from "../comum/h.js";
+import { cabe, diverso, FILTROS, GRUPOS, idadeDe, ligados, passa } from "../comum/filtros.js";
 import { BASE, gaveta, quemSimula } from "../comum/gaveta.js";
 import { Rede } from "../comum/rede.js";
 import { qr } from "../comum/qr.js";
-import { calarSom, estaMudo, som } from "../comum/som.js";
+import { calarSom, estaMudo, som, somPreso } from "../comum/som.js";
 import { Pintor } from "../comum/tela.js";
+import { Tv } from "../comum/tv.js";
 import { folhaDePapeis } from "../comum/papeis.js";
 
 const app = document.getElementById("app");
@@ -13,14 +14,15 @@ const porNumero = new Map(jogos.map((j) => [j.numero, j]));
 const pedida = new URLSearchParams(location.search).get("sala")?.toUpperCase().slice(0, 4) ?? "";
 const eu = { nome: localStorage.getItem(gaveta("bp-nome")) ?? "", faixa: Number(localStorage.getItem(gaveta("bp-faixa"))) || 0, boneco: Number(localStorage.getItem(gaveta("bp-boneco")) ?? Math.floor(Math.random() * 16)) };
 
+let tv = null, painel = null, seletor = null;
 let sala = null, vista = null, pintor = null, pintorMesa = null, grupo = null, filtros = {}, filtrando = false, folha = null, tantoFaz = false;
 const enviar = (t, dados = {}) => rede.enviar({ t, ...dados });
 
 const rede = new Rede(gaveta("bp-lugar"), (m) => {
   if (m.t === "ligou") { document.body.classList.remove("sem-rede"); if (!m.voltando && !sala) inicio(); }
   else if (m.t === "caiu") document.body.classList.add("sem-rede");
-  else if (m.t === "recusa") { aviso(m.v); pintor?.recusou(); }
-  else if (m.t === "fora" || m.t === "outro") { sala = null; fecharFolha(); inicio(m.t === "outro" ? "Você abriu a festa em outro aparelho." : m.v ?? ""); }
+  else if (m.t === "recusa") { aviso(m.v); for (const p of [pintor, tv?.pintor, painel?.pintor]) p?.recusou(); }
+  else if (m.t === "fora" || m.t === "outro") { sala = null; fecharFolha(); desligarTv(); inicio(m.t === "outro" ? "Você abriu a festa em outro aparelho." : m.v ?? ""); }
   else if (m.t === "sala") { const antes = sala; sala = m; desenhar(antes); }
 });
 
@@ -43,7 +45,7 @@ function inicio(recado = "") {
     h("button", { class: "bt forte grande", onclick: () => ficha("entrar") }, "Entrar numa sala"),
     h("button", { class: "bt grande", onclick: () => ficha("criar") }, "Criar uma sala"),
     h("a", { class: "bt fraco", href: "palco" }, "📺 Usar esta tela como TV"),
-    h("button", { class: "bt fraco", onclick: () => trocar("catalogo", cabeca("Os jogos", () => inicio()), listaDeJogos(false)) }, `Ver os ${jogos.length} jogos`));
+    h("button", { class: "bt fraco", onclick: () => trocar("catalogo", cabeca("Os jogos", () => inicio()), listaDeJogos(false)) }, `Ver os ${jogos.filter((j) => !diverso(j)).length} jogos`));
   if (pedida && !recado) ficha("entrar");
 }
 
@@ -76,10 +78,13 @@ const cabeca = (titulo, voltar) => h("header", { class: "cabeca" }, h("button", 
 // ---------- dentro da sala ----------
 const mando = () => sala.eu === sala.anfitriao;
 const pessoa = (id) => sala.pessoas.find((p) => p.id === id);
+const jogam = () => sala.pessoas.filter((p) => p.id !== sala.principal); // a pessoa da tela principal não joga
 
 function desenhar(antes) {
   if (antes?.fase !== sala.fase) { calar(); fecharFolha(); }
   vestir(sala.tela?.equipe);
+  if (sala.principal === sala.eu) return ligarTv(antes);
+  desligarTv();
   if (sala.fase === "espera") espera();
   else if (sala.fase === "instrucao") instrucao();
   else if (sala.fase === "jogo") partida();
@@ -98,7 +103,7 @@ function barra() {
     boneco(pessoa(sala.eu)?.boneco), h("b", {}, pessoa(sala.eu)?.nome ?? "", h("strong", { class: "minha-equipe" }, sala.tela?.equipe?.nome ?? "")),
     h("span", { class: "codigo-mini" }, sala.codigo),
     h("button", { "aria-label": "Som", onclick: (e) => { calarSom(!estaMudo()); e.currentTarget.textContent = estaMudo() ? "🔇" : "🔊"; } }, estaMudo() ? "🔇" : "🔊"),
-    sala.fase !== "espera" && h("button", { "aria-label": "Como jogar", class: "ajuda", onclick: () => abrirFolha(j.nome, h("img", { class: "capa", src: capa(j.numero), alt: "" }), comoJogar(j), ouvir(j)) }, "?"),
+    sala.fase !== "espera" && h("button", { "aria-label": "Como jogar", class: "ajuda", onclick: () => abrirFolha(j.nome, h("img", { class: "capa", src: capa(j.numero), alt: "", onerror: semCapa }), comoJogar(j), ouvir(j)) }, "?"),
     h("button", { "aria-label": "Menu", onclick: menu }, "☰"));
 }
 /** Os papéis da partida, abertos só por toque. Com a folha aberta, ela acompanha o elenco enquanto o anfitrião monta. */
@@ -130,8 +135,8 @@ async function sair() {
 
 function abrirFolha(titulo, ...filhos) {
   fecharFolha();
-  folha = h("dialog", { class: "folha", onclose: () => { calar(); folha?.remove(); folha = null; }, onclick: (e) => { if (e.target === folha) folha.close(); } },
-    h("div", { class: "miolo" }, h("header", {}, h("h2", {}, titulo), h("button", { "aria-label": "Fechar", onclick: () => folha.close() }, "✕")), ...filhos.flat().filter(Boolean)));
+  const esta = folha = h("dialog", { class: "folha", onclose: () => { calar(); esta.remove(); if (folha === esta) folha = null; }, onclick: (e) => { if (e.target === esta) esta.close(); } }, // fechar avisa depois: pode já haver outra aberta
+    h("div", { class: "miolo" }, h("header", {}, h("h2", {}, titulo), h("button", { "aria-label": "Fechar", onclick: () => esta.close() }, "✕")), ...filhos.flat().filter(Boolean)));
   document.body.append(folha);
   folha.showModal();
 }
@@ -143,26 +148,29 @@ const MODOS = [["festa", "📺 Com TV"], ["so-celulares", "📱 Só celulares"],
 const convite = () => `${location.origin}${BASE}?sala=${sala.codigo}`;
 function espera() {
   const rolagem = scrollY, igual = vista === "espera";
-  trocar("espera", barra(),
-    h("div", { class: "roda" }, sala.pessoas.map((p) => h("figure", { class: p.fora ? "apagado" : "", cor: corDe(p.boneco) }, boneco(p.boneco), h("figcaption", {}, p.id === sala.anfitriao ? "👑 " : "", p.nome, sala.noite[p.id] ? h("small", {}, plural(sala.noite[p.id], "ponto", "pontos")) : null)))),
-    mando()
-      ? h("section", { class: "ajustes" },
-        h("p", { class: "convite" }, "Convide com o código ", h("b", {}, sala.codigo), " ", navigator.share && h("button", { class: "bt mini", onclick: () => navigator.share({ title: "Barros Party", text: `Entre na festa! Sala ${sala.codigo}`, url: convite() }).catch(() => {}) }, "Compartilhar"), " ", h("button", { class: "bt mini", onclick: () => abrirFolha("Aponte a câmera aqui", qr(convite())) }, "Mostrar QR")),
-        rede.casa && sala.palcos === 0 && qr(convite()),
-        rede.casa && h("p", { class: "recado" }, "📱 A sala está neste aparelho. Deixe a tela acesa e não feche esta página."),
-        segmento("modo", sala.modo, MODOS),
-        sala.modo === "festa" && sala.palcos === 0 && h("p", { class: "recado" }, "Abra ", h("b", {}, `${location.host}${BASE}palco`), ` na TV ou no notebook e digite ${sala.codigo}.`),
-        segmento("idade", sala.idade, [[8, "8+"], [12, "12+"], [16, "16+"]]),
-        h("label", { class: "chave" }, h("input", { type: "checkbox", checked: sala.treino, onchange: (e) => enviar("treino", { v: e.target.checked }) }), "Treino (não vale ponto)"),
-        sala.fila.length > 0 && h("div", { class: "fila" }, h("b", {}, "Sequência da noite"), h("div", {}, sala.fila.map((n, i) => h("button", { class: "ficha-jogo", "aria-label": "Tirar " + porNumero.get(n).nome, onclick: () => enviar("fila", { v: sala.fila.filter((_, k) => k !== i) }) }, porNumero.get(n).nome + " ✕"))), h("button", { class: "bt forte", onclick: () => enviar("proximo") }, "Começar a sequência")),
-        listaDeJogos(true))
-      : h("p", { class: "recado" }, `${pessoa(sala.anfitriao)?.nome ?? "O anfitrião"} está escolhendo o jogo.`));
+  semPerder(() => trocar("espera", barra(),
+    h("div", { class: "roda" }, sala.pessoas.map((p) => h("figure", { class: p.fora ? "apagado" : "", cor: corDe(p.boneco) }, boneco(p.boneco), h("figcaption", {}, p.id === sala.anfitriao ? "👑 " : "", p.id === sala.principal ? "📺 " : "", p.nome, sala.noite[p.id] ? h("small", {}, plural(sala.noite[p.id], "ponto", "pontos")) : null)))),
+    mando() ? ajustes() : h("section", { class: "aguarde" }, h("p", { class: "recado" }, `${pessoa(sala.anfitriao)?.nome ?? "O anfitrião"} está escolhendo o jogo.`), botaoDaTela())));
   if (igual) scrollTo(0, rolagem);
+}
+/** O que só o anfitrião vê na sala. Quando ele mesmo é a tela principal, isto abre por cima dela. */
+function ajustes() {
+  return h("section", { class: "ajustes" },
+    h("p", { class: "convite" }, "Convide com o código ", h("b", {}, sala.codigo), " ", navigator.share && h("button", { class: "bt mini", onclick: () => navigator.share({ title: "Barros Party", text: `Entre na festa! Sala ${sala.codigo}`, url: convite() }).catch(() => {}) }, "Compartilhar"), " ", h("button", { class: "bt mini", onclick: () => abrirFolha("Aponte a câmera aqui", qr(convite())) }, "Mostrar QR")),
+    seletorDaTela(),
+    rede.casa && sala.palcos === 0 && qr(convite()),
+    rede.casa && h("p", { class: "recado" }, "📱 A sala está neste aparelho. Deixe a tela acesa e não feche esta página."),
+    segmento("modo", sala.modo, MODOS),
+    sala.modo === "festa" && sala.palcos === 0 && h("p", { class: "recado" }, "Falta a tela principal. Escolha um aparelho acima, ou abra ", h("b", {}, `${location.host}${BASE}palco`), ` na TV ou no notebook e digite ${sala.codigo}.`),
+    segmento("idade", sala.idade, [[8, "8+"], [12, "12+"], [16, "16+"]]),
+    h("label", { class: "chave" }, h("input", { type: "checkbox", checked: sala.treino, onchange: (e) => enviar("treino", { v: e.target.checked }) }), "Treino (não vale ponto)"),
+    sala.fila.length > 0 && h("div", { class: "fila" }, h("b", {}, "Sequência da noite"), h("div", {}, sala.fila.map((n, i) => h("button", { class: "ficha-jogo", "aria-label": "Tirar " + porNumero.get(n).nome, onclick: () => enviar("fila", { v: sala.fila.filter((_, k) => k !== i) }) }, porNumero.get(n).nome + " ✕"))), h("button", { class: "bt forte", onclick: () => enviar("proximo") }, "Começar a sequência")),
+    listaDeJogos(true));
 }
 
 /** Nada é trancado: idade e modo se acertam no próprio botão. Só o número de pessoas impede de verdade. */
 function acerto(j) {
-  const n = sala.pessoas.length, minima = idadeDe(j) || 8;
+  const n = jogam().length, minima = idadeDe(j) || 8;
   const idade = minima > sala.idade ? minima : null;
   const modo = j.modos.includes(sala.modo) ? null : j.modos[0];
   const gente = n < j.min ? (j.min - n === 1 ? "falta 1 pessoa" : `faltam ${j.min - n} pessoas`) : !cabe(j, n) ? `até ${j.max} pessoas` : null;
@@ -173,12 +181,12 @@ function acertar(j, a) {
   if (a.modo) enviar("modo", { v: a.modo });
   if (!a.gente && !a.semTv) enviar("jogo", { v: j.numero });
   fecharFolha();
-  if (a.semTv) { scrollTo(0, 0); aviso("Agora abra o palco na TV ou no notebook."); }
+  if (a.semTv) { scrollTo(0, 0); aviso("Agora escolha a tela principal."); }
 }
 
 /** Grupos (o assunto) e filtros (a turma e os aparelhos). As escolhas ficam guardadas enquanto a sala se redesenha. */
 function listaDeJogos(joga) {
-  const aqui = joga ? sala.pessoas.length : 0, caixa = h("div", { class: "jogos" }), abas = h("div", { class: "abas" }), painel = h("div", { class: "filtros", id: "filtros" }), conta = h("p", { class: "conta", role: "status" });
+  const aqui = joga ? jogam().length : 0, caixa = h("div", { class: "jogos" }), abas = h("div", { class: "abas" }), painel = h("div", { class: "filtros", id: "filtros" }), conta = h("p", { class: "conta", role: "status" });
   const abrir = h("button", { class: "bt filtrar", "aria-controls": "filtros", onclick: () => { filtrando = !filtrando; pinta(); } });
   const limpar = () => { filtros = {}; grupo = null; pinta(); };
   const escolha = (rotulo, sim, aoTocar) => h("button", { class: sim ? "sim" : "", "aria-pressed": String(!!sim), onclick: aoTocar }, rotulo);
@@ -199,7 +207,16 @@ function listaDeJogos(joga) {
         h("b", {}, j.nome), h("small", {}, nao(j) ? "👥 " + nao(j) : (joga && acerto(j).troca) || `${j.min} a ${j.max} · ${j.minutos} min`), joga && sala.jogados.includes(j.numero) && h("i", {}, "✓"))));
   };
   pinta();
-  return h("div", {}, abas, abrir, painel, conta, caixa);
+  return h("div", {}, entradaDiversos(joga), abas, abrir, painel, conta, caixa);
+}
+/** Ferramentas para brincar ao vivo. Na sala, um toque já abre: as regras ficam no "?". */
+function entradaDiversos(joga) {
+  const tres = jogos.filter(diverso);
+  if (!tres.length) return null;
+  return h("button", { class: "diversos", onclick: () => abrirFolha("👨‍👩‍👧 Diversos/Família", h("p", {}, "O app monta, e vocês brincam ao vivo. Qualquer número de times, mesmo com um celular só."),
+    tres.map((j) => h("button", { class: "ferramenta", onclick: () => { if (joga) { enviar("jogo", { v: j.numero }); fecharFolha(); } else abrirFolha(j.nome, h("img", { class: "capa", src: capa(j.numero), alt: "", onerror: semCapa }), comoJogar(j), ouvir(j)); } },
+      h("img", { src: capa(j.numero), alt: "", onerror: semCapa }), h("span", {}, h("b", {}, j.nome), h("small", {}, j.objetivo))))) },
+    h("span", { class: "emoji" }, "👨‍👩‍👧"), h("span", {}, h("b", {}, "Diversos/Família"), h("small", {}, "Sortear palavras e desenhar, para brincar ao vivo")));
 }
 function detalhe(j, joga) {
   const a = joga && acerto(j);
@@ -254,15 +271,24 @@ function escolhaDeTime() {
   pintar();
   return Object.assign(h("div", { class: "escolha-time" }, botao, lista), { pintar });
 }
-const quantosProntos = () => `${sala.pessoas.filter((p) => p.pronto).length} de ${sala.pessoas.length} prontos`;
+const quantosProntos = () => `${jogam().filter((p) => p.pronto).length} de ${jogam().length} prontos`;
 
 function novoPintor(el, palco) {
   return new Pintor(el, { enviar: (tipo, v) => enviar("acao", { acao: { tipo, v } }), agora: () => rede.agora(), pessoas: () => sala?.pessoas ?? [], eu: sala.eu, palco });
 }
+/** Embaixo de cada ferramenta: a tela principal e, para o anfitrião, a saída para outro jogo. */
+function peDeFerramenta() {
+  const pe = app.querySelector(".pe-ferramenta"), chave = `${sala.ferramenta} ${!sala.palcos} ${mando()}`;
+  if (sala.ferramenta && mando()) seletorDaTela();
+  if (pe.dataset.chave === chave) return;
+  pe.dataset.chave = chave;
+  pe.hidden = !sala.ferramenta;
+  pe.replaceChildren(...(!sala.ferramenta ? [] : mando() ? [seletorDaTela(), h("button", { class: "bt fraco", onclick: () => enviar("parar") }, "Escolher outro jogo")] : [botaoDaTela()]));
+}
 function partida() {
   if (vista !== "partida" || vista.numero !== undefined) {
     const el = h("main", { class: "tela" }), mesa = h("section", { class: "mesa" });
-    trocar("partida", barra(), botaoPapeis(), mesa, el);
+    trocar("partida", barra(), botaoPapeis(), mesa, el, h("footer", { class: "pe-ferramenta", hidden: true }));
     pintor = novoPintor(el, false);
     pintorMesa = novoPintor(mesa, false);
   }
@@ -270,23 +296,133 @@ function partida() {
   app.querySelector(".minha-equipe").textContent = sala.tela.equipe?.nome ?? "";
   papeisDaVez();
   pintor.mostrar(sala.tela);
+  peDeFerramenta();
   pintorMesa.el.hidden = !sala.mesa;
   // Na mesma tela, título e relógio só uma vez.
   if (sala.mesa) pintorMesa.mostrar({ ...sala.mesa, titulo: sala.mesa.titulo === sala.tela.titulo ? undefined : sala.mesa.titulo, prazo: sala.tela.prazo ? undefined : sala.mesa.prazo });
 }
 
+const depoisDoJogo = () => h("div", { class: "pe" }, sala.fila.length > 0 && h("button", { class: "bt forte grande", onclick: () => enviar("proximo") }, "Próximo: " + porNumero.get(sala.fila[0]).nome),
+  h("div", { class: "linha" }, h("button", { class: "bt", onclick: () => enviar("jogo", { v: sala.numero }) }, "Jogar de novo"), h("button", { class: "bt" + (sala.fila.length ? "" : " forte"), onclick: () => enviar("parar") }, "Escolher outro")));
 function fim(antes) {
   if (vista === "fim" && antes?.fase === "fim") { if (antes.anfitriao === sala.anfitriao && antes.fila.length === sala.fila.length) return; }
-  const u = sala.ultimo, j = porNumero.get(sala.numero), venci = u.vencedores.includes(sala.eu);
+  const u = sala.ultimo, venci = u.vencedores.includes(sala.eu);
   document.body.dataset.fundo = "";
-  const ordem = [...sala.pessoas].sort((a, b) => (sala.noite[b.id] ?? 0) - (sala.noite[a.id] ?? 0));
+  const ordem = jogam().sort((a, b) => (sala.noite[b.id] ?? 0) - (sala.noite[a.id] ?? 0));
   const final = h("div", { class: "final" });
   trocar("fim", barra(), botaoPapeis(), h("h1", {}, venci ? "Você venceu! 🏆" : "Fim de jogo"), final,
     h("ul", { class: "noite" }, h("h2", {}, "Placar da noite"), ordem.map((p) => h("li", {}, boneco(p.boneco), h("span", {}, p.nome), u.ganhos[p.id] && h("small", {}, "+" + u.ganhos[p.id]), h("b", {}, String(sala.noite[p.id] ?? 0))))),
-    mando() ? h("div", { class: "pe" }, sala.fila.length > 0 && h("button", { class: "bt forte grande", onclick: () => enviar("proximo") }, "Próximo: " + porNumero.get(sala.fila[0]).nome),
-      h("div", { class: "linha" }, h("button", { class: "bt", onclick: () => enviar("jogo", { v: j.numero }) }, "Jogar de novo"), h("button", { class: "bt" + (sala.fila.length ? "" : " forte"), onclick: () => enviar("parar") }, "Escolher outro")))
+    mando() ? depoisDoJogo()
       : h("p", { class: "recado" }, "O anfitrião escolhe o próximo."));
   pintor = novoPintor(final, false);
   pintor.mostrar(sala.mesa ? { blocos: sala.mesa.blocos } : { ...sala.tela, titulo: undefined });
   if (venci && antes?.fase === "jogo") { confete(); som("aplauso"); }
+}
+
+// ---------- tela principal: um aparelho da sala no lugar da TV ----------
+const telaCheia = () => { manterAceso(); if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); };
+const virarTela = (id) => { if (id === sala.eu) telaCheia(); enviar("principal", { v: id }); };
+const botaoDaTela = () => h("button", { class: "bt", onclick: () => virarTela(sala.eu) }, "📺 Usar este aparelho como tela principal");
+
+/** Lista do anfitrião: qual aparelho é a tela principal. Uma só, que muda de lugar com a tela: aberta, ela continua aberta quando a sala se redesenha. */
+function seletorDaTela() { seletor ??= criarSeletor(); seletor.pintar(); return seletor; }
+function criarSeletor() {
+  const abre = (v) => { lista.hidden = !v; botao.setAttribute("aria-expanded", String(v)); if (v) lista.scrollIntoView({ block: "nearest" }); };
+  const nome = h("span"), botao = h("button", { type: "button", class: "bt botao-time", "aria-expanded": "false", "aria-controls": "lista-tela", onclick: () => abre(lista.hidden) }, nome, h("i", { "aria-hidden": "true" }, "▾"));
+  const lista = h("div", { id: "lista-tela", role: "group", "aria-label": "Tela principal", hidden: true, onkeydown: (e) => { if (e.key === "Escape") { e.preventDefault(); abre(false); botao.focus(); } } });
+  const linha = (v, rotulo, nota, cara, fora) => {
+    const sim = v === sala.principal, e = h("button", { type: "button", class: "linha-time tanto" + (fora ? " apagado" : ""), disabled: fora || v === undefined, "aria-pressed": v === undefined ? null : String(sim), onclick: () => { abre(false); if (!sim) virarTela(v); } },
+      cara, h("b", {}, rotulo), h("small", {}, [sim && "✓", nota].filter(Boolean).join(" ")));
+    e.dataset.v = String(v);
+    return e;
+  };
+  let chave = "";
+  const pintar = () => {
+    const dono = pessoa(sala.principal), naTv = sala.palcos - (dono && !dono.fora ? 1 : 0) > 0, nova = JSON.stringify([sala.principal, naTv, sala.eu, sala.pessoas.map((p) => [p.id, p.nome, p.boneco, p.fora])]);
+    if (nova === chave) return;
+    chave = nova;
+    nome.textContent = "📺 Tela principal: " + (dono ? dono.nome + (dono.fora ? " (caiu)" : "") : naTv ? "TV" : "nenhuma");
+    const foco = lista.contains(document.activeElement) ? document.activeElement.dataset.v : null, r = lista.scrollTop;
+    lista.replaceChildren(linha(null, "Nenhuma", "todos jogam"), ...(naTv ? [linha(undefined, "TV aberta em /palco", "já está ligada")] : []),
+      ...sala.pessoas.map((p) => linha(p.id, p.nome, p.fora ? "caiu" : p.id === sala.eu ? "este aparelho" : "", boneco(p.boneco), p.fora)));
+    lista.scrollTop = r;
+    if (foco !== null) [...lista.children].find((x) => x.dataset.v === foco)?.focus({ preventScroll: true });
+  };
+  return Object.assign(h("div", { class: "escolha-time" }, botao, lista), { pintar, lista });
+}
+/** Redesenha em volta da lista sem perder o dedo nem a rolagem dela. */
+function semPerder(refazer) {
+  const foco = document.activeElement, r = seletor?.lista.scrollTop ?? 0;
+  refazer();
+  if (seletor) seletor.lista.scrollTop = r;
+  if (foco !== document.activeElement && seletor?.contains(foco)) foco.focus({ preventScroll: true });
+}
+
+/** Este aparelho é a TV: a mesma tela e o mesmo CSS de /palco, com uma barra pequena embaixo. */
+function ligarTv(antes) {
+  if (!tv) {
+    trocar("tv");
+    document.body.classList.replace("celular", "palco"); document.body.classList.add("tv-daqui");
+    document.getElementById("css-tv").media = "all";
+    tv = new Tv(app, rede, porNumero);
+    tv.pe = h("footer", { class: "pe-tv" }); document.body.append(tv.pe);
+    manterAceso();
+    antes = null;
+  }
+  tv.desenhar(sala, antes);
+  if (antes && antes.fase !== sala.fase) { if (sala.ferramenta && mando()) abrirPainel(); else fecharPainel(); }
+  peDaTv(); pintarPainel();
+}
+function desligarTv() {
+  if (!tv) return;
+  fecharPainel(); tv.fechar(); tv.pe.remove(); tv = null; vista = null;
+  document.body.classList.replace("palco", "celular"); document.body.classList.remove("tv-daqui"); document.body.dataset.fundo = "";
+  document.getElementById("css-tv").media = "not all";
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+}
+function peDaTv() {
+  if (!tv) return;
+  const livre = sala.ferramenta || sala.fase === "espera" || sala.fase === "fim", preso = somPreso() && !estaMudo(), cheia = !!document.fullscreenElement || !document.fullscreenEnabled;
+  const chave = JSON.stringify([livre, preso, cheia, estaMudo(), mando(), sala.fase, sala.ferramenta, !!sala.tela?.blocos.some((b) => b.sortear)]);
+  if (tv.pe.dataset.chave === chave) return;
+  tv.pe.dataset.chave = chave;
+  tv.pe.replaceChildren(...[
+    mando() && h("button", { class: "bt mini forte", onclick: abrirPainel }, sala.fase === "espera" ? "👑 Escolher o jogo" : sala.ferramenta ? "👑 Opções" : "👑 Painel"),
+    mando() && sala.ferramenta && sala.fase === "jogo" && !sala.tela.blocos.some((b) => b.sortear) && h("button", { class: "bt mini", onclick: () => enviar("acao", { acao: { tipo: "sortear" } }) }, "🎲 Sortear"),
+    preso ? h("button", { class: "bt mini", onclick: telaCheia }, "🔇 Toque para ligar o som") : h("button", { class: "bt mini", "aria-label": "Som", onclick: () => { calarSom(!estaMudo()); peDaTv(); } }, estaMudo() ? "🔇" : "🔊"),
+    !cheia && h("button", { class: "bt mini", "aria-label": "Tela cheia", onclick: telaCheia }, "⛶"),
+    livre && h("button", { class: "bt mini", onclick: () => enviar("principal", { v: null }) }, "Deixar de ser a TV"),
+  ].filter(Boolean));
+  tv.caber(); tv.pintor?.caber();
+}
+for (const e of ["pointerup", "fullscreenchange"]) document.addEventListener(e, () => setTimeout(peDaTv, 300)); // o som acabou de ser liberado, ou a tela mudou de tamanho
+
+function abrirPainel() {
+  if (painel) return;
+  const corpo = h("div", { class: "corpo-painel" }), dlg = h("dialog", { class: "folha", onclose: () => { painel?.pintor?.fechar(); painel = null; dlg.remove(); }, onclick: (e) => { if (e.target === dlg) dlg.close(); } },
+    h("div", { class: "miolo" }, h("header", {}, h("h2", {}, "👑 Anfitrião"), h("button", { "aria-label": "Fechar", onclick: () => dlg.close() }, "✕")), corpo));
+  painel = { dlg, corpo, pintor: null };
+  document.body.append(dlg);
+  pintarPainel();
+  dlg.showModal();
+}
+function fecharPainel() { painel?.dlg.close(); }
+function pintarPainel() {
+  if (!painel) return;
+  if (!mando()) return fecharPainel();
+  const { corpo, dlg } = painel, parar = (rotulo) => h("button", { class: "bt", onclick: () => enviar("parar") }, rotulo);
+  if (sala.fase === "jogo" && sala.ferramenta) {
+    if (!painel.pintor) {
+      const el = h("div");
+      corpo.replaceChildren(el, seletorDaTela(), parar("Escolher outro jogo"));
+      painel.pintor = new Pintor(el, { enviar: (tipo, v) => { enviar("acao", { acao: { tipo, v } }); if (tipo === "sortear") fecharPainel(); }, agora: () => rede.agora(), pessoas: () => sala?.pessoas ?? [], eu: sala.eu, palco: false });
+    }
+    seletorDaTela();
+    return painel.pintor.mostrar(sala.painel);
+  }
+  painel.pintor?.fechar(); painel.pintor = null;
+  const r = dlg.scrollTop;
+  semPerder(() => corpo.replaceChildren(...(sala.fase === "espera" ? [ajustes()] : sala.fase === "fim" ? [seletorDaTela(), depoisDoJogo()]
+    : [h("p", {}, porNumero.get(sala.numero).nome), sala.fase === "instrucao" && h("button", { class: "bt forte grande", onclick: () => enviar("comecar") }, "Começar já"), parar("Parar este jogo")].filter(Boolean))));
+  dlg.scrollTop = r;
 }

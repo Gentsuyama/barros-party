@@ -1,6 +1,6 @@
-#app { max-width: 34rem; margin: 0 auto; padding: max(.75rem, env(safe-area-inset-top)) 1rem max(1.25rem, env(safe-area-inset-bottom)); min-height: 100dvh; display: flex; flex-direction: column; gap: 1rem; }
-.v-inicio { text-align: center; justify-content: center; }
-.v-inicio h1 { font-size: 3.3rem; } .capa-inicio { width: 100%; border-radius: 1.75rem; box-shadow: 0 .8rem 2rem #0007; } .sub { color: var(--suave); margin-top: -.6rem; }
+.celular #app { max-width: 34rem; margin: 0 auto; padding: max(.75rem, env(safe-area-inset-top)) 1rem max(1.25rem, env(safe-area-inset-bottom)); min-height: 100dvh; display: flex; flex-direction: column; gap: 1rem; }
+.celular .v-inicio { text-align: center; justify-content: center; }
+.celular .v-inicio h1 { font-size: 3.3rem; } .capa-inicio { width: 100%; border-radius: 1.75rem; box-shadow: 0 .8rem 2rem #0007; } .sub { color: var(--suave); margin-top: -.6rem; }
 .recado { padding: .75rem 1rem; border-radius: 1rem; background: #0004; text-align: center; overflow-wrap: anywhere; }
 .recado:empty { display: none; }
 .cabeca { display: flex; align-items: center; gap: .5rem; } .voltar { width: 3rem; height: 3rem; font-size: 2.4rem; line-height: 1; padding: 0 0 .3rem; }
@@ -9,7 +9,7 @@
 .barra { display: flex; align-items: center; gap: .35rem; } .barra .boneco { width: 2.25rem; height: 2.25rem; } .barra b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .barra button { flex: none; width: 2.75rem; height: 2.75rem; padding: 0; border-radius: 50%; background: #0004; font-size: 1.2rem; font-weight: 800; } .barra .ajuda { background: var(--amarelo); color: var(--escuro); }
 .codigo-mini { padding: .1rem .45rem; border-radius: .6rem; background: #0004; letter-spacing: .06em; font-size: 1rem; font-weight: 800; }
-.ajustes { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; } .convite { text-align: center; } .convite b { font-size: 1.5em; letter-spacing: .1em; color: var(--amarelo); }
+:is(.ajustes, .aguarde) { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; } .convite { text-align: center; } .convite b { font-size: 1.5em; letter-spacing: .1em; color: var(--amarelo); }
 .segmento { display: flex; padding: .25rem; gap: .25rem; border-radius: 1.1rem; background: #0004; } .segmento button { flex: 1; min-height: 2.9rem; padding: .2rem .3rem; border-radius: .9rem; font-weight: 700; font-size: 1rem; line-height: 1.1; } .segmento .sim { background: #fff; color: var(--escuro); }
 .chave { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; } .chave input { width: 1.5rem; height: 1.5rem; accent-color: var(--amarelo); }
 .fila { display: grid; gap: .6rem; padding: 1rem; border-radius: var(--r); background: var(--cartao); } .fila > div { display: flex; flex-wrap: wrap; gap: .4rem; } .ficha-jogo { min-height: 2.5rem; padding: .3rem .8rem; border-radius: 1rem; background: var(--verde); color: var(--escuro); font-weight: 700; }
@@ -22,29 +22,36 @@
 .folha { width: 100%; max-width: 34rem; max-height: 92dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 1.75rem 1.75rem 0 0; background: var(--cartao); color: inherit; overflow: auto; } .folha::backdrop { background: #0a1024cc; } .miolo { display: grid; gap: 1rem; padding: 1.1rem 1.1rem max(1.25rem, env(safe-area-inset-bottom)); } .miolo header { display: flex; justify-content: space-between; align-items: center; } .miolo header button { width: 2.75rem; height: 2.75rem; border-radius: 50%; background: #0004; }
 .capa { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: var(--r); } .dados { color: var(--suave); }
 .linha-pessoa { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; } .linha-pessoa b { flex: 1; }
-.v-instrucao h1, .v-fim h1 { font-size: 2.3rem; text-align: center; } .quantos { text-align: center; color: var(--suave); }
-.pe { margin-top: auto; position: sticky; bottom: 0; display: grid; gap: .6rem; padding: .8rem 0; background: linear-gradient(transparent, #17213f 1.1rem); } .v-instrucao .capa { max-height: 22vh; object-fit: cover; }
+.celular .v-instrucao h1, .celular .v-fim h1 { font-size: 2.3rem; text-align: center; } .quantos { text-align: center; color: var(--suave); }
+.pe { margin-top: auto; position: sticky; bottom: 0; display: grid; gap: .6rem; padding: .8rem 0; background: linear-gradient(transparent, #17213f 1.1rem); } .celular .v-instrucao .capa { max-height: 22vh; object-fit: cover; }
 .mesa { padding: 1rem; border-radius: var(--r); background: #0003; } .mesa .titulo { font-size: 1.3em; } .mesa .topo-tela:not(:has(> :not([hidden]))) { display: none; }
 .v-partida .tela { flex: 1; } .mesa .fazer { display: none; } .col2 .opcao .boneco { width: 2.5rem; height: 2.5rem; } .topo-tela:has(> .fazer:not([hidden])) + .blocos > .b-botao + .b-botao { min-height: 3.1rem; margin-top: -.25rem; }
 /* A tela que diz o que fazer fica em cima; a mesa, que só acompanha, vem depois. */
 .v-partida:has(> .tela .fazer:not([hidden])) > .mesa { order: 1; } .v-partida:has(> .tela .fazer:not([hidden])) > .tela { flex: none; }
  .topo-tela:has(> .fazer:not([hidden])) { margin-bottom: .8rem; } .topo-tela:has(> .fazer:not([hidden])) + .blocos { gap: .75rem; }
 
-.qr { display: block; width: min(70vw, 260px); height: auto; margin: 10px auto; border-radius: 14px; }
-
+.celular .qr, .folha .qr { display: block; width: min(70vw, 260px); height: auto; margin: 10px auto; border-radius: 14px; }
+/* Diversos/Família */
+.diversos, .ferramenta { display: flex; align-items: center; gap: .8rem; width: 100%; padding: .8rem 1rem; border-radius: var(--r); text-align: left; box-shadow: var(--sombra); } .diversos { margin-bottom: 1rem; background: linear-gradient(120deg, var(--roxo), #6a3fd0); } .diversos .emoji { font-size: 2.2rem; line-height: 1; } .diversos b, .ferramenta b { display: block; font-size: 1.25rem; line-height: 1.15; } .diversos small, .ferramenta small { display: block; font-size: 1rem; line-height: 1.2; }
+.ferramenta { background: #0003; } .ferramenta img { width: 5.5rem; height: 5.5rem; flex: none; object-fit: cover; border-radius: 1rem; } .ferramenta small { margin-top: .2rem; color: var(--suave); }
+.pe-ferramenta { display: grid; gap: .5rem; padding-top: 1rem; border-top: 2px solid #fff2; text-align: center; color: var(--suave); }
 /* ---------- equipes ---------- */
 .escolha-time { display: grid; gap: .5rem; }
 .botao-time { width: 100%; justify-content: space-between; gap: .6rem; border: 3px solid #fff; line-height: 1.1; } .botao-time i { font-style: normal; font-size: 1.5em; line-height: 1; transition: transform .15s; } .botao-time[aria-expanded=true] i { transform: rotate(180deg); }
 .botao-time.escolhido { background: var(--cor); color: var(--escuro); font-weight: 800; }
-#lista-times { display: grid; gap: .4rem; max-height: 46dvh; overflow-y: auto; overscroll-behavior: contain; }
+#lista-times, #lista-tela { display: grid; gap: .4rem; max-height: 46dvh; overflow-y: auto; overscroll-behavior: contain; }
 .linha-time { display: flex; align-items: center; flex-wrap: wrap; gap: .15rem .6rem; min-height: 3.4rem; padding: .35rem .9rem; border-radius: 1rem; border: 3px solid transparent; background: var(--cor); color: var(--escuro); text-align: left; box-shadow: var(--sombra); }
 .linha-time b { font-size: 1.2rem; font-weight: 800; } .linha-time small { font-weight: 700; } .linha-time[aria-pressed=true] { border-color: #fff; } .linha-time:disabled { cursor: default; }
 .linha-time .gente { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .15rem; } .linha-time .boneco { width: 1.9rem; height: 1.9rem; box-shadow: 0 0 0 2px #fff; }
+.linha-time.apagado { opacity: .45; } #lista-tela .linha-time:disabled { box-shadow: none; } #lista-tela .linha-time small { margin-left: auto; }
 .linha-time.tanto { background: #465a92; color: #fff; }
 .minha-equipe { display: none; }
 .em-equipe .barra { position: sticky; top: 0; z-index: 20; margin: calc(-1 * max(.75rem, env(safe-area-inset-top))) -1rem 0; padding: max(.4rem, env(safe-area-inset-top)) .8rem .4rem; background: var(--equipe); color: var(--escuro); box-shadow: 0 .2rem .6rem #0006; }
 .em-equipe .barra b { font-size: .85rem; line-height: 1; } .em-equipe .minha-equipe { display: block; font-size: 1.3rem; font-weight: 800; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; }
 .em-equipe .barra .codigo-mini { display: none; } .em-equipe .barra .boneco { box-shadow: 0 0 0 2px #fff; } .em-equipe .barra button { background: #fff8; } .em-equipe .barra .ajuda { background: #fff; }
 .em-equipe::before { content: ""; position: fixed; inset: 0; z-index: 19; border: .4rem solid var(--equipe); border-top: 0; pointer-events: none; }
-
+/* Este aparelho é a TV: a barra dele fica embaixo do palco, sem cobrir nada. */
+.corpo-painel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; } .corpo-painel .pe { position: static; background: none; }
+.tv-daqui { display: flex; flex-direction: column; } .tv-daqui #app { flex: 1; min-height: 0; } .tv-daqui .folha { font-size: 1.15rem; }
+.pe-tv { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; padding: .3rem .6rem max(.4rem, env(safe-area-inset-bottom)); } .pe-tv .bt { min-height: 2.4rem; padding: .15rem .8rem; opacity: .85; }
 .botao-papeis { align-self: flex-start; margin: -.4rem 0; background: #0004; }

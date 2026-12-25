@@ -117,12 +117,21 @@ figure.destaque .boneco.da-equipe { box-shadow: 0 0 0 .14em #fff, 0 0 0 .5em var
 .b-desenho canvas, .b-desenhar canvas { display: block; width: 100%; max-width: 32rem; margin: auto; aspect-ratio: 1; border-radius: var(--r); background: #fff; }
 .b-desenhar canvas { touch-action: none; cursor: crosshair; }
 .b-desenho.par { border-radius: var(--r); overflow: hidden; border: .3rem solid var(--c); width: 100%; max-width: 32rem; margin: 0 auto; }
-.b-desenho.par canvas { border-radius: 0; }
+.b-desenho.par { background: var(--c); color: #1d2b4f; } .b-desenho.par canvas { border-radius: 0; } .par .conta-pontos { margin: 0; padding: .3rem .5rem; } .par.mexe .conta-pontos em { font-size: 2.2em; }
 .b-desenho .de-quem { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; padding: .35rem .8rem; font-size: .95em; white-space: nowrap; background: var(--c); color: #1d2b4f; }
 .b-desenho .de-quem span { overflow: hidden; text-overflow: ellipsis; } .b-desenho .de-quem b { white-space: normal; }
 .b-desenho .de-quem[hidden] { display: none; }
 .cores { display: flex; justify-content: space-between; gap: .2rem; margin: .7rem 0; } .cores button { flex: 1; max-width: 2.6rem; aspect-ratio: 1; padding: 0; border-radius: 50%; background: var(--cor); border: 3px solid #fff6; } .cores .sim { border-color: #fff; transform: scale(1.15); }
 .noite { margin: 0; padding: 0; list-style: none; display: grid; gap: .4rem; } .noite h2 { margin-bottom: .3rem; font-size: 1.3rem; } .noite small { color: #8ff0d8; font-weight: 800; }
+/* Uma placa por time (Diversos/Família): --l é o tamanho da palavra mais comprida. */
+.b-placas { width: 100%; } .grade { display: grid; grid-auto-rows: 1fr; gap: .7rem; width: 100%; } .grade:is(.n4, .n5, .n6, .n7, .n8) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.placa { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; min-height: 5.5rem; padding: .5rem .6rem .7rem; border-radius: var(--r); background: var(--cor); color: var(--escuro); text-align: center; box-shadow: var(--sombra); line-height: 1.05; }
+.placa b { font-size: 1.05em; opacity: .85; } .placa strong { max-width: 100%; font-size: min(var(--teto, 2.4rem), calc(150cqw / var(--l))); font-weight: 800; }
+.conta-pontos { display: flex; align-items: center; justify-content: center; gap: .6rem; width: 100%; margin-top: .3rem; } .conta-pontos em { min-width: 1.5em; font-style: normal; font-weight: 800; font-size: 1.15em; line-height: 1; } .mexe .conta-pontos em { font-size: 2.2em; } .conta-pontos small { font-size: 1em; font-weight: 700; }
+.ponto { flex: none; width: 3rem; height: 3rem; padding: 0; border-radius: 50%; background: #fffc; color: var(--escuro); font-size: 1.9rem; font-weight: 800; line-height: 1; box-shadow: var(--sombra); } .ponto:active { transform: scale(.93); } .ponto:disabled { opacity: .35; cursor: default; }
+.pe-pontos { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem; margin-top: .7rem; }
+.grade.faixa-pontos { grid-template-columns: repeat(auto-fit, minmax(4.6rem, 1fr)); gap: .4rem; } .grade.faixa-pontos.mexe { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mexe:is(.faixa-pontos, .n4, .n5, .n6, .n7, .n8) .conta-pontos { gap: .15rem; justify-content: space-between; } .mexe:is(.faixa-pontos, .n4, .n5, .n6, .n7, .n8) .conta-pontos em { min-width: 0; font-size: 1.9em; } .faixa-pontos .placa { min-height: 0; padding: .35rem .4rem .45rem; } .faixa-pontos:not(.mexe) .placa b { font-size: .8em; } .faixa-pontos:not(.mexe) .conta-pontos { margin: 0; } .faixa-pontos:not(.mexe) small { display: none; }
+.placa.destaque { outline: .3rem solid #fff; outline-offset: -.1rem; }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
 
 /* Papéis com habilidade: a carta que explica e a folha com todos. */

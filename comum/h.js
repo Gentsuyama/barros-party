@@ -19,6 +19,8 @@ export const corDe = (boneco) => CORES[(boneco ?? 0) % CORES.length];
 export const boneco = (n, classe = "", equipe = null) => { const e = umBoneco(n, equipe ? classe + " da-equipe" : classe); if (equipe) e.style.setProperty("--equipe", equipe); return e; };
 const umBoneco = (n, classe) => h("img", { class: "boneco " + classe, src: `img/bonecos/${(n ?? 0) % 16}.webp`, alt: "", cor: corDe(n), draggable: false });
 export const capa = (numero) => `img/capas/${numero}.jpg`;
+/** Jogo novo ainda sem capa: mostra a do Duelo de Rabiscos. */
+export const semCapa = (e) => { if (!e.currentTarget.src.endsWith("/44.jpg")) e.currentTarget.src = capa(44); };
 export const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
 /** Objetivo, passos, quem vence e dica. */

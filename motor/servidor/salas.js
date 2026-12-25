@@ -26,6 +26,7 @@ const SALA_VAZIA = 30 * 60_000;
                                                                                                                                  
                                                                                                                                                              
                                            
+                                                                                                          
   
 
                                                            
@@ -86,23 +87,28 @@ export class Salas {
     sala.vazia = null;
     this.mudou = true;
     void agora;
+    this.acertarTurma(sala);
     return pessoa;
   }
 
   tirar(sala      , id        ) {
     sala.pessoas = sala.pessoas.filter((p) => p.id !== id);
+    if (sala.principal === id) sala.principal = null;
     if (sala.anfitriao === id) sala.anfitriao = (sala.pessoas.find((p) => p.saiu === null) ?? sala.pessoas[0])?.id ?? "";
     this.folgarTimes(sala);
     this.mudou = true;
+    this.acertarTurma(sala);
   }
 
+  /** Quem joga: todos, menos a pessoa do dispositivo principal. */
+          jogam(sala      ) { return sala.pessoas.filter((p) => p.id !== sala.principal); }
   /** As equipes que dá para escolher agora, com quem já entrou em cada uma; null se o jogo não é em equipe. */
           times(sala      ) {
-    const m = sala.fase === "instrucao" ? this.modulos.get(sala.numero ) : undefined, n = sala.pessoas.length;
+    const m = sala.fase === "instrucao" ? this.modulos.get(sala.numero ) : undefined, jogam = this.jogam(sala), n = jogam.length;
     const lista = m?.times?.(n, { idade: sala.idade, modo: sala.modo, camera: sala.camera });
     if (!lista) return null;
     const cabem = cabemNoTime(n, lista.length, m .minPorTime);
-    return lista.map(({ nome, cor }, i) => { const ids = sala.pessoas.filter((p) => p.time === i).map((p) => p.id); return { nome, cor, ids, cabem, cheio: ids.length >= cabem }; });
+    return lista.map(({ nome, cor }, i) => { const ids = jogam.filter((p) => p.time === i).map((p) => p.id); return { nome, cor, ids, cabem, cheio: ids.length >= cabem }; });
   }
   /** Saiu gente e uma equipe passou do que cabe: quem entrou por último na sala escolhe de novo. */
           folgarTimes(sala      ) {
@@ -111,11 +117,11 @@ export class Salas {
 
   /** O que impede de jogar agora, em palavras; null se pode. */
   porque(sala      , j      )                {
-    const n = sala.pessoas.length;
+    const n = this.jogam(sala).length;
     if (!this.modulos.has(j.numero)) return "em construção";
     if (idadeMinima(j) > sala.idade) return `para ${idadeMinima(j)}+`;
     if (!j.modos.includes(sala.modo)) return sala.modo === "festa" ? "não é de festa" : sala.modo === "so-celulares" ? "precisa da tela grande" : "não dá à distância";
-    if (n < j.min) return `faltam ${j.min - n}`;
+    if (n < j.min && !this.modulos.get(j.numero) .ferramenta) return `faltam ${j.min - n}`;
     if (n > j.max && j.familia !== "camera") return `até ${j.max} pessoas`;
     return null;
   }
@@ -139,26 +145,34 @@ export class Salas {
     sala.ultimo = null;
     for (const p of sala.pessoas) p.pronto = false;
     this.folgarTimes(sala);
+    if (this.modulos.get(numero) .ferramenta) this.comecar(sala, agora); // abre direto: as regras ficam no "?"
+  }
+
+  /** O jogo que pede (`turma`) fica sabendo quem está ligado e quem manda. Nas ferramentas, a turma é quem está na sala agora, e não quem estava no início. */
+          acertarTurma(sala      ) {
+    const p = sala.partida, m = p && this.modulos.get(p.numero);
+    if (sala.fase !== "jogo" || !p || !m?.turma) return;
+    if (m.ferramenta) p.ids = this.jogam(sala).map((x) => x.id); // na ferramenta, quem chega participa na hora
+    const jogam = sala.pessoas.filter((x) => p.ids.includes(x.id));
+    // Nos jogos comuns quem escolhe precisa jogar: se o anfitrião é a TV, a vez é de quem estiver ligado.
+    const chefe = m.ferramenta || p.ids.includes(sala.anfitriao) ? sala.anfitriao : (jogam.find((x) => x.saiu === null) ?? jogam[0])?.id ?? "";
+    m.turma(p.estado, {
+      js: jogam.map(({ id, nome, boneco, faixa }) => ({ id, nome, boneco, faixa: Math.min(faixa, sala.idade)          })),
+      fora: jogam.filter((x) => x.saiu !== null).map((x) => x.id), anfitriao: chefe,
+    });
   }
 
           comecar(sala      , agora        ) {
     const m = this.modulos.get(sala.numero ) ;
     const j = this.jogos.get(sala.numero ) ;
-    if (sala.pessoas.length < j.min) { sala.fase = "espera"; return; }
+    if (this.jogam(sala).length < j.min && !m.ferramenta) { sala.fase = "espera"; return; }
     const s = new Sorteio(inteiro(2 ** 32));
-    const js = sala.pessoas.map(({ id, nome, boneco, faixa, time }) => ({ id, nome, boneco, faixa: Math.min(faixa, sala.idade)         , ...(m.times && Number.isInteger(time) ? { time: time  } : {}) }));
+    const js = this.jogam(sala).map(({ id, nome, boneco, faixa, time }) => ({ id, nome, boneco, faixa: Math.min(faixa, sala.idade)         , ...(m.times && Number.isInteger(time) ? { time: time  } : {}) }));
     const opcoes         = { idade: sala.idade, modo: sala.modo, camera: sala.camera };
     const estado = m.iniciar(js, opcoes, s, agora);
     sala.partida = { numero: sala.numero , estado, sorteio: s.estado, opcoes, ids: js.map((x) => x.id), treino: sala.treino };
     sala.fase = "jogo";
-    this.avisarTurma(sala);
-  }
-  /** O jogo que pede fica sabendo quem está ligado e quem é o anfitrião (a escolha do elenco é dele). */
-          avisarTurma(sala      ) {
-    const p = sala.partida, m = p && this.modulos.get(p.numero);
-    if (sala.fase !== "jogo" || !p || !m?.turma) return;
-    const jogam = sala.pessoas.filter((x) => p.ids.includes(x.id));
-    m.turma(p.estado, { js: jogam.map(({ id, nome, boneco, faixa }) => ({ id, nome, boneco, faixa: Math.min(faixa, sala.idade)          })), fora: jogam.filter((x) => x.saiu !== null).map((x) => x.id), anfitriao: sala.anfitriao });
+    this.acertarTurma(sala);
   }
 
           conferirFim(sala      ) {
@@ -185,7 +199,9 @@ export class Salas {
     switch (m.t) {
       case "acao": {
         if (sala.fase !== "jogo" || !sala.partida) throw new Recusa("O jogo já acabou.");
-        if (quem !== PALCO && !sala.partida.ids.includes(quem)) throw new Recusa("Você entra no próximo jogo.");
+        const ferramenta = !!this.modulos.get(sala.partida.numero) .ferramenta;
+        if (quem === sala.principal && !(ferramenta && manda)) quem = PALCO; // é a TV: a câmera dele é a do palco
+        if (quem !== PALCO && !sala.partida.ids.includes(quem) && !(ferramenta && manda)) throw new Recusa("Você entra no próximo jogo.");
         const a = m.acao        ;
         if (!a || typeof a !== "object" || typeof a.tipo !== "string") throw new Recusa("Ação inválida.");
         const p = sala.partida;
@@ -204,7 +220,7 @@ export class Salas {
       case "treino": soAnfitriao(); sala.treino = m.v === true; return;
       case "jogo": soAnfitriao(); naEspera(); this.escolher(sala, Number(m.v), agora); return;
       case "fila": { soAnfitriao();
-        const v = Array.isArray(m.v) ? m.v.filter((n) => this.jogos.has(n          )).slice(0, 12)             : [];
+        const v = Array.isArray(m.v) ? m.v.filter((n) => this.jogos.has(n          ) && !this.modulos.get(n          )?.ferramenta).slice(0, 12)             : [];
         sala.fila = v; return; }
       case "proximo": { soAnfitriao(); naEspera();
         while (sala.fila.length) {
@@ -215,7 +231,7 @@ export class Salas {
         }
         sala.fase = "espera"; sala.partida = null; return; }
       case "time": {
-        if (sala.fase !== "instrucao" || !eu) throw new Recusa("A equipe se escolhe antes de o jogo começar.");
+        if (sala.fase !== "instrucao" || !eu || quem === sala.principal) throw new Recusa("A equipe se escolhe antes de o jogo começar.");
         const times = this.times(sala);
         if (!times) throw new Recusa("Este jogo não é em equipe.");
         if (m.v === null || m.v === undefined) { eu.time = null; return; }
@@ -224,9 +240,9 @@ export class Salas {
         if (alvo.cheio && eu.time !== m.v) throw new Recusa(`O ${alvo.nome} está cheio. Escolha outra equipe.`);
         eu.time = m.v          ; return; }
       case "sei":
-        if (sala.fase !== "instrucao" || !eu) throw new Recusa("Agora não dá.");
+        if (sala.fase !== "instrucao" || !eu || quem === sala.principal) throw new Recusa("Agora não dá.");
         eu.pronto = true;
-        if (sala.pessoas.every((p) => p.pronto || p.saiu !== null)) this.comecar(sala, agora);
+        if (this.jogam(sala).every((p) => p.pronto || p.saiu !== null)) this.comecar(sala, agora);
         return;
       case "comecar": soAnfitriao();
         if (sala.fase !== "instrucao") throw new Recusa("Agora não dá.");
@@ -239,7 +255,18 @@ export class Salas {
         this.tirar(sala, alvo.id); return; }
       case "passar": { soAnfitriao();
         if (!sala.pessoas.some((p) => p.id === m.v)) throw new Recusa("Essa pessoa não está na sala.");
-        sala.anfitriao = m.v          ; this.avisarTurma(sala); return; }
+        sala.anfitriao = m.v          ; this.acertarTurma(sala); return; }
+      case "principal": // quem passa a ser a TV da sala (null = ninguém): o anfitrião aponta qualquer um; os outros, só o próprio aparelho
+        if (!eu) throw new Recusa("Agora não dá.");
+        if (!(sala.fase === "jogo" && this.modulos.get(sala.partida .numero)?.ferramenta)) naEspera();
+        if (m.v === null) { if (!manda && sala.principal !== quem) throw new Recusa("Só o anfitrião pode fazer isso."); sala.principal = null; } else {
+          const alvo = sala.pessoas.find((p) => p.id === m.v);
+          if (!manda && m.v !== quem) throw new Recusa("Só o anfitrião escolhe o aparelho dos outros.");
+          if (!alvo || alvo.saiu !== null) throw new Recusa("Essa pessoa não está conectada.");
+          sala.principal = alvo.id; alvo.time = null; alvo.pronto = false; // a TV não joga
+          if (sala.modo === "so-celulares") { sala.modo = "festa"; this.enxugarFila(sala); } // agora há uma TV
+        }
+        this.acertarTurma(sala); return;
       case "zerar": soAnfitriao(); naEspera(); sala.noite = {}; sala.jogados = []; return;
       case "mudar": {
         if (!eu) throw new Recusa("Agora não dá.");
@@ -250,7 +277,7 @@ export class Salas {
       case "sair":
         if (!eu) return;
         // No meio do jogo a pessoa fica como ausente: tirar dela o lugar quebraria a partida dos outros.
-        if (sala.fase === "jogo") { eu.saiu ??= agora; return; }
+        if (sala.fase === "jogo" && quem !== sala.principal && !this.modulos.get(sala.partida .numero)?.ferramenta) { eu.saiu ??= agora; return; }
         this.tirar(sala, quem); return;
       default: throw new Recusa("Não entendi.");
     }
@@ -273,7 +300,7 @@ export class Salas {
         const p = sala.partida;
         const s = new Sorteio(p.sorteio);
         try {
-          this.avisarTurma(sala);
+          this.acertarTurma(sala);
           this.modulos.get(p.numero) .tempo(p.estado, agora, s);
           p.sorteio = s.estado;
           this.conferirFim(sala);
@@ -290,7 +317,7 @@ export class Salas {
     const eu = sala.pessoas.find((p) => p.id === quem);
     const comum = {
       t: "sala", codigo: sala.codigo, fase: sala.fase, eu: eu ? quem : null, anfitriao: sala.anfitriao, idade: sala.idade, modo: sala.modo, treino: sala.treino,
-      numero: sala.numero, noite: sala.noite, jogados: sala.jogados, fila: sala.fila, faixa: eu?.faixa,
+      principal: sala.principal ?? null, numero: sala.numero, noite: sala.noite, jogados: sala.jogados, fila: sala.fila, faixa: eu?.faixa,
       pessoas: sala.pessoas.map((p) => ({ id: p.id, nome: p.nome, boneco: p.boneco, fora: p.saiu !== null, pronto: p.pronto, equipe: undefined                       })),
     };
     if (sala.fase === "espera") return comum;
@@ -299,8 +326,9 @@ export class Salas {
     const m = this.modulos.get(p.numero) ;
     const participa = p.ids.includes(quem);
     const palco       = m.visaoDoPalco(p.estado, agora);
+    const tv = quem === PALCO || quem === sala.principal; // o dispositivo principal vê o que o palco vê
     let tela       = palco, mesa              = null;
-    if (quem !== PALCO) {
+    if (!tv) {
       tela = participa ? m.visaoDoJogador(p.estado, quem, agora) : { titulo: "Você entra no próximo", blocos: [{ t: "texto", v: "Assista a esta partida com o pessoal." }] };
       // Sem tela grande, o celular mostra também a mesa. A câmera do palco não: essa só roda na tela grande.
       const cameraDaqui = this.jogos.get(p.numero)?.familia === "camera" && p.opcoes.camera === "palco";
@@ -309,6 +337,6 @@ export class Salas {
     // Equipe que todos podem saber: a faixa no celular e o anel nos bonecos saem daqui.
     const cores = m.timeDe ? m.times?.(p.ids.length, p.opcoes) : undefined, equipeDe = (id        ) => { const t = cores && p.ids.includes(id) ? m.timeDe (p.estado, id) : null; return t === null ? undefined : cores [t]; };
     if (cores) { tela = { ...tela, equipe: equipeDe(quem) }; comum.pessoas = comum.pessoas.map((x) => ({ ...x, equipe: equipeDe(x.id)?.cor })); }
-    return { ...comum, papeis: m.papeis?.(p.estado), camera: p.opcoes.camera, tela, mesa, ultimo: sala.fase === "fim" ? sala.ultimo : null };
+    return { ...comum, papeis: m.papeis?.(p.estado), ferramenta: m.ferramenta, painel: tv && m.ferramenta && quem === sala.anfitriao ? m.visaoDoJogador(p.estado, quem, agora) : undefined, camera: p.opcoes.camera, tela, mesa, ultimo: sala.fase === "fim" ? sala.ultimo : null };
   }
 }

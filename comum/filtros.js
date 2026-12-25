@@ -5,6 +5,9 @@ export const GRUPOS = [
   ["juntos", "Todos juntos", "🤝"], ["rapidos", "Rápidos", "⚡"], ["mexer", "Mexer o corpo", "🤸"], ["musica", "Música", "🎵"], ["camera", "Câmera", "📷"],
 ];
 
+/** Ferramentas para montar a brincadeira: ficam na entrada "Diversos/Família", fora da lista comum, dos filtros e da sequência. */
+export const diverso = (j) => j.familia === "diversos";
+
 /** "Todas" as idades vale 0; "12+" vale 12. A menor etiqueta do jogo é a que conta. */
 export const idadeDe = (j) => Math.min(...j.idades.map((i) => parseInt(i) || 0));
 /** Só o número de pessoas impede de verdade; na câmera, quem passa do máximo joga em grupos. */
@@ -27,5 +30,5 @@ const TESTES = {
   tempo: (j, v) => (v === "curto" ? j.minutos <= 5 : v === "medio" ? j.minutos > 5 && j.minutos < 15 : j.minutos >= 15),
 };
 /** O jogo passa em todos os filtros ligados? `f` = { gente, tv, ... }; o que faltar ou for null não filtra. */
-export const passa = (j, f, aqui = 0) => Object.entries(TESTES).every(([k, t]) => f[k] === undefined || f[k] === null || t(j, f[k], aqui));
+export const passa = (j, f, aqui = 0) => !diverso(j) && Object.entries(TESTES).every(([k, t]) => f[k] === undefined || f[k] === null || t(j, f[k], aqui));
 export const ligados = (f) => Object.values(f).filter((v) => v !== undefined && v !== null).length;

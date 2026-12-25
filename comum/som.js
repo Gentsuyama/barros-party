@@ -10,6 +10,8 @@ function abrir() {
 }
 // O navegador só libera o som depois de um toque.
 for (const e of ["pointerdown", "keydown"]) addEventListener(e, abrir, { passive: true });
+/** O navegador ainda não deixou tocar: falta um toque nesta página. */
+export const somPreso = () => !ctx || ctx.state !== "running";
 export const estaMudo = () => mudo;
 export function calarSom(v) { mudo = v; localStorage.setItem(gaveta("bp-mudo"), v ? "1" : "0"); if (geral) geral.gain.value = v ? 0 : 0.5; }
 

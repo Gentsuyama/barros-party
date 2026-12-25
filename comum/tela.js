@@ -1,5 +1,5 @@
 // Desenha a Tela que o servidor manda (jogos/contrato.ts). Só refaz o bloco que mudou: quem está digitando não perde o texto.
-import { boneco, corDe, h } from "./h.js";
+import { boneco, confete, corDe, h } from "./h.js";
 import { musica, som } from "./som.js";
 import { encaixar, versoDoPapel } from "./papeis.js";
 
@@ -55,6 +55,8 @@ export class Pintor {
     this.contar();
     if (t.som && t.som !== this.som) som(t.som);
     this.som = t.som;
+    if (t.confete && t.confete !== this.chuva && this.anterior && this.ctx.palco) confete();
+    this.chuva = t.confete;
 
     const vistos = new Set(), conta = {};
     const nova = JSON.stringify([t.titulo, t.fazer, t.blocos, t.papel]);
@@ -173,6 +175,22 @@ export class Pintor {
       return h("figure", { class: (i.apagado ? "apagado " : "") + (i.destaque ? "destaque" : ""), cor: corDe(p?.boneco) }, boneco(p?.boneco, "", p?.equipe), h("figcaption", {}, h("b", {}, p?.nome ?? "?"), i.nota && h("small", {}, i.nota)));
     }));
   }
+  /** Uma placa por time, com os pontos. A letra cresce até a palavra mais comprida caber na largura. */
+  b_placas(b) {
+    const caixa = h("div", { class: `grade n${b.itens.length}${b.faixa ? " faixa-pontos" : ""}${b.mexe ? " mexe" : ""}` }, b.itens.map((i, t) => {
+      const conta = i.pontos === undefined ? null : this.pontosDe(i.time ?? t, i.nome, i.pontos, b.mexe);
+      const e = h("div", { class: "placa" + (i.destaque ? " destaque" : ""), cor: i.cor }, i.nome && h("b", {}, i.nome), i.texto && h("strong", {}, i.texto), conta);
+      e.style.setProperty("--l", Math.max(5, i.texto.length > 16 ? i.texto.length / 2 : 0, ...i.texto.split(/[ -]/).map((x) => x.length)));
+      return e;
+    }));
+    if (!b.mexe) return h("div", { hidden: !b.itens.length }, caixa);
+    // Zerar pergunta aqui mesmo, no lugar dos botões.
+    const pe = h("div", { class: "pe-pontos" }), bt = (rotulo, aoTocar, classe = "", off = false) => h("button", { type: "button", class: "bt " + classe, disabled: off, onclick: aoTocar }, rotulo);
+    const normal = () => pe.replaceChildren(...[b.sortear && bt(b.sortear, () => this.ctx.enviar("sortear"), "forte"), bt("↩ Desfazer ponto", () => this.ctx.enviar("desfazerPonto"), "", !b.desfaz),
+      bt("Zerar", () => { pe.replaceChildren(h("b", {}, "Zerar os pontos de todos?"), bt("Sim, zerar", () => { this.ctx.enviar("zerar"); normal(); }, "perigo"), bt("Não", normal)); }, "", !b.zera)].filter(Boolean));
+    normal();
+    return h("div", {}, b.itens.length > 0 && caixa, pe);
+  }
   b_barra(b, _m, peca) {
     const i = h("i"), r = h("span");
     peca.atualizar = (n) => { i.style.transform = `scaleX(${Math.max(0, Math.min(1, n.valor / (n.max || 1)))})`; if (n.cor) i.style.background = n.cor; r.textContent = n.rotulo ?? ""; r.hidden = !n.rotulo; };
@@ -190,13 +208,20 @@ export class Pintor {
     peca.atualizar(b);
     return h("div", {}, trilho, h("div", { class: "pontas" }, h("span", {}, b.esquerda), h("span", {}, b.direita)), b.id && b.botao && h("button", { type: "button", class: "bt forte", onclick: () => mandar(Number(c.value)) }, b.botao));
   }
+  /** Os pontos de um time, com − e + quando quem vê pode mexer. */
+  pontosDe(time, nome, n, mexe) {
+    const bt = (v, rotulo, sinal, off) => h("button", { type: "button", class: "ponto", "aria-label": `${rotulo} 1 ponto: ${nome}`, disabled: off, onclick: () => this.ctx.enviar("ponto", v) }, sinal);
+    return h("span", { class: "conta-pontos" }, mexe && bt("-" + time, "Tirar", "−", !n), h("em", {}, String(n), !mexe && h("small", {}, n === 1 ? " ponto" : " pontos")), mexe && bt("+" + time, "Somar", "+"));
+  }
   b_desenho(b, _m, peca) {
     const c = h("canvas", { width: 800, height: 800, role: "img", "aria-label": "Desenho" });
-    const nome = h("b"), nota = h("span"), topo = h("div", { class: "de-quem" }, nome, nota), r = h("div", {}, topo, c);
+    const nome = h("b"), nota = h("span"), topo = h("div", { class: "de-quem" }, nome, nota), r = h("div", {}, topo, c); let conta = null, era = "";
     peca.atualizar = (n) => { // desenho ao vivo: só repinta
       topo.hidden = !n.rotulo; nome.textContent = n.rotulo ?? ""; nota.textContent = n.nota ?? "";
       r.classList.toggle("par", !!n.par); r.style.setProperty("--c", n.cor ?? "transparent");
       pintarTracos(c, n.tracos);
+      const agora = n.pontos === undefined ? "" : n.pontos + "|" + !!n.mexe; if (agora === era) return;
+      era = agora; conta?.remove(); conta = agora ? this.pontosDe(n.time, n.rotulo ?? "", n.pontos, n.mexe) : null; if (conta) r.append(conta); r.classList.toggle("com-pontos", !!conta); r.classList.toggle("mexe", !!n.mexe);
     };
     peca.atualizar(b);
     return r;
