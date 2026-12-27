@@ -14,7 +14,7 @@ const origem = (daqui && ip ? `http://${ip}:${location.port}` : location.origin)
 export const fundo = (src) => h("img", { class: "fundo", src, alt: "", onerror: semCapa });
 
 /** O CSS de cada especial, pedido enquanto a turma lê as instruções: quando a partida abre, ele já chegou. testes/arranjo.test.ts confere a lista. */
-export const ESPECIAIS = ["adivinha-capa", "adivinha-desenho", "adivinha-musica", "adivinha-parar", "batata", "bombas", "buraco", "camera", "cartas", "cena", "cerca", "chute", "corda", "futebol", "mimica", "ritmo", "teclas", "ultimo"];
+export const ESPECIAIS = ["adivinha-capa", "adivinha-desenho", "adivinha-musica", "adivinha-parar", "batata", "bombas", "buraco", "camera", "cartas", "cena", "cerca", "chute", "cobrinhas", "corda", "futebol", "mimica", "ritmo", "teclas", "ultimo"];
 const quantos = (n) => (n < 5 ? 2.4 : 1.8);
 const ficha = (p) => h("span", { class: "ficha" + (p.pronto ? " foi" : " falta"), cor: corDe(p.boneco) }, boneco(p.boneco), h("i", {}, p.nome));
 
