@@ -4,7 +4,7 @@
 const TEXTO = new Set(["texto", "emoji", "barra"]), MANDO = new Set(["mandoDosTimes", "barra-da-tela", "escolha", "botao", "entrada", "campos", "desenhar"]);
 const LARGAS = new Set(["regua"]), ESP_LARGA = new Set(["corda"]), ESP_GRADE = new Set(["cartas"]), ESP_APOIO = new Set(["adivinha-capa", "adivinha-parar"]);
 /** O jogo cobre a tela toda: câmera sempre, a música enquanto toca, e os jogos em que cada um joga no próprio aparelho, até acabar (ou até no fim, quando a festa é no próprio mapa). */
-const ENCHEM = new Set(["buraco", "cerca", "cobrinhas", "futebol", "vira-coisa"]), ATE_NO_FIM = new Set(["bombas", "poker", "ultimo"]);
+const ENCHEM = new Set(["buraco", "cerca", "cobrinhas", "defesa", "futebol", "vira-coisa"]), ATE_NO_FIM = new Set(["bombas", "poker", "ultimo"]);
 const enche = (b) => b.nome === "camera" || (b.nome === "teclas" && b.dados.fase === "tocar") || (ENCHEM.has(b.nome) && b.dados.fase !== "fim") || ATE_NO_FIM.has(b.nome);
 
 const numero = (x) => /^[+-]?\d+$/.test(String(x ?? "").trim());
