@@ -229,7 +229,8 @@ function instrucao() {
     app.querySelector(".sei").disabled = pronto;
     app.querySelector(".sei").textContent = rotuloSei(pronto);
     app.querySelector(".quantos").textContent = quantosProntos();
-    app.querySelector(".escolha-time")?.pintar();
+    const time = app.querySelector(".escolha-time"); // o jogo pode ganhar ou perder as equipes quando o anfitrião muda uma opção
+    if (time && sala.times) time.pintar(); else if (time) time.remove(); else if (sala.times) app.querySelector(".pe").prepend(escolhaDeTime());
     trocarTempo(app);
     elencoNaInstrucao();
     return;

@@ -72,6 +72,8 @@ export class Salas {
     if (s.partida && !this.modulos.has(s.partida.numero)) { s.partida = null; s.fase = "espera"; }
     if (s.partida) s.partida.relogio ??= relogioNovo(); // guardada antes de existir o jogo sem tempo
     s.semTempo ??= false;
+    // A cópia é de até 1,5 s atrás: sem o salto, um celular que religa no recado certo juntaria o mapa de antes com o de agora.
+    const e = s.partida?.estado                                 ; if (typeof e?.seq === "number") e.seq += 1000 + (Math.floor(agora / 10) % 1_000_000);
     this.salas.set(s.codigo, s);
     return s;
   }
