@@ -62,7 +62,8 @@ export function criarAtendente(salas       , opcoes                      = {}) {
     for (const s of new Set([...ligacoes].map((l) => l.sala))) {
       if (!s || !salas.ritmo(s) || salas.salas.get(s.codigo) !== s) continue;
       salas.andar(s, comeco); salas.mudou = true;
-      const v = salas.vivo(s), agora = salas.ritmo(s);
+      const separado = salas.vivoSeparado(s), v = separado ? null : salas.vivo(s), agora = salas.ritmo(s);
+      if (separado) for (const l of ligacoes) { const meu = l.sala === s ? salas.vivoDe(s, l.quem) : null; if (meu) envia(l, { t: "vivo", v: meu }); }
       if (v) { const texto = JSON.stringify({ t: "vivo", v }); for (const l of ligacoes) if (l.sala === s) l.enviar(texto); }
       if (!agora) atualizar(s, comeco); else ritmo = ritmo ? Math.min(ritmo, agora) : agora;
     }
@@ -104,7 +105,7 @@ export function criarAtendente(salas       , opcoes                      = {}) {
       return sentar(l, sala, p.id, p);
     }
     if (!l.sala) throw new Recusa("Entre numa sala primeiro.");
-    if (m.t === "acao" && (m.acao                             )?.tipo === "vivo") { const v = salas.vivo(l.sala, true); if (v) envia(l, { t: "vivo", v }); return; } // também para a TV e para quem só assiste
+    if (m.t === "acao" && (m.acao                             )?.tipo === "vivo") { const v = salas.vivoSeparado(l.sala) ? salas.vivoDe(l.sala, l.quem, true) : salas.vivo(l.sala, true); if (v) envia(l, { t: "vivo", v }); return; } // também para a TV e para quem só assiste
     if (l.quem === PALCO && m.t !== "acao" && m.t !== "continuar") throw new Recusa("A tela grande não manda nisso.");
     salas.mensagem(l.sala, l.quem, m, agora);
   }

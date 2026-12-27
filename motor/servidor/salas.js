@@ -386,6 +386,9 @@ export class Salas {
   }
   /** Jogo de correr: o intervalo em ms, ou 0. */
   ritmo(sala      )         { const p = sala.fase === "jogo" ? sala.partida : null; return (p && this.modulos.get(p.numero) .ritmo?.(p.estado)) || 0; }
+  /** Neste jogo de correr cada aparelho recebe um recado só dele? */
+  vivoSeparado(sala      )          { const p = sala.fase === "jogo" ? sala.partida : null; return !!p && !!this.modulos.get(p.numero) .vivoDe; }
+  vivoDe(sala      , quem        , tudo = false)          { const p = sala.partida ; return this.modulos.get(p.numero) .vivoDe (p.estado, quem === sala.principal || !p.ids.includes(quem) ? PALCO : quem, tudo) ?? null; }
   /** O que mudou no jogo de correr, igual para todos os aparelhos; `tudo` para quem acabou de chegar. */
   vivo(sala      , tudo = false)          { const p = sala.fase === "jogo" ? sala.partida : null; return (p && this.modulos.get(p.numero) .vivo?.(p.estado, tudo)) ?? null; }
 
