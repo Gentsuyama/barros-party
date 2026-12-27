@@ -1,0 +1,40 @@
+/* Buraco Comilão. No celular o jogo cobre a página inteira; na TV ocupa o espaço que receber. */
+.buraco-cheia, .buraco-cheia body { overflow: hidden; overscroll-behavior: none; height: 100%; }
+.buraco-cheia body { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.buraco-cheia .b:has(> .buraco) { animation: none; }
+.buraco-jogo { position: fixed; inset: 0; z-index: 30; background: #141d3a; --al: max(.5rem, env(safe-area-inset-top)); --es: max(.6rem, env(safe-area-inset-left)); --di: max(.6rem, env(safe-area-inset-right)); }
+.buraco-jogo .buraco-quadro { position: absolute; inset: 0; touch-action: none; } .buraco-tela { display: block; width: 100%; height: 100%; touch-action: none; }
+.buraco-jogo > :not(.buraco-quadro, button, .buraco-fim) { pointer-events: none; }
+.buraco-alto { position: absolute; top: var(--al); left: var(--es); display: flex; align-items: center; gap: .45rem; font-weight: 800; line-height: 1; flex-wrap: wrap; max-width: calc(100vw - 8.4rem); }
+.buraco-minha { padding: .4rem .7rem; border-radius: 1rem; background: var(--cor); color: var(--escuro); font-size: 1.4rem; white-space: pre; box-shadow: 0 .15rem .5rem #0006; font-variant-numeric: tabular-nums; }
+.buraco-jogo .buraco-relogio { padding: .35rem .6rem; border-radius: .9rem; background: #0b1330b0; font-size: 1.15rem; font-variant-numeric: tabular-nums; } .buraco-relogio:empty { display: none; } .buraco-relogio.acabando { background: var(--coral) !important; }
+.buraco-tamanho { padding: .3rem .6rem; border-radius: .8rem; background: #0b1330a8; font-size: .9rem; }
+.buraco-jogo .buraco-lideres { position: absolute; top: calc(var(--al) + 3.2rem); right: var(--di); }
+.buraco-lideres { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: .2rem; }
+.buraco-lideres li { display: flex; align-items: center; gap: .3rem; border-radius: .7rem; font-weight: 700; line-height: 1.1; } .buraco-lideres i { font-style: normal; min-width: 1.3em; text-align: center; } .buraco-lideres b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.buraco-lideres span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.buraco-jogo .buraco-lideres li { padding: .12rem .45rem .12rem .2rem; background: #0b1330a8; font-size: .85rem; border-left: .3rem solid var(--cor); } .buraco-jogo .buraco-lideres span { max-width: 7rem; } .buraco-jogo .buraco-lideres .boneco { display: none; } .buraco-lideres .minha { color: var(--amarelo); }
+.buraco-bonus { position: absolute; top: calc(var(--al) + 6.2rem); left: var(--es); font-size: 1.6rem; }
+.buraco-limpo { position: relative; height: 1.5rem; border-radius: .75rem; background: #0b1330b0; overflow: hidden; text-align: center; font-size: .95rem; line-height: 1.5rem; } .buraco-limpo i { position: absolute; inset: 0 auto 0 0; background: #2f9e5b; transition: width .3s; } .buraco-limpo b { position: relative; }
+.buraco-jogo .buraco-limpo { position: absolute; left: var(--es); top: calc(var(--al) + 3.2rem); width: min(11rem, 42vw); }
+.buraco-somas { position: absolute; left: 50%; top: 44%; } .buraco-somas b { position: absolute; opacity: 0; font-size: 1.5rem; font-weight: 800; color: #fff; white-space: nowrap; text-shadow: 0 0 .3rem #0b1330, 0 .1rem 0 #0b1330, 0 0 .1rem #0b1330; } .buraco-somas .grande { font-size: 2.3rem; color: var(--amarelo); }
+.buraco-guia { position: absolute; left: -46px; top: -46px; width: 92px; height: 92px; border-radius: 50%; background: #fff2; border: 2px solid #fff4; } .buraco-guia[hidden] { display: none; } .buraco-guia i { position: absolute; left: 27px; top: 27px; width: 34px; height: 34px; border-radius: 50%; background: #fff7; }
+.buraco-aviso { font-weight: 800; text-align: center; line-height: 1.15; text-wrap: balance; white-space: pre-line; }
+.buraco-jogo .buraco-aviso { position: absolute; left: 50%; top: 21%; transform: translateX(-50%); width: max-content; max-width: min(88vw, 26rem); padding: .5rem 1rem; border-radius: 1.1rem; background: #0b1330d0; font-size: 1.2rem; } .buraco-jogo .buraco-aviso.bom { background: var(--verde); color: var(--escuro); } .buraco-jogo .buraco-aviso.ruim { background: #b8394b; } .buraco-jogo .buraco-aviso:is(.lugar, .contagem) { font-size: 1.6rem; }
+.buraco-acaba { position: absolute; right: var(--di); bottom: max(.7rem, env(safe-area-inset-bottom)); width: 2.75rem; height: 2.75rem; border-radius: 50%; background: #0b1330a8; font-size: 1.2rem; }
+.buraco-fim { position: absolute; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(22rem, 92vw); display: grid; gap: .6rem; padding: .9rem; border-radius: 1.2rem; background: var(--cartao); text-align: center; z-index: 2; } .buraco-fim[hidden] { display: none; } .buraco-fim div { display: flex; gap: .5rem; } .buraco-fim .bt { flex: 1; } .buraco-sem3d { bottom: auto; top: 30%; }
+/* Da barra do alto ficam só o som e o menu, por cima do jogo. */
+.buraco-cheia .barra { position: fixed; z-index: 31; top: max(.5rem, env(safe-area-inset-top)); right: max(.6rem, env(safe-area-inset-right)); left: auto; margin: 0; padding: 0; background: none; box-shadow: none; gap: .35rem; }
+.buraco-cheia .barra > :not([aria-label=Som], [aria-label=Menu]) { display: none; } .buraco-cheia .barra button { background: #0b1330b0; color: #fff; } .buraco-cheia .em-equipe::before { display: none; }
+@media (orientation: landscape) and (max-height: 480px) { .buraco-jogo .buraco-aviso { top: 14%; } .buraco-jogo .buraco-aviso.contagem { font-size: 1.3rem; } }
+/* A TV */
+.tela:has(.buraco-tv) .fazer { display: none; } .tela:has(.buraco-tv) .topo-tela:not(:has(> .titulo:not([hidden]))) { display: none; }
+.tela .b-especial:has(> .buraco-tv) { flex: 1; position: relative; }
+.buraco-tv { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, 27%); gap: 1.2rem; text-align: left; } .celular .buraco-tv { position: relative; inset: auto; height: min(70vh, 34rem); }
+.buraco-tv .buraco-quadro { position: relative; min-height: 0; border-radius: 1.2rem; overflow: hidden; background: #141d3a; } .buraco-tv .buraco-tela { position: absolute; inset: 0; }
+.buraco-lado { min-width: 0; display: flex; flex-direction: column; gap: .7rem; justify-content: center; } .buraco-topo { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; } .buraco-tv .buraco-relogio { font-size: 3rem; line-height: 1.1; padding: 0 1.1rem; border-radius: 1.3rem; background: #0b1330b0; font-variant-numeric: tabular-nums; } .buraco-rodada { font-weight: 800; font-size: 1.2rem; } .buraco-rodada:empty { display: none; }
+.buraco-tv .buraco-limpo { height: 2.2rem; line-height: 2.2rem; font-size: 1.3rem; border-radius: 1.1rem; flex: none; }
+.buraco-tv .buraco-lideres { gap: calc(var(--linha) * .1); grid-template-columns: repeat(var(--colunas, 1), minmax(0, 1fr)); } .buraco-tv .buraco-lideres li { height: calc(var(--linha) * .9); padding: 0 .8rem 0 .3rem; background: var(--cor); color: var(--escuro); font-size: calc(var(--linha) * .52); font-weight: 800; } .buraco-tv .buraco-lideres .boneco { width: calc(var(--linha) * .82); height: calc(var(--linha) * .82); flex: none; }
+.buraco-tv .buraco-aviso { min-height: 2.4em; font-size: 1.5rem; } .buraco-tv .buraco-aviso[hidden] { display: block !important; visibility: hidden; } .buraco-tv .buraco-aviso.contagem { color: var(--amarelo); font-size: 2rem; }
+.buraco-tv.em-pe { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: .6rem; } .em-pe .buraco-lado { gap: .4rem; } .em-pe .buraco-relogio { font-size: 1.8rem !important; } .em-pe .buraco-aviso { font-size: 1.1rem !important; min-height: 1.3em !important; }
+.sem-3d .buraco-aviso, .sem-3d .buraco-soma { visibility: hidden; } /* a contagem ficava atrás do aviso de que o 3D não abriu */

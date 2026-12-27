@@ -3,8 +3,8 @@
 // Arranjos: palavra, gente, lista, figura, grade, faixa e cheia. docs/TELA-PRINCIPAL.md explica cada um. Quem dá o tamanho às zonas é telao.js.
 const TEXTO = new Set(["texto", "emoji", "barra"]), MANDO = new Set(["mandoDosTimes", "barra-da-tela", "escolha", "botao", "entrada", "campos", "desenhar"]);
 const LARGAS = new Set(["regua"]), ESP_LARGA = new Set(["corda"]), ESP_GRADE = new Set(["cartas"]), ESP_APOIO = new Set(["adivinha-capa", "adivinha-parar"]);
-/** O jogo cobre a tela toda: câmera sempre, a música enquanto toca, o mapa do Cerca Tudo até acabar. */
-const enche = (b) => b.nome === "camera" || (b.nome === "teclas" && b.dados.fase === "tocar") || (b.nome === "cerca" && b.dados.fase !== "fim");
+/** O jogo cobre a tela toda: câmera sempre, a música enquanto toca, o mapa do Cerca Tudo e o do Buraco Comilão até acabar. */
+const enche = (b) => b.nome === "camera" || (b.nome === "teclas" && b.dados.fase === "tocar") || (["cerca", "buraco"].includes(b.nome) && b.dados.fase !== "fim");
 
 const numero = (x) => /^[+-]?\d+$/.test(String(x ?? "").trim());
 /** "pensando / pronto" de todo mundo: é a chamada, não o assunto da tela. */
