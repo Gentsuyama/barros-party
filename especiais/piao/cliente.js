@@ -1,7 +1,7 @@
 // O lado do aparelho, sem tela: `certo` é a arena até onde a sala confirmou; `visto` é uma cópia adiantada até AGORA, com os meus impulsos que ainda estão no caminho.
 // Por isso o pião obedece na hora mesmo com a rede lenta. Queda só vale quando vem no `certo`. A ideia é a do Último de Pé (ultimo/cliente.js).
-import { PASSO } from "../ultimo/conta.js";
-import { andar, clonar, criar, daFoto, resumo } from "./motor.js";
+import { PASSO } from "../ultimo/conta.js?v=4dcc2e86f7";
+import { andar, clonar, criar, daFoto, resumo } from "./motor.js?v=4dcc2e86f7";
 
 export class Cliente {
   /** agora(): o relógio da sala. enviar(tipo, v). aoCerto(e, w) e aoVisto(e, w): o que aconteceu. */

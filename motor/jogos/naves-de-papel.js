@@ -1,11 +1,11 @@
 // 78. Naves de Papel: aponte com um dedo, a nave atira sozinha em quem está na mira, e cada derrubada melhora a dobradura.
 // A partida é uma conta que dá sempre o mesmo resultado (web/especiais/espaco/motor.js): a sala manda só o que cada um apertou, e cada aparelho refaz o céu. O esqueleto é o do Bicho Cresce (69).
-import { PALCO, Recusa,                                                                  } from "./contrato.js";
-import { DOIS_TIMES, explicar, lista, repartir, seg, timeEm } from "./util.js";
-import { FACIL, PASSO, valido } from "../../especiais/espaco/conta.js";
-import { CEUS } from "../../especiais/espaco/dobras.js";
-import { andar, ceuDe, criar, daFoto, lugares, POR_VOLTA, resumo, tirarFoto } from "../../especiais/espaco/motor.js";
-import { menteNova, pensar } from "../../especiais/espaco/robos.js";
+import { PALCO, Recusa,                                                                  } from "./contrato.js?v=4dcc2e86f7";
+import { DOIS_TIMES, explicar, lista, repartir, seg, timeEm } from "./util.js?v=4dcc2e86f7";
+import { FACIL, PASSO, valido } from "../../especiais/espaco/conta.js?v=4dcc2e86f7";
+import { CEUS } from "../../especiais/espaco/dobras.js?v=4dcc2e86f7";
+import { andar, ceuDe, criar, daFoto, lugares, POR_VOLTA, resumo, tirarFoto } from "../../especiais/espaco/motor.js?v=4dcc2e86f7";
+import { menteNova, pensar } from "../../especiais/espaco/robos.js?v=4dcc2e86f7";
 
                                                                                                                                 // renasce desligado: uma vida só (os arcos não usam)
                                                                                 

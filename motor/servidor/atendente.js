@@ -1,6 +1,6 @@
 // Atende as telas ligadas às salas e manda a cada uma só a visão dela. Não sabe por onde a mensagem anda:
 // no servidor é WebSocket (conexao.ts); na sala que mora no aparelho de quem criou, é o navegador (online/casa.ts).
-import { PALCO, Recusa } from "../jogos/contrato.js";
+import { PALCO, Recusa } from "../jogos/contrato.js?v=4dcc2e86f7";
                                                                 
 
 export const MAX_MENSAGEM = 256 * 1024;
@@ -99,9 +99,11 @@ export function criarAtendente(salas       , opcoes                      = {}) {
         if (!p) { tentativas.errou(l.ip, agora); return envia(l, { t: "fora" }); }
         // O mesmo lugar em dois aparelhos: vale o último que chegou.
         for (const x of ligacoes) if (x !== l && x.sala === sala && x.quem === p.id) { x.sala = null; envia(x, { t: "outro" }); }
+        salas.voltou(sala, p.id);
         return sentar(l, sala, p.id, p);
       }
       const p = salas.entrar(sala, m, agora);
+      if (l.dono) salas.voltou(sala, p.id, true); // saiu e entrou de novo no aparelho onde a sala mora
       return sentar(l, sala, p.id, p);
     }
     if (!l.sala) throw new Recusa("Entre numa sala primeiro.");

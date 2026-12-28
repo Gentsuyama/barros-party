@@ -1,10 +1,10 @@
 // 75. Frota de Sucata: a jangada vira navio com as peças que a pessoa junta, e o golpe arranca a peça onde acertou.
 // A partida é uma conta que dá sempre o mesmo resultado (web/especiais/sucata/motor.js): a sala manda só os botões de cada um, e cada aparelho refaz o mar.
-import { PALCO, Recusa,                                                                              } from "./contrato.js";
-import { DOIS_TIMES, explicar, lista, repartir, seg, timeEm } from "./util.js";
-import { FACIL, JOGA, PASSO, vale } from "../../especiais/sucata/conta.js";
-import { andar, criar, daFoto, mata, resumo, tirarFoto } from "../../especiais/sucata/motor.js";
-import { menteNova, pensar } from "../../especiais/sucata/robos.js";
+import { PALCO, Recusa,                                                                              } from "./contrato.js?v=4dcc2e86f7";
+import { DOIS_TIMES, explicar, lista, repartir, seg, timeEm } from "./util.js?v=4dcc2e86f7";
+import { FACIL, JOGA, PASSO, vale } from "../../especiais/sucata/conta.js?v=4dcc2e86f7";
+import { andar, criar, daFoto, mata, resumo, tirarFoto } from "../../especiais/sucata/motor.js?v=4dcc2e86f7";
+import { menteNova, pensar } from "../../especiais/sucata/robos.js?v=4dcc2e86f7";
 
                                                                                                                    
                                                                                                

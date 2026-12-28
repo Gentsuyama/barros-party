@@ -1,12 +1,12 @@
 // Toboágua Maluco na tela: o aparelho é o jogo inteiro (tela cheia, atrás do próprio boneco); a TV, se houver, só assiste a quem está na frente.
-import { Cena, NIVEIS } from "./cena.js";
-import { Cliente } from "./cliente.js";
-import { Controles } from "./controles.js";
-import { TEMAS } from "./enfeites.js";
-import { AGUA, AR, CHEGOU, criar, faltaFechar, feito, janelas, lugares, naJanela, PASSO, seg } from "./motor.js";
-import { NOMES_TEMAS, PERCURSOS } from "./percursos.js";
-import { barulho, calar, correnteza } from "./som.js";
-import { boneco as carinha, corDe, h } from "../../comum/h.js";
+import { Cena, NIVEIS } from "./cena.js?v=4dcc2e86f7";
+import { Cliente } from "./cliente.js?v=4dcc2e86f7";
+import { Controles } from "./controles.js?v=4dcc2e86f7";
+import { TEMAS } from "./enfeites.js?v=4dcc2e86f7";
+import { AGUA, AR, CHEGOU, criar, faltaFechar, feito, janelas, lugares, naJanela, PASSO, seg } from "./motor.js?v=4dcc2e86f7";
+import { NOMES_TEMAS, PERCURSOS } from "./percursos.js?v=4dcc2e86f7";
+import { barulho, calar, correnteza } from "./som.js?v=4dcc2e86f7";
+import { boneco as carinha, corDe, h } from "../../comum/h.js?v=4dcc2e86f7";
 
 const vibra = (v) => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(v); } catch { /* iPhone não vibra */ } };
 const EMOJI = ["🐍", "🐌", "🌊", "🌀"], CARA = ["🏝️", "🍭", "🐧", "🪐"], GAVETA = "bp-toboga-facil", cem = (t) => t.toFixed(1).replace(".", ",");

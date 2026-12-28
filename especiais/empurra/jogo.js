@@ -1,12 +1,12 @@
 // Pega Bumerangue na tela: o aparelho é o jogo inteiro (tela cheia, seguindo o próprio boneco); a TV, se houver, só assiste à plataforma toda. O esqueleto veio do Bola de Neve.
-import { PLATAFORMAS } from "./plataformas.js";
-import { Cena } from "./cena.js";
-import { Cliente } from "./cliente.js";
-import { Controles } from "./controles.js";
-import { falta, JANELA, lugares, MELHORIAS, noAr, pode, quantos } from "./motor.js";
-import { barulho, calar } from "./som.js";
-import { PASSO } from "../ultimo/conta.js";
-import { boneco as carinha, corDe, h } from "../../comum/h.js";
+import { PLATAFORMAS } from "./plataformas.js?v=4dcc2e86f7";
+import { Cena } from "./cena.js?v=4dcc2e86f7";
+import { Cliente } from "./cliente.js?v=4dcc2e86f7";
+import { Controles } from "./controles.js?v=4dcc2e86f7";
+import { falta, JANELA, lugares, MELHORIAS, noAr, pode, quantos } from "./motor.js?v=4dcc2e86f7";
+import { barulho, calar } from "./som.js?v=4dcc2e86f7";
+import { PASSO } from "../ultimo/conta.js?v=4dcc2e86f7";
+import { boneco as carinha, corDe, h } from "../../comum/h.js?v=4dcc2e86f7";
 
 const vibra = (v) => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(v); } catch { /* iPhone não vibra */ } };
 let nivelBom = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3 ? 1 : 0; // aparelho modesto já começa um degrau abaixo

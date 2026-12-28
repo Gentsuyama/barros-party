@@ -1,6 +1,6 @@
 // Os robôs: olham o piso como uma pessoa olharia e apertam os mesmos botões. Só a sala pensa por eles; pela rede vão só os botões.
-import { DEVAGAR, DIRS, DX, DZ, EMPURRA, PULA } from "./conta.js";
-import { ALTO, C, chaoEm, falta, firme, meio, O, topo } from "./motor.js";
+import { DEVAGAR, DIRS, DX, DZ, EMPURRA, PULA } from "./conta.js?v=4dcc2e86f7";
+import { ALTO, C, chaoEm, falta, firme, meio, O, topo } from "./motor.js?v=4dcc2e86f7";
 
 /** `jeito`: de 0 (atrapalhado) a 1 (esperto). */
 export const menteNova = (jeito = 0.6) => ({ jeito, alvo: -1, ate: 0, olha: 0, parou: 0, pulou: 0, px: 0, pz: 0, c: 0 });

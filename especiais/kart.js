@@ -1,6 +1,6 @@
 // Kart de Massinha na tela. Este arquivo é leve: o 3D só é buscado quando o jogo abre.
-import { h } from "../comum/h.js";
-import { trazer } from "../comum/trazer.js";
+import { h } from "../comum/h.js?v=4dcc2e86f7";
+import { trazer } from "../comum/trazer.js?v=4dcc2e86f7";
 
 export const css = true;
 export function montar(el, dados, api) {
@@ -9,7 +9,7 @@ export function montar(el, dados, api) {
   async function abrir(fraco = 0) {
     const minha = ++vez; parte?.desmontar(); parte = null; caixa.replaceChildren(h("p", { class: "kart-carrega" }, "Amassando a massinha...")); caixa.dataset.fase = dados.fase;
     try {
-      const m = await trazer(() => import("./kart/jogo.js")); await new Promise((r) => setTimeout(r, 30)); if (morto || minha !== vez) return;
+      const m = await trazer(() => import("./kart/jogo.js?v=4dcc2e86f7")); await new Promise((r) => setTimeout(r, 30)); if (morto || minha !== vez) return;
       caixa.replaceChildren(); parte = m.abrir(caixa, dados, api, fraco, () => { if (!morto) setTimeout(() => !morto && (fraco < 3 ? abrir(fraco + 1) : erro()), 500); });
     } catch (e) { console.info("kart: sem 3D", e?.message); if (!morto) erro(); }
   }

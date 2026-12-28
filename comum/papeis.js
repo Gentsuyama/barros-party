@@ -1,5 +1,5 @@
 // Papéis com habilidade: a folha com todos os papéis da partida e a explicação do seu papel, na carta secreta.
-import { h } from "./h.js";
+import { h } from "./h.js?v=4dcc2e86f7";
 
 // Os lados mais comuns têm cor fixa; os outros recebem uma cor pela ordem em que aparecem na lista.
 const FIXAS = [[/lobo|alcateia|culpad|assassin|ladr|vampir|impostor|vil/i, "#ff8a80"], [/aldeia|cidade|morador|equipe|grupo|turma/i, "#5ed3b8"], [/sozinh|solit/i, "#c9a8ff"]];

@@ -3,7 +3,7 @@
 // Um leitor por jogador, cada um recebendo só o pedaço da imagem em volta do seu dono, e mais um, o que procura gente.
 // Medido (GPU / CPU, ms por leitura): seguir uma pessoa 10 / 25; pedir 2 poses ao mesmo leitor 23 / 50, para sempre, porque ele procura
 // a segunda a cada quadro; procurar até 3 pessoas num quadro solto 32 / 70. Por isso se segue sempre e só se procura quando falta alguém.
-import { caixaDaGola, caixasDaRoupa, MINI, roupaDe } from "./rastreio.js";
+import { caixaDaGola, caixasDaRoupa, MINI, roupaDe } from "./rastreio.js?v=4dcc2e86f7";
 
 const daqui = (p) => new URL("../../" + p, import.meta.url).href;
 const MODELO = { corpo: daqui("modelos/corpo.task"), rosto: daqui("modelos/rosto.task") };
@@ -30,7 +30,7 @@ export function criarMotor(responder) {
     try {
       if (m.tipo === "iniciar") {
         config = m;
-        mp = await import("../../mediapipe/vision_bundle.mjs");
+        mp = await import("../../mediapipe/vision_bundle.mjs?v=4dcc2e86f7");
         arquivos = await mp.FilesetResolver.forVisionTasks(daqui("mediapipe/wasm"));
         let onde = m.preferido;
         try { leitores.push(await criar(onde)); } catch (e) {

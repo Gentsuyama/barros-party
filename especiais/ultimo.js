@@ -1,13 +1,13 @@
 // Último de Pé na tela: o aparelho é o jogo inteiro (tela cheia, seguindo o próprio boneco); a TV, se houver, só assiste à arena toda.
-import { ARENAS, NOMES_TEMAS } from "./ultimo/arenas.js";
-import { Cena, NIVEIS, pintarSimbolo } from "./ultimo/cena.js";
-import { Cliente } from "./ultimo/cliente.js";
-import { PASSO } from "./ultimo/conta.js";
-import { Controles } from "./ultimo/controles.js";
-import { criar, lugares, noJogo } from "./ultimo/motor.js";
-import { barulho, calar } from "./ultimo/som.js";
-import { TEMAS } from "./ultimo/temas.js";
-import { boneco as carinha, corDe, h } from "../comum/h.js";
+import { ARENAS, NOMES_TEMAS } from "./ultimo/arenas.js?v=4dcc2e86f7";
+import { Cena, NIVEIS, pintarSimbolo } from "./ultimo/cena.js?v=4dcc2e86f7";
+import { Cliente } from "./ultimo/cliente.js?v=4dcc2e86f7";
+import { PASSO } from "./ultimo/conta.js?v=4dcc2e86f7";
+import { Controles } from "./ultimo/controles.js?v=4dcc2e86f7";
+import { criar, lugares, noJogo } from "./ultimo/motor.js?v=4dcc2e86f7";
+import { barulho, calar } from "./ultimo/som.js?v=4dcc2e86f7";
+import { TEMAS } from "./ultimo/temas.js?v=4dcc2e86f7";
+import { boneco as carinha, corDe, h } from "../comum/h.js?v=4dcc2e86f7";
 
 export const css = true;
 const vibra = (v) => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(v); } catch { /* iPhone não vibra */ } };

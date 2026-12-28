@@ -1,8 +1,8 @@
 // A sala que mora no aparelho de quem criou. Roda num trabalhador do navegador, porque lá o relógio não atrasa quando a aba fica atrás.
-import { MODULOS } from "../jogos/todos.js";
-import { criarAtendente,              } from "../servidor/atendente.js";
+import { MODULOS } from "../jogos/todos.js?v=4dcc2e86f7";
+import { criarAtendente,              } from "../servidor/atendente.js?v=4dcc2e86f7";
                                                     
-import { Salas } from "../servidor/salas.js";
+import { Salas } from "../servidor/salas.js?v=4dcc2e86f7";
 
              
                                                   

@@ -3,8 +3,8 @@
 //
 // Ações do leitor (a tela grande com id PALCO, ou o próprio celular no modo à distância):
 //   calibrado { turno, marcas: [0, 1...] }   medida [[marca, n1, n2...], ...]   semcamera "negada" | ...   pular
-import { PALCO, Recusa,                                                                                                    } from "./contrato.js";
-import { melhores, nomeDe, placar, pontosDe, seg } from "./util.js";
+import { PALCO, Recusa,                                                                                                    } from "./contrato.js?v=4dcc2e86f7";
+import { melhores, nomeDe, placar, pontosDe, seg } from "./util.js?v=4dcc2e86f7";
 
                    
                                         

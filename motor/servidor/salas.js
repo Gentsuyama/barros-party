@@ -1,8 +1,8 @@
 // Salas: quem está dentro, qual jogo corre e o que cada tela vê. Sem rede e sem nada do Node: roda no servidor e no navegador de quem cria a sala.
-import { PALCO, Recusa, Sorteio,                                                                            } from "../jogos/contrato.js";
-import { cabemNoTime, limparTexto } from "../jogos/util.js";
+import { PALCO, Recusa, Sorteio,                                                                            } from "../jogos/contrato.js?v=4dcc2e86f7";
+import { cabemNoTime, limparTexto } from "../jogos/util.js?v=4dcc2e86f7";
                                           
-import { acertar, alvo, continuar, doAparelho, hora, naHoraDeVerdade, passo, quemFalta, relogioNovo,              } from "./relogio.js";
+import { acertar, alvo, continuar, doAparelho, hora, naHoraDeVerdade, passo, quemFalta, relogioNovo,              } from "./relogio.js?v=4dcc2e86f7";
 
 export const MAX_JOGADORES = 20;
 const LETRAS = "ABCDEFGHJKLMNPRSTUVXZ"; // sem I, O, Q, W e Y: confundem ao ler em voz alta
@@ -28,6 +28,7 @@ const INSTRUCAO = 90_000; // com tempo, o jogo começa sozinho depois disto
 /** O último placar visto e o que cada um ganhou nesta fase: é o "+2" ao lado do ponto, que fica parado até a fase seguinte. */
                                                                                              
                     
+                                                                                                                
                                                                                                  
                                                                                                                                                     
                                                                                                                                                              
@@ -71,7 +72,7 @@ export class Salas {
     s.vazia ??= agora;
     if (s.partida && !this.modulos.has(s.partida.numero)) { s.partida = null; s.fase = "espera"; }
     if (s.partida) s.partida.relogio ??= relogioNovo(); // guardada antes de existir o jogo sem tempo
-    s.semTempo ??= false;
+    s.semTempo ??= false; s.dono ??= s.anfitriao;
     // A cópia é de até 1,5 s atrás: sem o salto, um celular que religa no recado certo juntaria o mapa de antes com o de agora.
     const e = s.partida?.estado                                 ; if (typeof e?.seq === "number") e.seq += 1000 + (Math.floor(agora / 10) % 1_000_000);
     this.salas.set(s.codigo, s);
@@ -94,7 +95,7 @@ export class Salas {
     for (let i = 0; usados.has(boneco) && i < BONECOS; i++) boneco = (boneco + 1) % BONECOS;
     const pessoa         = { id: "p" + Array.from(bytes(5), (b) => b.toString(16).padStart(2, "0")).join(""), chave: chaveNova(), nome, boneco, saiu: null, pronto: false };
     sala.pessoas.push(pessoa);
-    if (!sala.anfitriao) sala.anfitriao = pessoa.id;
+    if (!sala.anfitriao) sala.anfitriao = sala.dono = pessoa.id;
     sala.vazia = null;
     this.conferirPreparo(sala);
     this.mudou = true;
@@ -103,10 +104,18 @@ export class Salas {
     return pessoa;
   }
 
+  /** Quem tem a coroa voltou: manda de novo na sala. `tomar`: é o aparelho onde a sala mora, que manda sempre. */
+  voltou(sala      , id        , tomar = false) {
+    if (tomar) sala.dono = id;
+    if (sala.dono !== id || sala.anfitriao === id) return;
+    sala.anfitriao = id; this.mudou = true; this.acertarTurma(sala);
+  }
+
   tirar(sala      , id        ) {
     sala.pessoas = sala.pessoas.filter((p) => p.id !== id);
     if (sala.principal === id) sala.principal = null;
     if (sala.anfitriao === id) sala.anfitriao = (sala.pessoas.find((p) => p.saiu === null) ?? sala.pessoas[0])?.id ?? "";
+    if (sala.dono === id) sala.dono = sala.anfitriao;
     this.folgarTimes(sala);
     this.conferirPreparo(sala);
     this.mudou = true;
@@ -329,7 +338,7 @@ export class Salas {
         this.tirar(sala, alvo.id); return; }
       case "passar": { soAnfitriao();
         if (!sala.pessoas.some((p) => p.id === m.v)) throw new Recusa("Essa pessoa não está na sala.");
-        sala.anfitriao = m.v          ; this.acertarTurma(sala); return; }
+        sala.anfitriao = sala.dono = m.v          ; this.acertarTurma(sala); return; }
       case "principal": // quem passa a ser a TV da sala (null = ninguém): o anfitrião aponta qualquer um; os outros, só o próprio aparelho
         if (!eu) throw new Recusa("Agora não dá.");
         if (!(sala.fase === "jogo" && this.modulos.get(sala.partida .numero)?.ferramenta)) naEspera();

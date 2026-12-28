@@ -1,7 +1,7 @@
 // Copiado do Último de Pé (ultimo/cliente.js); mudou o motor, o botão parado e a tolerância, porque aqui todos andam muito mais depressa.
 // O lado do aparelho, sem tela: `certo` é a arena até onde a sala confirmou; `visto` é uma cópia adiantada até AGORA, com os meus botões que ainda estão no caminho.
 // Por isso o boneco obedece na hora mesmo com a rede lenta. Queda e tranco só valem quando vêm no `certo`. A ideia é a do Cerca Tudo (cerca.js).
-import { andar, clonar, criar, daFoto, PASSO, resumo, RETO } from "./motor.js";
+import { andar, clonar, criar, daFoto, PASSO, resumo, RETO } from "./motor.js?v=4dcc2e86f7";
 
 export class Cliente {
   /** agora(): o relógio da sala. enviar(tipo, v). aoCerto(e, w) e aoVisto(e, w): o que aconteceu. */

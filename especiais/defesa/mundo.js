@@ -1,7 +1,7 @@
 // A partida: ondas, monstrinhos, tiros, montagens e a turma. Uma conta só, que sempre dá o mesmo resultado, feita pela sala. O estado `w` é JSON puro;
 // o que se refaz sozinho (malhas de caminho, filas de comandos, avisos) fica fora dele, em `vida(w)`.
-import { ARMAS, ATIRA, BOLO, CHEFES, danoDaArma, devolve, FOTO, GELEINHA, HABIL, MAX_NIVEL, MAX_OBRAS, MAX_VIVOS, MONSTROS, NIVEIS, NIVEL_OBRA, OBRAS, OFICIOS, precoMelhora, precoObra, RECARREGA, S, SOPRO, TIQUE, VIDA, vidaObra } from "./dados.js";
-import { campo, casaDe, desce, enxerga, lugar, meioX, meioZ, mover, podeObra, raio, soltar } from "./mapas.js";
+import { ARMAS, ATIRA, BOLO, CHEFES, danoDaArma, devolve, FOTO, GELEINHA, HABIL, MAX_NIVEL, MAX_OBRAS, MAX_VIVOS, MONSTROS, NIVEIS, NIVEL_OBRA, OBRAS, OFICIOS, precoMelhora, precoObra, RECARREGA, S, SOPRO, TIQUE, VIDA, vidaObra } from "./dados.js?v=4dcc2e86f7";
+import { campo, casaDe, desce, enxerga, lugar, meioX, meioZ, mover, podeObra, raio, soltar } from "./mapas.js?v=4dcc2e86f7";
 
 export const EV = { sai: 1, caiu: 3, levantou: 4, nuvem: 5, onda: 6, venceu: 7, comido: 8, estouro: 9, habil: 10, sinal: 11, quebrou: 13, cuspe: 14, arma: 15, raio: 16, mordeu: 18, chefe: 19, roubou: 20, some: 21 };
 const DT = TIQUE / 1000, seg = (s) => Math.round(s * S), cem = (v) => Math.round(v * 100) / 100, dm = (v) => Math.round(v * 10);

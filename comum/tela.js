@@ -1,13 +1,13 @@
 // Desenha a Tela que o servidor manda (jogos/contrato.ts). Só refaz o bloco que mudou: quem está digitando não perde o texto.
-import { boneco, confete, corDe, h } from "./h.js";
-import { trazer } from "./trazer.js";
-import { musica, som } from "./som.js";
-import { encaixar, versoDoPapel } from "./papeis.js";
+import { boneco, confete, corDe, h } from "./h.js?v=4dcc2e86f7";
+import { trazer } from "./trazer.js?v=4dcc2e86f7";
+import { musica, som } from "./som.js?v=4dcc2e86f7";
+import { encaixar, versoDoPapel } from "./papeis.js?v=4dcc2e86f7";
 
 /** O CSS de um especial, uma vez só. Quem monta a peça espera por ele: sem isso ela piscava sem estilo. */
 const folhas = new Map();
 export function pedirCss(nome) {
-  if (!folhas.has(nome)) folhas.set(nome, trazer(() => new Promise((ok, falha) => document.head.append(h("link", { rel: "stylesheet", href: `especiais/${nome}.css`, "data-especial": nome, onload: ok, onerror: (e) => { e.target.remove(); falha(new TypeError("sem o estilo de " + nome)); } })))).catch((e) => { console.error(e); folhas.delete(nome); }));
+  if (!folhas.has(nome)) folhas.set(nome, trazer(() => new Promise((ok, falha) => document.head.append(h("link", { rel: "stylesheet", href: `especiais/${nome}.css?v=4dcc2e86f7`, "data-especial": nome, onload: ok, onerror: (e) => { e.target.remove(); falha(new TypeError("sem o estilo de " + nome)); } })))).catch((e) => { console.error(e); folhas.delete(nome); }));
   return folhas.get(nome);
 }
 const COM_RASCUNHO = new Set(["entrada", "campos", "desenhar"]);
@@ -270,7 +270,7 @@ export class Pintor {
     let vivo = null, morto = false, dados = b.dados;
     peca.atualizar = (n) => { dados = n.dados; vivo?.atualizar?.(dados); };
     peca.fim = () => { morto = true; vivo?.desmontar?.(); musica.parar(); };
-    trazer(() => import(`../especiais/${b.nome}.js`)).then(async (m) => {
+    trazer(() => import(`../especiais/${b.nome}.js?v=4dcc2e86f7`)).then(async (m) => {
       if (m.css) await pedirCss(b.nome);
       if (morto) return;
       const c = this.ctx;

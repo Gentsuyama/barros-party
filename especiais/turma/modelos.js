@@ -1,5 +1,5 @@
 // Tudo de massinha: as pessoinhas, os chapéus de cada tipo, o Gelecão, as caixas e a cidade. A frente de todos é +z. 40 passos do motor = 1 daqui.
-import { Massa } from "../ultimo/massa.js";
+import { Massa } from "../ultimo/massa.js?v=4dcc2e86f7";
 export const S = 1 / 40;
 
 /** `pronta()` da massa ajusta tamanho e pé; aqui os dois voltam ao que foi desenhado. */

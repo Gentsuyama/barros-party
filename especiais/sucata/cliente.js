@@ -1,7 +1,7 @@
 // O lado do aparelho, sem tela: `certo` é o mar até onde a sala confirmou; `visto` é uma cópia adiantada até AGORA, com os meus botões que ainda estão no caminho.
 // Por isso o navio obedece na hora mesmo com a rede lenta. Peça arrancada só vale quando vem no `certo`. O jeito veio do Último de Pé (ultimo/cliente.js).
-import { PASSO } from "./conta.js";
-import { andar, clonar, criar, daFoto, resumo } from "./motor.js";
+import { PASSO } from "./conta.js?v=4dcc2e86f7";
+import { andar, clonar, criar, daFoto, resumo } from "./motor.js?v=4dcc2e86f7";
 
 export class Cliente {
   /** agora(): o relógio da sala. enviar(tipo, v). aoCerto(e, w): o que aconteceu. */

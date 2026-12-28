@@ -1,11 +1,11 @@
 // 62. Labirinto Bum: solte bombas de massinha, abra caminho, pegue os bônus e fique por último no labirinto.
 // A conta da partida é a mesma na sala e nos aparelhos (web/especiais/bombas/motor.js): a sala manda só os comandos de cada um, no passo em que valem.
-import { PALCO, Recusa,                                                                              } from "./contrato.js";
-import { botoesPartida, guardadas, tocouPartida } from "./conteudo/partida-unica.js";
-import { EQUIPES, explicar, lista, repartir, seg, timeEm } from "./util.js";
-import { menteNova, pensar,            } from "./conteudo/bombas-robo.js";
-import { andar, clonar, CODIGOS, criar, daFoto, noJogo, PASSO, pedras, resumo, tirarFoto } from "../../especiais/bombas/motor.js";
-import { AVENTURA, FASES, tamanho, TEMAS } from "../../especiais/bombas/fases.js";
+import { PALCO, Recusa,                                                                              } from "./contrato.js?v=4dcc2e86f7";
+import { botoesPartida, guardadas, tocouPartida } from "./conteudo/partida-unica.js?v=4dcc2e86f7";
+import { EQUIPES, explicar, lista, repartir, seg, timeEm } from "./util.js?v=4dcc2e86f7";
+import { menteNova, pensar,            } from "./conteudo/bombas-robo.js?v=4dcc2e86f7";
+import { andar, clonar, CODIGOS, criar, daFoto, noJogo, PASSO, pedras, resumo, tirarFoto } from "../../especiais/bombas/motor.js?v=4dcc2e86f7";
+import { AVENTURA, FASES, tamanho, TEMAS } from "../../especiais/bombas/fases.js?v=4dcc2e86f7";
 
 const MODOS = ["todos", "duplas", "tesouro", "aventura"]         ;
                                                                                                                                                                                                                             // renasce desligado: uma vida só na partida única, e ninguém volta da borda

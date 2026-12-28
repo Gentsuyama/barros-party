@@ -1,12 +1,12 @@
 // 63. Último de Pé: o chão vai caindo e vence quem sobrar. Uma partida só, com vidas, numa arena com a sua regra; o Campeonato soma várias, curtas e de uma vida.
 // A partida é uma conta que dá sempre o mesmo resultado (web/especiais/ultimo/motor.js): a sala manda só os botões de cada um, e cada aparelho refaz a arena.
-import { PALCO, Recusa,                                                                              } from "./contrato.js";
-import { botoesPartida, guardadas, tocouPartida } from "./conteudo/partida-unica.js";
-import { DOIS_TIMES, explicar, lista, repartir, seg, timeEm } from "./util.js";
-import { ARENAS } from "../../especiais/ultimo/arenas.js";
-import { PASSO } from "../../especiais/ultimo/conta.js";
-import { andar, criar, daFoto, lugares, noJogo, resumo, tirarFoto } from "../../especiais/ultimo/motor.js";
-import { menteNova, pensar } from "../../especiais/ultimo/robos.js";
+import { PALCO, Recusa,                                                                              } from "./contrato.js?v=4dcc2e86f7";
+import { botoesPartida, guardadas, tocouPartida } from "./conteudo/partida-unica.js?v=4dcc2e86f7";
+import { DOIS_TIMES, explicar, lista, repartir, seg, timeEm } from "./util.js?v=4dcc2e86f7";
+import { ARENAS } from "../../especiais/ultimo/arenas.js?v=4dcc2e86f7";
+import { PASSO } from "../../especiais/ultimo/conta.js?v=4dcc2e86f7";
+import { andar, criar, daFoto, lugares, noJogo, resumo, tirarFoto } from "../../especiais/ultimo/motor.js?v=4dcc2e86f7";
+import { menteNova, pensar } from "../../especiais/ultimo/robos.js?v=4dcc2e86f7";
 
                                                                                                                                                                                            // renasce desligado: uma vida só na partida única
                                                                                 

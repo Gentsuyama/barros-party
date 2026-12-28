@@ -1,7 +1,7 @@
 // Os obstáculos de caminho. Cada um é uma receita: começa no fim do piso anterior (v = 0), põe as peças, marca o caminho e anda com o cursor.
 // `o` são os ajustes do percurso (quantidade, ritmo, tamanho); sem nada, sai no jeito médio. Tempos em passos (30 por segundo).
-import { G } from "./motor.js";
-import { TAU } from "./obra.js";
+import { G } from "./motor.js?v=4dcc2e86f7";
+import { TAU } from "./obra.js?v=4dcc2e86f7";
 
 const lados = (i) => (i % 2 ? 1 : -1);
 /** Portas de uma fileira: `certas` abrem, o resto só faz barulho. Quem sabe quais são é a sala. */

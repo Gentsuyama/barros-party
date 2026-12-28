@@ -1,7 +1,7 @@
 // 27. Dá uma Legenda: uma ilustração maluca, legendas sem nome e voto na melhor (nunca na própria).
-import { Recusa,                                                     } from "./contrato.js";
-import { IMAGENS,             } from "./conteudo/da-uma-legenda.js";
-import { daIdade, lerEscolha, lerTexto, melhores, nomeDe, placar, quemFalta, seg, pontosDe } from "./util.js";
+import { Recusa,                                                     } from "./contrato.js?v=4dcc2e86f7";
+import { IMAGENS,             } from "./conteudo/da-uma-legenda.js?v=4dcc2e86f7";
+import { daIdade, lerEscolha, lerTexto, melhores, nomeDe, placar, quemFalta, seg, pontosDe } from "./util.js?v=4dcc2e86f7";
 
                
                                                                                                               

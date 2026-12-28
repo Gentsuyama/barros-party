@@ -1,7 +1,7 @@
 // 51. Desenho Misterioso: o desenho aparece sozinho, traço por traço, até alguém apertar PARAR. Só saem daqui os traços já feitos.
-import { adivinha } from "./adivinha.js";
-import { NOSSOS } from "./conteudo/desenhos-nossos.js";
-import DESENHOS from "./conteudo/desenhos.js";
+import { adivinha } from "./adivinha.js?v=4dcc2e86f7";
+import { NOSSOS } from "./conteudo/desenhos-nossos.js?v=4dcc2e86f7";
+import DESENHOS from "./conteudo/desenhos.js?v=4dcc2e86f7";
 
                                                             
 const todos = new Map              ((DESENHOS.desenhos                                                       ).map(([, nome, tema, d]) => [nome, { nome, tema, d: [...d] }]));

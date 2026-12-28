@@ -1,10 +1,10 @@
 // 76. Trator Comilão: colha a roça, puxe uma fila de carretinhas cada vez maior e arrisque até o celeiro. Fila menor corta fila maior.
 // A partida é uma conta que dá sempre o mesmo resultado (web/especiais/colheita/motor.js): a sala manda só as viradas, cada aparelho refaz o resto.
-import { PALCO, Recusa,                                                                              } from "./contrato.js";
-import { DOIS_TIMES, explicar, lista, repartir, seg, timeEm } from "./util.js";
-import { FAZENDAS } from "../../especiais/colheita/fazendas.js";
-import { andar, criar, daFoto, DIRS, FACIL, PASSO, pontosDe, resumo, tirarFoto } from "../../especiais/colheita/motor.js";
-import { menteNova, NIVEIS, pensar } from "../../especiais/colheita/robos.js";
+import { PALCO, Recusa,                                                                              } from "./contrato.js?v=4dcc2e86f7";
+import { DOIS_TIMES, explicar, lista, repartir, seg, timeEm } from "./util.js?v=4dcc2e86f7";
+import { FAZENDAS } from "../../especiais/colheita/fazendas.js?v=4dcc2e86f7";
+import { andar, criar, daFoto, DIRS, FACIL, PASSO, pontosDe, resumo, tirarFoto } from "../../especiais/colheita/motor.js?v=4dcc2e86f7";
+import { menteNova, NIVEIS, pensar } from "../../especiais/colheita/robos.js?v=4dcc2e86f7";
 
                                                                                                                                                        // fazenda -1: sorteada
                                                                  

@@ -1,12 +1,12 @@
 // 56. Corrida do Tombo: um percurso maluco e comprido, com gente caindo, se empurrando e levantando. No Campeonato, vários percursos curtos, um atrás do outro.
 // A sala anda o mesmo motor que os aparelhos (web/especiais/obstaculos/motor.js), uns passos atrás, para dar tempo de os comandos chegarem.
 // Quais portas e pisos são falsos (M.falsas) só a sala sabe: nunca vai em tela nem em recado.
-import { PALCO, Recusa,                                                                              } from "./contrato.js";
-import { DOIS_TIMES, explicar, lista, repartir, seg, timeEm } from "./util.js";
-import { CHEGOU, empacotar, progresso, SAIU, TIQUE } from "../../especiais/obstaculos/motor.js";
-import { COMPRIDO, objetivoDe, percursoDe, PERCURSOS, TIPOS } from "../../especiais/obstaculos/percursos.js";
-import { menteNova } from "../../especiais/obstaculos/robos.js";
-import { classificar, comandoDoRobo, daEquipe, iniciarRodada, ligar, passoRodada, trotar } from "../../especiais/obstaculos/regras.js";
+import { PALCO, Recusa,                                                                              } from "./contrato.js?v=4dcc2e86f7";
+import { DOIS_TIMES, explicar, lista, repartir, seg, timeEm } from "./util.js?v=4dcc2e86f7";
+import { CHEGOU, empacotar, progresso, SAIU, TIQUE } from "../../especiais/obstaculos/motor.js?v=4dcc2e86f7";
+import { COMPRIDO, objetivoDe, percursoDe, PERCURSOS, TIPOS } from "../../especiais/obstaculos/percursos.js?v=4dcc2e86f7";
+import { menteNova } from "../../especiais/obstaculos/robos.js?v=4dcc2e86f7";
+import { classificar, comandoDoRobo, daEquipe, iniciarRodada, ligar, passoRodada, trotar } from "../../especiais/obstaculos/regras.js?v=4dcc2e86f7";
 
                                                                                                                                                                                               
                                                                  

@@ -1,5 +1,5 @@
 // Peças que quase todo jogo usa.
-import { Recusa,                                                                                                                                       } from "./contrato.js";
+import { Recusa,                                                                                                                                       } from "./contrato.js?v=4dcc2e86f7";
 
 export const seg = (n        ) => n * 1000;
 

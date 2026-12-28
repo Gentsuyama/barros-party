@@ -1,13 +1,13 @@
-import { aviso, boneco, calar, capa, comoJogar, confete, corDe, falar, h, manterAceso, plural, semCapa } from "../comum/h.js";
-import { cabe, diverso, FILTROS, GRUPOS, ligados, passa } from "../comum/filtros.js";
-import { BASE, gaveta, quemSimula } from "../comum/gaveta.js";
-import { Rede } from "../comum/rede.js";
-import { qr } from "../comum/qr.js";
-import { calarSom, estaMudo, som, somPreso } from "../comum/som.js";
-import { Pintor } from "../comum/tela.js";
-import { continuar, escolhaDeTempo, listaDoPlacar, tira } from "../comum/mesa.js";
-import { Tv } from "../comum/tv.js";
-import { atualizarElenco, elencoDeHoje, folhaDePapeis } from "../comum/papeis.js";
+import { aviso, boneco, calar, capa, comoJogar, confete, corDe, falar, h, manterAceso, plural, semCapa } from "../comum/h.js?v=4dcc2e86f7";
+import { cabe, diverso, FILTROS, GRUPOS, ligados, passa } from "../comum/filtros.js?v=4dcc2e86f7";
+import { BASE, gaveta, quemSimula } from "../comum/gaveta.js?v=4dcc2e86f7";
+import { Rede } from "../comum/rede.js?v=4dcc2e86f7";
+import { qr } from "../comum/qr.js?v=4dcc2e86f7";
+import { calarSom, estaMudo, som, somPreso } from "../comum/som.js?v=4dcc2e86f7";
+import { Pintor } from "../comum/tela.js?v=4dcc2e86f7";
+import { continuar, escolhaDeTempo, listaDoPlacar, tira } from "../comum/mesa.js?v=4dcc2e86f7";
+import { Tv } from "../comum/tv.js?v=4dcc2e86f7";
+import { atualizarElenco, elencoDeHoje, folhaDePapeis } from "../comum/papeis.js?v=4dcc2e86f7";
 
 const app = document.getElementById("app");
 const jogos = await fetch("api/jogos").then((r) => r.json()).catch(() => []);

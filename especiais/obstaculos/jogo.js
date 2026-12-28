@@ -1,17 +1,17 @@
 // A tela da corrida: junta o mundo (mundo.js), a cena (cena.js, gente.js), os controles e o que aparece por cima.
-import { Vector3 } from "../../comum/tres/three.min.js";
-import { boneco as carinha, corDe, h } from "../../comum/h.js";
-import { Cena, CORES4, FIGURAS } from "./cena.js";
-import { Controles, temToque } from "./controles.js";
-import { Gente } from "./gente.js";
-import { CHEGOU, corpoNovo, FORA, memoriaEm, mundoNovo, progresso, TIQUE } from "./motor.js";
-import { Mundo } from "./mundo.js";
-import { COMPRIDO, objetivoDe, percursoDe, PERCURSOS, TIPOS } from "./percursos.js";
-import { montar as montarPista } from "./pista.js";
-import { pistaDe } from "./regras.js";
-import { TEMAS } from "./temas.js";
-import { toca } from "./sons.js";
-import { mini } from "./mini.js";
+import { Vector3 } from "../../comum/tres/three.min.js?v=4dcc2e86f7";
+import { boneco as carinha, corDe, h } from "../../comum/h.js?v=4dcc2e86f7";
+import { Cena, CORES4, FIGURAS } from "./cena.js?v=4dcc2e86f7";
+import { Controles, temToque } from "./controles.js?v=4dcc2e86f7";
+import { Gente } from "./gente.js?v=4dcc2e86f7";
+import { CHEGOU, corpoNovo, FORA, memoriaEm, mundoNovo, progresso, TIQUE } from "./motor.js?v=4dcc2e86f7";
+import { Mundo } from "./mundo.js?v=4dcc2e86f7";
+import { COMPRIDO, objetivoDe, percursoDe, PERCURSOS, TIPOS } from "./percursos.js?v=4dcc2e86f7";
+import { montar as montarPista } from "./pista.js?v=4dcc2e86f7";
+import { pistaDe } from "./regras.js?v=4dcc2e86f7";
+import { TEMAS } from "./temas.js?v=4dcc2e86f7";
+import { toca } from "./sons.js?v=4dcc2e86f7";
+import { mini } from "./mini.js?v=4dcc2e86f7";
 
 const SINAIS = ["👋", "😂", "😱", "💪", "👏", "❤️"], TROTES = [["🧼", "Sabão"], ["💨", "Vento"], ["🎈", "Balão"]], NOMECOR = ["VERMELHO", "AZUL", "AMARELO", "VERDE", "ROXO"];
 const vibra = (v) => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(v); } catch { /* iPhone não vibra */ } };

@@ -1,8 +1,8 @@
 // Os robôs: andam pela malha, veem só o que dá para ver, demoram para reagir, erram a mira como gente, compram, plantam e desarmam.
-import { ARMAS, ATIRA, BOMBA, FACA, GRANADA, MIRA, naMao, PISTOLA, PRINCIPAL, PULA, QUIETO, RECARREGA, USA, AGACHA, espalha } from "./armas.js";
-import { olhoDe } from "./fisica.js";
-import { caminho, pertoDe } from "./malha.js";
-import { comprar, donoDe, ladoDe, rivais, revelou, segs, tapa, tregua, mata } from "./mundo.js";
+import { ARMAS, ATIRA, BOMBA, FACA, GRANADA, MIRA, naMao, PISTOLA, PRINCIPAL, PULA, QUIETO, RECARREGA, USA, AGACHA, espalha } from "./armas.js?v=4dcc2e86f7";
+import { olhoDe } from "./fisica.js?v=4dcc2e86f7";
+import { caminho, pertoDe } from "./malha.js?v=4dcc2e86f7";
+import { comprar, donoDe, ladoDe, rivais, revelou, segs, tapa, tregua, mata } from "./mundo.js?v=4dcc2e86f7";
 
 /** reage: passos até atirar; erro: rad no começo; fixa: quanto do erro sobra; gira: rad por passo; vista: meio ângulo; recua: quanto do coice segura. */
 export const NIVEIS = [

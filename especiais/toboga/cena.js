@@ -1,10 +1,10 @@
 // O toboágua em 3D. Só desenha o que o motor diz. As peças repetidas são cópias da mesma malha; o toboágua vai em pedaços, e só o que aparece é desenhado.
-import * as T from "../../comum/tres/three.min.js";
-import { bolinha, corpo, crua, extra, membro, rosto } from "../ultimo/temas.js";
-import { Massa } from "../ultimo/massa.js";
-import { AGUA, AR, CHEGOU, daqui, feito, janelas, jatoLigado, mira, patoEm, VOLTANDO } from "./motor.js";
-import { altura, BOIA, casa, JATO, PAD, PATO, R } from "./percursos.js";
-import { boiaGeo, cenario, guardaSol, jatoGeo, molaGeo, padGeo, patoGeo, setaGeo, TEMAS } from "./enfeites.js";
+import * as T from "../../comum/tres/three.min.js?v=4dcc2e86f7";
+import { bolinha, corpo, crua, extra, membro, rosto } from "../ultimo/temas.js?v=4dcc2e86f7";
+import { Massa } from "../ultimo/massa.js?v=4dcc2e86f7";
+import { AGUA, AR, CHEGOU, daqui, feito, janelas, jatoLigado, mira, patoEm, VOLTANDO } from "./motor.js?v=4dcc2e86f7";
+import { altura, BOIA, casa, JATO, PAD, PATO, R } from "./percursos.js?v=4dcc2e86f7";
+import { boiaGeo, cenario, guardaSol, jatoGeo, molaGeo, padGeo, patoGeo, setaGeo, TEMAS } from "./enfeites.js?v=4dcc2e86f7";
 
 /** Do bom para o fraco: nitidez, enfeites em volta, gotas no ar. */
 export const NIVEIS = [{ dpr: 2, volta: true, po: 120 }, { dpr: 1.5, volta: true, po: 80 }, { dpr: 1.1, volta: true, po: 50 }, { dpr: 0.85, volta: true, po: 24 }, { dpr: 0.65, volta: false, po: 0 }];

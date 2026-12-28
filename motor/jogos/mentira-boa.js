@@ -1,7 +1,7 @@
 // 7. Mentira Boa: cada um inventa uma resposta falsa; depois todos procuram a verdadeira.
-import { Recusa,                                         } from "./contrato.js";
-import { PERGUNTAS,               } from "./conteudo/mentira-boa.js";
-import { daIdade, lerEscolha, lerTexto, melhores, normal, placar, quemFalta, seg, pontosDe } from "./util.js";
+import { Recusa,                                         } from "./contrato.js?v=4dcc2e86f7";
+import { PERGUNTAS,               } from "./conteudo/mentira-boa.js?v=4dcc2e86f7";
+import { daIdade, lerEscolha, lerTexto, melhores, normal, placar, quemFalta, seg, pontosDe } from "./util.js?v=4dcc2e86f7";
 
                                                                         
                

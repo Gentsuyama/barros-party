@@ -1,9 +1,9 @@
 // O palco em 3D do Monstrão na Cidade. Só desenha: recebe a cidade do motor e mostra. Prédio é andar repetido: o que cai sai por baixo e o resto desce.
-import * as T from "../../comum/tres/three.min.js";
-import { CIDADES } from "./cidades.js";
-import { MONSTROS } from "./monstros.js";
-import { bicho, braco, coroa, pe, pecasDe, robozao, soltos } from "./modelos.js";
-import { andaresDe, BRIGA, CHEFE_R, CHEIO, CORPO, DX, DZ, MIRA, raioDe, raioGolpe, TIPOS, VIDA } from "./motor.js";
+import * as T from "../../comum/tres/three.min.js?v=4dcc2e86f7";
+import { CIDADES } from "./cidades.js?v=4dcc2e86f7";
+import { MONSTROS } from "./monstros.js?v=4dcc2e86f7";
+import { bicho, braco, coroa, pe, pecasDe, robozao, soltos } from "./modelos.js?v=4dcc2e86f7";
+import { andaresDe, BRIGA, CHEFE_R, CHEIO, CORPO, DX, DZ, MIRA, raioDe, raioGolpe, TIPOS, VIDA } from "./motor.js?v=4dcc2e86f7";
 
 /** Do bom para o fraco: nitidez, sombra, pedacinhos no ar e peças com menos quinas. */
 export const NIVEIS = [{ dpr: 2, sombra: 1536, po: 420 }, { dpr: 1.5, sombra: 1024, po: 300 }, { dpr: 1.15, sombra: 0, po: 200 }, { dpr: 0.9, sombra: 0, po: 120 }, { dpr: 0.7, sombra: 0, po: 70 }];

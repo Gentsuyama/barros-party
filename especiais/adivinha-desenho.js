@@ -1,5 +1,5 @@
 // O desenho se fazendo sozinho. O servidor manda só os traços até agora, umas 4 vezes por segundo; aqui a mão anda macia de um pedaço ao outro.
-import { h } from "../comum/h.js";
+import { h } from "../comum/h.js?v=4dcc2e86f7";
 export const css = true;
 const longe = (t, i) => Math.hypot(t[i + 2] - t[i], t[i + 3] - t[i + 1]);
 const tamanho = (ts) => ts.reduce((n, t) => { for (let i = 0; i + 3 < t.length; i += 2) n += longe(t, i); return n; }, 0);

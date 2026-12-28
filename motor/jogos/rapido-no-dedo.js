@@ -1,6 +1,6 @@
 // 32. Rápido no Dedo: desafios curtos, cada vez mais rápidos. Três erros e você vira palpiteiro.
-import { Recusa,                                                                            } from "./contrato.js";
-import { lerEscolha, nomeDe, seg } from "./util.js";
+import { Recusa,                                                                            } from "./contrato.js?v=4dcc2e86f7";
+import { lerEscolha, nomeDe, seg } from "./util.js?v=4dcc2e86f7";
 
                                                                         
                

@@ -1,6 +1,6 @@
 // 40. Corrida de Renas: corra parado para puxar o trenó e levante os braços para saltar. Uma corrida só, até a chegada.
-import { acabar, encerrarGrupo, fabricar, limite, mudar,                           } from "./camera.js";
-import { nomeDe } from "./util.js";
+import { acabar, encerrarGrupo, fabricar, limite, mudar,                           } from "./camera.js?v=4dcc2e86f7";
+import { nomeDe } from "./util.js?v=4dcc2e86f7";
 
                                                                                                                                 
                                                                                                                       

@@ -1,11 +1,11 @@
 // 72. Piratas da Banheira: navio de brinquedo que junta tesouro, leva ao porto, melhora e atira espuma de lado. Quem afunda solta parte do tesouro e volta logo.
 // A partida é uma conta que dá sempre o mesmo resultado (web/especiais/navios/motor.js): a sala manda só o que cada um apertou, e cada aparelho refaz o mar.
-import { PALCO, Recusa,                                                                              } from "./contrato.js";
-import { DOIS_TIMES, explicar, lista, repartir, seg, timeEm } from "./util.js";
-import { codigoBom, GRADE, JOGA, MELHORA, PASSO, SEG } from "../../especiais/navios/conta.js";
-import { MARES } from "../../especiais/navios/mares.js";
-import { andar, criar, daFoto, FROTAS, POLVO, resumo, sobrou, somas, tirarFoto } from "../../especiais/navios/motor.js";
-import { menteNova, pensar } from "../../especiais/navios/robos.js";
+import { PALCO, Recusa,                                                                              } from "./contrato.js?v=4dcc2e86f7";
+import { DOIS_TIMES, explicar, lista, repartir, seg, timeEm } from "./util.js?v=4dcc2e86f7";
+import { codigoBom, GRADE, JOGA, MELHORA, PASSO, SEG } from "../../especiais/navios/conta.js?v=4dcc2e86f7";
+import { MARES } from "../../especiais/navios/mares.js?v=4dcc2e86f7";
+import { andar, criar, daFoto, FROTAS, POLVO, resumo, sobrou, somas, tirarFoto } from "../../especiais/navios/motor.js?v=4dcc2e86f7";
+import { menteNova, pensar } from "../../especiais/navios/robos.js?v=4dcc2e86f7";
 
                                                                                                                                  // mar -1: sorteado
                                                                                                

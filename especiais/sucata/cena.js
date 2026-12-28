@@ -1,7 +1,7 @@
 // O mar em 3D. Só desenha: recebe o mar do motor e mostra. Uma malha por coisa, repetida quantas vezes for preciso: umas 30 chamadas de desenho.
-import * as T from "../../comum/tres/three.min.js";
-import { aba, baleia, boia, bolinha, braco, caixote, capitao, chapeu, coroa, jangada, marca, PECA, pedra, polvo } from "./modelos.js";
-import { BALEIA, BARCO, CANHAO, CASCO, escala, IMA, LUGARES, maior, MESA, NADA, PIRATA, POLVO, soma, VELA, vidaDe } from "./motor.js";
+import * as T from "../../comum/tres/three.min.js?v=4dcc2e86f7";
+import { aba, baleia, boia, bolinha, braco, caixote, capitao, chapeu, coroa, jangada, marca, PECA, pedra, polvo } from "./modelos.js?v=4dcc2e86f7";
+import { BALEIA, BARCO, CANHAO, CASCO, escala, IMA, LUGARES, maior, MESA, NADA, PIRATA, POLVO, soma, VELA, vidaDe } from "./motor.js?v=4dcc2e86f7";
 
 /** Do bom para o fraco: nitidez, bolhinhas no ar e espuma na água. */
 export const NIVEIS = [{ dpr: 2, po: 90, es: 130 }, { dpr: 1.5, po: 60, es: 100 }, { dpr: 1.1, po: 40, es: 60 }, { dpr: 0.85, po: 20, es: 30 }, { dpr: 0.65, po: 10, es: 0 }];

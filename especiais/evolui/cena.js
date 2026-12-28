@@ -1,7 +1,7 @@
 // A tela da partida, em canvas: carimba o fundo e as figurinhas. Só desenha; o que acontece vem do motor.
-import { claro, escuro, figura, limpar, nitidezDasFiguras, UNI } from "./arte.js";
-import { BEIRA, CAIXA, coisa, fundo, limparCoisas, TINTAS } from "./cenario.js";
-import { alcance, enxerga, escondido, RAIOS, relacao, seguro, tipoDe, usando, vale } from "./motor.js";
+import { claro, escuro, figura, limpar, nitidezDasFiguras, UNI } from "./arte.js?v=4dcc2e86f7";
+import { BEIRA, CAIXA, coisa, fundo, limparCoisas, TINTAS } from "./cenario.js?v=4dcc2e86f7";
+import { alcance, enxerga, escondido, RAIOS, relacao, seguro, tipoDe, usando, vale } from "./motor.js?v=4dcc2e86f7";
 
 const TAU = Math.PI * 2, NIVEIS = [{ dpr: 2, po: 70, fig: 200 }, { dpr: 1.5, po: 50, fig: 170 }, { dpr: 1.1, po: 30, fig: 130 }, { dpr: 0.85, po: 14, fig: 110 }, { dpr: 0.65, po: 0, fig: 90 }];
 export const VERDE = "#2fd37a", VERMELHO = "#ff3b4e";

@@ -1,6 +1,6 @@
 // A cabeça dos robôs: só escolhe um impulso, igual ao de uma pessoa. jeito: 0 é bem distraído, 1 é craque.
-import { FORCAS, GIRANDO, GUDE, juntar, longe, podeAgir, raioAgora, VOLTAS, peso } from "./motor.js";
-import { PIOES } from "./pioes.js";
+import { FORCAS, GIRANDO, GUDE, juntar, longe, podeAgir, raioAgora, VOLTAS, peso } from "./motor.js?v=4dcc2e86f7";
+import { PIOES } from "./pioes.js?v=4dcc2e86f7";
 
 export const menteNova = (jeito) => ({ jeito, prox: 0 });
 const codigo = (dx, dz, f) => { const a = Math.atan2(dz, dx) / (Math.PI * 2); return juntar(((Math.round(a * VOLTAS) % VOLTAS) + VOLTAS) % VOLTAS, Math.max(1, Math.min(FORCAS - 1, Math.round(f * (FORCAS - 1))))); };

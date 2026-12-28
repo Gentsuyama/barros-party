@@ -1,7 +1,7 @@
 // O motor do Pega Bumerangue: a mesma fita de botões dá o mesmo jogo na sala e em todos os aparelhos (só + - * / e raiz).
 // O bumerangue vai numa curva, volta para a mão de quem jogou e joga na água quem estiver no caminho, na ida e na volta. A base (pedaços, foto, recados) veio do Bola de Neve (neve/motor.js).
-import { acaso, cos, DT, DX, DZ, FATIA, perto, sen } from "../ultimo/conta.js";
-import { Monta, NUNCA, PLATAFORMAS } from "./plataformas.js";
+import { acaso, cos, DT, DX, DZ, FATIA, perto, sen } from "../ultimo/conta.js?v=4dcc2e86f7";
+import { Monta, NUNCA, PLATAFORMAS } from "./plataformas.js?v=4dcc2e86f7";
 
 /** Os botões: 0 a 24 a direção; LANCA; DEVAGAR; CARTA vezes 1 a 3, a carta escolhida; FACIL, o modo Fácil desta pessoa. */
 export const LANCA = 32, DEVAGAR = 128, CARTA = 256, FACIL = 1024, TODOS = 31 | LANCA | DEVAGAR | CARTA * 3 | FACIL;

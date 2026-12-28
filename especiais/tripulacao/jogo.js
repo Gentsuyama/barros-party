@@ -1,10 +1,10 @@
 // O jogo no aparelho: andar, ver só o que a vista alcança, usar, tocar, avisar. O boneco próprio anda na hora; a sala confere cada passo.
 // Os outros chegam da sala só quando estão à vista: o escuro aqui é só desenho, não há nada escondido atrás dele.
 // O jeito dos controles (dedo que faz o direcional nascer onde toca, teclado e Gamepad) veio de web/especiais/esquadrao/controles.js.
-import { h, corDe } from "../../comum/h.js";
-import { MAPAS, montarMapa, mover, raio, salaEm, rumo, livre, TAREFAS } from "./mapas.js";
-import { boneco, bloco, emoji, pintarMapa } from "./pintar.js";
-import { abrirTarefa, EMOJI, NOMES } from "./tarefas.js";
+import { h, corDe } from "../../comum/h.js?v=4dcc2e86f7";
+import { MAPAS, montarMapa, mover, raio, salaEm, rumo, livre, TAREFAS } from "./mapas.js?v=4dcc2e86f7";
+import { boneco, bloco, emoji, pintarMapa } from "./pintar.js?v=4dcc2e86f7";
+import { abrirTarefa, EMOJI, NOMES } from "./tarefas.js?v=4dcc2e86f7";
 
 const VEL = 3.9, PERTO = 1.7, TOQUE = 1.75, AVISO = 4; // iguais aos de partida.js; o teste confere
 export const REGRAS = { VEL, PERTO, TOQUE, AVISO };

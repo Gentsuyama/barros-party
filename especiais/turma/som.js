@@ -1,5 +1,5 @@
 // Barulhinhos de massinha, sintetizados na hora. Respeitam o botão de som do app.
-import { estaMudo } from "../../comum/som.js";
+import { estaMudo } from "../../comum/som.js?v=4dcc2e86f7";
 let ctx = null; const ultimo = {};
 function toca(f0, f1, dura, tipo, vol, atraso = 0) { const t = ctx.currentTime + atraso + 0.005, o = ctx.createOscillator(), g = ctx.createGain(); o.type = tipo; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dura); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dura); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dura + 0.03); }
 const SONS = {

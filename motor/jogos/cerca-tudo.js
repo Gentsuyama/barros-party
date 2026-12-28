@@ -1,9 +1,9 @@
 // 52. Cerca Tudo: saia do seu terreno, dê a volta e feche. Tudo que ficou dentro é seu, mas cuidado: quem pisa no seu rastro corta você.
 // A partida é uma conta que dá sempre o mesmo resultado (web/especiais/cerca-motor.js): a sala manda só as viradas, cada aparelho refaz o mapa.
-import { PALCO, Recusa,                                                                              } from "./contrato.js";
-import { DOIS_TIMES, explicar, lista, repartir, seg, timeEm } from "./util.js";
-import { menteNova, pensar,            } from "./conteudo/cerca-robo.js";
-import { andar, criar, daFoto, DIRS, PASSO, resumo, tirarFoto } from "../../especiais/cerca-motor.js";
+import { PALCO, Recusa,                                                                              } from "./contrato.js?v=4dcc2e86f7";
+import { DOIS_TIMES, explicar, lista, repartir, seg, timeEm } from "./util.js?v=4dcc2e86f7";
+import { menteNova, pensar,            } from "./conteudo/cerca-robo.js?v=4dcc2e86f7";
+import { andar, criar, daFoto, DIRS, PASSO, resumo, tirarFoto } from "../../especiais/cerca-motor.js?v=4dcc2e86f7";
 
                                                                                                                                                         
                                                                  

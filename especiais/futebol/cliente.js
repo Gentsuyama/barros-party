@@ -1,7 +1,7 @@
 // O lado do aparelho, sem tela nem 3D (dá para testar no Node). `certo` é o jogo até onde a sala confirmou; `visto` é uma cópia adiantada até AGORA,
 // com o meu dedo que ainda está no caminho e os outros seguindo como estavam. Só volta atrás quando chega uma novidade que mudaria o que já mostrei;
 // aí refaz, e a diferença some aos poucos em vez de pular.
-import { andar, codigo, copiar, clonar, daFoto, MAX, NADA, REPLAY, resumo } from "./motor.js";
+import { andar, codigo, copiar, clonar, daFoto, MAX, NADA, REPLAY, resumo } from "./motor.js?v=4dcc2e86f7";
 
 const ADIANTE = 48, GUARDA = 340; // até quantos passos à frente da sala; quantos passos o replay lembra
 const SOME_BOLA = 130, SOME_CARRO = 100; // ms
