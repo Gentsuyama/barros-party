@@ -54,11 +54,12 @@ export function pensar(v     , i        , m       , s         , coragem = 0.5)  
     alvo = m.plano[0] ?? volta;
   }
   let d = rumo(alvo[0] - x || (dentro ? 1 : 0), alvo[1] - y);
-  if (!v.facil && p.trilha.length > 10) { // não pisar no próprio rastro: experimenta a virada de verdade, alguns passos à frente
-    const meuBit = 1 << i, novo = new Set(p.trilha.slice(-10));
-    const folga = (quer        ) => { const q = { ...p, quer }; for (let z = 0; z < 14; z++) for (const c of mover(v, q)) { if (v.dono[c] === meu) return 99; if (v.rastro[c] & meuBit && !novo.has(c)) return z; } return 99; };
+  const mata = v.renasce === false; // sem outra vida, olha mais longe e conta que a virada só vale daqui a 3 passos
+  if (!v.facil && p.trilha.length > (mata ? 4 : 10)) { // não pisar no próprio rastro: experimenta a virada de verdade, alguns passos à frente
+    const meuBit = 1 << i, novo = new Set(p.trilha.slice(mata ? -4 : -10)), frente = mata ? 34 : 14;
+    const folga = (quer        ) => { const q = { ...p }, pisei = new Set        (); for (let z = 0; z < frente; z++) { if (z >= (mata ? 3 : 0)) q.quer = quer; for (const c of mover(v, q)) { if (v.dono[c] === meu) return 99; if (mata && pisei.has(c)) return z; pisei.add(c); if (v.rastro[c] & meuBit && !novo.has(c)) return z; } } return 99; };
     let boa = -1, desvio = d;
-    for (const k of [0, 5, -5, 10, -10, 16, -16, 22, -22, 28]) { const q = (d + k + DIRS) % DIRS, f = folga(q); if (f > boa) { boa = f; desvio = q; } if (f === 99) break; }
+    for (const k of [0, 5, -5, 10, -10, 16, -16, 22, -22, 28, ...(mata ? [-28, 32] : [])]) { const q = (d + k + DIRS) % DIRS, f = folga(q); if (f > boa) { boa = f; desvio = q; } if (f === 99) break; }
     d = desvio;
   }
   return d === p.quer ? null : d;

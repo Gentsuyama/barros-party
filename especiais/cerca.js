@@ -73,13 +73,14 @@ export function montar(el, dados, api) {
 
   // ---------- o jogo: o que a sala confirmou e o que eu vejo ----------
   let certo = null, visto = null, viradas = new Map(), minhas = [], seq = null, ultimo = 0, pediu = 0, recebeu = 0, previuFecho = 0, vistoAte = 0, corrige = 0;
-  let antes = null, tempoCerto = null, ultimoQuadro = 0, quadros = [], nivel = 0, zoom = 0, cam = null, acabou = dados.fase === "fim", vivo = true, larg = 1, alto = 1, escala = 1;
+  let antes = null, tempoCerto = null, ultimoQuadro = 0, quadros = [], nivel = 0, zoom = 0, cam = null, vista = null, acabou = dados.fase === "fim", vivo = true, larg = 1, alto = 1, escala = 1;
   const desvio = gente.map(() => ({ x: 0, y: 0 })), pos = gente.map(() => ({ x: 0, y: 0 })), marcas = [];
   // O caminho de cada um, ponto a ponto, só para desenhar: o rastro das regras é feito de casas e ficaria em escadinha.
   let linhas = null, linhasVistas = null;
   const casas = (v) => v.p.map((q) => q.trilha.flatMap((c, k, t) => { const e = t[Math.max(0, k - 1)]; return [((c % n) + (e % n) + 1) / 2, (((c / n) | 0) + ((e / n) | 0) + 1) / 2]; }));
   const riscar = (v, ls, antes) => { for (const [i, q] of v.p.entries()) if (!q.trilha.length) { if (ls[i].length) ls[i] = []; } else { if (!ls[i].length) ls[i].push(antes[i][0], antes[i][1]); if (v.passo % 2 === 0) ls[i].push(q.x / U, q.y / U); } };
   const passar = (v, vs, ls, so) => { const era = v.p.map((q) => [q.x / U, q.y / U]); andar(v, vs, so); riscar(v, ls, era); };
+  const mata = cfg.renasce === false, saiu = () => jogo && !!certo?.p[eu].saiu; // no mata-mata, quem saiu vê o mapa inteiro e joga bônus nele
   const agoraP = () => (api.agora() - dados.t0) / PASSO; // em passos, com fração: negativo durante a contagem
   function pedir() { if (acabou || performance.now() - pediu < 700) return; pediu = performance.now(); api.enviar("vivo"); }
   const guardar = (p, i, d) => { if (!viradas.has(p)) viradas.set(p, []); viradas.get(p).push([i, d]); if (i === eu) { const q = minhas.findIndex((m) => m.d === d); if (q >= 0) minhas.splice(0, q + 1); } };
@@ -139,19 +140,26 @@ export function montar(el, dados, api) {
     } else if (e.t === "corta") {
       const por = e.quem.filter((i) => i !== e.j);
       marcas.push({ t: "pingos", ...aqui(e.j), cor: corI(e.j), em, dura: 700 });
-      if (e.j === eu) { avisar(por.length ? `${gente[por[0]].nome} cortou você! Já já você volta.` : "Você pisou no seu rastro! Já já você volta.", ESPERA * PASSO, "ruim"); api.som("errado"); vibra([120, 60, 120]); ultD = null; }
+      if (e.j === eu) { const fim = mata ? "Você está fora." : "Já já você volta."; avisar(por.length ? `${gente[por[0]].nome} cortou você! ${fim}` : `Você pisou no seu rastro! ${fim}`, mata ? 2400 : ESPERA * PASSO, "ruim"); if (mata) { minhas = []; clearTimeout(depois); } api.som("errado"); vibra([120, 60, 120]); ultD = null; }
       else if (por.includes(eu)) { avisar(`Você cortou ${gente[e.j].nome}!`, 1600, "bom"); api.som("tambor"); vibra([30, 40, 70]); }
-      else if (!jogo) { api.som("tambor", 0.5); avisar(por.length ? `✂️ ${gente[por[0]].nome} cortou ${gente[e.j].nome}!` : `${gente[e.j].nome} pisou no próprio rastro!`, 2600); }
+      else if (!jogo || mata) { api.som("tambor", 0.5); avisar(por.length ? `✂️ ${gente[por[0]].nome} cortou ${gente[e.j].nome}!` : `${gente[e.j].nome} pisou no próprio rastro!`, 2600); }
     } else if (e.t === "bonus") {
       const que = ["⚡ Mais rápido!", "🛡️ Rastro protegido!", "❄️ Rivais no gelo!"][e.b];
       if (e.i === eu) { avisar(que, 1300, "bom"); api.som("dia", 0.6); vibra(15); } else if (e.b === 2 && jogo && cfg.lados[e.i] !== cfg.lados[eu]) avisar(`❄️ ${gente[e.i].nome} gelou quem estava perto!`, 1300);
+    } else if (e.t === "presente") {
+      marcas.push({ t: "pingos", x: (e.c % n) + 0.5, y: ((e.c / n) | 0) + 0.5, cor: corI(e.i), em, dura: 700 }); if (e.i === eu) { api.som("dia", 0.6); vibra(15); }
     } else if (e.t === "volta" && e.i === eu) { cam = null; if (dedo?.d !== undefined) mandar(dedo.d); else avisar("Arraste o dedo para andar", 2500); }
   }
 
   // ---------- o dedo ----------
   let dedo = null, ultD = null, ultEm = 0, depois = 0; const teclas = new Set();
+  function jogar(ev) { // já saí: o toque joga um bônus ali
+    if (!vista || !cfg.bonus || certo.passo < certo.p[eu].volta) return;
+    const r = tela.getBoundingClientRect(), a = Math.floor((ev.clientX - r.left - vista.X) / vista.z), b = Math.floor((ev.clientY - r.top - vista.Y) / vista.z); if (a < 0 || b < 0 || a >= n || b >= n) return;
+    api.enviar("vira", [Math.max(1, Math.floor(tempoCerto ?? agoraP()) + 1), DIRS + b * n + a]);
+  }
   function mandar(d) {
-    if (!certo || acabou || dados.fase === "contagem" && agoraP() < -100) return;
+    if (saiu() || !certo || acabou || dados.fase === "contagem" && agoraP() < -100) return;
     const dif = ultD === null ? 99 : Math.min((d - ultD) & (DIRS - 1), (ultD - d) & (DIRS - 1)), agora = performance.now();
     if (dif < 2) return;
     clearTimeout(depois);
@@ -162,7 +170,7 @@ export function montar(el, dados, api) {
     raiz.dataset.virou = agora; refazer();
   }
   const direcao = (dx, dy) => (Math.round((Math.atan2(dy, dx) * DIRS) / (2 * Math.PI)) + DIRS) % DIRS;
-  const desce = (ev) => { ev.preventDefault(); if (dedo) return; try { tela.setPointerCapture(ev.pointerId); } catch { /* dedo de mentira */ } dedo = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, px: ev.clientX, py: ev.clientY }; };
+  const desce = (ev) => { ev.preventDefault(); if (saiu()) { dedo = null; return jogar(ev); } if (dedo) return; try { tela.setPointerCapture(ev.pointerId); } catch { /* dedo de mentira */ } dedo = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, px: ev.clientX, py: ev.clientY }; };
   const mexe = (ev) => {
     if (!dedo || ev.pointerId !== dedo.id) return;
     dedo.px = ev.clientX; dedo.py = ev.clientY;
@@ -242,13 +250,15 @@ export function montar(el, dados, api) {
     if (larg < 2) return;
     // câmera
     const curto = Math.min(larg, alto); let z, X, Y;
-    if (jogo && !acabou) {
+    const foraJa = saiu(), perto = jogo && !foraJa;
+    if (perto && !acabou) {
       const quer = curto / (19 + Math.min(11, Math.sqrt(certo.area[cfg.lados[eu]]) * 0.28)); zoom = zoom ? zoom + (quer - zoom) * Math.min(1, dt / 700) : quer; z = zoom;
       const p = pos[eu]; if (!cam || Math.hypot(cam.x - p.x, cam.y - p.y) > 25) cam = { x: p.x, y: p.y }; else { const f = Math.min(1, dt / 70); cam.x += (p.x - cam.x) * f; cam.y += (p.y - cam.y) * f; }
       // Perto da parede a câmera para antes: no máximo um quarto da tela mostra o lado de fora.
       const segura = (c, tam) => { const meia = tam / 2 / z, folga = (tam * 0.25) / z; return meia * 2 - folga * 2 > n ? n / 2 : Math.max(meia - folga, Math.min(n - meia + folga, c)); };
       X = larg / 2 - segura(cam.x, larg) * z; Y = alto / 2 - segura(cam.y, alto) * z;
     } else { z = (curto - 8) / n; X = (larg - n * z) / 2; Y = (alto - n * z) / 2; }
+    vista = { z, X, Y };
     // chão
     chao.acertar(visto.dono);
     const lad = CHUNK * z, i0 = Math.max(0, Math.floor(-X / lad)), i1 = Math.min(chao.l - 1, Math.floor((larg - X) / lad)), j0 = Math.max(0, Math.floor(-Y / lad)), j1 = Math.min(chao.l - 1, Math.floor((alto - Y) / lad));
@@ -263,7 +273,7 @@ export function montar(el, dados, api) {
     x.restore();
     if (acabou) return;
     // bônus, rastros, bonecos
-    const grande = jogo ? z : Math.max(z, curto / 46); // na TV o boneco é maior que o mapa pede: dá para achar do sofá
+    const grande = perto ? z : Math.max(z, curto / 46); // na TV o boneco é maior que o mapa pede: dá para achar do sofá
     for (const it of certo.itens) { const a = (it.c % n + 0.5) * z + X, b = (((it.c / n) | 0) + 0.5) * z + Y, r = grande * (1.05 + 0.08 * Math.sin(em / 200)); if (a < -r || b < -r || a > larg + r || b > alto + r) continue; x.fillStyle = "#fff"; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); carimbo(["⚡", "🛡️", "❄️"][it.t], r * 1.2, a, b + r * 0.08, false); }
     x.lineCap = x.lineJoin = "round";
     for (let i = 0; i < k; i++) if (certo.p[i].vivo) rastro(i, corI(i), z, X, Y);
@@ -279,13 +289,13 @@ export function montar(el, dados, api) {
       if (s < q.escudo) { x.lineWidth = r * 0.16; x.strokeStyle = "#fff"; x.beginPath(); x.arc(a, b, r * 1.22, 0, 7); x.stroke(); }
       if (s < q.rapido) carimbo("⚡", r, a - r, b + r * 0.7, false);
       if (cfg.lados[i] === lider && !dados.times) carimbo("👑", r * 1.05, a, b - r * 1.35, false);
-      if (i === eu && tempoCerto < 20) { const f = (em % 900) / 900; x.lineWidth = r * 0.16; x.strokeStyle = "#fff"; x.globalAlpha = 1 - f; x.beginPath(); x.arc(a, b, r * (1.3 + f * 1.6), 0, 7); x.stroke(); x.globalAlpha = 1; carimbo("VOCÊ", z * 1.3, a, b + r * 2); }
-      if (i !== eu && (jogo || gente[i].id)) { const t = jogo ? Math.max(12, z * 0.72) : Math.max(13, curto / 30), y = !jogo && b + r + t * 1.3 > alto ? b - r - t * 0.6 : b + r + t * 0.75; const m = jogo ? 0 : gente[i].nome.length * t * 0.3 + 6; carimbo(gente[i].nome, t, jogo ? a : Math.max(m, Math.min(larg - m, a)), y); }
+      if (i === eu && perto && tempoCerto < 20) { const f = (em % 900) / 900; x.lineWidth = r * 0.16; x.strokeStyle = "#fff"; x.globalAlpha = 1 - f; x.beginPath(); x.arc(a, b, r * (1.3 + f * 1.6), 0, 7); x.stroke(); x.globalAlpha = 1; carimbo("VOCÊ", z * 1.3, a, b + r * 2); }
+      if (i !== eu && (perto || gente[i].id)) { const t = perto ? Math.max(12, z * 0.72) : Math.max(13, curto / 30), y = !perto && b + r + t * 1.3 > alto ? b - r - t * 0.6 : b + r + t * 0.75; const m = perto ? 0 : gente[i].nome.length * t * 0.3 + 6; carimbo(gente[i].nome, t, perto ? a : Math.max(m, Math.min(larg - m, a)), y); }
     }
     for (let i = marcas.length - 1; i >= 0; i--) {
       const m = marcas[i], f = (em - m.em) / m.dura; if (f >= 1) { marcas.splice(i, 1); continue; }
       const a = m.x * z + X, b = m.y * z + Y; x.globalAlpha = 1 - f * f;
-      if (m.t === "texto") { const t = (jogo ? z * 1.3 : curto / 24) * m.l; carimbo(m.v, t, a, b - f * t * 2); }
+      if (m.t === "texto") { const t = (perto ? z * 1.3 : curto / 24) * m.l; carimbo(m.v, t, a, b - f * t * 2); }
       else { x.fillStyle = m.cor; for (let q = 0; q < 12; q++) { const g = (q * 6.283) / 12, d = grande * (0.8 + 3.4 * f * (q % 3 ? 1 : 0.6)); x.beginPath(); x.arc(a + Math.cos(g) * d, b + Math.sin(g) * d, grande * 0.42 * (1 - f), 0, 7); x.fill(); } }
       x.globalAlpha = 1;
     }
@@ -302,20 +312,23 @@ export function montar(el, dados, api) {
     const falta = Math.ceil(-tempoCerto * PASSO / 1000), t = dados.dura ? Math.max(0, Math.ceil(((dados.dura - tempoCerto) * PASSO) / 1000)) : null;
     if (falta > 0) { avisar(jogo ? `${falta}... Arraste o dedo para andar` : `${falta}`, 400, jogo ? "" : "contagem"); if (falta !== somS && falta <= 3) api.som("tique"); somS = falta; }
     else if (jogo && certo.p[eu].vivo && certo.p[eu].quer < 0 && !minhas.length && aviso.hidden) avisar("Arraste o dedo para andar", 400);
-    poe(relogio, falta > 0 ? "" : t === null ? "sem tempo" : `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`);
+    const restam = mata ? `  👥 ${certo.p.filter((p) => p.vivo).length}` : "";
+    poe(relogio, falta > 0 ? "" : (t === null ? (mata ? "" : "sem tempo") : `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`) + restam);
+    if (saiu() && aviso.hidden) { const s = Math.ceil(((certo.p[eu].volta - certo.passo) * PASSO) / 1000); avisar(!cfg.bonus ? "Você saiu. Veja quem fica de pé!" : s > 0 ? `Próximo bônus em ${s}` : "Toque no mapa para jogar um bônus!", 260, "baixo"); }
     relogio.classList.toggle("acabando", t !== null && t <= 10 && falta <= 0); if (t !== null && t <= 5 && t > 0 && t !== somS && falta <= 0) { api.som("tique"); somS = t; }
     const parte = certo.area.map((a) => (a * 100) / n / n), ordem = parte.map((_, i) => i).sort((a, b) => parte[b] - parte[a] || a - b);
     const mostra = jogo ? ordem.slice(0, 3) : ordem, chave = JSON.stringify(mostra);
     if (chave !== ordemEra) { ordemEra = chave; lideres.replaceChildren(...mostra.map((l, q) => h("li", { cor: cores[l], class: jogo && l === cfg.lados[eu] ? "minha" : "" }, h("i", {}, q ? String(q + 1) : "👑"), dados.times ? null : carinha(gente[l].boneco), h("span", {}, nomeLado(l), !jogo && !dados.times && !gente[l].id ? " 🤖" : ""), h("b")))); }
     for (const [q, l] of mostra.entries()) poe(lideres.children[q].lastChild, pct(parte[l]));
     if (!jogo) return;
-    const l = cfg.lados[eu], q = certo.p[eu]; poe(minha, `${ordem.indexOf(l) + 1}º  ${pct(parte[l])}`);
+    const l = cfg.lados[eu], q = certo.p[eu]; poe(minha, q.saiu ? "Fora" : `${ordem.indexOf(l) + 1}º  ${pct(parte[l])}`);
     poe(efeito, [certo.passo < q.rapido && "⚡", certo.passo < q.escudo && "🛡️", certo.passo < q.gelo && "❄️"].filter(Boolean).join(" "));
     acaba.hidden = !dados.chefe || falta > 0;
     const m = mini.getContext("2d"), img = miniImg ??= m.createImageData(n, n), px = new Uint32Array(img.data.buffer);
     for (let c = 0; c < px.length; c++) px[c] = visto.dono[c] ? chao.cor[visto.dono[c]] : 0xb03a2814;
     m.putImageData(img, 0, 0);
     for (const i of gente.keys()) if (certo.p[i].vivo && i !== eu) { m.fillStyle = "#0b1330"; m.fillRect(pos[i].x - 1.6, pos[i].y - 1.6, 3.2, 3.2); }
+    mini.hidden = !!q.saiu; if (q.saiu) return;
     m.fillStyle = "#fff"; m.beginPath(); m.arc(pos[eu].x, pos[eu].y, n / 22, 0, 7); m.fill();
   }
   let miniImg = null;
@@ -324,7 +337,7 @@ export function montar(el, dados, api) {
   if (acabou) { raiz.classList.add("acabou"); certo = visto = daFoto(cfg, dados.foto); linhasVistas = casas(certo); } else pedir();
   arrumar(); medir(); requestAnimationFrame(quadro);
   // Para as provas medirem de fora (testes e ferramentas): nada aqui muda o jogo.
-  raiz.prova = () => ({ passo: certo?.passo, visto: visto?.passo, agora: tempoCerto, eu, dir: visto?.p[eu]?.dir, quer: visto?.p[eu]?.quer, dirs: visto?.p.map((p) => p.quer), pos: pos.map((p) => [p.x, p.y]), area: certo ? [...certo.area] : null, vivo: certo?.p[eu]?.vivo, trilha: visto?.p[eu]?.trilha.length, casa: visto && jogo ? visto.dono[casa(visto, visto.p[eu])] === cfg.lados[eu] + 1 : null, foto: certo ? tirarFoto(certo).length : 0, nivel, corrige, n, resumo: certo ? [certo.passo, resumo(certo)] : null });
+  raiz.prova = () => ({ passo: certo?.passo, visto: visto?.passo, agora: tempoCerto, eu, dir: visto?.p[eu]?.dir, quer: visto?.p[eu]?.quer, dirs: visto?.p.map((p) => p.quer), pos: pos.map((p) => [p.x, p.y]), area: certo ? [...certo.area] : null, vivo: certo?.p[eu]?.vivo, saiu: certo?.p[eu]?.saiu, itens: certo?.itens.length, vista, trilha: visto?.p[eu]?.trilha.length, casa: visto && jogo ? visto.dono[casa(visto, visto.p[eu])] === cfg.lados[eu] + 1 : null, foto: certo ? tirarFoto(certo).length : 0, nivel, corrige, n, resumo: certo ? [certo.passo, resumo(certo)] : null });
   return {
     atualizar(d) { const era = dados.t0; dados = d; if (era !== d.t0) tempoCerto = null; if (d.fase === "fim" && !acabou) sair(); },
     desmontar() { sair(); vivo = false; removeEventListener("bp-vivo", chegou); vigia.disconnect(); },

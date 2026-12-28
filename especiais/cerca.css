@@ -19,6 +19,7 @@
 .cerca-jogo .cerca-aviso { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); width: max-content; max-width: min(88vw, 26rem); padding: .55rem 1rem; border-radius: 1.1rem; background: #0b1330d0; font-size: 1.2rem; } .cerca-jogo .cerca-aviso.bom { background: var(--verde); color: var(--escuro); } .cerca-jogo .cerca-aviso.ruim { background: #b8394b; }
 .cerca-acaba { position: absolute; right: var(--di); bottom: max(.7rem, env(safe-area-inset-bottom)); width: 2.75rem; height: 2.75rem; border-radius: 50%; background: #0b1330a8; font-size: 1.2rem; }
 .cerca-fim { position: absolute; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(22rem, 92vw); display: grid; gap: .6rem; padding: .9rem; border-radius: 1.2rem; background: var(--cartao); text-align: center; } .cerca-fim div { display: flex; gap: .5rem; } .cerca-fim .bt { flex: 1; }
+.cerca-jogo .cerca-aviso.baixo { top: auto; bottom: max(1rem, env(safe-area-inset-bottom)); max-width: 70vw; font-size: 1.05rem; } .cerca-mini[hidden] { display: none; }
 /* Da barra do alto ficam só o som e o menu, por cima do jogo. */
 .cerca-cheia .barra { position: fixed; z-index: 31; top: max(.5rem, env(safe-area-inset-top)); right: max(.6rem, env(safe-area-inset-right)); left: auto; margin: 0; padding: 0; background: none; box-shadow: none; gap: .35rem; }
 .cerca-cheia .barra > :not([aria-label=Som], [aria-label=Menu]) { display: none; } .cerca-cheia .barra button { background: #0b1330b0; color: #fff; } .cerca-cheia .em-equipe::before { display: none; }

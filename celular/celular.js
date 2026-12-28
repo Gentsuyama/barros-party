@@ -16,7 +16,7 @@ const pedida = new URLSearchParams(location.search).get("sala")?.toUpperCase().s
 const eu = { nome: localStorage.getItem(gaveta("bp-nome")) ?? "", boneco: Number(localStorage.getItem(gaveta("bp-boneco")) ?? Math.floor(Math.random() * 16)) };
 
 let tv = null, painel = null, seletor = null;
-let sala = null, vista = null, pintor = null, pintorMesa = null, grupo = null, filtros = {}, filtrando = false, folha = null, tantoFaz = false, seguir = null, seguirPainel = null;
+let sala = null, vista = null, pintor = null, pintorMesa = null, grupo = null, filtros = {}, filtrando = false, folha = null, tantoFaz = false, abrirAjustes = null, seguir = null, seguirPainel = null;
 const enviar = (t, dados = {}) => rede.enviar({ t, ...dados });
 
 const rede = new Rede(gaveta("bp-lugar"), (m) => {
@@ -220,7 +220,9 @@ function detalhe(j, joga) {
     h("div", { class: "linha" }, ouvir(j), a && !a.modo && h("button", { class: "bt", onclick: () => { enviar("fila", { v: [...sala.fila, j.numero] }); fecharFolha(); aviso("Entrou na sequência."); } }, "+ Sequência")),
     a?.gente && h("p", { class: "recado" }, "👥 Para jogar: " + a.gente + "."),
     a?.troca && !a.gente && h("button", { class: "bt forte grande", onclick: () => acertar(j, a) }, a.semTv ? `Mudar para ${a.troca}` : `Mudar para ${a.troca} e jogar`),
-    joga && !a.gente && !a.troca && h("button", { class: "bt forte grande", onclick: () => { enviar("jogo", { v: j.numero }); fecharFolha(); } }, "Jogar agora"));
+    joga && !a.gente && !a.troca && h("div", { class: "iniciar" },
+      j.ajustes && h("button", { class: "bt engrenagem", "aria-label": "Ajustar o jogo antes de começar", onclick: () => { abrirAjustes = j.numero; enviar("jogo", { v: j.numero }); fecharFolha(); } }, h("span", { "aria-hidden": "true" }, "⚙️"), "Ajustar"),
+      h("button", { class: "bt forte grande", onclick: () => { abrirAjustes = null; enviar("jogo", { v: j.numero }); fecharFolha(); } }, "Jogar agora")));
 }
 
 function instrucao() {
@@ -236,19 +238,29 @@ function instrucao() {
     elencoNaInstrucao();
     return;
   }
-  trocar("instrucao", barra(), h("img", { class: "capa", src: capa(j.numero), alt: "" }), h("h1", {}, j.nome), elencoDeHoje(), tempoDoJogo() ?? "", h("main", { class: "mexer", hidden: true }), comoJogar(j), h("p", { class: "quantos" }, quantosProntos()),
+  trocar("instrucao", barra(), h("img", { class: "capa", src: capa(j.numero), alt: "" }), h("h1", {}, j.nome), elencoDeHoje(), tempoDoJogo() ?? "", botaoDeAjustes(), folhaDeAjustes(j), comoJogar(j), h("p", { class: "quantos" }, quantosProntos()),
     h("div", { class: "pe" }, sala.times && escolhaDeTime(), h("div", { class: "linha" }, ouvir(j), mando() && h("button", { class: "bt", onclick: () => enviar("comecar") }, "Começar já")),
       h("button", { class: "bt forte grande sei", disabled: pronto, onclick: () => { som("certo"); enviar("sei"); } }, rotuloSei(pronto))));
   elencoNaInstrucao();
+  if (abrirAjustes === sala.numero && sala.preparo) app.querySelector(".ajustes").showModal();
+  abrirAjustes = null;
 }
+/** A engrenagem do jogo: modos e opções moram numa folha própria. No botão fica escrito o que está valendo. */
+const botaoDeAjustes = () => h("button", { type: "button", class: "bt engrenagem larga", hidden: true, "aria-haspopup": "dialog", onclick: () => app.querySelector(".ajustes").showModal() }, h("span", { "aria-hidden": "true" }, "⚙️"), h("span", {}, h("b", {}, "Ajustar o jogo"), h("small")));
+const folhaDeAjustes = (j) => h("dialog", { class: "folha ajustes", "aria-label": "Ajustes do jogo", onclick: (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); } },
+  h("div", { class: "miolo" }, h("header", {}, h("h2", {}, "⚙️ " + j.nome), h("button", { type: "button", "aria-label": "Fechar os ajustes", onclick: (e) => e.currentTarget.closest("dialog").close() }, "✕")),
+    h("main", { class: "mexer" }), h("button", { type: "button", class: "bt forte grande", onclick: (e) => e.currentTarget.closest("dialog").close() }, "Salvar e voltar")));
+/** O que está valendo agora, em poucas palavras: os rótulos dos botões e a opção marcada de cada lista. */
+const oQueVale = (t) => (t.blocos ?? []).flatMap((b) => (b.t === "botao" && !b.off ? [b.rotulo] : b.t === "escolha" ? (b.opcoes ?? []).filter((o) => [b.marcada].flat().includes(o.v)).map((o) => [o.emoji, o.rotulo].filter(Boolean).join(" ")) : [])).join(" · ");
 const rotuloSei = (pronto) => (pronto ? "Esperando os outros..." : sala.preparo && sala.papeis?.length ? "Jogar com este elenco" : "Já sei jogar!");
 /** O elenco já vem sorteado. Todos veem; o anfitrião pode sortear outro ou trocar alguém, sem precisar. */
 function elencoNaInstrucao() {
   atualizarElenco(app, sala.papeis);
   papeisDaVez();
-  const el = app.querySelector(".mexer");
-  el.hidden = !sala.preparo;
-  if (!sala.preparo) { pintor?.fechar(); pintor = null; return; }
+  const el = app.querySelector(".mexer"), botao = app.querySelector(".engrenagem");
+  botao.hidden = !sala.preparo;
+  if (!sala.preparo) { app.querySelector(".ajustes").close(); pintor?.fechar(); pintor = null; return; }
+  botao.querySelector("small").textContent = sala.papeis?.length ? "Trocar os personagens ou sortear outros" : oQueVale(sala.preparo) || "Modos e opções";
   pintor ??= novoPintor(el, false, "preparo");
   pintor.mostrar(sala.preparo);
 }

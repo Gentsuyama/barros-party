@@ -4,13 +4,14 @@ export const PASSO = 50, U = 256, DIRS = 64; // ms por passo; pedacinhos por cas
 const VX = Array.from({ length: DIRS }, (_, i) => Math.round(Math.cos((i * 2 * Math.PI) / DIRS) * 1024)), VY = Array.from({ length: DIRS }, (_, i) => Math.round(Math.sin((i * 2 * Math.PI) / DIRS) * 1024));
 export const VEL = { normal: 110, facil: 80 }, GIRO = 7; // pedacinhos por passo (110 = 8,6 casas por segundo); quanto dá para virar por passo
 const RAIO = 3, TOQUE = 300, PEGA = 400, FRIO = 16 * U, NOVATO = 10; // terreno de quem nasce; encostar de frente; alcançar um bônus; até onde vai o gelo; o pedaço do próprio rastro que ainda está debaixo do boneco
+export const PRESENTE = 160; // quem saiu do mata-mata joga um bônus no mapa a cada 8 segundos
 export const ESPERA = 36, PROTEGE = 50, BONUS = ["rapido", "escudo", "gelo"], DURA_BONUS = [100, 140, 50];
 
-/** `lados[i]`: o lado (dono do terreno) de cada um. Cada um por si: 0, 1, 2... Em equipe, todos da equipe têm o mesmo. `resta`: quanto do terreno fica com quem é cortado, em %. */
-export function criar({ n, lados, facil = false, bonus = true, resta = 50, equipes = false, semente = 1, lugares }) {
-  const v = { n, lados, facil, bonus, resta, equipes, passo: 0, rng: semente >>> 0, prox: 100, itens: [], ev: [], dono: new Uint8Array(n * n), rastro: new Uint16Array(n * n), area: Array(Math.max(...lados) + 1).fill(0), p: [] };
+/** `lados[i]`: o lado (dono do terreno) de cada um. Cada um por si: 0, 1, 2... Em equipe, todos da equipe têm o mesmo. `resta`: quanto do terreno fica com quem é cortado, em %. `renasce: false` é o mata-mata: cortou, saiu, e o terreno some. */
+export function criar({ n, lados, facil = false, bonus = true, resta = 50, equipes = false, renasce = true, semente = 1, lugares }) {
+  const v = { n, lados, facil, bonus, resta, equipes, renasce, passo: 0, rng: semente >>> 0, prox: 100, itens: [], ev: [], dono: new Uint8Array(n * n), rastro: new Uint16Array(n * n), area: Array(Math.max(...lados) + 1).fill(0), p: [] };
   for (const [i, [cx, cy]] of lugares.entries()) {
-    v.p.push({ x: cx * U + U / 2, y: cy * U + U / 2, dir: virado(n, cx, cy), quer: -1, vivo: true, volta: 0, prot: PROTEGE, rapido: 0, escudo: 0, gelo: 0, cortes: 0, caiu: 0, maior: 0, ganho: 0, trilha: [] });
+    v.p.push({ x: cx * U + U / 2, y: cy * U + U / 2, dir: virado(n, cx, cy), quer: -1, vivo: true, volta: 0, prot: PROTEGE, rapido: 0, escudo: 0, gelo: 0, cortes: 0, caiu: 0, maior: 0, ganho: 0, saiu: 0, trilha: [] });
     disco(v, i, cx, cy, true);
   }
   return v;
@@ -61,7 +62,8 @@ function cair(v, i) {
   const p = v.p[i];
   largar(v, i);
   p.vivo = false; p.volta = v.passo + ESPERA; p.quer = -1; p.rapido = p.escudo = p.gelo = 0; p.caiu++;
-  if (!v.equipes) derreter(v, v.lados[i], Math.floor((v.area[v.lados[i]] * v.resta) / 100));
+  if (!v.renasce) { p.saiu = v.passo; p.volta = v.passo + 40; } // `volta` passa a ser quando ele pode jogar o próximo bônus
+  if (!v.equipes) derreter(v, v.lados[i], Math.floor((v.area[v.lados[i]] * (v.renasce ? v.resta : 0)) / 100));
 }
 /** Volta no canto mais livre: dentro do que sobrou do terreno, ou num lugar vazio, sempre longe dos rivais. */
 function nascer(v, i) {
@@ -80,6 +82,12 @@ function nascer(v, i) {
   Object.assign(p, { x: x * U + U / 2, y: y * U + U / 2, dir: virado(n, x, y), vivo: true, prot: v.passo + PROTEGE });
   disco(v, i, x, y, !tem);
   v.ev.push({ t: "volta", i });
+}
+
+/** Quem já saiu escolhe uma casa do mapa e joga ali um bônus ao acaso. */
+function presente(v, i, c) {
+  const p = v.p[i]; if (!p.saiu || !v.bonus || v.passo < p.volta || v.itens.length >= 12 || c >= v.n * v.n || v.itens.some((x) => x.c === c)) return;
+  p.volta = v.passo + PRESENTE; v.itens.push({ t: sorte(v, 3), c }); v.ev.push({ t: "presente", i, c });
 }
 
 /** Anda um boneco e devolve as casas em que ele entrou (0, 1 ou 2: nunca pula na diagonal, para o rastro não ter furo). */
@@ -110,8 +118,8 @@ export function mover(v, p) {
 export function andar(v, viradas = [], so = null) {
   v.passo++; v.ev = [];
   const { p, lados, rastro, dono } = v, s = v.passo, prever = so !== null, entrou = [], fechou = [], vitimas = new Map();
-  for (const [i, d] of viradas) p[i].quer = d;
-  for (const [i, q] of p.entries()) if (!q.vivo && s >= q.volta && !prever) nascer(v, i);
+  for (const [i, d] of viradas) if (d < DIRS) p[i].quer = d; else presente(v, i, d - DIRS);
+  for (const [i, q] of p.entries()) if (!q.vivo && !q.saiu && s >= q.volta && !prever) nascer(v, i);
   // 1. Todos andam e deixam rastro. Pisou no próprio terreno com rastro: fechou.
   for (const [i, q] of p.entries()) {
     entrou.push([]);
@@ -164,7 +172,7 @@ export function andar(v, viradas = [], so = null) {
 export function clonar(v) { return { ...v, dono: v.dono.slice(), rastro: v.rastro.slice(), area: [...v.area], itens: [...v.itens], ev: [], p: v.p.map((q) => ({ ...q, trilha: q.trilha.slice() })) }; }
 
 // ---------- a foto: o jogo inteiro num texto curto (para guardar, e para quem chega ou recarrega) ----------
-const CAMPOS = ["x", "y", "dir", "quer", "vivo", "volta", "prot", "rapido", "escudo", "gelo", "cortes", "caiu", "maior", "ganho"];
+const CAMPOS = ["x", "y", "dir", "quer", "vivo", "volta", "prot", "rapido", "escudo", "gelo", "cortes", "caiu", "maior", "ganho", "saiu"];
 /** Casas seguidas do mesmo dono viram uma letra e quantas são: "A3kB2C". */
 function apertar(m) { let r = ""; for (let i = 0; i < m.length;) { let j = i + 1; while (j < m.length && m[j] === m[i]) j++; r += String.fromCharCode(65 + m[i]) + (j - i > 1 ? (j - i).toString(36) : ""); i = j; } return r; }
 /** O rastro anda de vizinha em vizinha: a primeira casa e depois r, l, d, u (quantas vezes seguidas). */
@@ -176,12 +184,12 @@ function apertarTrilha(t, n) {
 export const tirarFoto = (v) => JSON.stringify([v.passo, v.rng, v.prox, v.itens.flatMap((x) => [x.t, x.c]), apertar(v.dono), v.p.map((q) => [...CAMPOS.map((k) => +q[k]), apertarTrilha(q.trilha, v.n)])]);
 export function daFoto(cfg, foto) {
   const [passo, rng, prox, itens, mapa, ps] = JSON.parse(foto), { n, lados } = cfg;
-  const v = { n, lados, facil: cfg.facil, bonus: cfg.bonus, resta: cfg.resta, equipes: cfg.equipes, passo, rng, prox, itens: [], ev: [], dono: new Uint8Array(n * n), rastro: new Uint16Array(n * n), area: Array(Math.max(...lados) + 1).fill(0), p: [] };
+  const v = { n, lados, facil: cfg.facil, bonus: cfg.bonus, resta: cfg.resta, equipes: cfg.equipes, renasce: cfg.renasce !== false, passo, rng, prox, itens: [], ev: [], dono: new Uint8Array(n * n), rastro: new Uint16Array(n * n), area: Array(Math.max(...lados) + 1).fill(0), p: [] };
   for (let i = 0; i < itens.length; i += 2) v.itens.push({ t: itens[i], c: itens[i + 1] });
   let c = 0; for (const [, l, k] of mapa.matchAll(/([A-Z])([0-9a-z]*)/g)) { const d = l.charCodeAt(0) - 65, q = k ? parseInt(k, 36) : 1; v.dono.fill(d, c, c + q); if (d) v.area[d - 1] += q; c += q; }
   for (const [i, a] of ps.entries()) {
-    const q = Object.fromEntries(CAMPOS.map((k, j) => [k, a[j]])); q.vivo = !!q.vivo; q.trilha = [];
-    for (const [, l, k] of a[CAMPOS.length].matchAll(/([@rldu])(\d*)/g)) if (l === "@") q.trilha.push(+k); else for (let z = +k || 1; z; z--) q.trilha.push(q.trilha.at(-1) + { r: 1, l: -1, d: n, u: -n }[l]);
+    const q = Object.fromEntries(CAMPOS.map((k, j) => [k, +a[j] || 0])); q.vivo = !!q.vivo; q.trilha = [];
+    for (const [, l, k] of a.at(-1).matchAll(/([@rldu])(\d*)/g)) if (l === "@") q.trilha.push(+k); else for (let z = +k || 1; z; z--) q.trilha.push(q.trilha.at(-1) + { r: 1, l: -1, d: n, u: -n }[l]);
     for (const t of q.trilha) v.rastro[t] |= 1 << i;
     v.p.push(q);
   }

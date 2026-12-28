@@ -5,30 +5,31 @@ import { DOIS_TIMES, explicar, lista, repartir, seg, timeEm } from "./util.js";
 import { menteNova, pensar,            } from "./conteudo/cerca-robo.js";
 import { andar, criar, daFoto, DIRS, PASSO, resumo, tirarFoto } from "../../especiais/cerca-motor.js";
 
-                                                                                                                                      
+                                                                                                                                                        
                                                                  
                                                                                          
                
-                                                                                                                                      
+                                                                                                                                                         
                                                                                                                                    
                                                                                                                                                                                                       
                                                                                                                                                 
   
 const ROBOS = ["Pipoca", "Bolota", "Farofa", "Jujuba", "Paçoca", "Biscoito", "Pudim", "Azeitona", "Quindim", "Tapioca", "Chuchu", "Rabanete", "Cocada", "Canjica", "Brigadeiro", "Beiju"];
 const MESA = 6, RESTA = 50; // com pouca gente, robôs completam até 6; quem é cortado fica com metade do terreno
-const ATRASO = [2, 8], ADIANTE = 3, FOTO = 160, PARADA = 30; // passos
+const ATRASO = [2, 8], ADIANTE = 3, FOTO = 160, PARADA = 30, RESPIRO = 30, CALMA = 0.8; // passos
 
-const PADRAO           = { minutos: 3, dominio: 0, equipes: false, facil: false, bonus: true, robos: true };
+const PADRAO           = { minutos: 3, dominio: 0, equipes: false, facil: false, bonus: true, robos: true, renasce: true };
 const roda =     (o              , v   ) => o[(o.indexOf(v) + 1) % o.length];
 const preparo                    = {
   novo: (_n, _s, antes) => ({ ...PADRAO, ...antes }),
   agir(p, a) {
     if (a.tipo === "minutos") p.minutos = roda([2, 3, 5]         , p.minutos);
     else if (a.tipo === "dominio") p.dominio = roda([0, 40, 60]         , p.dominio);
-    else if (["equipes", "facil", "bonus", "robos"].includes(a.tipo)) { const k = a.tipo                                           ; p[k] = !p[k]; } else throw new Recusa("Escolha uma das opções.");
+    else if (["equipes", "facil", "bonus", "robos", "renasce"].includes(a.tipo)) { const k = a.tipo                                                       ; p[k] = !p[k]; } else throw new Recusa("Escolha uma das opções.");
   },
   tela: (p) => ({ blocos: [
     { t: "botao", id: "facil", rotulo: p.facil ? "🐢 Fácil" : "🏃 Normal", nota: p.facil ? "Devagar. O próprio rastro não corta." : "Rápido. O próprio rastro corta." },
+    { t: "botao", id: "renasce", rotulo: p.renasce ? "🔁 Renascer: sim" : "💥 Renascer: não", nota: p.renasce ? "Quem é cortado perde metade e já volta." : "Mata-mata: quem é cortado sai. Vence quem ficar de pé." },
     { t: "botao", id: "equipes", rotulo: p.equipes ? "👥 Duas equipes" : "👤 Cada um por si", nota: p.equipes ? "O terreno é da equipe." : "Cada um tem o seu." },
     { t: "botao", id: "minutos", rotulo: `⏱️ ${p.minutos} minutos`, nota: "Vale no jogo com tempo." },
     { t: "botao", id: "dominio", rotulo: p.dominio ? `🏁 Até ${p.dominio}% do mapa` : "🏁 Sem meta", nota: p.dominio ? "Quem chegar lá vence na hora." : "Vai até o fim do tempo." },
@@ -68,23 +69,37 @@ const cem = (e        , lado        ) => (viva(e).v.area[lado] * 100) / e.cfg.n 
 export const emTexto = (x        ) => (x >= 9.95 ? String(Math.round(x)) : x.toFixed(1).replace(".", ",").replace(",0", "")) + "%";
 const nomeDoLado = (e        , l        ) => (e.cfg.equipes ? DOIS_TIMES[l].nome : e.gente[l].nome);
 
+const mata = (e        ) => e.cfg.renasce === false;
+const dePe = (e        , l        ) => !mata(e) || viva(e).v.p.some((p     , i        ) => e.cfg.lados[i] === l && p.vivo);
+/** No mata-mata, quem está de pé fica na frente de quem saiu; entre os que saíram, vale quem durou mais. */
+const nota = (e        , l        )         => { const { v } = viva(e); return dePe(e, l) ? 1e7 + v.area[l] : Math.max(...v.p.map((p     , i        ) => (e.cfg.lados[i] === l ? p.saiu : 0))); };
+/** Sobrou um lado só, ou já não há gente de verdade jogando. Espera um instante para todos verem o último corte. */
+function decidido(e        , x      ) {
+  if (!mata(e)) return false;
+  const p = x.v.p, ultimo = Math.max(...p.map((q     ) => q.saiu)); if (!ultimo || e.passo - ultimo < RESPIRO) return false;
+  return new Set(e.cfg.lados.filter((_, i) => p[i].vivo)).size < 2 || !e.gente.some((g, i) => g.id && p[i].vivo);
+}
+
 function acabar(e        ) {
-  const { v } = viva(e), n2 = e.cfg.n ** 2, ordem = v.area.map((_        , i        ) => i).sort((a        , b        ) => v.area[b] - v.area[a] || a - b)            ;
+  const { v } = viva(e), n2 = e.cfg.n ** 2, ordem = v.area.map((_        , i        ) => i).sort((a        , b        ) => nota(e, b) - nota(e, a) || a - b)            , sobrou = mata(e) && ordem.filter((l) => dePe(e, l)).length === 1;
   const pct = (x        ) => emTexto((x * 100) / n2), destaques           = [], topo = (k        ) => { const m = Math.max(...v.p.map((p     ) => p[k])); return { m, quem: lista(e.gente.filter((_, i) => v.p[i][k] === m).slice(0, 3).map((g) => g.nome)) }; };
   const maior = topo("maior"), cortes = topo("cortes");
   if (maior.m > 5) destaques.push(`🟢 Maior área de uma vez: ${maior.quem}, ${pct(maior.m)} do mapa`);
   if (cortes.m > 0) destaques.push(`✂️ Mais cortes: ${cortes.quem}, ${cortes.m}`);
   let vencedores          , texto        ;
   if (e.cfg.equipes) {
-    const [a, b] = ordem, empate = v.area[a] === v.area[b];
+    const [a, b] = ordem, empate = nota(e, a) === nota(e, b);
     vencedores = empate ? [] : e.gente.filter((g, i) => g.id && e.cfg.lados[i] === a).map((g) => g.id );
-    texto = empate ? "Empate! As duas equipes cercaram o mesmo tanto." : `${DOIS_TIMES[a].nome} venceu: ${pct(v.area[a])} do mapa contra ${pct(v.area[b])}!`;
+    texto = empate ? (dePe(e, a) ? "Empate! As duas equipes cercaram o mesmo tanto." : "Empate! As duas equipes caíram juntas.") : sobrou ? `${DOIS_TIMES[a].nome} venceu: a outra equipe caiu inteira!` : `${DOIS_TIMES[a].nome} venceu: ${pct(v.area[a])} do mapa contra ${pct(v.area[b])}!`;
   } else {
     // Robô é só companhia: com duas pessoas ou mais, vence a melhor delas. Sozinho, é preciso passar os robôs.
-    const pessoas = ordem.filter((i) => e.gente[i].id), contra = pessoas.length > 1 ? pessoas : ordem, melhor = v.area[contra[0]], topoDe = contra.filter((i) => v.area[i] === melhor);
+    const pessoas = ordem.filter((i) => e.gente[i].id), contra = pessoas.length > 1 ? pessoas : ordem, melhor = v.area[contra[0]], topoDe = contra.filter((i) => nota(e, i) === nota(e, contra[0])), varios = topoDe.length > 1;
     vencedores = topoDe.flatMap((i) => e.gente[i].id ?? []);
     texto = `${lista(topoDe.map((i) => e.gente[i].nome))} ${topoDe.length > 1 ? "cercaram" : "cercou"} ${pct(melhor)} do mapa e ${topoDe.length > 1 ? "empataram na frente" : "venceu"}!`;
-    if (!vencedores.length) texto += ` Você chegou a ${pct(v.area[pessoas[0]])}.`;
+    if (sobrou && dePe(e, topoDe[0])) texto = `${e.gente[topoDe[0]].nome} ficou de pé até o fim e venceu!`;
+    else if (!dePe(e, topoDe[0])) texto = `${lista(topoDe.map((i) => e.gente[i].nome))} ${varios ? "duraram mais e empataram na frente" : "durou mais e venceu"}!`;
+    if (!vencedores.length && !dePe(e, pessoas[0])) texto += ` Você ficou em ${ordem.indexOf(pessoas[0]) + 1}º lugar.`;
+    else if (!vencedores.length) texto += ` Você chegou a ${pct(v.area[pessoas[0]])}.`;
   }
   e.foto = tirarFoto(v); e.feitas = []; e.fila = []; e.sai = [];
   e.pct = v.area.map((_        , i        ) => Math.round(cem(e, i)));
@@ -95,7 +110,7 @@ function acabar(e        ) {
 function umPasso(e        , x      , s         ) {
   const p = e.passo + 1, { v } = x;
   for (const [i, g] of e.gente.entries()) if ((p + i) % 4 === 0 && (!g.id || e.fora.includes(g.id))) { // robô, ou alguém que caiu: o boneco dele não fica parado no meio do mapa
-    const d = pensar(v, i, x.mentes[i], s, (e.cfg.facil ? 0.05 : 0.2) + ((i * 7) % 10) * (e.cfg.facil ? 0.03 : 0.05));
+    const d = pensar(v, i, x.mentes[i], s, ((e.cfg.facil ? 0.05 : 0.2) + ((i * 7) % 10) * (e.cfg.facil ? 0.03 : 0.05)) * (mata(e) ? CALMA : 1)); // sem outra vida, robô se arrisca menos
     if (d !== null) marcar(e, i, d, p + ADIANTE);
   }
   const vs = daVez(e.fila, p), resta           = [];
@@ -115,9 +130,10 @@ const dados = (e        , eu        ) => ({
 const especial = (e        , eu        ) => ({ t: "especial"         , nome: "cerca", dados: dados(e, eu) });
 
 function fazer(e        , id               )                {
-  if (e.fase === "fim") return { agora: id ? "Veja quem cercou mais." : "Veja como ficou o mapa.", porque: "Quem abriu a sala escolhe o próximo jogo." };
+  if (e.fase === "fim") return { agora: id ? (mata(e) ? "Veja quem ficou de pé." : "Veja quem cercou mais.") : "Veja como ficou o mapa.", porque: "Quem abriu a sala escolhe o próximo jogo." };
   if (!id) return { agora: "Sigam a partida por aqui.", porque: "Cada um joga olhando o próprio celular." };
   if (e.fase === "contagem") return { agora: "Ache o seu boneco: tem VOCÊ escrito.", porque: "Arraste o dedo na tela para andar." };
+  if (mata(e)) return { agora: "Saia, dê a volta e feche no seu terreno.", porque: "Mata-mata: quem é cortado sai. Fique de pé até o fim." };
   return { agora: "Saia, dê a volta e feche no seu terreno.", porque: e.cfg.facil ? "Se um rival pisar no seu rastro, você perde metade." : "Não deixe pisarem no seu rastro. Nem você." };
 }
 
@@ -132,7 +148,7 @@ const base                 = {
     for (let i = 0; i < faltam; i++) gente.push({ id: null, nome: nomes[i], boneco: livres[i] });
     const times = c.equipes ? repartir(js, 2, s) : null, lados = gente.map((g, i) => (times ? (g.id ? timeEm(times, g.id)  : -1) : i));
     if (times) lados.forEach((l, i) => { if (l < 0) lados[i] = lados.filter((q) => q === 0).length <= lados.filter((q) => q === 1).length ? 0 : 1; });
-    const n = Math.max(48, Math.round(Math.sqrt(gente.length * 620))), cfg = { n, lados, facil: c.facil, bonus: c.bonus, resta: RESTA, equipes: c.equipes };
+    const n = Math.max(48, Math.round(Math.sqrt(gente.length * (c.renasce ? 620 : 800)))), cfg = { n, lados, facil: c.facil, bonus: c.bonus, resta: RESTA, equipes: c.equipes, renasce: c.renasce };
     const v = criar({ ...cfg, semente: s.int(0, 2 ** 31), lugares: lugares(lados, n, c.equipes, s) });
     return {
       js, gente, cfg, fase: "contagem", prazo: agora + seg(5), t0: agora + seg(5), passo: 0, dura: op.semTempo ? 0 : (c.minutos * 60_000) / PASSO, dominio: c.dominio, semTempo: !!op.semTempo,
@@ -145,8 +161,10 @@ const base                 = {
     if (e.fase === "fim") throw new Recusa("O jogo já acabou.");
     if (a.tipo === "acabar") { if (id !== e.chefe) throw new Recusa("Só o anfitrião pode fazer isso."); if (e.fase !== "corrida") throw new Recusa("Espere a largada."); return acabar(e); }
     const v = a.v            ;
-    if (a.tipo !== "vira" || !Array.isArray(v) || v.length !== 2 || !Number.isInteger(v[0]) || !Number.isInteger(v[1]) || v[1] < 0 || v[1] >= DIRS) throw new Recusa("Agora não dá.");
+    if (a.tipo !== "vira" || !Array.isArray(v) || v.length !== 2 || !Number.isInteger(v[0]) || !Number.isInteger(v[1]) || v[1] < 0 || v[1] >= DIRS + (mata(e) ? e.cfg.n ** 2 : 0)) throw new Recusa("Agora não dá.");
     if (e.fila.length > 3 * 8 * e.gente.length) return; // ninguém vira tantas vezes assim
+    // Quem saiu do mata-mata não vira mais: toca no mapa e joga um bônus na casa v[1] - DIRS.
+    if (!!viva(e).v.p[i].saiu !== v[1] >= DIRS) return;
     // A virada vale no passo em que o dedo virou. Se ele já passou na sala, vale agora; se isso é comum, a sala passa a esperar um pouco mais.
     const x = viva(e), tarde = e.fase === "corrida" && v[0] <= e.passo ? 1 : 0;
     x.tarde.push(tarde); if (x.tarde.length > 24) x.tarde.shift(); x.folga += tarde;
@@ -161,7 +179,7 @@ const base                 = {
     const x = viva(e);
     while (e.passo < ate) {
       umPasso(e, x, s);
-      if ((e.dura && e.passo >= e.dura) || (e.dominio && Math.max(...x.v.area) * 100 >= e.dominio * e.cfg.n ** 2)) return acabar(e);
+      if ((e.dura && e.passo >= e.dura) || (e.dominio && Math.max(...x.v.area) * 100 >= e.dominio * e.cfg.n ** 2) || decidido(e, x)) return acabar(e);
     }
   },
   ritmo: (e) => (e.fase === "corrida" ? PASSO : 0),
@@ -199,6 +217,7 @@ const base                 = {
     return d === null ? null : { tipo: "vira", v: [e.passo + 1, d] };
   },
 };
-const tabela = (e        ) => ({ t: "lista"         , itens: e.fim .ordem.map((l) => ({ texto: nomeDoLado(e, l) + (!e.cfg.equipes && !e.gente[l].id ? " 🤖" : ""), extra: emTexto(cem(e, l)), ...(e.cfg.equipes ? { cor: DOIS_TIMES[l].cor } : e.gente[l].id ? { jogador: e.gente[l].id  } : {}) })) });
+const relogio = (passos        ) => { const t = Math.floor((passos * PASSO) / 1000); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; };
+const tabela = (e        ) => ({ t: "lista"         , itens: e.fim .ordem.map((l) => ({ texto: nomeDoLado(e, l) + (!e.cfg.equipes && !e.gente[l].id ? " 🤖" : ""), extra: dePe(e, l) ? emTexto(cem(e, l)) : e.cfg.equipes ? "caiu" : `saiu com ${relogio(viva(e).v.p[l].saiu)}`, ...(e.cfg.equipes ? { cor: DOIS_TIMES[l].cor } : e.gente[l].id ? { jogador: e.gente[l].id  } : {}) })) });
 
 export const jogo = explicar(base, fazer);
