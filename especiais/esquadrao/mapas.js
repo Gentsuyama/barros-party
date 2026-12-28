@@ -2,7 +2,7 @@
 //  #  parede      .  chão       1 2 3  chão mais alto (metros)     > < ^ v  escada que sobe 1 m para aquele lado
 //  c  caixote de 1 m (dá para subir)   d  caixote de 2 m   b  barril   m  mureta deitada   |  mureta em pé   p  árvore ou coluna
 //  n  porta (vão com viga em cima)     =  janela (parede baixa e viga)    A B  onde se planta a bomba     E  onde nasce quem ataca    D  quem defende
-import { Terreno } from "./fisica.js?v=2917761bb5";
+import { Terreno } from "./fisica.js?v=76cacd76d3";
 export const C = 2, MURO = 4, VAO = 2.7;
 
 export const MAPAS = [

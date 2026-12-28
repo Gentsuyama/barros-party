@@ -1,7 +1,7 @@
 // 19. O Presente Sumiu: cada celular tem pistas diferentes; juntas, elas apontam uma única resposta.
-import { Recusa, Sorteio,                                                  } from "./contrato.js?v=2917761bb5";
-import { HORARIOS, LUGARES, SUSPEITOS,           } from "./conteudo/o-presente-sumiu.js?v=2917761bb5";
-import { contar, daIdade, explicar, lerEscolha, quemFalta, seg } from "./util.js?v=2917761bb5";
+import { Recusa, Sorteio,                                                  } from "./contrato.js?v=76cacd76d3";
+import { HORARIOS, LUGARES, SUSPEITOS,           } from "./conteudo/o-presente-sumiu.js?v=76cacd76d3";
+import { contar, daIdade, explicar, lerEscolha, quemFalta, seg } from "./util.js?v=76cacd76d3";
 
 /** Uma pista diz que os valores juntos são impossíveis: um valor (não foi X) ou um par (se foi X, não foi Y). */
                                                      // [categoria, valor]

@@ -1,9 +1,9 @@
 // O lugar de cada pista: relevo, pista, muretas, água ou lava, e o enfeite em volta. Só desenho: nada daqui muda a corrida.
-import * as T from "../../comum/tres/three.min.js?v=2917761bb5";
-import { FORMAS, RAIO } from "./formas.js?v=2917761bb5";
-import { Massa } from "./massa.js?v=2917761bb5";
-import { perigo } from "./motor.js?v=2917761bb5";
-import { peca } from "./modelos.js?v=2917761bb5";
+import * as T from "../../comum/tres/three.min.js?v=76cacd76d3";
+import { FORMAS, RAIO } from "./formas.js?v=76cacd76d3";
+import { Massa } from "./massa.js?v=76cacd76d3";
+import { perigo } from "./motor.js?v=76cacd76d3";
+import { peca } from "./modelos.js?v=76cacd76d3";
 
 // ceu: [alto, horizonte]; luz: [cor do sol, sombra, força]; chao: [perto, morro]; base: altura do terreno longe; mar: [cor, cor 2, altura]
 export const CENARIOS = {

@@ -1,5 +1,5 @@
 // As formas de massinha dos Piratas da Banheira: navio, ilhas, portos, tesouro, polvo. Tudo por código, sem arquivo de modelo.
-import { Massa } from "./massa.js?v=2917761bb5";
+import { Massa } from "./massa.js?v=76cacd76d3";
 const MAD = "#a8693a", MAD2 = "#c98a4e", ESC = "#5b3a2a", VELA = "#fff6e2", AREIA = "#f3cf86", OURO = "#ffc62e", FERRO = "#3d4460", PELE = ["#f2c39b", "#c98a5c", "#8a5a3c", "#ffd9b8"];
 const escuro = (c, k = 0.72) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(c.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
 

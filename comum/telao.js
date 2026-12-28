@@ -1,9 +1,9 @@
 // A tela principal (TV, notebook, tablet ou celular): põe cada bloco do jogo numa zona (arranjo.js) e dá à letra o maior tamanho que cabe.
 // O celular de quem joga usa o Pintor comum (tela.js); só este arquivo conhece as zonas. Nada aqui usa cqw/cqh nem depende de :has(): há TV com navegador de 2021.
-import { boneco, corDe, h } from "./h.js?v=2917761bb5";
-import { jaMostra } from "./mesa.js?v=2917761bb5";
-import { Pintor } from "./tela.js?v=2917761bb5";
-import { ehEquipes, repartir } from "./arranjo.js?v=2917761bb5";
+import { boneco, corDe, h } from "./h.js?v=76cacd76d3";
+import { jaMostra } from "./mesa.js?v=76cacd76d3";
+import { Pintor } from "./tela.js?v=76cacd76d3";
+import { ehEquipes, repartir } from "./arranjo.js?v=76cacd76d3";
 
 /** O formato da tela, e 1% da largura e da altura dela para o CSS (--cw e --ch). Quem manda é o tamanho do elemento, nunca o da janela. */
 export function medirTela(el) {

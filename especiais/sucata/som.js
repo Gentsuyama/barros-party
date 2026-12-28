@@ -1,5 +1,5 @@
 // Barulhinhos do mar, sintetizados na hora. Respeitam o botão de som do app.
-import { estaMudo } from "../../comum/som.js?v=2917761bb5";
+import { estaMudo } from "../../comum/som.js?v=76cacd76d3";
 let ctx = null, chiado = null; const ultimo = {};
 function toca(f0, f1, dura, tipo, vol, atraso = 0) { const t = ctx.currentTime + atraso + 0.005, o = ctx.createOscillator(), g = ctx.createGain(); o.type = tipo; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dura); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dura); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dura + 0.03); }
 function agua(freq, dura, vol, atraso = 0) { if (!chiado) { chiado = ctx.createBuffer(1, ctx.sampleRate / 2, ctx.sampleRate); const d = chiado.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } const t = ctx.currentTime + atraso + 0.005, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = chiado; s.loop = true; f.type = "bandpass"; f.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dura); s.connect(f).connect(g).connect(ctx.destination); s.start(t); s.stop(t + dura + 0.02); }

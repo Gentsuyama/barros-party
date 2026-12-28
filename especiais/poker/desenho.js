@@ -1,5 +1,5 @@
 // O baralho e as fichas do poker, desenhados por código, com cara de massinha. Cada carta é um SVG: valor grande no alto e naipe grande embaixo, para ler de longe e em tela pequena.
-import { LETRAS, nomeDaCarta } from "./cartas.js?v=2917761bb5";
+import { LETRAS, nomeDaCarta } from "./cartas.js?v=76cacd76d3";
 
 const FORMA = [
   "M16 2C11 9 2 13 2 21a6.6 6.6 0 0 0 11.4 4.5C13 28 12 29.6 9.6 31h12.8C20 29.6 19 28 18.6 25.5A6.6 6.6 0 0 0 30 21C30 13 21 9 16 2Z",

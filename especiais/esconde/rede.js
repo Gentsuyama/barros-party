@@ -3,9 +3,9 @@
 //  * A sala nunca conta o número da arrumação: com ele daria para refazer as coisas de verdade e ver o que sobra.
 //  * Cada aparelho tem a sua numeração, dada na ordem em que as coisas aparecem para ele; as que aparecem juntas vão em ordem de tipo e lugar.
 //  * Só vai o que dá para ver dali. O que mudou longe dos olhos volta com outro número: ninguém fica sabendo que era a mesma coisa.
-import { TAM } from "./coisas.js?v=2917761bb5";
-import { camera } from "./fisica.js?v=2917761bb5";
-import { ACABOU, AJUDANTE, COISA, ESCONDER, escondidos, FANTASMA, PROCURA, PROCURAR, REVELAR, robo, setor } from "./mundo.js?v=2917761bb5";
+import { TAM } from "./coisas.js?v=76cacd76d3";
+import { camera } from "./fisica.js?v=76cacd76d3";
+import { ACABOU, AJUDANTE, COISA, ESCONDER, escondidos, FANTASMA, PROCURA, PROCURAR, REVELAR, robo, setor } from "./mundo.js?v=76cacd76d3";
 
 const cinco = (v) => Math.round(v * 20), cm = (v) => Math.round(v * 100), mil = (v) => Math.round(v * 1024);
 /** As coisas todas, numa ordem que só depende do que se vê. `chave` fica na sala. */

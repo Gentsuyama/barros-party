@@ -1,7 +1,7 @@
 // Dedo, mouse, teclado e controle viram sempre a mesma coisa: para onde a nave vira (lados) e se sobe ou desce, mais o botão de correr.
 // Com um dedo só: encoste em qualquer lugar e arraste para onde quer ir. Soltou, a nave nivela e segue reto. Um segundo dedo, em qualquer lugar, corre.
-import { h } from "../../comum/h.js?v=2917761bb5";
-import { CORRE, manche, MEIO } from "./conta.js?v=2917761bb5";
+import { h } from "../../comum/h.js?v=76cacd76d3";
+import { CORRE, manche, MEIO } from "./conta.js?v=76cacd76d3";
 
 const R = 56;
 export class Controles {

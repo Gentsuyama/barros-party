@@ -1,7 +1,7 @@
 // Dedo, mouse, teclado e controle viram sempre a mesma coisa: { b botões, d direção, yaw, pit }. O jeito do dedo e do mouse veio de
 // esquadrao/controles.js (ramo esquadrao, 20baeb1), mais enxuto: aqui não há pular, agachar nem luneta.
-import { h } from "../../comum/h.js?v=2917761bb5";
-import { ATIRA, HABIL, RECARREGA, ROLA } from "./dados.js?v=2917761bb5";
+import { h } from "../../comum/h.js?v=76cacd76d3";
+import { ATIRA, HABIL, RECARREGA, ROLA } from "./dados.js?v=76cacd76d3";
 
 export const temToque = () => matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;
 const GAVETA = "bp-defesa", PADRAO = { sens: 1, auto: null, primeira: false, facil: false, tam: 1 };

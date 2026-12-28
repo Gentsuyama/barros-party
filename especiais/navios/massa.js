@@ -1,6 +1,6 @@
 // Copiado do Buraco Comilão pelo Último de Pé (web/especiais/ultimo/massa.js). Aqui a malha pronta sai no tamanho em que foi desenhada: veja `crua`.
 // A massinha: junta caixas, cilindros e bolas de cantos redondos numa malha só, com a cor em cada ponto. Tudo por código, sem arquivo de modelo.
-import { BufferAttribute, BufferGeometry, Color, Matrix3, Matrix4, Euler, Quaternion, Vector3 } from "../../comum/tres/three.min.js?v=2917761bb5";
+import { BufferAttribute, BufferGeometry, Color, Matrix3, Matrix4, Euler, Quaternion, Vector3 } from "../../comum/tres/three.min.js?v=76cacd76d3";
 
 const cores = new Map(), corDe = (c) => { let r = cores.get(c); if (!r) { const k = parseInt(c.slice(1), 16); cores.set(c, r = [k >> 16 & 255, k >> 8 & 255, k & 255].map((v) => Math.pow(v / 255, 2.2))); } return r; };
 const V = new Vector3(), NM = new Matrix3();

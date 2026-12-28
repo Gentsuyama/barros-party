@@ -1,6 +1,6 @@
 // Dedo, teclado e controle viram a mesma coisa: x e y de -7 a 7 e os botões. (O pau que nasce embaixo do dedo veio do Esquadrão, ramo esquadrao.)
-import { h } from "../../comum/h.js?v=2917761bb5";
-import { codigo, FREIO, PODER, PULA, RUMO, TURBO } from "./motor.js?v=2917761bb5";
+import { h } from "../../comum/h.js?v=76cacd76d3";
+import { codigo, FREIO, PODER, PULA, RUMO, TURBO } from "./motor.js?v=76cacd76d3";
 
 const GAVETA = "bp-futebol", PADRAO = { aponta: null, camBola: true, canhoto: false, facil: false };
 export const ajustes = (() => { try { return { ...PADRAO, ...JSON.parse(localStorage.getItem(GAVETA)) }; } catch { return { ...PADRAO }; } })();

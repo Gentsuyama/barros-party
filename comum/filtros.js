@@ -5,7 +5,7 @@ export const GRUPOS = [
   ["juntos", "Todos juntos", "🤝"], ["rapidos", "Rápidos", "⚡"], ["mexer", "Mexer o corpo", "🤸"], ["musica", "Música", "🎵"], ["camera", "Câmera", "📷"],
 ];
 
-/** Ferramentas para montar a brincadeira: ficam na entrada "Diversos/Família", fora da lista comum, dos filtros e da sequência. */
+/** Ferramentas para montar a brincadeira, e o Bingo: ficam na entrada "Diversos/Família", fora da lista comum e dos filtros. */
 export const diverso = (j) => j.familia === "diversos";
 /** Só o número de pessoas impede de verdade; na câmera, quem passa do máximo joga em grupos. */
 export const cabe = (j, n) => n >= j.min && (n <= j.max || j.familia === "camera");

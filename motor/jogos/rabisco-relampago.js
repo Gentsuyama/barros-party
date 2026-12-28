@@ -1,8 +1,8 @@
 // 41. Rabisco Relâmpago: duas equipes; um desenha ao vivo e o time adivinha digitando. No fim do tempo vale roubo.
-import { Recusa,                                                   } from "./contrato.js?v=2917761bb5";
-import { DESENHOS } from "./conteudo/rabisco-relampago.js?v=2917761bb5";
-import { iguais } from "./dica-repetida.js?v=2917761bb5";
-import { daIdade, DOIS_TIMES, lerAoVivo, lerEscolha, lerTexto, estaoJuntos, nomeDe, normal, placarDosTimes, repartir, seg, timeEm, pontosDosTimes } from "./util.js?v=2917761bb5";
+import { Recusa,                                                   } from "./contrato.js?v=76cacd76d3";
+import { DESENHOS } from "./conteudo/rabisco-relampago.js?v=76cacd76d3";
+import { iguais } from "./dica-repetida.js?v=76cacd76d3";
+import { daIdade, DOIS_TIMES, lerAoVivo, lerEscolha, lerTexto, estaoJuntos, nomeDe, normal, placarDosTimes, repartir, seg, timeEm, pontosDosTimes } from "./util.js?v=76cacd76d3";
 
                                                  
                                                                

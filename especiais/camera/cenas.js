@@ -1,8 +1,8 @@
 // Uma cena por jogo: o que medir (`ler`), o que mandar (`enviar`), o que desenhar e o que a gente de mentira faz (`simular`).
 // q = { d: dados do servidor, gente: [{ id, nome, cor, visto, corpo, canais, base, mem }], api, u: unidade de letra, agora: relógio do servidor }
-import { acertou, angulos, balaoNoQuadro, Corrida, distancia, DOS_BRACOS, encaixe, esqueleto, Mexida, noGol, P, parecida, Piloto, Salto, sorriso } from "./medidas.js?v=2917761bb5";
-import { barra, boneco, bola, cabeca, caixa, COR, estrela, silhueta, texto, tom } from "./massinha.js?v=2917761bb5";
-import { formasDe, PARADO } from "./simular.js?v=2917761bb5";
+import { acertou, angulos, balaoNoQuadro, Corrida, distancia, DOS_BRACOS, encaixe, esqueleto, Mexida, noGol, P, parecida, Piloto, Salto, sorriso } from "./medidas.js?v=76cacd76d3";
+import { barra, boneco, bola, cabeca, caixa, COR, estrela, silhueta, texto, tom } from "./massinha.js?v=76cacd76d3";
+import { formasDe, PARADO } from "./simular.js?v=76cacd76d3";
 
 const cem = (v) => Math.round(100 * Math.min(1, Math.max(0, v)));
 /** Uma medida por pessoa vista, para mandar. Quem não está na câmera fica de fora: não ganha nem perde de graça. */

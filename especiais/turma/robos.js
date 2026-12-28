@@ -1,7 +1,7 @@
 // O que um robô faria: junta ajudantes, briga com turma do tamanho dele, foge da grande e se esconde atrás de muro. Quem chama sorteia (rnd de 0 a 1).
-import { rumo } from "./conta.js?v=2917761bb5";
-import { abrigo, amigo, CHEFAO, raioTurma, tapado, teto, vidaCheia } from "./motor.js?v=2917761bb5";
-import { GELECAO, GOSMINHA } from "./tipos.js?v=2917761bb5";
+import { rumo } from "./conta.js?v=76cacd76d3";
+import { abrigo, amigo, CHEFAO, raioTurma, tapado, teto, vidaCheia } from "./motor.js?v=76cacd76d3";
+import { GELECAO, GOSMINHA } from "./tipos.js?v=76cacd76d3";
 export const menteNova = (jeito) => ({ jeito, era: -1, pensa: 0, x: 0, y: 0, rota: [], faz: "", lado: 1, preso: 0, px: 0, py: 0, olha: 0 });
 const N = 40, mapas = new WeakMap(); // casas de 40 para achar caminho pelas ruas e portas
 function chaoDe(m) { let g = mapas.get(m); if (g) return g; const n = Math.ceil(m.L / N), a = new Uint8Array(n * n); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) a[y * n + x] = m.livre(x * N + N / 2, y * N + N / 2, 21) ? 1 : 0; mapas.set(m, g = { n, a }); return g; }

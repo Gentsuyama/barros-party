@@ -1,7 +1,7 @@
 // Os ajudantes robôs: ficam perto do bolo, atiram em quem está mais perto dele, levantam quem caiu e, entre as ondas, montam barreiras e torres.
-import { ARMAS, ATIRA, HABIL, MONSTROS, OBRAS, precoMelhora, precoObra, ROLA } from "./dados.js?v=2917761bb5";
-import { campo, casaDe, desce, enxerga, meioX, meioZ, podeObra } from "./mapas.js?v=2917761bb5";
-import { comprarArma, maxTorres, mexerObra, montarObra, vida } from "./mundo.js?v=2917761bb5";
+import { ARMAS, ATIRA, HABIL, MONSTROS, OBRAS, precoMelhora, precoObra, ROLA } from "./dados.js?v=76cacd76d3";
+import { campo, casaDe, desce, enxerga, meioX, meioZ, podeObra } from "./mapas.js?v=76cacd76d3";
+import { comprarArma, maxTorres, mexerObra, montarObra, vida } from "./mundo.js?v=76cacd76d3";
 
 const volta = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const rumoPara = (dx, dz, yaw) => { const g = Math.atan2(-dx, -dz); return ((((Math.round(((yaw - g) / (2 * Math.PI)) * 32) % 32) + 32) % 32) + 1); };

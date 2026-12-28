@@ -1,14 +1,14 @@
-import { aviso, boneco, calar, capa, comoJogar, confete, corDe, falar, h, manterAceso, plural, semCapa } from "../comum/h.js?v=2917761bb5";
-import { cabe, diverso, FILTROS, GRUPOS, ligados, passa } from "../comum/filtros.js?v=2917761bb5";
-import { BASE, gaveta, quemSimula } from "../comum/gaveta.js?v=2917761bb5";
-import { aoMudarCheia, emCheia, entrarCheia, iphone, podeCheia, sairCheia, temCheia } from "../comum/cheia.js?v=2917761bb5";
-import { Rede } from "../comum/rede.js?v=2917761bb5";
-import { qr } from "../comum/qr.js?v=2917761bb5";
-import { calarSom, estaMudo, som, somPreso } from "../comum/som.js?v=2917761bb5";
-import { Pintor } from "../comum/tela.js?v=2917761bb5";
-import { continuar, escolhaDeTempo, listaDoPlacar, tira } from "../comum/mesa.js?v=2917761bb5";
-import { Tv } from "../comum/tv.js?v=2917761bb5";
-import { atualizarElenco, elencoDeHoje, folhaDePapeis } from "../comum/papeis.js?v=2917761bb5";
+import { aviso, boneco, calar, capa, comoJogar, confete, corDe, falar, h, manterAceso, plural, semCapa } from "../comum/h.js?v=76cacd76d3";
+import { cabe, diverso, FILTROS, GRUPOS, ligados, passa } from "../comum/filtros.js?v=76cacd76d3";
+import { BASE, gaveta, quemSimula } from "../comum/gaveta.js?v=76cacd76d3";
+import { aoMudarCheia, emCheia, entrarCheia, iphone, podeCheia, sairCheia, temCheia } from "../comum/cheia.js?v=76cacd76d3";
+import { Rede } from "../comum/rede.js?v=76cacd76d3";
+import { qr } from "../comum/qr.js?v=76cacd76d3";
+import { calarSom, estaMudo, som, somPreso } from "../comum/som.js?v=76cacd76d3";
+import { Pintor } from "../comum/tela.js?v=76cacd76d3";
+import { continuar, escolhaDeTempo, listaDoPlacar, tira } from "../comum/mesa.js?v=76cacd76d3";
+import { Tv } from "../comum/tv.js?v=76cacd76d3";
+import { atualizarElenco, elencoDeHoje, folhaDePapeis } from "../comum/papeis.js?v=76cacd76d3";
 
 const app = document.getElementById("app");
 const jogos = await fetch("api/jogos").then((r) => r.json()).catch(() => []);
@@ -216,14 +216,14 @@ function listaDeJogos(joga) {
   pinta();
   return h("div", {}, entradaDiversos(joga), abas, abrir, painel, conta, caixa);
 }
-/** Ferramentas para brincar ao vivo. Na sala, um toque já abre: as regras ficam no "?". */
+/** Para brincar ao vivo. Na sala, um toque já abre a ferramenta: as regras ficam no "?". O Bingo é jogo comum: abre a ficha, com a engrenagem e quantas pessoas faltam. */
 function entradaDiversos(joga) {
   const tres = jogos.filter(diverso);
   if (!tres.length) return null;
-  return h("button", { class: "diversos", onclick: () => abrirFolha("👨‍👩‍👧 Diversos/Família", h("p", {}, "O app monta, e vocês brincam ao vivo. Qualquer número de times, mesmo com um celular só."),
-    tres.map((j) => h("button", { class: "ferramenta", onclick: () => { if (joga) { enviar("jogo", { v: j.numero }); fecharFolha(); } else abrirFolha(j.nome, h("img", { class: "capa", src: capa(j.numero), alt: "", onerror: semCapa }), comoJogar(j), ouvir(j)); } },
+  return h("button", { class: "diversos", onclick: () => abrirFolha("👨‍👩‍👧 Diversos/Família", h("p", {}, "O app monta, e vocês brincam ao vivo."),
+    tres.map((j) => h("button", { class: "ferramenta", onclick: () => { if (joga && j.ajustes) detalhe(j, joga); else if (joga) { enviar("jogo", { v: j.numero }); fecharFolha(); } else abrirFolha(j.nome, h("img", { class: "capa", src: capa(j.numero), alt: "", onerror: semCapa }), comoJogar(j), ouvir(j)); } },
       h("img", { src: capa(j.numero), alt: "", onerror: semCapa }), h("span", {}, h("b", {}, j.nome), h("small", {}, j.objetivo))))) },
-    h("span", { class: "emoji" }, "👨‍👩‍👧"), h("span", {}, h("b", {}, "Diversos/Família"), h("small", {}, "Palavras, desenhos e músicas, para brincar ao vivo")));
+    h("span", { class: "emoji" }, "👨‍👩‍👧"), h("span", {}, h("b", {}, "Diversos/Família"), h("small", {}, "Bingo, palavras, desenhos e músicas, para brincar ao vivo")));
 }
 function detalhe(j, joga) {
   const a = joga && acerto(j);

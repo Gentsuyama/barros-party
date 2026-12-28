@@ -1,8 +1,8 @@
 // 80. Bingo: cada um com a sua cartela no celular; a TV canta a bola. Bateu, ainda dá tempo de quem completou junto dividir a vitória.
-import { Recusa,                                                                  } from "./contrato.js?v=2917761bb5";
-import { explicar, lista, nomeDe, seg } from "./util.js?v=2917761bb5";
+import { Recusa,                                                                  } from "./contrato.js?v=76cacd76d3";
+import { explicar, lista, nomeDe, seg } from "./util.js?v=76cacd76d3";
 // @ts-ignore: JS puro, o mesmo arquivo da página
-import { FIGURAS } from "../../especiais/bingo-figuras.js?v=2917761bb5";
+import { FIGURAS } from "../../especiais/bingo-figuras.js?v=76cacd76d3";
 
                                                                                                                      
                

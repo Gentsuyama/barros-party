@@ -1,6 +1,6 @@
 // Os percursos do Toboágua Maluco: cada um nasce de uma semente, sempre igual em todo aparelho. O toboágua é uma linha descendo, com um ponto por metro.
 // Como ele só desce e se dobra sobre si mesmo, há sempre um trecho mais adiante passando por baixo: é ali que dá para cortar caminho.
-import { acaso, cos, sen } from "../ultimo/conta.js?v=2917761bb5";
+import { acaso, cos, sen } from "../ultimo/conta.js?v=76cacd76d3";
 
 export const NOMES_TEMAS = ["Praia Tropical", "Mundo dos Doces", "Terra Gelada", "Noite Estrelada"];
 export const R = 2.9; // do meio à borda

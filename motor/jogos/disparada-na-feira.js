@@ -1,5 +1,5 @@
 // 45. Disparada na Feira: corrida sem fim em três pistas. O corpo é o controle: para o lado troca de pista, pular salta, abaixar passa por baixo.
-import { acabarPorPontos, encerrarGrupo, fabricar, mudar,                           } from "./camera.js?v=2917761bb5";
+import { acabarPorPontos, encerrarGrupo, fabricar, mudar,                           } from "./camera.js?v=76cacd76d3";
                                              
 
                                                                                             

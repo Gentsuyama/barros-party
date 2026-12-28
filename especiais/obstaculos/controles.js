@@ -1,6 +1,6 @@
 // Dedo, teclado, mouse e controle viram a mesma coisa: uma direção (vista pela câmera) e três botões.
-import { h } from "../../comum/h.js?v=2917761bb5";
-import { AGARRA, comando, DEVAGAR, MERGULHA, PULA, rumoDe } from "./motor.js?v=2917761bb5";
+import { h } from "../../comum/h.js?v=76cacd76d3";
+import { AGARRA, comando, DEVAGAR, MERGULHA, PULA, rumoDe } from "./motor.js?v=76cacd76d3";
 
 export const temToque = () => matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;
 const TECLAS = { KeyW: "c", ArrowUp: "c", KeyS: "b", ArrowDown: "b", KeyA: "e", ArrowLeft: "e", KeyD: "d", ArrowRight: "d" }, BOT = { Space: PULA, KeyE: MERGULHA, KeyJ: MERGULHA, ShiftLeft: AGARRA, ShiftRight: AGARRA, KeyQ: AGARRA, KeyK: AGARRA };

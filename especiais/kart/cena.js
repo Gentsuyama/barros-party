@@ -1,9 +1,9 @@
 // O palco em 3D do Kart de Massinha: karts, rodas, poderes, faíscas e nomes. Recebe a corrida do motor e desenha; não decide nada.
-import * as T from "../../comum/tres/three.min.js?v=2917761bb5";
-import { ABELHA, BOLOTA, CARGA, KARTS, LARGA, pista, PILOTOS, PUDIM, SABAO } from "./motor.js?v=2917761bb5";
-import { CORPOS, kartInteiro, malha, peca, roda } from "./modelos.js?v=2917761bb5";
-import { Massa } from "./massa.js?v=2917761bb5";
-import { materiais, Mundo, soltarGrao, Vivos } from "./mundo.js?v=2917761bb5";
+import * as T from "../../comum/tres/three.min.js?v=76cacd76d3";
+import { ABELHA, BOLOTA, CARGA, KARTS, LARGA, pista, PILOTOS, PUDIM, SABAO } from "./motor.js?v=76cacd76d3";
+import { CORPOS, kartInteiro, malha, peca, roda } from "./modelos.js?v=76cacd76d3";
+import { Massa } from "./massa.js?v=76cacd76d3";
+import { materiais, Mundo, soltarGrao, Vivos } from "./mundo.js?v=76cacd76d3";
 
 export const NIVEIS = [{ dpr: 2, po: 240 }, { dpr: 1.5, po: 200 }, { dpr: 1.2, po: 130 }, { dpr: 1, po: 80 }, { dpr: 0.75, po: 40 }]; // do bom para o fraco
 const RAD = Math.PI / 32768, POEIRA = { 1: [0.93, 0.8, 0.55], 2: [0.85, 0.95, 1], 3: [0.75, 0.55, 0.36] }, COR_CARGA = [[1, 1, 1], [0.35, 0.75, 1], [1, 0.62, 0.15], [1, 0.4, 0.85]], TAM = 1.12;

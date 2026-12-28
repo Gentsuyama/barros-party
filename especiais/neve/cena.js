@@ -1,10 +1,10 @@
 // O gelo em 3D. Só desenha: recebe o jogo do motor e mostra. Uma malha por peça de gelo; bonecos, bolas e marcas são cópias da mesma malha: 25 a 60 chamadas de desenho.
 // O jeito de desenhar (cópias, figurinhas no chão, câmera) veio do Último de Pé (ultimo/cena.js).
-import * as T from "../../comum/tres/three.min.js?v=2917761bb5";
-import { corpo, extra, membro, rosto } from "../ultimo/temas.js?v=2917761bb5";
-import { altura, AVISO, CORPO, encolhe, falta, firme, meio, O, planta, pose, raioDe, vento } from "./motor.js?v=2917761bb5";
-import { ARENAS, H } from "./arenas.js?v=2917761bb5";
-import { bonecoDeNeve, enfeites, TEMAS } from "./temas.js?v=2917761bb5";
+import * as T from "../../comum/tres/three.min.js?v=76cacd76d3";
+import { corpo, extra, membro, rosto } from "../ultimo/temas.js?v=76cacd76d3";
+import { altura, AVISO, CORPO, encolhe, falta, firme, meio, O, planta, pose, raioDe, vento } from "./motor.js?v=76cacd76d3";
+import { ARENAS, H } from "./arenas.js?v=76cacd76d3";
+import { bonecoDeNeve, enfeites, TEMAS } from "./temas.js?v=76cacd76d3";
 
 /** Do bom para o fraco: nitidez, enfeites em volta, flocos e bolinhas no ar, rastro na neve. */
 export const NIVEIS = [{ dpr: 2, volta: true, po: 90, floco: 50, rastro: true }, { dpr: 1.5, volta: true, po: 60, floco: 34, rastro: true }, { dpr: 1.1, volta: true, po: 36, floco: 18, rastro: true }, { dpr: 0.85, volta: false, po: 18, floco: 0, rastro: false }, { dpr: 0.65, volta: false, po: 0, floco: 0, rastro: false }];

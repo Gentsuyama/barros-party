@@ -1,13 +1,13 @@
 // Guerra de Piões na tela: o aparelho é o jogo inteiro (tela cheia, seguindo o próprio pião); a TV, se houver, só assiste à arena toda.
-import { ARENAS } from "./piao/arenas.js?v=2917761bb5";
-import { Cena } from "./piao/cena.js?v=2917761bb5";
-import { Cliente } from "./piao/cliente.js?v=2917761bb5";
-import { Controles } from "./piao/controles.js?v=2917761bb5";
-import { AQUECE, AVISO, criar, devolve, FAMILIA_LONGA, FORCAS, GIRANDO, GUDE, juntar, lugares, VOLTAS } from "./piao/motor.js?v=2917761bb5";
-import { barras, BARRAS, PIOES } from "./piao/pioes.js?v=2917761bb5";
-import { barulho, calar } from "./piao/som.js?v=2917761bb5";
-import { PASSO } from "./ultimo/conta.js?v=2917761bb5";
-import { boneco as carinha, corDe, h } from "../comum/h.js?v=2917761bb5";
+import { ARENAS } from "./piao/arenas.js?v=76cacd76d3";
+import { Cena } from "./piao/cena.js?v=76cacd76d3";
+import { Cliente } from "./piao/cliente.js?v=76cacd76d3";
+import { Controles } from "./piao/controles.js?v=76cacd76d3";
+import { AQUECE, AVISO, criar, devolve, FAMILIA_LONGA, FORCAS, GIRANDO, GUDE, juntar, lugares, VOLTAS } from "./piao/motor.js?v=76cacd76d3";
+import { barras, BARRAS, PIOES } from "./piao/pioes.js?v=76cacd76d3";
+import { barulho, calar } from "./piao/som.js?v=76cacd76d3";
+import { PASSO } from "./ultimo/conta.js?v=76cacd76d3";
+import { boneco as carinha, corDe, h } from "../comum/h.js?v=76cacd76d3";
 
 export const css = true;
 const vibra = (v) => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(v); } catch { /* iPhone não vibra */ } };

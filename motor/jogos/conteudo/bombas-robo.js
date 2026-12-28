@@ -1,7 +1,7 @@
 // Os robôs do labirinto de bombas. Só a sala pensa por eles; os aparelhos recebem os comandos prontos, como os de gente.
 // Em todos os níveis a regra é a mesma: antes de soltar uma bomba, o robô acha a fuga dela. O que muda é a rapidez, a pontaria e a malícia.
                                               
-import { alcance, BOMBA, bombaEm, casa, destino, DX, DY, M, esteira, ESPECIAL, fechada, FOGO, jato, livre, machuca, mareAlta, OPOSTO, passoDe, PAVIO, proximas, U, vizinha } from "../../../especiais/bombas/motor.js?v=2917761bb5";
+import { alcance, BOMBA, bombaEm, casa, destino, DX, DY, M, esteira, ESPECIAL, fechada, FOGO, jato, livre, machuca, mareAlta, OPOSTO, passoDe, PAVIO, proximas, U, vizinha } from "../../../especiais/bombas/motor.js?v=76cacd76d3";
 
                                                                                                     // rota: as casas até o alvo; ruim: casas de onde não dava para fugir, até que passo
 export const menteNova = ()        => ({ alvo: -1, pensou: 0, rota: [], ruim: {} });

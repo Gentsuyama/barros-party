@@ -1,11 +1,11 @@
 // A tela da Frota de Sucata: o aparelho é o jogo inteiro (tela cheia, seguindo o próprio navio); a TV, se houver, só assiste ao mar todo.
-import { boneco as carinha, corDe, h } from "../../comum/h.js?v=2917761bb5";
-import { Cena, COR_NIVEL } from "./cena.js?v=2917761bb5";
-import { Cliente } from "./cliente.js?v=2917761bb5";
-import { casaDoPonto, ESCOLHE, FACIL, JOGA, PASSO, SEG } from "./conta.js?v=2917761bb5";
-import { Controles } from "./controles.js?v=2917761bb5";
-import { BALEIA, BARCO, BASE, COMBOIO, custo, maior, mata, PECAS, PIRATA } from "./motor.js?v=2917761bb5";
-import { barulho, calar } from "./som.js?v=2917761bb5";
+import { boneco as carinha, corDe, h } from "../../comum/h.js?v=76cacd76d3";
+import { Cena, COR_NIVEL } from "./cena.js?v=76cacd76d3";
+import { Cliente } from "./cliente.js?v=76cacd76d3";
+import { casaDoPonto, ESCOLHE, FACIL, JOGA, PASSO, SEG } from "./conta.js?v=76cacd76d3";
+import { Controles } from "./controles.js?v=76cacd76d3";
+import { BALEIA, BARCO, BASE, COMBOIO, custo, maior, mata, PECAS, PIRATA } from "./motor.js?v=76cacd76d3";
+import { barulho, calar } from "./som.js?v=76cacd76d3";
 
 const vibra = (v) => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(v); } catch { /* iPhone não vibra */ } };
 let nivelBom = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3 ? 1 : 0; // aparelho modesto já começa um degrau abaixo

@@ -1,8 +1,8 @@
 // Um dedo só já joga: arrastar anda, um toque rápido lança. Com dois dedos, o outro toca em qualquer lugar ou no botão. Teclado: setas ou WASD andam, Espaço lança, 1, 2 e 3 escolhem a carta. Controle de videogame também serve.
 // Veio do Bola de Neve (neve/controles.js).
-import { h } from "../../comum/h.js?v=2917761bb5";
-import { DIRS } from "../ultimo/conta.js?v=2917761bb5";
-import { CARTA, DEVAGAR, FACIL, LANCA } from "./motor.js?v=2917761bb5";
+import { h } from "../../comum/h.js?v=76cacd76d3";
+import { DIRS } from "../ultimo/conta.js?v=76cacd76d3";
+import { CARTA, DEVAGAR, FACIL, LANCA } from "./motor.js?v=76cacd76d3";
 
 const TECLA = { ArrowUp: "u", KeyW: "u", ArrowDown: "d", KeyS: "d", ArrowLeft: "l", KeyA: "l", ArrowRight: "r", KeyD: "r", Space: "p", Enter: "p" };
 export class Controles {

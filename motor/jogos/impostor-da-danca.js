@@ -1,8 +1,8 @@
 // 16. Impostor da Dança: todos sabem que dança fazer, menos um. Dançam de 3 a 4 por vez; no fim, o voto.
-import { PALCO, Recusa,                                     } from "./contrato.js?v=2917761bb5";
-import { abrirTurno, acabar, calibrar, fabricar, mudar,           } from "./camera.js?v=2917761bb5";
-import { DANCAS } from "./conteudo/impostor-da-danca.js?v=2917761bb5";
-import { daIdade, escolhaDeJogador, lerEscolha, nomeDe, quemFalta } from "./util.js?v=2917761bb5";
+import { PALCO, Recusa,                                     } from "./contrato.js?v=76cacd76d3";
+import { abrirTurno, acabar, calibrar, fabricar, mudar,           } from "./camera.js?v=76cacd76d3";
+import { DANCAS } from "./conteudo/impostor-da-danca.js?v=76cacd76d3";
+import { daIdade, escolhaDeJogador, lerEscolha, nomeDe, quemFalta } from "./util.js?v=76cacd76d3";
 
                                                                                                                                                                                                          
 

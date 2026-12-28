@@ -1,13 +1,13 @@
 // Toboágua Maluco na tela: o aparelho é o jogo inteiro (tela cheia, atrás do próprio boneco); a TV, se houver, só assiste a quem está na frente.
-import { Cena, NIVEIS } from "./cena.js?v=2917761bb5";
-import { Cliente } from "./cliente.js?v=2917761bb5";
-import { Controles } from "./controles.js?v=2917761bb5";
-import { TEMAS } from "./enfeites.js?v=2917761bb5";
-import { AGUA, AR, CHEGOU, criar, faltaFechar, feito, janelas, lugares, naJanela, PASSO, seg } from "./motor.js?v=2917761bb5";
-import { NOMES_TEMAS, PERCURSOS } from "./percursos.js?v=2917761bb5";
-import { barulho, calar, correnteza } from "./som.js?v=2917761bb5";
-import { boneco as carinha, corDe, h } from "../../comum/h.js?v=2917761bb5";
-import { projetar, seguidor } from "../../comum/seguir.js?v=2917761bb5";
+import { Cena, NIVEIS } from "./cena.js?v=76cacd76d3";
+import { Cliente } from "./cliente.js?v=76cacd76d3";
+import { Controles } from "./controles.js?v=76cacd76d3";
+import { TEMAS } from "./enfeites.js?v=76cacd76d3";
+import { AGUA, AR, CHEGOU, criar, faltaFechar, feito, janelas, lugares, naJanela, PASSO, seg } from "./motor.js?v=76cacd76d3";
+import { NOMES_TEMAS, PERCURSOS } from "./percursos.js?v=76cacd76d3";
+import { barulho, calar, correnteza } from "./som.js?v=76cacd76d3";
+import { boneco as carinha, corDe, h } from "../../comum/h.js?v=76cacd76d3";
+import { projetar, seguidor } from "../../comum/seguir.js?v=76cacd76d3";
 
 const vibra = (v) => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(v); } catch { /* iPhone não vibra */ } };
 const EMOJI = ["🐍", "🐌", "🌊", "🌀"], CARA = ["🏝️", "🍭", "🐧", "🪐"], GAVETA = "bp-toboga-facil", cem = (t) => t.toFixed(1).replace(".", ",");

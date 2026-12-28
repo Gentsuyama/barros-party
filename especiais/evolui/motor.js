@@ -1,7 +1,7 @@
 // O motor do Bicho Cresce: passos fixos, a mesma conta na sala e em cada aparelho. Pela rede só passa o que cada um apertou.
 // Sem relógio, sem Math.random, sem tela. Os bichos do lugar (robôs) entram como os outros: a cabeça deles mora em robos.js, só na sala.
-import { HABILIDADES, MUNDOS, TOPO } from "./bichos.js?v=2917761bb5";
-import { acaso, cos, DT, DX, DY, FACIL, GRADE, HAB, seg, sen, SOLTA } from "./conta.js?v=2917761bb5";
+import { HABILIDADES, MUNDOS, TOPO } from "./bichos.js?v=76cacd76d3";
+import { acaso, cos, DT, DX, DY, FACIL, GRADE, HAB, seg, sen, SOLTA } from "./conta.js?v=76cacd76d3";
 
 export const RAIOS = [0.62, 0.72, 0.83, 0.95, 1.09, 1.25, 1.43, 1.64, 1.88, 2.15, 2.6];
 /** Até este degrau o bicho cabe na toca. */

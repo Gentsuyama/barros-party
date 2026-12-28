@@ -1,5 +1,5 @@
 // O que a sala mostra em volta do jogo, no celular e na TV: a escolha de tempo, o "Continuar" e o placar.
-import { boneco, h, plural } from "../comum/h.js?v=2917761bb5";
+import { boneco, h, plural } from "../comum/h.js?v=76cacd76d3";
 
 /** "Com tempo / sem tempo", na instrução. Quem abriu a sala escolhe; os outros veem a escolha. */
 export function escolhaDeTempo(sala, escolher) {

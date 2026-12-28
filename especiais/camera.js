@@ -1,10 +1,10 @@
 // O especial de todos os jogos de câmera: abre o leitor, calibra, mede, manda poucas medidas e desenha os bonecos.
 // `dados.cena` escolhe o jogo. O vídeo nunca sai deste aparelho: daqui só saem os números de `enviar`.
-import { abrirLeitor, abrirMovimento, SemCamera, Turma } from "./camera/leitor.js?v=2917761bb5";
-import { Calibragem, espacoDaMarca, espelhar, Movimento, esqueleto, MEMBROS, medirCorpo, normalizar, oQueFalta, P, Porteiro } from "./camera/medidas.js?v=2917761bb5";
-import { boneco, bola, cabeca, caixa as cantos, contorno, COR, DAS_MARCAS, texto, tom } from "./camera/massinha.js?v=2917761bb5";
-import { abrirSimulado, PARADO } from "./camera/simular.js?v=2917761bb5";
-import { CENAS } from "./camera/cenas.js?v=2917761bb5";
+import { abrirLeitor, abrirMovimento, SemCamera, Turma } from "./camera/leitor.js?v=76cacd76d3";
+import { Calibragem, espacoDaMarca, espelhar, Movimento, esqueleto, MEMBROS, medirCorpo, normalizar, oQueFalta, P, Porteiro } from "./camera/medidas.js?v=76cacd76d3";
+import { boneco, bola, cabeca, caixa as cantos, contorno, COR, DAS_MARCAS, texto, tom } from "./camera/massinha.js?v=76cacd76d3";
+import { abrirSimulado, PARADO } from "./camera/simular.js?v=76cacd76d3";
+import { CENAS } from "./camera/cenas.js?v=76cacd76d3";
 
 export const css = true;
 

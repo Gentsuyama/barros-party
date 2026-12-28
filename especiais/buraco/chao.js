@@ -1,7 +1,7 @@
 // O chão de um cenário: tudo o que o motor mandou pintar (quarteirões, ruas, lagos, desenhos) vira uma malha só, plana, com a cor em cada ponto.
 // As camadas saem na ordem em que foram postas, uma por cima da outra: o material não testa profundidade.
-import { BufferAttribute, BufferGeometry } from "../../comum/tres/three.min.js?v=2917761bb5";
-import { BIOMAS } from "./biomas.js?v=2917761bb5";
+import { BufferAttribute, BufferGeometry } from "../../comum/tres/three.min.js?v=76cacd76d3";
+import { BIOMAS } from "./biomas.js?v=76cacd76d3";
 
 const rgb = (c) => { const k = parseInt(c.slice(1), 16); return [k >> 16 & 255, k >> 8 & 255, k & 255]; };
 export const mistura = (a, b, f) => { const x = rgb(a), y = rgb(b); return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * f).toString(16).padStart(2, "0")).join(""); };

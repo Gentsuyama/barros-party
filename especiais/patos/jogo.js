@@ -1,12 +1,12 @@
 // O aparelho é o jogo inteiro (tela cheia, seguindo a própria pata); a TV, se houver, só assiste ao lago todo.
-import { boneco as carinha, corDe, h } from "../../comum/h.js?v=2917761bb5";
-import { Cena, F } from "./cena.js?v=2917761bb5";
-import { Cliente } from "./cliente.js?v=2917761bb5";
-import { PASSO, SEG } from "./conta.js?v=2917761bb5";
-import { Controles } from "./controles.js?v=2917761bb5";
-import { CLIMAS, LAGOS } from "./lagos.js?v=2917761bb5";
-import { BONUS, casa, GAIVOTA, SOLTO } from "./motor.js?v=2917761bb5";
-import { barulho, calar, chover } from "./som.js?v=2917761bb5";
+import { boneco as carinha, corDe, h } from "../../comum/h.js?v=76cacd76d3";
+import { Cena, F } from "./cena.js?v=76cacd76d3";
+import { Cliente } from "./cliente.js?v=76cacd76d3";
+import { PASSO, SEG } from "./conta.js?v=76cacd76d3";
+import { Controles } from "./controles.js?v=76cacd76d3";
+import { CLIMAS, LAGOS } from "./lagos.js?v=76cacd76d3";
+import { BONUS, casa, GAIVOTA, SOLTO } from "./motor.js?v=76cacd76d3";
+import { barulho, calar, chover } from "./som.js?v=76cacd76d3";
 
 const vibra = (v) => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(v); } catch { /* iPhone não vibra */ } }, GAVETA = "bp-patos-facil";
 let nivelBom = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3 ? 1 : 0; // aparelho modesto já começa um degrau abaixo

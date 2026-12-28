@@ -1,5 +1,5 @@
 // A cara dos oito temas (cores, céu, enfeites em volta) e os bonecos de massinha. Tudo por código.
-import { Massa } from "./massa.js?v=2917761bb5";
+import { Massa } from "./massa.js?v=76cacd76d3";
 
 /** piso: os tons das peças; lado: o tom da parte de baixo; ceu: [alto, horizonte]; mar: [cor, transparência]; luz: [de cima, de baixo]. */
 export const TEMAS = [
