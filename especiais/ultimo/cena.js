@@ -1,8 +1,8 @@
 // O palco em 3D do Último de Pé. Só desenha: recebe a arena do motor e mostra. Uma malha por forma, repetida quantas vezes for preciso: 15 a 45 chamadas de desenho.
-import * as T from "../../comum/tres/three.min.js?v=4dcc2e86f7";
-import { ARENAS } from "./arenas.js?v=4dcc2e86f7";
-import { C, chaoEm, falta, firme, meio, O, pose, topo } from "./motor.js?v=4dcc2e86f7";
-import { bolinha, COR_SIMBOLO, corpo, cubo, enfeites, extra, membro, rolo, rosto, TEMAS } from "./temas.js?v=4dcc2e86f7";
+import * as T from "../../comum/tres/three.min.js?v=e68027fb61";
+import { ARENAS } from "./arenas.js?v=e68027fb61";
+import { C, chaoEm, falta, firme, meio, O, pose, topo } from "./motor.js?v=e68027fb61";
+import { bolinha, COR_SIMBOLO, corpo, cubo, enfeites, extra, membro, rolo, rosto, TEMAS } from "./temas.js?v=e68027fb61";
 
 /** Do bom para o fraco: nitidez, enfeites em volta, bolinhas no ar. */
 export const NIVEIS = [{ dpr: 2, volta: true, po: 90 }, { dpr: 1.5, volta: true, po: 60 }, { dpr: 1.1, volta: true, po: 36 }, { dpr: 0.85, volta: false, po: 18 }, { dpr: 0.65, volta: false, po: 0 }];

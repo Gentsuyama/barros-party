@@ -1,7 +1,7 @@
 // 6. Herança: objetivos secretos, documentos que mudam de mão (troca ou roubo) e votação final da partilha.
-import { Recusa,                                                                } from "./contrato.js?v=4dcc2e86f7";
-import { DOCUMENTOS, NOME_CATEGORIA, TESTAMENTO,                                } from "./conteudo/heranca.js?v=4dcc2e86f7";
-import { contar, daIdade, explicar, lerEscolha, nomeDe, quemFalta, seg } from "./util.js?v=4dcc2e86f7";
+import { Recusa,                                                                } from "./contrato.js?v=e68027fb61";
+import { DOCUMENTOS, NOME_CATEGORIA, TESTAMENTO,                                } from "./conteudo/heranca.js?v=e68027fb61";
+import { contar, daIdade, explicar, lerEscolha, nomeDe, quemFalta, seg } from "./util.js?v=e68027fb61";
 
                                                                                                  
                                                                            

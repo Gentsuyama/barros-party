@@ -1,6 +1,6 @@
 // Os 8 carrinhos, as bolas e o que enfeita cada campo. Tudo de massinha, feito em código. O carro olha para +z e o meio dele fica na origem.
-import * as T from "../../comum/tres/three.min.js?v=4dcc2e86f7";
-import { Massa } from "./massa.js?v=4dcc2e86f7";
+import * as T from "../../comum/tres/three.min.js?v=e68027fb61";
+import { Massa } from "./massa.js?v=e68027fb61";
 
 export const CARROS = [["Joaninha", "🐞"], ["Caçamba", "🛻"], ["Flecha", "🏎️"], ["Busão", "🚌"], ["Sorveteiro", "🍦"], ["Trator", "🚜"], ["Banheira", "🛁"], ["Dino", "🦖"]];
 const PRETO = "#2b2d42", BRANCO = "#fff6e6", VIDRO = "#bfe9ff", LUZ = "#fff3a6", CINZA = "#8d99ae";

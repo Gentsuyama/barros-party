@@ -1,12 +1,12 @@
 // Futebol de Carros na tela. No aparelho de cada um: 3D em tela cheia, atrás do próprio carro. Na tela principal: câmera de transmissão e placar grande.
 // A física e a rede moram em futebol/motor.js e futebol/cliente.js; o desenho, em futebol/cena.js. Aqui se junta tudo: relógio, câmera, botões e avisos.
-import { h } from "../comum/h.js?v=4dcc2e86f7";
-import { trazer } from "../comum/trazer.js?v=4dcc2e86f7";
-import { CAMPOS } from "./futebol/campos.js?v=4dcc2e86f7";
-import { Previsao } from "./futebol/cliente.js?v=4dcc2e86f7";
-import { ajustes, Controles, guardar, temToque } from "./futebol/controles.js?v=4dcc2e86f7";
-import { CONTA, GOL, JOGA, mundo, NADA, PASSO, PODERES, REPLAY, SINAIS, T_CONTA, T_GOL, TIPOS } from "./futebol/motor.js?v=4dcc2e86f7";
-import { abrirSom, fecharSom, ouvirDe, ronco, SOM } from "./futebol/som.js?v=4dcc2e86f7";
+import { h } from "../comum/h.js?v=e68027fb61";
+import { trazer } from "../comum/trazer.js?v=e68027fb61";
+import { CAMPOS } from "./futebol/campos.js?v=e68027fb61";
+import { Previsao } from "./futebol/cliente.js?v=e68027fb61";
+import { ajustes, Controles, guardar, temToque } from "./futebol/controles.js?v=e68027fb61";
+import { CONTA, GOL, JOGA, mundo, NADA, PASSO, PODERES, REPLAY, SINAIS, T_CONTA, T_GOL, TIPOS } from "./futebol/motor.js?v=e68027fb61";
+import { abrirSom, fecharSom, ouvirDe, ronco, SOM } from "./futebol/som.js?v=e68027fb61";
 
 export const css = true;
 const CONFETE = ["#ffd23f", "#ff5d8f", "#3fc1ff", "#57cc99", "#ffffff"], NOMES_CARRO = [["Joaninha", "🐞"], ["Caçamba", "🛻"], ["Flecha", "🏎️"], ["Busão", "🚌"], ["Sorveteiro", "🍦"], ["Trator", "🚜"], ["Banheira", "🛁"], ["Dino", "🦖"]];
@@ -31,7 +31,7 @@ export function montar(el, dados, api) {
 
   async function arrumar() { // um campo novo: refaz a conta e o cenário
     M = mundo(dados.cfg); P = new Previsao(M, eu); tempoP = null; cam.novo = true; pediu = -1e9; pedir(); cena?.soltar(); cena = null; if (semGl) return;
-    try { Cena ??= (await trazer(() => import("./futebol/cena.js?v=4dcc2e86f7"))).Cena; await document.fonts?.ready; if (!vivo || acabou) return; const novo = trocarTela(); cena = new Cena(novo, M, dados.gente, cores); cena.nivel = nivel; larg = 0; }
+    try { Cena ??= (await trazer(() => import("./futebol/cena.js?v=e68027fb61"))).Cena; await document.fonts?.ready; if (!vivo || acabou) return; const novo = trocarTela(); cena = new Cena(novo, M, dados.gente, cores); cena.nivel = nivel; larg = 0; }
     catch (e) { semGl = true; console.warn("sem 3D:", e); raiz.append(h("div", { class: "fut-folha fut-sem3d" }, h("b", {}, "Este aparelho não abriu o 3D."), h("p", {}, "Feche outras abas e recarregue a página. Enquanto isso, um robô pode dirigir por você."), h("button", { type: "button", class: "bt forte", onclick: () => location.reload() }, "Recarregar"))); }
   }
   let telaDe = tela; function trocarTela() { if (!telaDe.usada) { telaDe.usada = true; return telaDe; } const n = telaDe.cloneNode(); n.usada = true; telaDe.replaceWith(n); telaDe = n; if (controles) { controles.soltar(); controles.bola.remove(); raiz.querySelector(".fut-botoes")?.remove(); controles = ligar(); } return n; }

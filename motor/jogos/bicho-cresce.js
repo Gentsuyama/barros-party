@@ -1,11 +1,11 @@
 // 69. Bicho Cresce: coma os menores, fuja dos maiores e suba a escada de bichos até o topo.
 // A partida é uma conta que dá sempre o mesmo resultado (web/especiais/evolui/motor.js): a sala manda só o que cada um apertou, e cada aparelho refaz o lugar.
-import { PALCO, Recusa,                                                                              } from "./contrato.js?v=4dcc2e86f7";
-import { explicar, lista, seg } from "./util.js?v=4dcc2e86f7";
-import { DEGRAUS, MUNDOS, TOPO } from "../../especiais/evolui/bichos.js?v=4dcc2e86f7";
-import { FACIL, PASSO, valido, validoFora } from "../../especiais/evolui/conta.js?v=4dcc2e86f7";
-import { andar, criar, daFoto, mata as semVolta, nota, resumo, tamanho, tirarFoto } from "../../especiais/evolui/motor.js?v=4dcc2e86f7";
-import { menteNova, pensar } from "../../especiais/evolui/robos.js?v=4dcc2e86f7";
+import { PALCO, Recusa,                                                                              } from "./contrato.js?v=e68027fb61";
+import { explicar, lista, seg } from "./util.js?v=e68027fb61";
+import { DEGRAUS, MUNDOS, TOPO } from "../../especiais/evolui/bichos.js?v=e68027fb61";
+import { FACIL, PASSO, valido, validoFora } from "../../especiais/evolui/conta.js?v=e68027fb61";
+import { andar, criar, daFoto, mata as semVolta, nota, resumo, tamanho, tirarFoto } from "../../especiais/evolui/motor.js?v=e68027fb61";
+import { menteNova, pensar } from "../../especiais/evolui/robos.js?v=e68027fb61";
 
                                                                                                                   // mundo -1: sorteado
                                                                                 

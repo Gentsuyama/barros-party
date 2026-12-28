@@ -1,0 +1,35 @@
+/* Bingo. Uma cor por coluna: 0 B, 1 I, 2 N, 3 G, 4 O. */
+.bg { --c0: #4aa8ff; --c1: #ff6b5e; --c2: #ffd23d; --c3: #5ed3b8; --c4: #c08bff; display: grid; gap: .8rem; width: 100%; color: #fff; text-align: center; }
+.bg [data-c="0"] { --c: var(--c0); } .bg [data-c="1"] { --c: var(--c1); } .bg [data-c="2"] { --c: var(--c2); } .bg [data-c="3"] { --c: var(--c3); } .bg [data-c="4"] { --c: var(--c4); }
+.bg p { margin: 0; }
+.bg-alto { display: flex; align-items: center; gap: 1rem; min-height: 6.4rem; }
+.bg-bola { flex: none; display: grid; align-content: center; justify-items: center; width: 2.7em; height: 2.7em; border-radius: 50%; line-height: 1; color: #1d2b4f; background: radial-gradient(circle at 50% 50%, #fff 0 52%, transparent 53%), radial-gradient(circle at 35% 28%, #fff9 0 12%, transparent 30%), var(--c, #7385b8); box-shadow: inset -.12em -.18em .3em #0005, 0 .12em .25em #0006; }
+.bg-bola small { font-size: .5em; font-weight: 800; } .bg-bola b { font-size: 1em; font-weight: 800; } .bg-bola.fig b { font-size: 1.25em; }
+.bg-bola.grande { font-size: 2.35rem; animation: bg-cai .45s cubic-bezier(.3, 1.5, .6, 1); }
+@keyframes bg-cai { from { transform: translateY(-1.2em) rotate(-40deg); opacity: 0; } }
+.bg-lado { flex: 1; min-width: 0; display: grid; gap: .5rem; justify-items: start; } .bg-aviso { font-size: 1.5rem; font-weight: 800; line-height: 1.15; text-align: left; overflow-wrap: anywhere; } .bg-aviso:not(.festa)::first-letter { text-transform: uppercase; } .bg-aviso.festa { color: #ffd23d; }
+.bg-antes { display: flex; gap: .4rem; min-height: 2.9rem; } .bg-antes .bg-bola { font-size: 1.05rem; } .bg-antes .bg-bola:nth-child(n+3) { opacity: .75; }
+.bg-cartela { display: grid; grid-template-columns: repeat(5, 1fr); gap: .35rem; max-width: min(28rem, (100dvh - 22.5rem) * .92); width: 100%; margin: 0 auto; padding: .6rem; border-radius: 1.4rem; background: #fff6e0; }
+.bg-cartela.figs { grid-template-columns: repeat(4, 1fr); } .bg-cartela strong { color: #1d2b4f; background: var(--c); border-radius: .7rem; font-size: 1.3rem; line-height: 1.7; }
+.bg-casa { position: relative; aspect-ratio: 1; min-width: 0; border: 0; padding: 0; border-radius: .8rem; background: #fff; color: #1d2b4f; font: inherit; font-size: clamp(1.3rem, 6.4vw, 1.9rem); font-weight: 800; box-shadow: inset 0 -.15rem 0 #1d2b4f22; touch-action: manipulation; cursor: pointer; } .figs .bg-casa { font-size: clamp(1.9rem, 10vw, 3rem); }
+.bg-casa.sim { color: #fff; } .bg-casa.sim::before { content: ""; position: absolute; inset: 6%; z-index: 0; border-radius: 50%; background: radial-gradient(circle at 35% 28%, #ffffff80 0 10%, transparent 32%), #e0457b; box-shadow: 0 .12rem .2rem #0004; animation: bg-marca .2s ease-out; } .bg-casa.sim { isolation: isolate; } .bg-casa.sim::before { z-index: -1; } .figs .bg-casa.sim { background: #ffd0e0; }
+@keyframes bg-marca { from { transform: scale(1.5); opacity: 0; } }
+.bg-casa.fecha { background: #ffd23d; outline: .2rem solid #ff9f1c; }
+.bg-pe { position: sticky; bottom: 0; z-index: 2; padding-bottom: .3rem; background: linear-gradient(transparent, #1d2b4f 1rem); display: grid; gap: .5rem; max-width: 28rem; width: 100%; margin: 0 auto; }
+.bg-bingo { min-height: 4rem; border: 0; border-radius: 1.4rem; background: #465a92; color: #fff; font: inherit; font-size: 1.9rem; font-weight: 800; letter-spacing: .06em; box-shadow: inset 0 -.35rem 0 #0003; cursor: pointer; } .bg-bingo.pode { background: #ffd23d; color: #1d2b4f; animation: bg-pulsa .7s ease-in-out infinite alternate; } .bg-bingo:disabled { background: #2f8f6f; }
+@keyframes bg-pulsa { to { transform: scale(1.035); } }
+.bg-fim-linha { display: flex; align-items: center; justify-content: space-between; gap: .6rem; } .bg-dica { font-weight: 700; } .bg-todas { min-height: 2.9rem; padding: 0 1rem; border: 0; border-radius: 1rem; background: #2f4177; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.bg-quadro { display: grid; gap: .3em; } .bg-quadro > div { display: grid; grid-template-columns: 1.5fr repeat(15, 1fr); gap: .2em; align-items: center; } .bg-quadro strong { background: var(--c); color: #1d2b4f; border-radius: .3em; line-height: 1.5; }
+.bg-quadro span { border-radius: .3em; line-height: 1.7; background: #ffffff14; color: #b9c5e6; font-weight: 700; } .bg-quadro span.foi { background: var(--c, #ffd23d); color: #1d2b4f; } .bg-quadro span.ja { outline: .14em solid #fff; }
+.bg:not(.bg-tv) .bg-quadro:not(.figs) { grid-template-columns: repeat(5, 1fr); } .bg:not(.bg-tv) .bg-quadro:not(.figs) > div { grid-template-columns: repeat(2, 1fr); } .bg:not(.bg-tv) .bg-quadro strong { grid-column: 1 / -1; }
+.bg-quadro.figs { grid-template-columns: repeat(8, 1fr); } .bg-tv .bg-quadro.figs { grid-template-columns: repeat(10, 1fr); } .bg-quadro.figs span { font-size: 1.5em; } .bg-quadro.figs span:not(.foi) { opacity: .3; filter: grayscale(1); } .bg-quadro.figs span.foi { background: #ffffff30; }
+/* No celular, a bola e a cartela dizem o que fazer: o cartão de instrução cede o lugar, para o botão BINGO! caber na tela. */
+.v-partida:has(.bg) :is(.topo-tela, .linha-mesa:has(> .bt-continuar.some)) { display: none; }
+/* Celular deitado: a bola e o botão de um lado, a cartela do outro. */
+@media (orientation: landscape) and (max-height: 520px) {
+  body:has(.bg) #app { max-width: 50rem; } .bg:not(.bg-tv) { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .5rem 1rem; } .bg:not(.bg-tv) .bg-corpo { grid-column: 2; grid-row: 1 / 3; width: min(50vw, 94dvh); }
+  .bg:not(.bg-tv) .bg-cartela { max-width: none; gap: .2rem; padding: .35rem; } .bg:not(.bg-tv) .bg-cartela strong { line-height: 1.2; font-size: 1rem; } .bg:not(.bg-tv) .bg-casa { font-size: 1.25rem; aspect-ratio: 1.5; } .bg:not(.bg-tv) .figs .bg-casa { font-size: 2rem; } .bg:not(.bg-tv) .bg-casa.sim::before { inset: 3% 18%; }
+}
+/* TV: tudo em em, para o tamanho vir da tela principal. */
+.bg-tv { gap: .7em; width: var(--fl); margin: 0 auto; font-size: calc(var(--fl) / 27.5); } .bg-tv .bg-alto { gap: 1em; min-height: 0; justify-content: center; } .bg-tv .bg-bola.grande { font-size: 3em; } .bg-tv .bg-lado { flex: 0 1 auto; gap: .4em; } .bg-tv .bg-aviso { font-size: 1.6em; } .bg-tv .bg-antes { gap: .35em; min-height: 0; } .bg-tv .bg-antes .bg-bola { font-size: 1.15em; } .bg-tv .bg-pe { display: none; }
+@media (prefers-reduced-motion: reduce) { .bg-bola.grande, .bg-casa.sim::before, .bg-bingo.pode { animation: none; } }

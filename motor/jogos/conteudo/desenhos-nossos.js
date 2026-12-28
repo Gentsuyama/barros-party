@@ -1,6 +1,6 @@
 // Desenhos feitos por nós, em linhas e curvas, com um leve tremor de mão. Os traços já vêm na ordem: o que mais entrega fica para o fim.
 // Cada traço é uma lista de pontos de 0 a 1000; "c" no começo pede curva passando por todos eles, "o" é um oval: centro x, centro y, raio x, raio y.
-import { Sorteio } from "../contrato.js?v=4dcc2e86f7";
+import { Sorteio } from "../contrato.js?v=e68027fb61";
 
                                             
 const D                                      = [

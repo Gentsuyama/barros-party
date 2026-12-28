@@ -1,7 +1,7 @@
 // O mapa visto de cima, em desenho simples: o mapinha do canto e a lembrança do fim. Não usa 3D.
-import { h } from "../../comum/h.js?v=4dcc2e86f7";
-import { montarMapa } from "./mapas.js?v=4dcc2e86f7";
-import { daFoto } from "./motor.js?v=4dcc2e86f7";
+import { h } from "../../comum/h.js?v=e68027fb61";
+import { montarMapa } from "./mapas.js?v=e68027fb61";
+import { daFoto } from "./motor.js?v=e68027fb61";
 const TINTA = ["#f76400", "#4db8ff", "#5417b8", "#ffe600"].map((c) => [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16))), SUJO = [109, 90, 63];
 export class Planta {
   constructor(M, cfg) { this.M = M; this.tela = h("canvas", { width: M.gw, height: M.gh }); this.x = this.tela.getContext("2d"); this.img = this.x.createImageData(M.gw, M.gh); this.cor = [null, ...TINTA]; if (cfg.modo === 3) this.cor[2] = SUJO; this.dona = {}; cfg.bases.forEach((b, t) => { if (cfg.modo !== 3 || !t) this.dona[b] = t + 1; }); }

@@ -1,7 +1,7 @@
 // 28. Termômetro: um vê o ponto secreto da escala e dá uma dica; a equipe move o ponteiro.
-import { Recusa,                                                  } from "./contrato.js?v=4dcc2e86f7";
-import { ESCALAS,             } from "./conteudo/termometro.js?v=4dcc2e86f7";
-import { daIdade, DOIS_TIMES, estaoJuntos, FALEI, lerNumero, lerTexto, nomeDe, placarDosTimes, repartir, seg, timeEm, pontosDosTimes } from "./util.js?v=4dcc2e86f7";
+import { Recusa,                                                  } from "./contrato.js?v=e68027fb61";
+import { ESCALAS,             } from "./conteudo/termometro.js?v=e68027fb61";
+import { daIdade, DOIS_TIMES, estaoJuntos, FALEI, lerNumero, lerTexto, nomeDe, placarDosTimes, repartir, seg, timeEm, pontosDosTimes } from "./util.js?v=e68027fb61";
 
                
                                                                                                                                     

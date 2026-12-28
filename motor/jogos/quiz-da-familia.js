@@ -1,7 +1,7 @@
 // 10. Quiz da Família: perguntas fáceis e difíceis misturadas, no celular de cada um. As últimas rodadas são em equipes.
-import { Recusa,                                                                } from "./contrato.js?v=4dcc2e86f7";
-import { QUESTOES } from "./conteudo/quiz-da-familia.js?v=4dcc2e86f7";
-import { DOIS_TIMES, lerEscolha, melhores, nomeDe, placar, quemFalta, repartir, seg, timeEm, pontosDe as placarDe } from "./util.js?v=4dcc2e86f7";
+import { Recusa,                                                                } from "./contrato.js?v=e68027fb61";
+import { QUESTOES } from "./conteudo/quiz-da-familia.js?v=e68027fb61";
+import { DOIS_TIMES, lerEscolha, melhores, nomeDe, placar, quemFalta, repartir, seg, timeEm, pontosDe as placarDe } from "./util.js?v=e68027fb61";
 
                                                                   
                

@@ -1,7 +1,7 @@
 // 4. Cozinha Sabotada: ordens gritadas entre os celulares, um sabotador escondido e votação no meio e no fim.
-import { Recusa,                                                                            } from "./contrato.js?v=4dcc2e86f7";
-import { PRATOS,            } from "./conteudo/cozinha-sabotada.js?v=4dcc2e86f7";
-import { contar, daIdade, explicar, lerEscolha, nomeDe, quemFalta, seg } from "./util.js?v=4dcc2e86f7";
+import { Recusa,                                                                            } from "./contrato.js?v=e68027fb61";
+import { PRATOS,            } from "./conteudo/cozinha-sabotada.js?v=e68027fb61";
+import { contar, daIdade, explicar, lerEscolha, nomeDe, quemFalta, seg } from "./util.js?v=e68027fb61";
 
                                                                                                     
                                                                 

@@ -1,7 +1,7 @@
 // O mundo visto deste aparelho. `certo` é a última foto da sala; `visto` é a mesma conta adiantada até agora, com os meus comandos que ainda estão no
 // caminho: por isso o boneco obedece na hora. Os outros seguem com o que estavam apertando. Quando a sala discorda, o boneco escorrega para o lugar certo.
-import { andar, copiarCorpo, desempacotar, TIQUE } from "./motor.js?v=4dcc2e86f7";
-import { ligar, pistaDe } from "./regras.js?v=4dcc2e86f7";
+import { andar, copiarCorpo, desempacotar, TIQUE } from "./motor.js?v=e68027fb61";
+import { ligar, pistaDe } from "./regras.js?v=e68027fb61";
 
 const MAX = 24, ANEL = 256;
 export class Mundo {

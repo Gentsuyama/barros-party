@@ -2,10 +2,10 @@
 //  - quem cria a sala vira a CASA: o jogo inteiro roda neste aparelho (trabalhador casa.js);
 //  - quem entra é VISITA: fala direto com a casa, de aparelho para aparelho; se a rede não deixar, o porteiro repassa.
 // Só textos do jogo passam por aqui. Câmera nenhuma: não existe trilha de vídeo nem de som nesta ligação.
-import { criarCanal } from "./canal.js?v=4dcc2e86f7";
-import { aviso } from "./h.js?v=4dcc2e86f7";
-import { abrirPorta, TEM_PONTE } from "./porta.js?v=4dcc2e86f7";
-import { codigoNovo, chaveNova } from "../motor/servidor/salas.js?v=4dcc2e86f7";
+import { criarCanal } from "./canal.js?v=e68027fb61";
+import { aviso } from "./h.js?v=e68027fb61";
+import { abrirPorta, TEM_PONTE } from "./porta.js?v=e68027fb61";
+import { codigoNovo, chaveNova } from "../motor/servidor/salas.js?v=e68027fb61";
 
 const GELO = { iceServers: [{ urls: "stun:stun.cloudflare.com:3478" }] };
 const ESPERA_DIRETO = 4000, MAX_VISITA = 256 * 1024, MAX_CASA = 8_000_000, DIA = 24 * 3600_000;
@@ -34,7 +34,7 @@ class Casa {
   }
   /** O motor da sala traz muitos arquivos: se a internet tropeçar num deles, nasce de novo e ouve outra vez o que já tinham dito. */
   ligarMotor() {
-    this.motor = new Worker(new URL("../motor/online/casa.js?v=4dcc2e86f7", import.meta.url), { type: "module" });
+    this.motor = new Worker(new URL("../motor/online/casa.js?v=e68027fb61", import.meta.url), { type: "module" });
     this.motor.onerror = (e) => {
       if (!this.fila || e.message || this.quedas >= 3) return console.error("a sala deu erro:", e.message);
       this.motor.terminate(); setTimeout(() => { if (!this.viva) return; const ditos = this.fila; this.ligarMotor(); for (const m of ditos) this.motor.postMessage(m); }, [400, 1200, 2500][this.quedas++]);

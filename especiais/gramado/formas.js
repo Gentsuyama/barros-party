@@ -1,5 +1,5 @@
 // Peças de massinha: junta formas simples do three.js numa malha só, com a cor em cada ponto. Nenhum arquivo de modelo.
-import * as T from "../../comum/tres/three.min.js?v=4dcc2e86f7";
+import * as T from "../../comum/tres/three.min.js?v=e68027fb61";
 const cor = new T.Color();
 /** itens: [geometria, cor, { x, y, z, rx, ry, rz, e, ex, ey, ez, q }]. q: de quem é a cor (0 a primeira do exemplar, 1 a segunda, 2 a da peça). */
 export function junta(itens) {

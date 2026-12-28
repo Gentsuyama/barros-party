@@ -1,4 +1,4 @@
-import { h } from "./h.js?v=4dcc2e86f7";
+import { h } from "./h.js?v=e68027fb61";
 
 /** Um QR em quadro branco, com margem para a câmera achar. A biblioteca vem de /qr/qrcode.js, carregada pela página. */
 export function qr(texto) {

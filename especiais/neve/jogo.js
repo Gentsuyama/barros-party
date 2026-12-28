@@ -1,13 +1,13 @@
 // Bola de Neve na tela: o aparelho é o jogo inteiro (tela cheia, seguindo o próprio boneco); a TV, se houver, só assiste ao gelo todo. O esqueleto veio do Último de Pé.
-import { ARENAS, NOMES_TEMAS } from "./arenas.js?v=4dcc2e86f7";
-import { Cena, NIVEIS } from "./cena.js?v=4dcc2e86f7";
-import { Cliente } from "./cliente.js?v=4dcc2e86f7";
-import { Controles } from "./controles.js?v=4dcc2e86f7";
-import { criar, falta, lugares, noJogo, subita, vento } from "./motor.js?v=4dcc2e86f7";
-import { barulho, calar } from "./som.js?v=4dcc2e86f7";
-import { TEMAS } from "./temas.js?v=4dcc2e86f7";
-import { PASSO } from "../ultimo/conta.js?v=4dcc2e86f7";
-import { boneco as carinha, corDe, h } from "../../comum/h.js?v=4dcc2e86f7";
+import { ARENAS, NOMES_TEMAS } from "./arenas.js?v=e68027fb61";
+import { Cena, NIVEIS } from "./cena.js?v=e68027fb61";
+import { Cliente } from "./cliente.js?v=e68027fb61";
+import { Controles } from "./controles.js?v=e68027fb61";
+import { criar, falta, lugares, noJogo, subita, vento } from "./motor.js?v=e68027fb61";
+import { barulho, calar } from "./som.js?v=e68027fb61";
+import { TEMAS } from "./temas.js?v=e68027fb61";
+import { PASSO } from "../ultimo/conta.js?v=e68027fb61";
+import { boneco as carinha, corDe, h } from "../../comum/h.js?v=e68027fb61";
 
 
 const vibra = (v) => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(v); } catch { /* iPhone não vibra */ } };

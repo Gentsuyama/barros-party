@@ -1,9 +1,9 @@
 // O motor do Toboágua Maluco: passos fixos, a mesma conta na sala e em cada aparelho (como no Último de Pé). Pela rede só passam os botões.
 // Na água a pessoa é (s, u): quantos metros já desceu e quanto está para o lado. No ar é (x, y, z) com um rumo. Ninguém muda de lugar sem passar por uma dessas duas contas, robô também não.
-import { acaso, cos, DT, SEG, seg, sen } from "../ultimo/conta.js?v=4dcc2e86f7";
-import { altura, BOIA, casa, JATO, MOLA, PAD, PATO, planta, R, sortearCoisas } from "./percursos.js?v=4dcc2e86f7";
+import { acaso, cos, DT, SEG, seg, sen } from "../ultimo/conta.js?v=e68027fb61";
+import { altura, BOIA, casa, JATO, MOLA, PAD, PATO, planta, R, sortearCoisas } from "./percursos.js?v=e68027fb61";
 
-export { PASSO, SEG, seg } from "../ultimo/conta.js?v=4dcc2e86f7";
+export { PASSO, SEG, seg } from "../ultimo/conta.js?v=e68027fb61";
 /** O botão é um número: 0 a 8 é o lado (4 = reto), e mais 16 é mergulhar. */
 export const RETO = 4, DESCE = 16, AGUA = 0, AR = 1, VOLTANDO = 2, CHEGOU = 3;
 export const QUEDA = 17, ATALHO = 40, NO_AR = 13, SOBE = 7.4; // metros abaixo da borda até errar; metros pulados para valer como atalho; velocidade planando; impulso da cama elástica

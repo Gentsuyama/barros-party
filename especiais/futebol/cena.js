@@ -1,8 +1,8 @@
 // O palco em 3D do Futebol de Carros. Só desenha: recebe os lugares prontos. A forma do campo sai da mesma conta da física (campos.js).
 // Umas 25 a 40 chamadas de desenho: o que se repete (rodas, sombras, pastilhas) é uma malha só, e os enfeites de fora são todos juntos numa.
-import * as T from "../../comum/tres/three.min.js?v=4dcc2e86f7";
-import { ALTO_RODA, FUNDO_GOL } from "./medidas.js?v=4dcc2e86f7";
-import { carro, disco, enfeites, pele, roda, TEMAS } from "./modelos.js?v=4dcc2e86f7";
+import * as T from "../../comum/tres/three.min.js?v=e68027fb61";
+import { ALTO_RODA, FUNDO_GOL } from "./medidas.js?v=e68027fb61";
+import { carro, disco, enfeites, pele, roda, TEMAS } from "./modelos.js?v=e68027fb61";
 
 T.ColorManagement.enabled = false;
 const V = () => new T.Vector3(), UM = new T.Vector3(1, 1, 1), m4 = new T.Matrix4(), ex = V(), ey = V(), ez = V(), pp = V(), q4 = new T.Quaternion(), q5 = new T.Quaternion(), ZERO = new T.Matrix4().makeScale(0, 0, 0), Y = new T.Vector3(0, 1, 0);

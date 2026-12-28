@@ -1,6 +1,6 @@
 // 33. Cabo de Guerra: uma puxada só. Toque no ritmo do tambor. Equipe junta puxa mais que equipe apressada.
-import { PALCO, Recusa,                                      } from "./contrato.js?v=4dcc2e86f7";
-import { DOIS_TIMES, repartir, seg, timeEm, pontosDosTimes } from "./util.js?v=4dcc2e86f7";
+import { PALCO, Recusa,                                      } from "./contrato.js?v=e68027fb61";
+import { DOIS_TIMES, repartir, seg, timeEm, pontosDosTimes } from "./util.js?v=e68027fb61";
 
                                       
                

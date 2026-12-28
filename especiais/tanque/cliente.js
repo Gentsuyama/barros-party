@@ -1,7 +1,7 @@
 // O lado do aparelho, sem tela: `certo` é a arena até onde a sala confirmou; `visto` é uma cópia adiantada até AGORA, com os meus dedos que ainda estão no caminho.
 // Por isso o tanque obedece na hora mesmo com a rede lenta. Queda, nível e canhão só valem quando vêm no `certo`. A ideia é a do Último de Pé (ultimo/cliente.js).
-import { ESCOLHE, JOGA, PASSO } from "./conta.js?v=4dcc2e86f7";
-import { andar, clonar, criar, daFoto, resumo } from "./motor.js?v=4dcc2e86f7";
+import { ESCOLHE, JOGA, PASSO } from "./conta.js?v=e68027fb61";
+import { andar, clonar, criar, daFoto, resumo } from "./motor.js?v=e68027fb61";
 
 export class Cliente {
   constructor({ cfg, serie, eu, t0, agora, enviar, aoCerto = () => {}, aoVisto = () => {}, clique = () => performance.now(), semTempo = false }) {

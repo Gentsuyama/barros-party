@@ -1,9 +1,9 @@
 // Teclas da Música: escolher (só o DJ), preparar e tocar. O som vem da Apple, por comum/musica.js.
-import { h } from "../comum/h.js?v=4dcc2e86f7";
-import { capaDaMusica, pedirMusica } from "../comum/musica.js?v=4dcc2e86f7";
-import { estaMudo } from "../comum/som.js?v=4dcc2e86f7";
-import { escreverTeclas } from "./teclas/batidas.js?v=4dcc2e86f7";
-import { GRUPOS } from "./teclas/musicas.js?v=4dcc2e86f7";
+import { h } from "../comum/h.js?v=e68027fb61";
+import { capaDaMusica, pedirMusica } from "../comum/musica.js?v=e68027fb61";
+import { estaMudo } from "../comum/som.js?v=e68027fb61";
+import { escreverTeclas } from "./teclas/batidas.js?v=e68027fb61";
+import { GRUPOS } from "./teclas/musicas.js?v=e68027fb61";
 
 export const css = true;
 const CORES = ["#ff6b5e", "#ffc83d", "#5ed3b8", "#9b6bff"], NIVEIS = [[1, "😊 Fácil"], [2, "😎 Normal"], [3, "🔥 Difícil"]];

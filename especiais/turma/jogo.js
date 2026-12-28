@@ -1,12 +1,12 @@
 // A partida na tela: junta o cliente, o dedo, a cena e os barulhos.
-import { boneco as carinha, corDe, h } from "../../comum/h.js?v=4dcc2e86f7";
-import { Cena, F, mapinha } from "./cena.js?v=4dcc2e86f7";
-import { Cliente } from "./cliente.js?v=4dcc2e86f7";
-import { CASAS, JOGA, PASSO, SEG } from "./conta.js?v=4dcc2e86f7";
-import { Controles } from "./controles.js?v=4dcc2e86f7";
-import { CHEFAO, criar, FORCA, GRANDE, mata, teto, valeDobro, vidaDoChefe } from "./motor.js?v=4dcc2e86f7";
-import { barulho, calar } from "./som.js?v=4dcc2e86f7";
-import { GELECAO, TIPOS } from "./tipos.js?v=4dcc2e86f7";
+import { boneco as carinha, corDe, h } from "../../comum/h.js?v=e68027fb61";
+import { Cena, F, mapinha } from "./cena.js?v=e68027fb61";
+import { Cliente } from "./cliente.js?v=e68027fb61";
+import { CASAS, JOGA, PASSO, SEG } from "./conta.js?v=e68027fb61";
+import { Controles } from "./controles.js?v=e68027fb61";
+import { CHEFAO, criar, FORCA, GRANDE, mata, teto, valeDobro, vidaDoChefe } from "./motor.js?v=e68027fb61";
+import { barulho, calar } from "./som.js?v=e68027fb61";
+import { GELECAO, TIPOS } from "./tipos.js?v=e68027fb61";
 const GUARDA = "bp-turma-facil", vibra = (v) => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(v); } catch { /* iPhone não vibra */ } };
 let nivelBom = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3 ? 1 : 0; // aparelho modesto já começa um degrau abaixo
 

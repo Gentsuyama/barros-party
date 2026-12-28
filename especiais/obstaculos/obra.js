@@ -1,5 +1,5 @@
 // A obra: um cursor que anda pela pista e vai pondo peças, checkpoints e o caminho que os robôs seguem. u = direita, v = para a frente, em metros.
-import { aprontar, BATE, CHAO, DISCO, NADA, ZONA } from "./motor.js?v=4dcc2e86f7";
+import { aprontar, BATE, CHAO, DISCO, NADA, ZONA } from "./motor.js?v=e68027fb61";
 
 export const TAU = Math.PI * 2;
 /** Sorteio com semente, só para desenhar o percurso: o mesmo percurso sai sempre igual, em qualquer aparelho. */
@@ -50,4 +50,4 @@ export function terminar(k, extra) {
   if (k.arena) P.fundoDe = () => k.arena.fundo; else P.fundoDe = (c) => { const i = c.ri; let y = 1e9; for (let n = Math.max(0, i - 1); n < Math.min(R.length, i + 3); n++) y = Math.min(y, R[n].y); return y - 4; };
   return P;
 }
-import { pose as pose2 } from "./motor.js?v=4dcc2e86f7";
+import { pose as pose2 } from "./motor.js?v=e68027fb61";

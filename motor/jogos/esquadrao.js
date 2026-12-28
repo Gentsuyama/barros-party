@@ -1,12 +1,12 @@
 // 54. Esquadrão Massinha: tiro em primeira pessoa, em 3D, com bonecos de massinha. Cada um joga no próprio aparelho; a tela grande assiste.
 // A partida mora em web/especiais/esquadrao/mundo.js (a mesma conta serve à sala e ao aparelho). Aqui ficam as escolhas, o voto do mapa e o que cada tela recebe.
-import { PALCO, Recusa,                                                                              } from "./contrato.js?v=4dcc2e86f7";
-import { EQUIPES, explicar, lista, repartir, seg, timeEm } from "./util.js?v=4dcc2e86f7";
-import { ARMAS } from "../../especiais/esquadrao/armas.js?v=4dcc2e86f7";
-import { COM_BOMBA, MAPAS } from "../../especiais/esquadrao/mapas.js?v=4dcc2e86f7";
-import { assumir, avisarSinal, comprar, corridaDe, criar, encerrar, encomendar, META, MODOS, passo, podeComprar, proximoVivo, receber, TIQUE, torcer, vida } from "../../especiais/esquadrao/mundo.js?v=4dcc2e86f7";
-import { desempacota, empacota, fazerLote, paraQuem, paraTv } from "../../especiais/esquadrao/rede.js?v=4dcc2e86f7";
-import { NIVEIS, pensar } from "../../especiais/esquadrao/robos.js?v=4dcc2e86f7";
+import { PALCO, Recusa,                                                                              } from "./contrato.js?v=e68027fb61";
+import { EQUIPES, explicar, lista, repartir, seg, timeEm } from "./util.js?v=e68027fb61";
+import { ARMAS } from "../../especiais/esquadrao/armas.js?v=e68027fb61";
+import { COM_BOMBA, MAPAS } from "../../especiais/esquadrao/mapas.js?v=e68027fb61";
+import { assumir, avisarSinal, comprar, corridaDe, criar, encerrar, encomendar, META, MODOS, passo, podeComprar, proximoVivo, receber, TIQUE, torcer, vida } from "../../especiais/esquadrao/mundo.js?v=e68027fb61";
+import { desempacota, empacota, fazerLote, paraQuem, paraTv } from "../../especiais/esquadrao/rede.js?v=e68027fb61";
+import { NIVEIS, pensar } from "../../especiais/esquadrao/robos.js?v=e68027fb61";
 
                                                                                                                                                                                                    // mapa: -1 sorteado, -2 votado; partidas e livre só valem na Bomba, dur nos outros
                                                                                

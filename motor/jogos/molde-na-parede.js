@@ -1,7 +1,7 @@
 // 13. Molde na Parede: a parede vem com um buraco em forma de pose. Encaixe o corpo antes de ela chegar.
-import { acabarPorPontos, encerrarGrupo, fabricar, mudar,                           } from "./camera.js?v=4dcc2e86f7";
-import { POSES } from "./conteudo/molde-na-parede.js?v=4dcc2e86f7";
-import { daIdade, nomeDe } from "./util.js?v=4dcc2e86f7";
+import { acabarPorPontos, encerrarGrupo, fabricar, mudar,                           } from "./camera.js?v=e68027fb61";
+import { POSES } from "./conteudo/molde-na-parede.js?v=e68027fb61";
+import { daIdade, nomeDe } from "./util.js?v=e68027fb61";
 
                                                                                                                                                                      
 

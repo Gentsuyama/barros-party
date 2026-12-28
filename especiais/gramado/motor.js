@@ -1,7 +1,7 @@
 // O jogo de futebol em contas: campo, corpo, bola, regras e quem comanda quem. Sem tela, sem relógio de fora e sem sorteio de fora.
 // A sala roda `passo` 30 vezes por segundo. O aparelho usa `corpo` e `bolaAnda` para adiantar o próprio jogador e a bola.
-import { CAMPOS, lugares, TIMES } from "./times.js?v=4dcc2e86f7";
-import { contexto, defesaDoGoleiro, distribuir, ondeFicar, pensar } from "./ia.js?v=4dcc2e86f7";
+import { CAMPOS, lugares, TIMES } from "./times.js?v=e68027fb61";
+import { contexto, defesaDoGoleiro, distribuir, ondeFicar, pensar } from "./ia.js?v=e68027fb61";
 
 export const DT = 1 / 30, DIRS = 32;
 export const TAM = {

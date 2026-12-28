@@ -1,11 +1,11 @@
 // 71. Mamãe Pata: junte os patinhos perdidos numa fila e leve todos para o ninho. O que assusta só faz a fila se soltar; ninguém se machuca nem sai do jogo.
 // A partida é uma conta que dá sempre o mesmo resultado (web/especiais/patos/motor.js): a sala manda só o dedo de cada um, e cada aparelho refaz o lago.
-import { PALCO, Recusa,                                                                              } from "./contrato.js?v=4dcc2e86f7";
-import { explicar, lista, seg } from "./util.js?v=4dcc2e86f7";
-import { codigoVale, FACIL, PASSO } from "../../especiais/patos/conta.js?v=4dcc2e86f7";
-import { CLIMAS, LAGOS } from "../../especiais/patos/lagos.js?v=4dcc2e86f7";
-import { andar, criar, daFoto, resumo, tirarFoto } from "../../especiais/patos/motor.js?v=4dcc2e86f7";
-import { menteNova, pensar } from "../../especiais/patos/robos.js?v=4dcc2e86f7";
+import { PALCO, Recusa,                                                                              } from "./contrato.js?v=e68027fb61";
+import { explicar, lista, seg } from "./util.js?v=e68027fb61";
+import { codigoVale, FACIL, PASSO } from "../../especiais/patos/conta.js?v=e68027fb61";
+import { CLIMAS, LAGOS } from "../../especiais/patos/lagos.js?v=e68027fb61";
+import { andar, criar, daFoto, resumo, tirarFoto } from "../../especiais/patos/motor.js?v=e68027fb61";
+import { menteNova, pensar } from "../../especiais/patos/robos.js?v=e68027fb61";
 
                                                                                                                            // lago e clima -1: sorteado
                                                                                 

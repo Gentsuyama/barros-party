@@ -1,7 +1,7 @@
 // Esquadrão Massinha na tela. Este arquivo é leve: o 3D só é buscado quando a partida abre.
-import { h } from "../comum/h.js?v=4dcc2e86f7";
-import { trazer } from "../comum/trazer.js?v=4dcc2e86f7";
-import { COM_BOMBA, MAPAS } from "./esquadrao/mapas.js?v=4dcc2e86f7";
+import { h } from "../comum/h.js?v=e68027fb61";
+import { trazer } from "../comum/trazer.js?v=e68027fb61";
+import { COM_BOMBA, MAPAS } from "./esquadrao/mapas.js?v=e68027fb61";
 
 export const css = true;
 /** O mapa visto de cima, desenhado das letras: serve ao voto e ao minimapa. */
@@ -16,7 +16,7 @@ export function montar(el, dados, api) {
     const novo = d.fase === "voto" ? "voto" : "jogo"; dados = d; if (qual === novo) return parte?.atualizar(d); qual = novo; parte?.desmontar(); parte = null; el.replaceChildren();
     if (novo === "voto") return void (parte = voto(el, d, api));
     const caixa = h("div", { class: "esq " + (d.eu >= 0 ? "esq-jogo" : "esq-tv") }, h("p", { class: "esq-carrega" }, "Amassando a massinha...")); el.append(caixa); if (d.eu >= 0) document.documentElement.classList.add("esq-cheia");
-    try { const m = await trazer(() => import("./esquadrao/jogo.js?v=4dcc2e86f7")); await new Promise((r) => setTimeout(r, 30)); if (morto || qual !== "jogo") return; parte = m.abrir(caixa, dados, api); } catch (e) { console.error(e); if (!morto) caixa.replaceChildren(h("div", { class: "esq-erro", role: "alert" }, h("b", {}, "Este aparelho não conseguiu abrir o 3D."), h("p", {}, "Feche outras abas e tente de novo. Se não der, use outro aparelho: os robôs seguram o seu lugar."), h("button", { type: "button", class: "bt forte", onclick: () => { qual = null; trocar(dados); } }, "Tentar de novo"))); }
+    try { const m = await trazer(() => import("./esquadrao/jogo.js?v=e68027fb61")); await new Promise((r) => setTimeout(r, 30)); if (morto || qual !== "jogo") return; parte = m.abrir(caixa, dados, api); } catch (e) { console.error(e); if (!morto) caixa.replaceChildren(h("div", { class: "esq-erro", role: "alert" }, h("b", {}, "Este aparelho não conseguiu abrir o 3D."), h("p", {}, "Feche outras abas e tente de novo. Se não der, use outro aparelho: os robôs seguram o seu lugar."), h("button", { type: "button", class: "bt forte", onclick: () => { qual = null; trocar(dados); } }, "Tentar de novo"))); }
   };
   trocar(dados);
   return { atualizar: trocar, desmontar() { morto = true; parte?.desmontar(); document.documentElement.classList.remove("esq-cheia"); } };

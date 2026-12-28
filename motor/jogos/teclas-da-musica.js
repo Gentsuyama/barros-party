@@ -1,7 +1,7 @@
 // 46. Teclas da Música: as teclas caem no ritmo de uma música de verdade, e cada um toca no seu celular.
 // O aparelho do DJ ouve o trecho, escreve as teclas e manda; aqui ficam as fases, a conferência e os pontos.
-import { Recusa,                                                                          } from "./contrato.js?v=4dcc2e86f7";
-import { limparTexto, melhores, nomeDe, placar, seg, pontosDe } from "./util.js?v=4dcc2e86f7";
+import { Recusa,                                                                          } from "./contrato.js?v=e68027fb61";
+import { limparTexto, melhores, nomeDe, placar, seg, pontosDe } from "./util.js?v=e68027fb61";
 
                                                             
                                        // ms, pista 0..3, nível 1..3

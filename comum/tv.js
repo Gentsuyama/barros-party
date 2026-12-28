@@ -1,12 +1,12 @@
 // A TV da festa: espera com QR, instrução, partida e fim. Usada pela página /palco e pelo aparelho que vira dispositivo principal na sala.
-import { boneco, capa, comoJogar, confete, corDe, falar, h, plural, semCapa } from "../comum/h.js?v=4dcc2e86f7";
-import { acertar, roda, Telao, zona } from "../comum/telao.js?v=4dcc2e86f7";
-import { BASE } from "../comum/gaveta.js?v=4dcc2e86f7";
-import { qr } from "../comum/qr.js?v=4dcc2e86f7";
-import { som } from "../comum/som.js?v=4dcc2e86f7";
-import { pedirCss } from "../comum/tela.js?v=4dcc2e86f7";
-import { continuar, escolhaDeTempo } from "../comum/mesa.js?v=4dcc2e86f7";
-import { atualizarElenco, elencoDeHoje } from "../comum/papeis.js?v=4dcc2e86f7";
+import { boneco, capa, comoJogar, confete, corDe, falar, h, plural, semCapa } from "../comum/h.js?v=e68027fb61";
+import { acertar, roda, Telao, zona } from "../comum/telao.js?v=e68027fb61";
+import { BASE } from "../comum/gaveta.js?v=e68027fb61";
+import { qr } from "../comum/qr.js?v=e68027fb61";
+import { som } from "../comum/som.js?v=e68027fb61";
+import { pedirCss } from "../comum/tela.js?v=e68027fb61";
+import { continuar, escolhaDeTempo } from "../comum/mesa.js?v=e68027fb61";
+import { atualizarElenco, elencoDeHoje } from "../comum/papeis.js?v=e68027fb61";
 
 const { ip } = await fetch("api/endereco").then((r) => r.json()).catch(() => ({}));
 const daqui = ["127.0.0.1", "localhost"].includes(location.hostname);
@@ -14,7 +14,7 @@ const origem = (daqui && ip ? `http://${ip}:${location.port}` : location.origin)
 export const fundo = (src) => h("img", { class: "fundo", src, alt: "", onerror: semCapa });
 
 /** O CSS de cada especial, pedido enquanto a turma lê as instruções: quando a partida abre, ele já chegou. testes/arranjo.test.ts confere a lista. */
-export const ESPECIAIS = ["adivinha-capa", "adivinha-desenho", "adivinha-musica", "adivinha-parar", "batata", "bombas", "buraco", "camera", "cartas", "cena", "cerca", "chute", "cobrinhas", "colheita", "corda", "defesa", "empurra", "espaco", "esquadrao", "evolui", "futebol", "gramado", "kart", "mimica", "monstro", "navios", "neve", "obstaculos", "patos", "piao", "poker", "ritmo", "sucata", "tanque", "teclas", "tinta", "toboga", "tripulacao", "turma", "ultimo", "vira-coisa"];
+export const ESPECIAIS = ["adivinha-capa", "adivinha-desenho", "adivinha-musica", "adivinha-parar", "batata", "bingo", "bombas", "buraco", "camera", "cartas", "cena", "cerca", "chute", "cobrinhas", "colheita", "corda", "defesa", "empurra", "espaco", "esquadrao", "evolui", "futebol", "gramado", "kart", "mimica", "monstro", "navios", "neve", "obstaculos", "patos", "piao", "poker", "ritmo", "sucata", "tanque", "teclas", "tinta", "toboga", "tripulacao", "turma", "ultimo", "vira-coisa"];
 const quantos = (n) => (n < 5 ? 2.4 : 1.8);
 const ficha = (p) => h("span", { class: "ficha" + (p.pronto ? " foi" : " falta"), cor: corDe(p.boneco) }, boneco(p.boneco), h("i", {}, p.nome));
 

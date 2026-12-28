@@ -1,9 +1,9 @@
 // A tela principal (TV, notebook, tablet ou celular): põe cada bloco do jogo numa zona (arranjo.js) e dá à letra o maior tamanho que cabe.
 // O celular de quem joga usa o Pintor comum (tela.js); só este arquivo conhece as zonas. Nada aqui usa cqw/cqh nem depende de :has(): há TV com navegador de 2021.
-import { boneco, corDe, h } from "./h.js?v=4dcc2e86f7";
-import { jaMostra } from "./mesa.js?v=4dcc2e86f7";
-import { Pintor } from "./tela.js?v=4dcc2e86f7";
-import { ehEquipes, repartir } from "./arranjo.js?v=4dcc2e86f7";
+import { boneco, corDe, h } from "./h.js?v=e68027fb61";
+import { jaMostra } from "./mesa.js?v=e68027fb61";
+import { Pintor } from "./tela.js?v=e68027fb61";
+import { ehEquipes, repartir } from "./arranjo.js?v=e68027fb61";
 
 /** O formato da tela, e 1% da largura e da altura dela para o CSS (--cw e --ch). Quem manda é o tamanho do elemento, nunca o da janela. */
 export function medirTela(el) {
@@ -204,7 +204,7 @@ export class Telao extends Pintor {
   proporcao() {
     const b = this.r.zonas.pri[0], im = this.zonas.pri.dentro.querySelector("img");
     if (b.t === "desenho") return 1; if (b.t === "imagem") return im?.naturalWidth ? im.naturalWidth / im.naturalHeight : 16 / 9; if (b.t === "regua") return 6;
-    if (b.nome === "corda") return 1000 / 430; if (b.nome === "tripulacao") return 1.7; if (b.nome === "teclas") return 3;
+    if (b.nome === "corda") return 1000 / 430; if (b.nome === "tripulacao") return 1.7; if (b.nome === "bingo") return this.forma() === "alto" ? 1.4 : 1.42; if (b.nome === "teclas") return 3;
     if (b.nome === "adivinha-musica") { const { clientWidth: w, clientHeight: a } = this.centro; return (w * 0.58) / a; } // o palco da música não tem forma própria: enche o lugar
     if (b.nome === "cartas") { const c = this.colunasDe(b); return (c * 0.89) / Math.ceil(b.dados.cartas.length / c) * 1.01; }
     if (b.nome === "cena") { const { itens, colunas, antes } = b.dados, um = colunas / Math.ceil(itens.length / colunas); return antes ? (this.forma() === "alto" ? um * 0.95 : um * 1.9) : um; }

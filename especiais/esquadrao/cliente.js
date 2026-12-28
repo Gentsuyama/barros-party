@@ -1,10 +1,10 @@
 // O lado do aparelho: guarda as fotos que chegam, mostra os outros um pouco no passado (sem soluço) e adianta o próprio boneco com a mesma conta da sala.
 // Sem tela e sem 3D: por isso dá para testar fora do navegador.
-import { ARMAS, ATIRA, MIRA, PASSO_G, passoArma, U } from "./armas.js?v=4dcc2e86f7";
-import { acerta, mover, olhoDe, rumo } from "./fisica.js?v=4dcc2e86f7";
-import { montar } from "./mapas.js?v=4dcc2e86f7";
-import { ACABOU, FOTO, PREP, TIQUE } from "./mundo.js?v=4dcc2e86f7";
-import { arredonda, empacota, Le, leEu, leOutro } from "./rede.js?v=4dcc2e86f7";
+import { ARMAS, ATIRA, MIRA, PASSO_G, passoArma, U } from "./armas.js?v=e68027fb61";
+import { acerta, mover, olhoDe, rumo } from "./fisica.js?v=e68027fb61";
+import { montar } from "./mapas.js?v=e68027fb61";
+import { ACABOU, FOTO, PREP, TIQUE } from "./mundo.js?v=e68027fb61";
+import { arredonda, empacota, Le, leEu, leOutro } from "./rede.js?v=e68027fb61";
 
 export const MS_FOTO = TIQUE * FOTO, MS_PASSO = (1000 * PASSO_G) / U;
 const POR_PACOTE = 3;

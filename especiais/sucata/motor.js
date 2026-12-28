@@ -1,6 +1,6 @@
 // O mar da Frota de Sucata: uma conta que dá sempre o mesmo resultado. A sala e os aparelhos fazem a mesma, passo a passo (30 por segundo), só com os botões de cada um.
 // w.j: quem navega (as pessoas e os robôs da mesa, depois 3 lugares de pirata, depois 3 barcos do comboio). w.x: caixotes. w.s: peças boiando. w.b: tiros. w.ac: o acontecimento.
-import { acaso, ANCORA, cos, DX, DZ, ESCOLHE, FACIL, JOGA, pontoDaCasa, SEG, sen } from "./conta.js?v=4dcc2e86f7";
+import { acaso, ANCORA, cos, DX, DZ, ESCOLHE, FACIL, JOGA, pontoDaCasa, SEG, sen } from "./conta.js?v=e68027fb61";
 
 export const CANHAO = 0, ARIETE = 1, VELA = 2, CASCO = 3, PESCADOR = 4, IMA = 5, NADA = -1;
 /** vida: quanto cada peça aguenta; onde: os lugares preferidos dela no navio. */

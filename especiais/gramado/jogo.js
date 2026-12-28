@@ -1,15 +1,15 @@
 // A partida na tela: 3D, controles, placar, narração, replay do gol e a troca de jogador. No celular cobre a página; na TV é a transmissão.
-import { corDe, h } from "../../comum/h.js?v=4dcc2e86f7";
-import { Turma } from "./boneco.js?v=4dcc2e86f7";
-import { Cena } from "./cena.js?v=4dcc2e86f7";
-import { Cliente } from "./cliente.js?v=4dcc2e86f7";
-import { ajustes, Controles, guardar } from "./controles.js?v=4dcc2e86f7";
-import { escudo } from "./escudo.js?v=4dcc2e86f7";
-import { AC, escolherAlvo, EV, PEDE, TAM } from "./motor.js?v=4dcc2e86f7";
-import { narrar } from "./narra.js?v=4dcc2e86f7";
-import { elenco } from "./rede.js?v=4dcc2e86f7";
-import { abrirSom, animar, fecharSom, SOM } from "./som.js?v=4dcc2e86f7";
-import { apelido, CAMPOS, claro, contraste, FUNDOS, TIMES, uniformes } from "./times.js?v=4dcc2e86f7";
+import { corDe, h } from "../../comum/h.js?v=e68027fb61";
+import { Turma } from "./boneco.js?v=e68027fb61";
+import { Cena } from "./cena.js?v=e68027fb61";
+import { Cliente } from "./cliente.js?v=e68027fb61";
+import { ajustes, Controles, guardar } from "./controles.js?v=e68027fb61";
+import { escudo } from "./escudo.js?v=e68027fb61";
+import { AC, escolherAlvo, EV, PEDE, TAM } from "./motor.js?v=e68027fb61";
+import { narrar } from "./narra.js?v=e68027fb61";
+import { elenco } from "./rede.js?v=e68027fb61";
+import { abrirSom, animar, fecharSom, SOM } from "./som.js?v=e68027fb61";
+import { apelido, CAMPOS, claro, contraste, FUNDOS, TIMES, uniformes } from "./times.js?v=e68027fb61";
 
 const vibra = (v) => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(v); } catch { /* iPhone não vibra */ } };
 export const SINAIS = ["👏 Boa!", "🙋 Passa!", "🔥 Vamos!", "🧘 Calma!", "🙏 Foi mal!", "🎉 Golaço!"];

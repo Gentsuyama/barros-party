@@ -1,6 +1,6 @@
 // A reunião: cada pessoa é um cartão. No próprio aparelho, tocar nele abre os sinais prontos; na hora do voto, é o voto. A tela grande mostra o mesmo, sem botões.
-import { h, boneco, corDe } from "../../comum/h.js?v=4dcc2e86f7";
-import { MAPAS } from "./mapas.js?v=4dcc2e86f7";
+import { h, boneco, corDe } from "../../comum/h.js?v=e68027fb61";
+import { MAPAS } from "./mapas.js?v=e68027fb61";
 const FRASE = { acusa: ["😠", "acusa"], defende: ["🛡️", "defende"], com: ["🤝", "estava com"], onde: ["📍", "estava:"], vi: ["👀", "viu"] };
 
 export function abrirReuniao(raiz, dados, api) {

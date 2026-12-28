@@ -1,8 +1,8 @@
 // Diversos/Família: ferramentas para montar a brincadeira (47, 48 e 49). A turma joga ao vivo; aqui só se sorteia, mostra, conta o tempo e desenha.
 // Por isso não há fases nem fim: o anfitrião muda as opções e sorteia de novo quando quiser. O sorteio que está valendo (`rodada`) não muda com as opções.
-import { PALCO, Recusa,                                                                                       } from "./contrato.js?v=4dcc2e86f7";
-import { TEMAS } from "./conteudo/duelo-de-rabiscos.js?v=4dcc2e86f7";
-import { daIdade, EQUIPES, lerAoVivo, lerEscolha, normal, seg } from "./util.js?v=4dcc2e86f7";
+import { PALCO, Recusa,                                                                                       } from "./contrato.js?v=e68027fb61";
+import { TEMAS } from "./conteudo/duelo-de-rabiscos.js?v=e68027fb61";
+import { daIdade, EQUIPES, lerAoVivo, lerEscolha, normal, seg } from "./util.js?v=e68027fb61";
 
                                            // na tela principal, tudo com uma pessoa, ou uma pessoa por time
                                                                 
