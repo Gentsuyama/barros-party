@@ -1,0 +1,18 @@
+// Barulhinhos da descida, sintetizados na hora. Respeitam o botão de som do app.
+import { estaMudo } from "../../comum/som.js";
+let ctx = null, chiado = null, agua = null; const ultimo = {};
+function toca(f0, f1, dura, tipo, vol, atraso = 0) { const t = ctx.currentTime + atraso + 0.005, o = ctx.createOscillator(), g = ctx.createGain(); o.type = tipo; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dura); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dura); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dura + 0.03); }
+const ruido = () => { if (!chiado) { chiado = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = chiado.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } return chiado; };
+function splash(vol, dura, f0, f1) { const t = ctx.currentTime, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = ruido(); f.type = "lowpass"; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dura); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dura); s.connect(f).connect(g).connect(ctx.destination); s.start(t); s.stop(t + dura); }
+const SONS = {
+  pulou: (v) => toca(300, 760, 0.28, "sine", 0.12 * v), mola: (v) => { toca(160, 700, 0.3, "triangle", 0.15 * v); }, pousa: (v) => splash(0.22 * v, 0.35, 2400, 300), errou: (v) => { toca(700, 140, 0.4, "sine", 0.12 * v); splash(0.3 * v, 0.7, 1500, 150); }, volta: (v) => { toca(392, 392, 0.1, "triangle", 0.09 * v); toca(587, 587, 0.16, "triangle", 0.09 * v, 0.1); },
+  acelera: (v) => { toca(420, 980, 0.22, "sawtooth", 0.05 * v); }, boing: (v) => toca(150, 420, 0.24, "sine", 0.17 * v), jato: (v) => splash(0.1 * v, 0.25, 3000, 900), bate: (v) => toca(220, 90, 0.17, "triangle", 0.2 * v), cima: (v) => { toca(260, 520, 0.12, "sine", 0.14 * v); toca(520, 1040, 0.14, "sine", 0.1 * v, 0.08); },
+  atalho: (v) => [523, 659, 784, 1047].forEach((f, i) => toca(f, f, 0.13, "triangle", 0.1 * v, i * 0.06)), chegou: (v) => { splash(0.3 * v, 0.8, 2600, 200); [523, 784, 1047].forEach((f, i) => toca(f, f, 0.2, "triangle", 0.1 * v, 0.1 + i * 0.1)); }, conta: (v) => toca(660, 660, 0.09, "triangle", 0.12 * v), vai: (v) => toca(990, 990, 0.3, "triangle", 0.14 * v),
+};
+const liga = () => { if (estaMudo() || navigator.userActivation && !navigator.userActivation.hasBeenActive) return false; ctx ??= new AudioContext(); if (ctx.state === "suspended") ctx.resume().catch(() => {}); return ctx.state === "running"; };
+export function barulho(nome, volume = 1) { if (volume < 0.08) return; const agora = performance.now(); if (agora - (ultimo[nome] ?? 0) < 60) return; ultimo[nome] = agora; try { if (liga()) SONS[nome]?.(Math.min(1, volume)); } catch { /* sem som */ } }
+/** O chiado da água, mais forte quanto mais depressa (0 a 1). No ar vira vento. */
+export function correnteza(forca, noAr) {
+  try { if (!liga()) { if (agua) agua.g.gain.value = 0; return; } if (!agua) { const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = ruido(); s.loop = true; f.type = "bandpass"; f.Q.value = 0.6; g.gain.value = 0; s.connect(f).connect(g).connect(ctx.destination); s.start(); agua = { f, g }; } const t = ctx.currentTime; agua.g.gain.setTargetAtTime(forca * 0.045, t, 0.15); agua.f.frequency.setTargetAtTime(noAr ? 500 : 900 + forca * 900, t, 0.15); } catch { /* sem som */ }
+}
+export function calar() { ctx?.close().catch(() => {}); ctx = null; agua = null; chiado = null; }
