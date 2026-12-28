@@ -1,7 +1,7 @@
 // Os pacotes: números viram letras (base 90), sem aspas nem barra, para caber dentro do texto da sala. E o que cada aparelho pode saber.
 import { naMao } from "./armas.js";
 import { olhoDe } from "./fisica.js";
-import { EV, FOTO, ladoDe, PREP, proximoVivo, RODADA, tapa, TIQUE } from "./mundo.js";
+import { EV, FOTO, ladoDe, mata, PREP, proximoVivo, revelou, RODADA, tapa, TIQUE } from "./mundo.js";
 
 const LETRAS = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).filter((c) => !"\"\\<>&".includes(c)).join(""), B = 90, VALE = new Int16Array(128).fill(-1);
 for (let i = 0; i < B; i++) VALE[LETRAS.charCodeAt(i)] = i;
@@ -113,12 +113,14 @@ const nuvens = (w) => [...w.fum.map((q) => [q.n, 0, Math.round(q.x * 100), Math.
 function radar(w, x, time) {
   const r = (x.radar ??= {})[time] ?? {}; if (r.k !== undefined && w.tk - r.k < 10 && w.tk >= r.k) return r.l; const l = [];
   for (const [b, q] of w.j.entries()) if (q.vivo && q.time !== time && w.j.some((j) => { if (!j.vivo || j.time !== time) return false; const dx = q.x - j.x, dz = q.z - j.z, d = Math.hypot(dx, dz); if (d > 3 && (-Math.sin(j.yaw) * dx - Math.cos(j.yaw) * dz) / d < 0.45) return false; const oy = olhoDe(j); return (x.T.livre(j.x, oy, j.z, q.x, q.y + 1.5, q.z) || x.T.livre(j.x, oy, j.z, q.x, q.y + 0.8, q.z)) && !tapa(w, j.x, oy, j.z, q.x, q.y + 1.2, q.z); })) l.push([b, Math.round(q.x), Math.round(q.z)]);
+  if (revelou(w)) { l.length = 0; for (const [b, q] of w.j.entries()) if (q.vivo && q.time !== time) l.push([b, Math.round(q.x), Math.round(q.z)]); } // fim do mata-mata: todos no mapa
   x.radar[time] = { k: w.tk, l }; return l;
 }
 
 /** O recado de uma pessoa: o próprio boneco inteiro, os companheiros, e só os rivais que ela poderia ver. */
 export function paraQuem(w, x, i, tudo = false) {
   const lote = x.lote; if (!lote) return null;
+  if (mata(w) && w.modo === "todos" && w.j[i].saiu) return paraTv(w, x, tudo, w.j[i].id); // cada um por si: quem saiu assiste atrasado, como a tela grande, e não tem o que contar a ninguém
   const j = w.j[i], c = w.j[j.corpo], o = olhosDe(w, i), e = new Escreve(); escreveEu(e, { ...c, din: j.din, facil: j.facil }, j.corpo, j.seq);
   for (const [b, r] of w.j.entries()) if (b !== j.corpo && r.vivo) { const amigo = r.time === j.time; if (amigo || (o >= 0 && x.ve[o][b] >= w.tk - GRUDA)) escreveOutro(e, b, quadro(r), amigo, amigo); }
   const r = { k: lote.k, e: e.t }, v = lote.avisos.map((a) => traduz(w, x, a, i, o)).filter(Boolean); if (v.length && !tudo) r.v = v;
@@ -134,12 +136,12 @@ export function paraQuem(w, x, i, tudo = false) {
  */
 export function paraTv(w, x, tudo = false, id = "@") {
   const tv = x.tv; if (!tv?.length) return null;
-  const f = tv[Math.max(0, tv.length - 1 - ATRASO_TV)], ate = x.tvK ?? f.k - 1, passados = tudo ? [] : tv.filter((q) => q.k > ate && q.k <= f.k).flatMap((q) => q.ev); if (!tudo) x.tvK = f.k;
+  const f = tv[Math.max(0, tv.length - 1 - ATRASO_TV)], visto = (x.tvK ??= {}), ate = visto[id] ?? f.k - 1, passados = tudo ? [] : tv.filter((q) => q.k > ate && q.k <= f.k).flatMap((q) => q.ev); if (!tudo) visto[id] = f.k;
   const segredo = w.modo === "bomba" && (w.fase === RODADA || w.fase === PREP), pode = (b) => !segredo || (f.rodada === w.rodada && !w.j[b].vivo) || f.rodada < w.rodada, e = new Escreve();
   for (const [b, q] of f.q.entries()) if (q.v && pode(b)) escreveOutro(e, b, q, !segredo, true);
   const r = { k: f.k, e: e.t, tv: 1, t: w.tk }, v = [];
   // Os avisos de verdade sem lugar nenhum (quem eliminou quem, a bomba) vão na hora; os que mostram lugar, só junto da imagem atrasada.
-  if (!tudo) { for (const a of passados) if (a.de !== undefined && pode(a.de)) { if (a.tipo === "tiro") v.push([EV.tiro, a.de, a.arma, ...pontas(a.fins)]); else if (a.tipo === "some") v.push(a.d); } else if (a.tipo === "estouro" && !segredo) v.push(a.d); for (const a of x.lote.avisos) if (a.tipo === "saiu" || a.tipo === "rodada" || (a.tipo === "bomba" && a.de === undefined && a.time === undefined)) v.push(a.d); }
+  if (!tudo) { for (const a of passados) if (a.de !== undefined && pode(a.de)) { if (a.tipo === "tiro") v.push([EV.tiro, a.de, a.arma, ...pontas(a.fins)]); else if (a.tipo === "some") v.push(a.d); } else if (a.tipo === "estouro" && !segredo) v.push(a.d); for (const a of x.lote.avisos) if (a.tipo === "saiu" || a.tipo === "rodada" || (a.tipo === "sinal" && a.time === undefined) || (a.tipo === "bomba" && a.de === undefined && a.time === undefined)) v.push(a.d); }
   if (v.length) r.v = v;
-  const B = w.b, mostra = !segredo; return mudancas(x, id, r, { r: faseDe(w), p: placarDe(w, x, -1), g: mostra ? f.g : [], f: mostra ? nuvens(w) : [], c: mostra ? chaoDe(w) : [], b: B.e >= 2 ? [B.e, Math.round(B.x * 100), Math.round(B.y * 100), Math.round(B.z * 100), B.fim] : null }, tudo);
+  const B = w.b, mostra = !segredo; return mudancas(x, id, r, { r: faseDe(w), p: placarDe(w, x, -1), g: mostra ? f.g : [], f: mostra ? nuvens(w) : [], c: mostra ? chaoDe(w) : [], b: B.e >= 2 ? [B.e, Math.round(B.x * 100), Math.round(B.y * 100), Math.round(B.z * 100), B.fim] : null, ...(id === "@" ? {} : { m: [] }) }, tudo);
 }

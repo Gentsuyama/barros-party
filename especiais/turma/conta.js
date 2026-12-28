@@ -13,5 +13,6 @@ export function rumo(dx, dy) {
 }
 export const ar = (v) => Math.round(v * 64) / 64;
 // O que um aparelho manda: para onde andar (0 parado, 1 a 32 direções). 40 e 41: Fácil desligado e ligado (só a sala marca).
-export const FACIL = 40;
-export const vale = (c) => Number.isInteger(c) && c >= 0 && c <= 32;
+// 64 em diante: quem já saiu do mata-mata joga um bônus nesta casa da cidade (64 por 64).
+export const FACIL = 40, JOGA = 64, CASAS = 64;
+export const vale = (c) => Number.isInteger(c) && (c >= 0 && c <= 32 || c >= JOGA && c < JOGA + CASAS * CASAS);

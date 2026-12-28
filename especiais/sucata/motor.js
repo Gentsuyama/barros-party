@@ -1,6 +1,6 @@
 // O mar da Frota de Sucata: uma conta que dá sempre o mesmo resultado. A sala e os aparelhos fazem a mesma, passo a passo (30 por segundo), só com os botões de cada um.
 // w.j: quem navega (as pessoas e os robôs da mesa, depois 3 lugares de pirata, depois 3 barcos do comboio). w.x: caixotes. w.s: peças boiando. w.b: tiros. w.ac: o acontecimento.
-import { acaso, ANCORA, cos, DX, DZ, ESCOLHE, FACIL, SEG, sen } from "./conta.js";
+import { acaso, ANCORA, cos, DX, DZ, ESCOLHE, FACIL, JOGA, pontoDaCasa, SEG, sen } from "./conta.js";
 
 export const CANHAO = 0, ARIETE = 1, VELA = 2, CASCO = 3, PESCADOR = 4, IMA = 5, NADA = -1;
 /** vida: quanto cada peça aguenta; onde: os lugares preferidos dela no navio. */
@@ -19,18 +19,23 @@ export const vidaDe = (t, n) => PECAS[t].vida * (1.3 + 0.3 * n), escala = (j) =>
 const q3 = (v) => Math.round(v * 1000) / 1000, q5 = (v) => Math.round(v * 1e5) / 1e5, raiz = Math.sqrt;
 const BOLAS = [-1.15, 0, 1.15], RAIO = 0.95; // o navio bate como três bolas em fila
 
-function navio(t) { return { t, v: 0, x: 0, z: 0, fx: 0, fz: -1, vx: 0, vz: 0, c: 0, rx: 0, rz: -1, an: 0, im: 0, vi: BASE, pt: Array(9).fill(NADA), pn: Array(9).fill(0), pv: Array(9).fill(0), pc: Array(9).fill(0), tam: 0, es: 0, pe: [], op: [], oa: 0, nas: 0, ba: 0, fac: 0, arr: 0, per: 0, pico: 0, afu: 0, cai: 0, cx: 0, ju: 0, ul: -1, le: 0 }; }
+function navio(t) { return { t, v: 0, x: 0, z: 0, fx: 0, fz: -1, vx: 0, vz: 0, c: 0, rx: 0, rz: -1, an: 0, im: 0, vi: BASE, pt: Array(9).fill(NADA), pn: Array(9).fill(0), pv: Array(9).fill(0), pc: Array(9).fill(0), tam: 0, es: 0, pe: [], op: [], oa: 0, nas: 0, ba: 0, fac: 0, arr: 0, per: 0, pico: 0, afu: 0, cai: 0, cx: 0, ju: 0, ul: -1, le: 0, saiu: 0 }; }
 /** O que não muda durante a partida: o tamanho do mar e as pedras. */
 function mapa(cfg) {
   const R = Math.round(17 + 4.6 * raiz(cfg.n)), pedras = [], quantas = 3 + Math.floor(cfg.n / 3);
   for (let k = 0; pedras.length < quantas && k < 200; k++) { const a = acaso(cfg.semente, 1, k) * 6.2831853, d = (0.2 + 0.6 * raiz(acaso(cfg.semente, 2, k))) * R, r = 1.3 + acaso(cfg.semente, 3, k) * 1.2, x = q3(sen(a) * d), z = q3(cos(a) * d); if (pedras.every((p) => (p[0] - x) * (p[0] - x) + (p[1] - z) * (p[1] - z) > (p[2] + r + 6) * (p[2] + r + 6))) pedras.push([x, z, q3(r)]); }
-  return { R, pedras };
+  return { R, R0: R, pedras };
 }
+/** Mata-mata: depois do primeiro minuto o mar vai encolhendo, para os últimos navios se encontrarem. */
+export const ENCOLHE = [60 * SEG, 135 * SEG, 0.36]; const raioEm = (R, passo) => { const f = Math.max(0, Math.min(1, (passo - ENCOLHE[0]) / (ENCOLHE[1] - ENCOLHE[0]))); return q3(R * (1 - (1 - ENCOLHE[2]) * f)); };
+/** E o golpe vai ficando mais forte: 1 no começo, 4 aos dois minutos e meio. Senão o último duelo não acaba nunca. */
+const furia = (w) => (mata(w) ? 1 + Math.max(0, Math.min(3, (w.passo - ENCOLHE[0]) / (30 * SEG))) : 1);
+function encolher(w) { if (w.passo <= ENCOLHE[0] || w.passo > ENCOLHE[1] || w.passo % 3) return; if (w.passo === ENCOLHE[0] + 3) w.ev.push({ t: "encolhe" }); w.P = { ...w.P, R: raioEm(w.P.R0, w.passo) }; const { R } = w.P; for (const c of w.x) if (c.x * c.x + c.z * c.z > R * R) { const f = (R * 0.95) / raiz(c.x * c.x + c.z * c.z); c.x = q3(c.x * f); c.z = q3(c.z * f); } }
 /** cfg: { semente, n, lados, facil, dura (passos; 0 = sem tempo), meta (o tamanho que acaba o jogo sem tempo), manso } */
 export function criar(cfg) {
   const w = { cfg, P: mapa(cfg), passo: 0, so: cfg.semente >>> 0, j: [], x: [], s: [], b: [], ac: null, na: 0, ev: [], fim: 0 }, { n } = cfg, { R } = w.P;
   for (let i = 0; i < n + PIRATAS + BARCOS; i++) {
-    const j = navio(i < n ? MESA : i < n + PIRATAS ? PIRATA : BARCO); w.j.push(j); if (i >= n) { j.nas = i < n + PIRATAS ? [40, 110, 190][i - n] * SEG : 0; continue; }
+    const j = navio(i < n ? MESA : i < n + PIRATAS ? PIRATA : BARCO); w.j.push(j); if (i >= n) { j.nas = i < n + PIRATAS ? [mata(w) ? 85 : 40, 110, 190][i - n] * SEG : 0; continue; }
     const a = (cfg.lugar[i] / n) * 6.2831853; j.x = q3(sen(a) * R * 0.72); j.z = q3(cos(a) * R * 0.72); j.fx = j.rx = q5(-sen(a)); j.fz = j.rz = q5(-cos(a)); j.v = 1; j.fac = cfg.facil[i] ? 1 : 0; livrar(w, j); j.es = 4 * SEG; j.pe.push(0); abrir(w, j);
   }
   for (let k = 0; k < Math.round(4 + 0.9 * n); k++) { const c = { x: 0, z: 0, q: 0, em: 0, ate: 0 }; w.x.push(c); lugarDeCaixote(w, c); }
@@ -74,21 +79,24 @@ function presente(w, x, z, q, segundos = 30) { const r = w.P.R * 0.95, d = raiz(
 function arrancar(w, i, k, por) {
   const j = w.j[i], [x, z] = doLugar(j, k), dx = x - j.x || 0.1, dz = z - j.z, d = raiz(dx * dx + dz * dz) || 1, t = j.pt[k], n = Math.max(1, j.pn[k] - 1), f = 0.11 + sorte(w) * 0.05;
   boia(w, t, n, x, z, (dx / d) * f + j.vx * 0.4, (dz / d) * f + j.vz * 0.4, i); w.ev.push({ t: "arranca", i, k, p: t, n: j.pn[k], por, x: q3(x), z: q3(z) });
-  j.pt[k] = NADA; j.pn[k] = 0; j.pv[k] = 0; j.per++; medir(j); j.es = w.passo + (j.t ? 18 : j.fac ? 90 : j.tam >= 9 ? 28 : 48); if (por >= 0 && por !== i) w.j[por].arr++;
+  j.pt[k] = NADA; j.pn[k] = 0; j.pv[k] = 0; j.per++; medir(j); j.es = w.passo + Math.round((j.t ? 18 : j.fac ? 90 : j.tam >= 9 ? 28 : 48) / furia(w)); if (por >= 0 && por !== i) w.j[por].arr++;
 }
 /** Um golpe no ponto (x, z): acerta a peça mais perto dali. Onde não há peça, é a jangada que sofre. */
 export function ferir(w, i, x, z, d, por) {
-  const j = w.j[i]; if (!j.v || j.es > w.passo || w.fim) return false; if (por >= 0 && poupa(w.j[por], j)) return false; if (por >= 0 && w.cfg.lados[por] !== undefined && w.cfg.lados[por] === w.cfg.lados[i]) return false;
-  if (j.fac || j.t === PIRATA) d *= 0.5; if (j.t === MESA && j.tam <= 3) d *= 0.6; d *= 1 - 0.12 * Math.min(5, soma(j, CASCO)); const e = escala(j), dx = (x - j.x) / e, dz = (z - j.z) / e, f = dx * j.fx + dz * j.fz, l = -dx * j.fz + dz * j.fx; let k = -1, m = 1.7;
+  const j = w.j[i]; if (!j.v || j.es > w.passo || w.fim) return false; if (por >= 0 && poupa(w, w.j[por], j)) return false; if (por >= 0 && w.cfg.lados[por] !== undefined && w.cfg.lados[por] === w.cfg.lados[i]) return false;
+  if (j.fac || j.t === PIRATA) d *= 0.5; if (j.t === MESA && j.tam <= 3) d *= 0.6; d *= furia(w) * (1 - 0.12 * Math.min(5, soma(j, CASCO))); const e = escala(j), dx = (x - j.x) / e, dz = (z - j.z) / e, f = dx * j.fx + dz * j.fz, l = -dx * j.fz + dz * j.fx; let k = -1, m = 1.7;
   for (let q = 0; q < 9; q++) if (j.pt[q] !== NADA) { const a = LUGARES[q][0] - f, b = LUGARES[q][1] - l, r = a * a + b * b * (j.pt[q] === CASCO ? 0.5 : 1); if (r < m) { m = r; k = q; } }
   j.ul = por; j.le = w.passo; w.ev.push({ t: "bate", i, k, x: q3(x), z: q3(z), por });
-  if (k >= 0) { j.pv[k] = q3(j.pv[k] - d); if (j.pv[k] <= 0) arrancar(w, i, k, por); } else { j.vi = q3(j.vi - d); if (j.vi <= 0) afundar(w, i, por); } return true;
+  if (k >= 0) { j.pv[k] = q3(j.pv[k] - d); if (j.pv[k] <= 0) arrancar(w, i, k, por); } else { if (mata(w) && w.passo < ENCOLHE[0]) d *= 0.6; j.vi = q3(j.vi - d); if (j.vi <= 0) afundar(w, i, por); } return true;
 }
 function afundar(w, i, por) {
   const j = w.j[i]; let soltas = 0; for (let k = 0; k < 9 && soltas < 3; k++) if (j.pt[k] !== NADA) { arrancar(w, i, k, -1); soltas++; }
   w.ev.push({ t: "afunda", i, por, x: j.x, z: j.z }); if (por >= 0) w.j[por].afu++; j.cai++; j.v = 0; j.pt.fill(NADA); j.pn.fill(0); j.pv.fill(0); j.tam = 0; j.pe = []; j.op = []; j.ju = 0; j.an = j.im = 0; j.vx = j.vz = 0;
-  if (j.t === MESA) j.nas = w.passo + 3 * SEG; else if (j.t === PIRATA) { j.nas = w.passo + 26 * SEG; presente(w, j.x, j.z, 1); } else for (let k = 0; k < 3; k++) presente(w, j.x + (sorte(w) - 0.5) * 4, j.z + (sorte(w) - 0.5) * 4, k ? 0 : 1);
+  if (j.t === MESA) { j.nas = w.passo + 3 * SEG; if (mata(w)) { j.saiu = w.passo; j.nas = w.passo + 2 * SEG; } } else if (j.t === PIRATA) { j.nas = w.passo + 26 * SEG; presente(w, j.x, j.z, 1); } else for (let k = 0; k < 3; k++) presente(w, j.x + (sorte(w) - 0.5) * 4, j.z + (sorte(w) - 0.5) * 4, k ? 0 : 1);
 }
+/** Mata-mata: quem afunda sai, e `nas` passa a ser quando ele pode jogar o próximo caixote. */
+export const mata = (w) => w.cfg.renasce === false, PRESENTE = 8 * SEG;
+function jogarCaixote(w, i, k) { const j = w.j[i]; if (!j.saiu || w.passo < j.nas || w.x.filter((c) => c.ate).length >= 14) return; const [x, z] = pontoDaCasa(k, w.P.R); if (x * x + z * z >= w.P.R * w.P.R) return; j.nas = w.passo + PRESENTE; presente(w, x, z, 0); w.ev.push({ t: "presente", i, x: q3(x), z: q3(z) }); }
 /** Volta como jangada, num canto vazio, com dois caixotes para abrir. */
 function renascer(w, j) { [j.x, j.z] = vazio(w, 8, 0.8); livrar(w, j); const d = raiz(j.x * j.x + j.z * j.z) || 1; j.fx = j.rx = q5(-j.x / d); j.fz = j.rz = q5(-j.z / d); if (!(j.fx || j.fz)) j.fz = j.rz = -1; j.v = 1; j.vi = BASE; j.es = w.passo + 4 * SEG; j.pe = [0, 0]; j.ul = -1; abrir(w, j); w.ev.push({ t: "volta", i: w.j.indexOf(j) }); }
 
@@ -163,12 +171,12 @@ function trombadas(w) {
 function chifrar(w, i, a, x, z) { const j = w.j[i]; if (j.v === 0 || (j.t !== PIRATA && j.ba > w.passo) || w.passo < 60) return; const n = soma(j, ARIETE); if (j.t === PIRATA && w.passo % 30) return; if (j.t !== PIRATA) j.ba = w.passo + 24; w.ev.push({ t: "tromba", i, a, n, x: q3(x), z: q3(z) }); ferir(w, a, x, z, n ? (1.7 + 0.8 * Math.min(4, n)) * (j.im > 0 ? 1.35 : 1) : 0.6, i); }
 
 /** Navio grande não arranca nada de quem mal começou: a jangada pequena está a salvo dos tiros e trombadas dele. */
-const poupa = (de, o) => o.t === MESA && o.tam <= 3 && de.tam >= 7 && de.t !== BARCO;
+const poupa = (w, de, o) => !(mata(w) && w.passo > ENCOLHE[0]) && o.t === MESA && o.tam <= 3 && de.tam >= 7 && de.t !== BARCO;
 const ALCANCE = 8.6, VEL = 0.36;
 function atirar(w, i) {
   const j = w.j[i]; for (let k = 0; k < 9; k++) if (j.pt[k] === CANHAO) {
     if (j.pc[k] > 0) { j.pc[k]--; continue; } if ((w.passo + k + i) % 4) continue; const n = j.pn[k], al = ALCANCE + 0.5 * n, [ox, oz] = doLugar(j, k); let m = -1, md = al * al;
-    for (let a = 0; a < w.j.length; a++) { const o = w.j[a]; if (a === i || !o.v || o.es > w.passo) continue; if (w.cfg.lados[a] !== undefined && w.cfg.lados[a] === w.cfg.lados[i]) continue; if (poupa(j, o) || (j.t === PIRATA && a !== j.ba) || (o.t === PIRATA && o.ba !== i)) continue; const d = (o.x - ox) * (o.x - ox) + (o.z - oz) * (o.z - oz); if (d < md) { md = d; m = a; } }
+    for (let a = 0; a < w.j.length; a++) { const o = w.j[a]; if (a === i || !o.v || o.es > w.passo) continue; if (w.cfg.lados[a] !== undefined && w.cfg.lados[a] === w.cfg.lados[i]) continue; if (poupa(w, j, o) || (j.t === PIRATA && a !== j.ba) || (o.t === PIRATA && o.ba !== i)) continue; const d = (o.x - ox) * (o.x - ox) + (o.z - oz) * (o.z - oz); if (d < md) { md = d; m = a; } }
     let ax, az, vx = 0, vz = 0; if (m >= 0) { const o = w.j[m], q = (sorte(w) * 2.6 - 1.3) * escala(o); ax = o.x + o.fx * q; az = o.z + o.fz * q; vx = o.vx; vz = o.vz; } else if (w.ac?.t === POLVO && j.t === MESA && w.passo - w.ac.em > 60 && (w.ac.x - ox) * (w.ac.x - ox) + (w.ac.z - oz) * (w.ac.z - oz) < md) { ax = w.ac.x; az = w.ac.z; } else continue;
     const d0 = raiz((ax - ox) * (ax - ox) + (az - oz) * (az - oz)), T = d0 / VEL; ax += vx * T * 0.8 + (sorte(w) - 0.5) * d0 * 0.12; az += vz * T * 0.8 + (sorte(w) - 0.5) * d0 * 0.12; const dx = ax - ox, dz = az - oz, d = raiz(dx * dx + dz * dz) || 1; w.b.push({ x: q3(ox), z: q3(oz), vx: q5((dx / d) * VEL), vz: q5((dz / d) * VEL), i, d: 0.75 + 0.25 * n, f: w.passo + Math.ceil((al + 1.5) / VEL), n: w.passo });
     j.pc[k] = [0, 50, 40, 32][n]; w.ev.push({ t: "tiro", i, k, x: q3(ox), z: q3(oz) });
@@ -202,18 +210,18 @@ function cuidar(w, i) {
 /** Um passo. entradas: [[quem, código], ...] */
 export function andar(w, entradas) {
   w.ev = []; if (w.fim) return; w.passo++;
-  if (entradas) for (const [i, c] of entradas) { const j = w.j[i]; if (!j || i >= w.cfg.n) continue; if (c < 64) j.c = c; else if (c >= FACIL) j.fac = c - FACIL; else escolher(w, i, c - ESCOLHE); }
-  for (const j of w.j) { if (!j.v) { if (j.t !== BARCO && w.passo >= j.nas) j.t === MESA ? renascer(w, j) : pirata(w, j); continue; } if (j.t === PIRATA) rumoDoPirata(w, j); andarNavio(w, j); }
-  acontecer(w); trombadas(w); for (const j of w.j) if (j.v) { paredes(w, j); j.x = q3(j.x); j.z = q3(j.z); j.vx = q5(j.vx); j.vz = q5(j.vz); j.fx = q5(j.fx); j.fz = q5(j.fz); }
+  if (entradas) for (const [i, c] of entradas) { const j = w.j[i]; if (!j || i >= w.cfg.n) continue; if (c >= JOGA) jogarCaixote(w, i, c - JOGA); else if (c < 64) j.c = c; else if (c >= FACIL) j.fac = c - FACIL; else escolher(w, i, c - ESCOLHE); }
+  for (const j of w.j) { if (!j.v) { if (j.t !== BARCO && !j.saiu && w.passo >= j.nas) j.t === MESA ? renascer(w, j) : pirata(w, j); continue; } if (j.t === PIRATA) rumoDoPirata(w, j); andarNavio(w, j); }
+  if (mata(w)) encolher(w); acontecer(w); trombadas(w); for (const j of w.j) if (j.v) { paredes(w, j); j.x = q3(j.x); j.z = q3(j.z); j.vx = q5(j.vx); j.vz = q5(j.vz); j.fx = q5(j.fx); j.fz = q5(j.fz); }
   for (let i = 0; i < w.cfg.n + PIRATAS; i++) if (w.j[i].v) atirar(w, i); tiros(w); recolher(w); for (let i = 0; i < w.cfg.n; i++) if (w.j[i].v) cuidar(w, i);
   if (w.cfg.dura ? w.passo >= w.cfg.dura : chegou(w) || w.passo >= 25 * 60 * SEG) { w.fim = w.passo; w.ev.push({ t: "fim" }); }
 }
-function chegou(w) { const { n, lados, meta, times } = w.cfg; if (times) return [0, 1].some((t) => { let s = 0; for (let i = 0; i < n; i++) if (lados[i] === t) s += w.j[i].tam; return s >= meta; }); for (let i = 0; i < n; i++) if (w.j[i].tam >= meta) return true; return false; }
+function chegou(w) { const { n, lados, meta, times } = w.cfg; if (mata(w)) return false; if (times) return [0, 1].some((t) => { let s = 0; for (let i = 0; i < n; i++) if (lados[i] === t) s += w.j[i].tam; return s >= meta; }); for (let i = 0; i < n; i++) if (w.j[i].tam >= meta) return true; return false; }
 
 // ---------- a foto: tudo que muda, em texto. Refaz o mar igualzinho. ----------
 export const tirarFoto = (w) => { const { cfg, P, ev, ...r } = w; void cfg; void P; void ev; r.j = w.j.map((j) => Object.values(j)); r.x = w.x.map((c) => Object.values(c)); r.s = w.s.map((c) => Object.values(c)); r.b = w.b.map((c) => Object.values(c)); return JSON.stringify(r); };
-const CJ = Object.keys(navio(0)), CX = ["x", "z", "q", "em", "ate"], CS = ["t", "n", "x", "z", "vx", "vz", "ate", "de", "li"], CB = ["x", "z", "vx", "vz", "i", "d", "f", "n"], monta = (c) => (v) => { const o = {}; for (let i = 0; i < c.length; i++) o[c[i]] = v[i]; return o; };
-export function daFoto(cfg, foto) { const r = JSON.parse(foto); return { cfg, P: mapa(cfg), passo: r.passo, so: r.so, j: r.j.map(monta(CJ)), x: r.x.map(monta(CX)), s: r.s.map(monta(CS)), b: r.b.map(monta(CB)), ac: r.ac, na: r.na, ev: [], fim: r.fim }; }
+const CJ = Object.keys(navio(0)), CX = ["x", "z", "q", "em", "ate"], CS = ["t", "n", "x", "z", "vx", "vz", "ate", "de", "li"], CB = ["x", "z", "vx", "vz", "i", "d", "f", "n"], monta = (c) => (v) => { const o = {}; for (let i = 0; i < c.length; i++) o[c[i]] = v[i] ?? 0; return o; };
+export function daFoto(cfg, foto) { const r = JSON.parse(foto); const P = mapa(cfg); if (cfg.renasce === false) P.R = raioEm(P.R0, r.passo - (r.passo % 3)); return { cfg, P, passo: r.passo, so: r.so, j: r.j.map(monta(CJ)), x: r.x.map(monta(CX)), s: r.s.map(monta(CS)), b: r.b.map(monta(CB)), ac: r.ac, na: r.na, ev: [], fim: r.fim }; }
 export function clonar(w) { return { ...w, j: w.j.map((j) => ({ ...j, pt: j.pt.slice(), pn: j.pn.slice(), pv: j.pv.slice(), pc: j.pc.slice(), pe: j.pe.slice(), op: j.op.slice() })), x: w.x.map((c) => ({ ...c })), s: w.s.map((c) => ({ ...c })), b: w.b.map((c) => ({ ...c })), ac: w.ac && { ...w.ac, te: w.ac.te.map((t) => t.slice()) }, ev: [] }; }
 /** Um número que muda se qualquer coisa do mar mudar. */
 export function resumo(w) { const t = tirarFoto(w); let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return h >>> 0; }

@@ -19,6 +19,14 @@ const RODADAS = [5, 7, 13], MINUTOS = [3, 5, 8];
 /** Avisos: o primeiro número de cada um. */
 export const EV = { tiro: 1, som: 2, marca: 3, levou: 4, acertou: 5, saiu: 6, some: 7, passo: 8, estouro: 9, cego: 10, bomba: 11, sinal: 12, ponto: 13, grana: 14, recarrega: 15, golpe: 16, rodada: 17, pegou: 18, sobe: 19 };
 
+/** Mata-mata sem renascer (só nos dois modos de eliminação): quem sai não volta, e vence quem ficar de pé. Partida guardada de antes da opção não tem o campo: renasce. */
+export const mata = (w) => w.renasce === 0;
+export const RESPIRO = 1.5, TREGUA = 15, REVELA = 95; // segundos: o que se espera depois da última queda; o começo em que ninguém se machuca; quando os rivais passam a aparecer no mapa de todos
+/** Como é uma vida só, o tiro tira menos; depois que todos aparecem no mapa, vai voltando ao normal para a partida não se arrastar. */
+const MAO_LEVE = [1, 1, 0.6, 0.35]; // robô que mira bem demais tira menos, para a partida não acabar em 20 segundos
+const PESO = 0.2, FOLEGO = 3.5, pesoDoTiro = (w) => PESO + (1 - PESO) * Math.max(0, Math.min(1, (w.tk - w.ini - segs(REVELA)) / segs(50)));
+export const tregua = (w) => mata(w) && (w.fase === PREP || w.tk < w.ini + segs(TREGUA));
+export const revelou = (w) => mata(w) && w.fase === RODADA && w.tk >= w.ini + segs(REVELA);
 /** A Bomba numa partida só: ninguém fica de fora. Quem sai volta à própria base com as armas. Desarmou, aparece outra bomba na base de quem ataca: vale até estourar uma ou o tempo acabar. */
 export const unica = (w) => w.modo === "bomba" && w.max === 1;
 
@@ -26,9 +34,9 @@ export function criar(o, s) {
   const j = o.gente.map((g, i) => ({
     id: g.id, time: g.time, vivo: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, ch: 1, ag: 0, pul: 0, yaw: 0, pit: 0, hp: 0, col: 0, cap: 0, kit: 0, bomba: 0, din: COMECO,
     prim: 0, pist: 1, gra: [0, 0, 0, 0], mao: 1, ant: 1, pe: [0, 13], re: [0, 52], t: 0, rec: 0, tiros: 0, raj: 0, ps: 250, rp: 0, ry: 0, lun: 0, gat: 0, gam: 0, fila: 0, lar: 0, uso: 0,
-    usa: 0, k: 0, m: 0, a: 0, pts: 0, facil: 0, corpo: i, por: -1, olha: -1, ren: 0, cego: 0, prot: 0, pas: 0, ped: [], dn: {}, seq: 0, sub: 0,
+    usa: 0, k: 0, m: 0, a: 0, pts: 0, facil: 0, corpo: i, por: -1, olha: -1, ren: 0, cego: 0, prot: 0, pas: 0, ped: [], dn: {}, seq: 0, sub: 0, saiu: 0, doeu: 0, // saiu: o passo em que saiu de vez (0 = está de pé)
   }));
-  const w = { mapa: o.mapa, modo: o.modo, dur: o.dur, nivel: o.nivel, fogo: o.fogo ? 1 : 0, livre: o.livre || o.modo === "treino" ? 1 : 0, semTempo: o.semTempo ? 1 : 0, tk: 0, fase: PREP, ate: 0, rodada: 0, max: o.max ?? RODADAS[o.dur], pl: [0, 0], atk: 0, der: [0, 0], j, g: [], fum: [], fog: [], cao: [], nc: 0, b: { e: 0, q: -1, x: 0, y: 0, z: 0, fim: 0 }, plantou: 0, fim: null, motivo: "", alvos: [] };
+  const w = { mapa: o.mapa, modo: o.modo, dur: o.dur, nivel: o.nivel, fogo: o.fogo ? 1 : 0, livre: o.livre || o.modo === "treino" ? 1 : 0, semTempo: o.semTempo ? 1 : 0, tk: 0, fase: PREP, ate: 0, rodada: 0, max: o.max ?? RODADAS[o.dur], pl: [0, 0], atk: 0, der: [0, 0], j, g: [], fum: [], fog: [], cao: [], nc: 0, b: { e: 0, q: -1, x: 0, y: 0, z: 0, fim: 0 }, plantou: 0, fim: null, motivo: "", alvos: [], renasce: o.renasce === false && (o.modo === "mata" || o.modo === "todos") ? 0 : 1, decidido: 0 };
   const x = vida(w);
   if (unica(w)) { w.atk = s.int(0, 1); for (const q of j) q.din = DINHEIRO_UNICA; }
   if (w.modo === "bomba") novaRodada(w, x, s); else {
@@ -200,7 +208,8 @@ function golpear(w, x, b, forte, volta) {
 }
 
 export function ferir(w, x, v, a, arma, d, c, parte, ox, oz) {
-  const p = w.j[v]; if (!p.vivo || w.fase === ACABOU || w.fase === PREP || p.prot > w.tk) return;
+  const p = w.j[v]; if (!p.vivo || w.fase === ACABOU || w.fase === PREP || p.prot > w.tk || tregua(w)) return;
+  if (mata(w)) { const f = pesoDoTiro(w) * (a >= 0 && eRobo(w, x, a) ? MAO_LEVE[w.nivel] : 1); d *= f; c *= f; p.doeu = w.tk; }
   if (a >= 0 && a !== v && !rivais(w, a, v)) { if (!w.fogo) return; d *= 0.5; }
   if (w.j[donoDe(w, v)].facil) d *= 0.6; if (w.modo === "treino" && w.j[v].id) { if (a >= 0 && !w.j[a].id) { if (w.tk < (x.cutuca[v] ?? 0)) return; x.cutuca[v] = w.tk + segs(0.8); d = Math.min(d, 5); c = 0; } else d *= 0.35; } // treino é sem pressa: o time inteiro de robôs tira 5 de vida a cada 0,8 s
   d = Math.min(p.hp, Math.max(1, Math.round(d))); p.hp -= d; p.col = Math.max(0, p.col - c); if (!p.col) p.cap = 0;
@@ -223,10 +232,10 @@ function sair(w, x, v, a, arma, cabeca) {
   const h = w.j[dv]; if (h.id) h.olha = proximoVivo(w, dv, a >= 0 ? -1 : -1, 1);
   if (unica(w)) { p.ren = w.tk + segs(VOLTA_UNICA[ladoDe(w, p.time)]); return; }
   if (w.modo === "bomba") return conferir(w, x);
-  p.ren = w.tk + segs(w.modo === "treino" ? 1.5 : RENASCE);
+  if (mata(w)) p.saiu = w.tk; else p.ren = w.tk + segs(w.modo === "treino" ? 1.5 : RENASCE);
   if (a < 0 || a === v || !rivais(w, a, v)) return;
   if (w.modo === "mata" && w.fase === RODADA) w.pl[w.j[a].time]++;
-  if (w.semTempo && w.fase === RODADA && (w.modo === "mata" ? w.pl[w.j[a].time] >= META.mata[w.dur] : w.modo === "todos" && w.j[da].k >= META.todos[w.dur])) return acabar(w, x, da); // sem relógio, vence quem chega primeiro
+  if (w.semTempo && !mata(w) && w.fase === RODADA && (w.modo === "mata" ? w.pl[w.j[a].time] >= META.mata[w.dur] : w.modo === "todos" && w.j[da].k >= META.todos[w.dur])) return acabar(w, x, da); // sem relógio, vence quem chega primeiro
   if (w.modo === "corrida" && w.fase === RODADA) { const j = w.j[da], l = corridaDe(w); j.sub++; if (arma === 0 && j.sub < l.length && w.j[dv].sub > 0) w.j[dv].sub--; if (j.sub >= l.length) return acabar(w, x, da); armar(j, l[j.sub]); encher(j); sacar(j, melhorSlot(j)); avisa(x, "sobe", { para: da, d: [EV.sobe, l[j.sub], j.sub] }); }
 }
 /** O companheiro vivo seguinte, para assistir. */
@@ -243,10 +252,14 @@ export function fimRodada(w, x, time, motivo) {
   for (const [i, j] of w.j.entries()) { j.usa = 0; ganha(w, x, j.corpo === i ? i : j.corpo, j.time === time ? (motivo === "estourou" || motivo === "desarmou" ? 3500 : 3250) : premioDerrota(w.der[1 - time]) + (w.plantou && ladoDe(w, j.time) === 0 ? 800 : 0), j.time === time ? 4 : 5); }
   avisa(x, "rodada", { d: [EV.rodada, 1, time, ["todos", "tempo", "estourou", "desarmou"].indexOf(motivo)] });
 }
+/** Mata-mata: sobrou um lado só, ou já não há gente de verdade de pé. */
+function sobrou(w) { const vivos = w.j.filter((j) => j.vivo); return new Set(vivos.map((j) => j.time)).size < 2 || (w.j.some((j) => j.id) && !vivos.some((j) => j.id)); }
+/** Qual equipe foi melhor no mata-mata: mais gente de pé; se as duas caíram, quem durou mais; no resto, mais eliminações. */
+function melhorTime(w) { const n = [0, 1].map((t) => { const l = w.j.filter((j) => j.time === t); const n = l.filter((j) => j.vivo).length, foi = Math.max(0, ...l.map((j) => j.saiu)); return [n, n ? 0 : foi, w.pl[t], foi]; }), k = n[0].findIndex((v, i) => v !== n[1][i]); return k < 0 ? -1 : n[0][k] > n[1][k] ? 0 : 1; }
 function acabar(w, x, quem = -1) {
   if (w.fase === ACABOU) return; w.fase = ACABOU; w.ate = 0;
-  const topo = [...w.j.keys()].sort((a, b) => (quem === a ? -1 : quem === b ? 1 : 0) || (w.modo === "corrida" ? w.j[b].sub - w.j[a].sub : 0) || w.j[b].k - w.j[a].k || w.j[a].m - w.j[b].m || w.j[b].pts - w.j[a].pts);
-  w.fim = { ordem: topo, time: w.modo === "bomba" || w.modo === "mata" ? (w.pl[0] === w.pl[1] ? -1 : w.pl[0] > w.pl[1] ? 0 : 1) : -1 }; avisa(x, "rodada", { d: [EV.rodada, 2] });
+  const topo = [...w.j.keys()].sort((a, b) => (quem === a ? -1 : quem === b ? 1 : 0) || (mata(w) ? (w.j[b].saiu || 1e9) - (w.j[a].saiu || 1e9) : 0) || (w.modo === "corrida" ? w.j[b].sub - w.j[a].sub : 0) || w.j[b].k - w.j[a].k || w.j[a].m - w.j[b].m || w.j[b].pts - w.j[a].pts);
+  w.fim = { ordem: topo, time: mata(w) && w.modo === "mata" ? melhorTime(w) : w.modo === "bomba" || w.modo === "mata" ? (w.pl[0] === w.pl[1] ? -1 : w.pl[0] > w.pl[1] ? 0 : 1) : -1 }; avisa(x, "rodada", { d: [EV.rodada, 2] });
 }
 export const encerrar = (w) => acabar(w, vida(w));
 
@@ -308,9 +321,11 @@ export function passo(w, x, s) {
   for (const [i, j] of w.j.entries()) {
     x.saldo[i] = Math.min(36, x.saldo[i] + 1.56); // 60 passos por segundo, com 4% de folga para relógio torto
     if (!j.vivo && j.ren && w.tk >= j.ren) { nascer(w, x, i, s); continue; }
+    if (j.vivo && j.hp < 100 && w.tk % 4 === 0 && mata(w) && !revelou(w) && w.tk - j.doeu > segs(FOLEGO)) j.hp++; // recupera o fôlego longe da briga, até todos aparecerem no mapa
     if (j.vivo && eRobo(w, x, i)) comando(w, x, i, pensar(w, x, i, s), PASSO_R, w.tk * 16 + i, null);
   }
   granadas(w, x, s);
+  if (mata(w) && w.fase === RODADA) { if (!w.decidido && sobrou(w)) w.decidido = w.tk + segs(RESPIRO); if (w.decidido && w.tk >= w.decidido) return acabar(w, x); } // o instante a mais é para todos verem a última queda
   if (x.ouviu.length) x.ouviu = x.ouviu.filter((o) => w.tk - o[0] < 40);
   if (w.tk % FOTO === 0) { x.hist.push({ k: w.tk / FOTO, p: w.j.map((j) => ({ x: j.x, y: j.y, z: j.z, ag: j.ag, v: j.vivo })) }); if (x.hist.length > HIST) x.hist.shift(); }
 }
@@ -333,5 +348,7 @@ export function assumir(w, x, i) {
 }
 /** Fora da hora de comprar: fica anotado para o começo da próxima rodada. Pedir de novo desfaz. */
 export function encomendar(w, i, it) { const j = w.j[i]; if (w.modo !== "bomba") return "Agora não dá."; const k = j.ped.indexOf(it); if (k >= 0) j.ped.splice(k, 1); else if (j.ped.length >= 7) return "A lista está cheia."; else j.ped.push(it); return null; }
+/** Quem saiu de vez torce: todos ouvem, sempre a mesma palavra ("Boa!"). */
+export const torcer = (x, i) => avisa(x, "sinal", { d: [EV.sinal, i, 6] });
 /** Sinal pronto para o time (e um lugar marcado, se vier). */
 export const avisarSinal = (x, time, i, q) => avisa(x, "sinal", { time, d: [EV.sinal, i, ...q] });

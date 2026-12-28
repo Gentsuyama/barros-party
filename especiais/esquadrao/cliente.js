@@ -21,6 +21,7 @@ export class Cliente {
   recebe(m, agora) {
     for (const k of ["r", "p", "g", "f", "c", "b", "m"]) if (k in m) this.estado[k] = m[k];
     this.k = m.k; this.tkVivo = m.t ?? m.k * FOTO; const leitor = new Le(m.e), outros = new Map(); let eu = null;
+    this.tv = !!m.tv; if (this.tv && this.j?.vivo) this.j = { ...this.j, vivo: 0 }; // saiu de vez: passa a assistir
     if (!m.tv) eu = leEu(leitor); while (!leitor.fim) { const o = leOutro(leitor); outros.set(o.i, o); }
     if (this.fotos.length && m.k <= this.fotos.at(-1).k) { if (m.k < this.fotos.at(-1).k - 40) { this.fotos = []; this.relogio = null; } else if (m.k < this.fotos.at(-1).k) return []; else this.fotos.pop(); } // a sala voltou de uma cópia
     this.fotos.push({ k: m.k, o: outros }); if (this.fotos.length > 40) this.fotos.shift();
@@ -48,7 +49,7 @@ export class Cliente {
   }
   /** Avança o tempo no aparelho. `lido()` devolve { b, d, s, yaw, pit } para cada passo. */
   andar(dt, agora, lido) {
-    const f = Math.exp(-dt / 80); this.desvio = this.desvio.map((v) => (Math.abs(v) < 0.001 ? 0 : v * f)); if (!this.j || this.sozinho) return;
+    const f = Math.exp(-dt / 80); this.desvio = this.desvio.map((v) => (Math.abs(v) < 0.001 ? 0 : v * f)); if (!this.j || this.sozinho || this.tv) return;
     this.sobra += Math.min(dt, 200); let n = 0;
     while (this.sobra >= MS_PASSO && n < 8) {
       this.sobra -= MS_PASSO; n++; const c = lido(); [c.yaw, c.pit] = arredonda(c.yaw, c.pit); c.seq = ++this.seq;

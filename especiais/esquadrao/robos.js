@@ -2,7 +2,7 @@
 import { ARMAS, ATIRA, BOMBA, FACA, GRANADA, MIRA, naMao, PISTOLA, PRINCIPAL, PULA, QUIETO, RECARREGA, USA, AGACHA, espalha } from "./armas.js";
 import { olhoDe } from "./fisica.js";
 import { caminho, pertoDe } from "./malha.js";
-import { comprar, donoDe, ladoDe, rivais, segs, tapa } from "./mundo.js";
+import { comprar, donoDe, ladoDe, rivais, revelou, segs, tapa, tregua, mata } from "./mundo.js";
 
 /** reage: passos até atirar; erro: rad no começo; fixa: quanto do erro sobra; gira: rad por passo; vista: meio ângulo; recua: quanto do coice segura. */
 export const NIVEIS = [
@@ -46,7 +46,7 @@ function guarda(x, s, [cx, cy, cz], min, max) {
 
 function olhar(w, x, i, m, N) {
   const j = w.j[i], oy = olhoDe(j); let melhor = -1, nota = 1e9;
-  if (j.cego > w.tk + 12) { m.alvo = -1; return; }
+  if (j.cego > w.tk + 12 || tregua(w) || m.foge) { m.alvo = -1; return; }
   for (const [k, r] of w.j.entries()) {
     if (!r.vivo || !rivais(w, i, k) || r.prot > w.tk) continue;
     const dx = r.x - j.x, dz = r.z - j.z, d = Math.hypot(dx, dz), ang = Math.abs(volta(Math.atan2(-dx, -dz) - j.yaw));
@@ -59,15 +59,24 @@ function olhar(w, x, i, m, N) {
   m.alvo = melhor;
 }
 
+/** Um lugar longe dos rivais e fora da vista do mais perto. */
+function refugio(w, x, i, m, s) {
+  const g = x.malha, l = w.j.filter((r, k) => r.vivo && rivais(w, i, k)); let melhor = 0, nota = -1e9;
+  for (let k = 0; k < 24; k++) { const q = s.int(0, g.n - 1); if (g.ys[q] > 2) continue; let v = Math.min(...l.map((r) => Math.hypot(r.x - g.xs[q], r.z - g.zs[q]))); if (l.some((r) => x.T.livre(r.x, olhoDe(r), r.z, g.xs[q], g.ys[q] + 1.4, g.zs[q]))) v -= 15; if (v > nota) { nota = v; melhor = q; } }
+  return ir(w, x, i, m, g.xs[melhor], g.ys[melhor], g.zs[melhor], 0.8);
+}
+
 /** Para onde ir quando não há ninguém à vista. */
 function objetivo(w, x, i, m, s) {
   const j = w.j[i], B = w.b, g = x.malha;
-  if (m.visto && w.tk - m.visto[3] < segs(4) && w.modo !== "bomba") { const v = m.visto; m.visto = null; return ir(w, x, i, m, v[0], v[1], v[2], 0.4); }
+  if (m.visto && w.tk - m.visto[3] < segs(4) && w.modo !== "bomba" && !m.foge) { const v = m.visto; m.visto = null; return ir(w, x, i, m, v[0], v[1], v[2], 0.4); }
+  if (m.foge) { m.pensa = w.tk + segs(1); return refugio(w, x, i, m, s); }
   if (w.modo !== "bomba") {
+    if (revelou(w)) { const l = w.j.filter((r, k) => r.vivo && rivais(w, i, k)).sort((a, q) => Math.hypot(a.x - j.x, a.z - j.z) - Math.hypot(q.x - j.x, q.z - j.z)); if (l.length) return ir(w, x, i, m, l[0].x, l[0].y, l[0].z, 0.8); } // todos no mapa: vai no mais perto
     const perto = [...w.j.keys()].filter((k) => rivais(w, i, k) && w.j[k].vivo); // vai atrás de barulho: a pessoa também ouve
     const som = x.ouviu.filter((o) => rivais(w, i, o[1]) && Math.hypot(o[2] - j.x, o[3] - j.z) < o[4]).at(-1);
-    if (som && s.real() < 0.7) return ir(w, x, i, m, som[2], 0, som[3], 0.8);
-    if (perto.length && s.real() < 0.45) { const r = w.j[s.um(perto)]; return ir(w, x, i, m, r.x + s.int(-8, 8), r.y, r.z + s.int(-8, 8), 1.2); }
+    if (som && s.real() < (mata(w) ? 0.2 : 0.7)) return ir(w, x, i, m, som[2], 0, som[3], 0.8);
+    if (perto.length && s.real() < (mata(w) ? 0.15 : 0.45)) { const r = w.j[s.um(perto)]; return ir(w, x, i, m, r.x + s.int(-8, 8), r.y, r.z + s.int(-8, 8), 1.2); }
     const q = s.int(0, g.n - 1); return ir(w, x, i, m, g.xs[q], g.ys[q], g.zs[q], 1.2);
   }
   const P = plano(w, x, s), S = x.mapa.sitios, C = x.mapa.centro;
@@ -98,6 +107,8 @@ export function pensar(w, x, i, s) {
   if (alvo === 1) { // alvo do treino: anda de um lado para o outro
     if (i % 4 === 1) { const t = Math.floor(w.tk / 60 + i) % 2; c.d = t ? 9 : 25; c.b = QUIETO; } return c;
   }
+  // Uma vida só: machucado, sai da briga para recuperar o fôlego, como gente. Depois que todos aparecem no mapa, ninguém foge mais.
+  if (mata(w)) { const foge = !revelou(w) && !tregua(w) && j.hp < (m.foge ? 95 : 80); if (foge && !m.foge) { m.cam = refugio(w, x, i, m, s); m.alvo = -1; m.visto = m.susto = null; } m.foge = foge; }
   if ((w.tk + i) % 4 === 0) olhar(w, x, i, m, N);
   const r = m.alvo >= 0 && w.j[m.alvo].vivo ? w.j[m.alvo] : null, a = ARMAS[naMao(j)];
   // ---- mirar ----

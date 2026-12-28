@@ -1,7 +1,7 @@
 // O motor da Turma da Geleca: passos fixos e só contas iguais em todo aparelho. A sala e cada celular rodam ESTE arquivo, então pela rede só passam os dedos.
 // Sem relógio, sem Math.random, sem tela. j: as turmas; u: cada pessoinha; b: a geleca no ar; q: os bônus no chão; cx: as caixas que quebram.
 import { ALTO, CASA, cidade } from "./cidade.js";
-import { ar, CX, FACIL, rumo, SEG, SY } from "./conta.js";
+import { ar, CASAS, CX, FACIL, JOGA, rumo, SEG, SY } from "./conta.js";
 import { BALDINHO, DOUTORA, ESCUDO, GELECAO, GOSMINHA, LANCADOR, LIGEIRO, TIPOS } from "./tipos.js";
 
 export const LIVRE = 0, TIMES = 1, CHEFAO = 2, MAX = 14, GRANDE = 7, VOLTA = 3 * SEG, PROTEGE = 3 * SEG, GRUDADO = 7 * SEG, PUXAR = 10, SALVAR = 24, CALMA = 3 * SEG, DOBRO = 30 * SEG, BONUS = 9 * SEG;
@@ -19,7 +19,7 @@ function sorte(w) { w.rng = (w.rng + 0x6d2b79f5) >>> 0; let t = w.rng; t = Math.
 /** cfg: { semente, n, modo, lados[], gente (quantas pessoas), facil[], dura, manso, giga, semFim }. */
 export function criar(cfg) {
   const m = cidade(cfg.semente, cfg.n), w = { cfg, m, L: m.L, passo: 0, rng: cfg.semente >>> 0, prox: 1, j: [], u: [], b: [], q: [], cx: Array(m.caixas).fill(VIDA_CAIXA), ev: [], fim: false, pontos: [0, 0], cora: cfg.modo === CHEFAO ? 4 + cfg.n : 0, golpe: 80, conta: 0, alvo: [0, 0, 0], raiva: 0 };
-  for (let i = 0; i < cfg.n; i++) w.j.push({ x: 0, y: 0, vx: 0, vy: 0, mov: 0, dir: 64, pts: 0, vivo: 0, volta: 0, prot: 0, cor: 0, for: 0, facil: cfg.facil[i] ? 1 : 0, n: 0, grudou: 0, venceu: 0, puxou: 0, caiu: 0, topo: 0, seg: 0, sobra: 0, briga: -999 });
+  for (let i = 0; i < cfg.n; i++) w.j.push({ x: 0, y: 0, vx: 0, vy: 0, mov: 0, dir: 64, pts: 0, vivo: 0, volta: 0, prot: 0, cor: 0, for: 0, facil: cfg.facil[i] ? 1 : 0, n: 0, grudou: 0, venceu: 0, puxou: 0, caiu: 0, topo: 0, seg: 0, sobra: 0, briga: -999, saiu: 0 });
   for (let i = 0; i < cfg.n; i++) if (i === cfg.giga) { Object.assign(w.j[i], { x: w.L / 2, y: w.L / 2, vivo: 1, n: 1 }); novo(w, GELECAO, i, w.L / 2, w.L / 2).hp = vidaDoChefe(cfg); } else nascer(w, i, 3);
   while (soltos(w) < quantos(w)) if (!ajudante(w)) break;
   for (let k = 0; k < 2 + (cfg.n >> 2); k++) bonus(w); w.ev = []; return w;
@@ -47,6 +47,14 @@ function ajudante(w) { const p = lugar(w, -1, 24, 8), s = sorte(w); if (!p) retu
 function bonus(w) { // os prédios de entrar são o melhor lugar para achar bônus
   const k = sorte(w) < 0.5 ? CORRE : FORCA, c = w.m.casas; let p = null; if (c.length && sorte(w) < 0.65) { const o = c[Math.floor(sorte(w) * c.length)]; p = [o.x, o.y]; } else p = lugar(w, -1, 24, 6);
   if (p && !w.q.some((b) => (b.x - p[0]) ** 2 + (b.y - p[1]) ** 2 < 60 * 60)) w.q.push({ x: p[0], y: p[1], k });
+}
+/** Mata-mata: turma que grudou inteira sai, e `volta` passa a ser quando a pessoa pode jogar o próximo bônus. */
+export const mata = (w) => w.cfg.renasce === false, PRESENTE = 8 * SEG;
+/** No mata-mata a geleca começa fraca, para dar tempo de juntar gente, e vai ficando forte, para o último duelo acabar. */
+const furia = (w) => { const s = w.passo / SEG; return s < 20 ? 0.45 : s < 70 ? 0.45 + (s - 20) * 0.011 : Math.min(3, 1 + (s - 70) * 0.025); };
+function jogarBonus(w, i, k) {
+  const j = w.j[i], T = w.L / CASAS; if (!j.saiu || w.passo < j.volta || w.q.length >= 12) return; const x = ((k % CASAS) + 0.5) * T, y = (Math.floor(k / CASAS) + 0.5) * T;
+  for (let r = 0; r < 4; r++) for (let g = 0; g < (r ? 8 : 1); g++) { const a = Math.round(x + CX[g * 32] * r * 34), b = Math.round(y + SY[g * 32] * r * 34); if (a < 40 || b < 40 || a > w.L - 40 || b > w.L - 40 || !w.m.livre(a, b, 24)) continue; j.volta = w.passo + PRESENTE; w.q.push({ x: a, y: b, k: sorte(w) < 0.5 ? CORRE : FORCA }); w.ev.push({ t: "presente", i, x: a, y: b }); return; } // tocou em cima de um prédio: cai na rua do lado
 }
 export const valeDobro = (w) => !w.cfg.semFim && w.passo >= w.cfg.dura - DOBRO;
 function ganhar(w, i, v) { if (i < 0 || i === w.cfg.giga) return; if (valeDobro(w)) v *= 2; w.j[i].pts += v; if (w.cfg.modo === TIMES) w.pontos[w.cfg.lados[i]] += v; }
@@ -91,7 +99,7 @@ function turmas(w) {
   const { cfg, passo: p } = w;
   for (let i = 0; i < w.j.length; i++) {
     const j = w.j[i]; if (i === cfg.giga) continue;
-    if (!j.vivo) { if (p >= j.volta && !w.fim) { let topo = 0, meu = j.pts; if (cfg.modo === TIMES) { meu = w.pontos[cfg.lados[i]]; topo = w.pontos[1 - cfg.lados[i]]; } else for (const o of w.j) topo = Math.max(topo, o.pts); const atras = cfg.modo === TIMES ? 6 : 2; nascer(w, i, 3 + (meu * 3 < topo * 2 ? atras : meu * 6 < topo * 5 ? atras >> 1 : 0)); w.ev.push({ t: "volta", i }); } continue; } // quem está atrás volta com mais gente
+    if (!j.vivo) { if (!j.saiu && p >= j.volta && !w.fim) { let topo = 0, meu = j.pts; if (cfg.modo === TIMES) { meu = w.pontos[cfg.lados[i]]; topo = w.pontos[1 - cfg.lados[i]]; } else for (const o of w.j) topo = Math.max(topo, o.pts); const atras = cfg.modo === TIMES ? 6 : 2; nascer(w, i, 3 + (meu * 3 < topo * 2 ? atras : meu * 6 < topo * 5 ? atras >> 1 : 0)); w.ev.push({ t: "volta", i }); } continue; } // quem está atrás volta com mais gente
     let lig = 0; for (const u of donos[i]) if (u.k === LIGEIRO) lig++;
     const v = (pressa(j.n) + Math.min(3, lig) * 0.45) * (j.cor > p ? 1.4 : 1), m = j.mov ? (j.mov - 1) * 8 : 0; j.vx += ((j.mov ? CX[m] * v : 0) - j.vx) * 0.4; j.vy += ((j.mov ? SY[m] * v : 0) - j.vy) * 0.4; j.x += j.vx; j.y += j.vy; if (j.mov) j.dir = m; sair(w, j, 20); j.x = ar(j.x); j.y = ar(j.y); j.vx = ar(j.vx); j.vy = ar(j.vy); j.seg += j.n;
   }
@@ -123,7 +131,7 @@ function lancar(w, u, i, j) {
 // ---------- a geleca ----------
 function sujar(w, u, d, por) {
   const j = w.j[u.o], p = w.passo; if (u.e || u.o < 0 || j.prot > p || w.fim) return; const deGente = u.o < w.cfg.gente, deRobo = por >= w.cfg.gente;
-  if (j.facil) d *= 0.55; if (deGente && deRobo) d *= w.cfg.manso ? 0.6 : 0.85; u.hp = ar(u.hp - d); u.dano = j.briga = p; if (u.k === GELECAO) ganharDano(w, por, d); w.ev.push({ t: "suja", i: u.o, id: u.id, por, x: u.x, y: u.y, l: u.l }); if (u.hp <= 0) grudar(w, u, por);
+  if (mata(w)) d *= furia(w); if (j.facil) d *= 0.55; if (deGente && deRobo) d *= w.cfg.manso ? 0.6 : 0.85; u.hp = ar(u.hp - d); u.dano = j.briga = p; if (u.k === GELECAO) ganharDano(w, por, d); w.ev.push({ t: "suja", i: u.o, id: u.id, por, x: u.x, y: u.y, l: u.l }); if (u.hp <= 0) grudar(w, u, por);
 }
 function ganharDano(w, i, d) { if (i < 0 || i === w.cfg.giga) return; const j = w.j[i]; j.sobra = ar(j.sobra + d); while (j.sobra >= 40) { j.sobra -= 40; ganhar(w, i, 1); } }
 function grudar(w, u, por) {
@@ -134,7 +142,7 @@ function grudar(w, u, por) {
   if (u.l) { u.l = 0; const s = donos[i].find((o) => o !== u && !o.e); if (s) { s.l = 1; s.hp = Math.min(TIPOS[s.k].hp + 14, s.hp + 14); } } // a bandeira passa para outro
   u.e = 1; u.t = p + GRUDADO; u.c = 0; u.p = por; w.ev.push({ t: "grudou", i, por, id: u.id, x: u.x, y: u.y });
   if (j.n > 0) return;
-  j.vivo = 0; j.caiu++; j.volta = p + VOLTA; j.mov = 0; j.cor = j.for = 0; w.ev.push({ t: "caiu", i, por, x: j.x, y: j.y });
+  j.vivo = 0; j.caiu++; j.volta = p + VOLTA; if (mata(w)) { j.saiu = p; j.volta = p + 2 * SEG; } j.mov = 0; j.cor = j.for = 0; w.ev.push({ t: "caiu", i, por, x: j.x, y: j.y });
   if (cfg.modo === CHEFAO) { w.cora--; if (w.cora <= 0) w.fim = true; }
   if (por < 0 || por === cfg.giga || !w.j[por].vivo) return; ganhar(w, por, 5); w.j[por].venceu++;
   const presos = w.u.filter((o) => o.e === 1 && o.o === i); let vao = Math.ceil(presos.length / 2); for (const o of presos) if (vao > 0 && w.j[por].n < teto(w)) { vao--; entrar(w, o, por); } // metade da turma derrotada muda de lado na hora
@@ -196,14 +204,14 @@ function chefe(w) {
 /** Um passo. vs: [[quem, código], ...] do passo. */
 export function andar(w, vs) {
   w.ev = []; if (w.fim) return; w.passo++;
-  if (vs) for (const [i, c] of vs) { const j = w.j[i]; if (c >= FACIL) j.facil = c - FACIL; else if (j.vivo) j.mov = c; }
+  if (vs) for (const [i, c] of vs) { const j = w.j[i]; if (c >= JOGA) jogarBonus(w, i, c - JOGA); else if (c >= FACIL) j.facil = c - FACIL; else if (j.vivo) j.mov = c; }
   arrumarGrade(w); turmas(w); pessoinhas(w); if (w.cfg.giga >= 0) chefe(w); gelecas(w); chao(w); if (valeDobro(w) && w.passo === w.cfg.dura - DOBRO) w.ev.push({ t: "dobro" });
 }
 
 // ---------- foto, cópia e conferência ----------
-const SOLTOS = ["passo", "rng", "prox", "fim", "pontos", "cora", "golpe", "conta", "alvo", "raiva", "cx"], CJ = ["x", "y", "vx", "vy", "mov", "dir", "pts", "vivo", "volta", "prot", "cor", "for", "facil", "n", "grudou", "venceu", "puxou", "caiu", "topo", "seg", "sobra", "briga"], CU = ["id", "x", "y", "k", "o", "l", "hp", "rec", "e", "t", "c", "a", "dano", "p"], CB = ["x", "y", "vx", "vy", "ox", "oy", "d", "r", "fim", "o", "k"], CQ = ["x", "y", "k"];
+const SOLTOS = ["passo", "rng", "prox", "fim", "pontos", "cora", "golpe", "conta", "alvo", "raiva", "cx"], CJ = ["x", "y", "vx", "vy", "mov", "dir", "pts", "vivo", "volta", "prot", "cor", "for", "facil", "n", "grudou", "venceu", "puxou", "caiu", "topo", "seg", "sobra", "briga", "saiu"], CU = ["id", "x", "y", "k", "o", "l", "hp", "rec", "e", "t", "c", "a", "dano", "p"], CB = ["x", "y", "vx", "vy", "ox", "oy", "d", "r", "fim", "o", "k"], CQ = ["x", "y", "k"];
 const chato = (l, c) => l.flatMap((o) => c.map((k) => o[k])), alto = (l, c) => { const r = []; for (let i = 0; i < l.length; i += c.length) { const o = {}; for (let k = 0; k < c.length; k++) o[c[k]] = l[i + k]; r.push(o); } return r; };
 export const tirarFoto = (w) => JSON.stringify([SOLTOS.map((k) => w[k]), chato(w.j, CJ), chato(w.u, CU), chato(w.b, CB), chato(w.q, CQ)]);
-export function daFoto(cfg, foto) { const m = cidade(cfg.semente, cfg.n), w = { cfg, m, L: m.L, ev: [] }, [s, j, u, b, q] = JSON.parse(foto); SOLTOS.forEach((k, i) => { w[k] = s[i]; }); w.j = alto(j, CJ); w.u = alto(u, CU); w.b = alto(b, CB); w.q = alto(q, CQ); return w; }
+export function daFoto(cfg, foto) { const m = cidade(cfg.semente, cfg.n), w = { cfg, m, L: m.L, ev: [] }, [s, j, u, b, q] = JSON.parse(foto); SOLTOS.forEach((k, i) => { w[k] = s[i]; }); w.j = alto(j, CJ.slice(0, j.length / cfg.n)); for (const o of w.j) o.saiu ??= 0; w.u = alto(u, CU); w.b = alto(b, CB); w.q = alto(q, CQ); return w; }
 export const clonar = (w) => ({ ...w, pontos: [...w.pontos], alvo: [...w.alvo], cx: [...w.cx], ev: [], j: w.j.map((o) => ({ ...o })), u: w.u.map((o) => ({ ...o })), b: w.b.map((o) => ({ ...o })), q: w.q.map((o) => ({ ...o })) });
 export function resumo(w) { let h = w.passo; const mais = (x) => { h = Math.imul(h ^ (x | 0), 0x01000193); h ^= h >>> 13; }; mais(w.rng); mais(w.u.length); mais(w.b.length); mais(w.q.length); for (const j of w.j) { mais(j.x * 64); mais(j.y * 64); mais(j.pts); mais(j.n); } for (const u of w.u) { mais(u.x * 64); mais(u.y * 64); mais(u.hp * 64); mais(u.o); } for (const b of w.b) mais(b.x * 64); return h >>> 0; }

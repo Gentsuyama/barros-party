@@ -15,5 +15,9 @@ export function acaso(semente, a, b = 0, c = 0) {
 export const DIRS = 24, DX = [0], DZ = [0];
 for (let i = 0; i < DIRS; i++) { DX.push(Math.round(sen((i * V) / DIRS) * 1e5) / 1e5); DZ.push(-Math.round(cos((i * V) / DIRS) * 1e5) / 1e5); }
 /** O que cada um manda: 0 a 24 é a direção; +32, a âncora; 64 a 69, a peça escolhida; 72 e 73, desligar e ligar o Fácil. */
-export const ANCORA = 32, ESCOLHE = 64, FACIL = 72;
-export const vale = (c) => Number.isInteger(c) && (c >= 0 && c < 64 ? (c & 31) <= DIRS : (c >= ESCOLHE && c < ESCOLHE + 6) || c === FACIL || c === FACIL + 1);
+/** Quem já saiu do mata-mata manda 128 + a casa do mar (64 por 64) onde joga um caixote. */
+export const ANCORA = 32, ESCOLHE = 64, FACIL = 72, JOGA = 128, CASAS = 64;
+export const vale = (c) => Number.isInteger(c) && (c >= 0 && c < 64 ? (c & 31) <= DIRS : (c >= ESCOLHE && c < ESCOLHE + 6) || c === FACIL || c === FACIL + 1 || (c >= JOGA && c < JOGA + CASAS * CASAS));
+/** O ponto do mar que é o meio de cada casa, e a casa de um ponto (-1 se for fora do mar). R: o raio do mar. */
+export const pontoDaCasa = (k, R) => [(((k % CASAS) + 0.5) / CASAS * 2 - 1) * R, ((Math.floor(k / CASAS) + 0.5) / CASAS * 2 - 1) * R];
+export const casaDoPonto = (x, z, R) => (x * x + z * z >= R * R ? -1 : Math.floor(((x / R + 1) / 2) * CASAS) + CASAS * Math.floor(((z / R + 1) / 2) * CASAS));

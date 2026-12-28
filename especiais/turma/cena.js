@@ -66,7 +66,7 @@ export class Cena {
     for (const b of this.bandos) b.manda(); this.figs.cel.needsUpdate = this.baloes.cel.needsUpdate = true; this.camera(w, aqui, dt); this.r.render(this.cena, this.cam);
   }
   /** A tela principal segue a briga mais interessante, sem trocar toda hora. Gente de verdade tem preferência. */
-  escolher(w, tempo) { if (tempo < this.focoAte && w.j[this.foco]?.vivo) return this.foco; let m = 0, n = -1e9; for (const [i, j] of w.j.entries()) { if (!j.vivo || i === w.cfg.giga) continue; const q = (i < w.cfg.gente ? 60 : 0) + (w.passo - j.briga < 60 ? 40 : 0) + j.n * 2 + (i === this.foco ? 5 : 0) - (i === this.focoEra ? 30 : 0); if (q > n) { n = q; m = i; } } this.focoEra = this.foco; this.focoAte = tempo + 9; return m; }
+  escolher(w, tempo) { if (tempo < this.focoAte && w.j[this.foco]?.vivo) return this.foco; let m = 0, n = -1e9; for (const [i, j] of w.j.entries()) { if (!j.vivo || i === w.cfg.giga) continue; const q = (this.lado !== undefined && w.cfg.lados[i] === this.lado ? 200 : 0) + (i < w.cfg.gente ? 60 : 0) + (w.passo - j.briga < 60 ? 40 : 0) + j.n * 2 + (i === this.foco ? 5 : 0) - (i === this.focoEra ? 30 : 0); if (q > n) { n = q; m = i; } } this.focoEra = this.foco; this.focoAte = tempo + 9; return m; }
   turmas(w, guia, tempo, teto) {
     for (const [i, j] of w.j.entries()) {
       const s = this.placas[i]; if (!s) continue; const g = guia[i], x = g.x * S, z = g.y * S, minha = i === this.eu, some = !j.vivo || this.longe(x, z) || (!minha && w.m.casas.length && ((t) => t >= 0 && t !== teto)(w.m.tetoEm(g.x, g.y))); s.visible = !some; if (some) continue; const R = raioTurma(j.n) * S + 0.55;
@@ -110,6 +110,8 @@ export class Cena {
     const f = this.pulou || Math.hypot(alvo.x - x, alvo.z - z) > 22 ? 1 : Math.min(1, dt * (this.palco ? 2.5 : 7)); alvo.x += (x - alvo.x) * f; alvo.z += (z - alvo.z) * f; this.dist += (d - this.dist) * (this.pulou ? 1 : Math.min(1, dt * 2)); this.pulou = false; this.treme = Math.max(0, this.treme - dt * 3); const tr = this.treme * this.treme * 0.25;
     this.vistaX = this.dist * hf * 1.35 + 1.5; this.vistaN = (this.dist * vf) / Math.sin(ang) * 1.75 + 1.5; this.vistaS = (this.dist * vf) / Math.sin(ang) * 0.85 + 2; cam.position.set(alvo.x + (Math.random() - 0.5) * tr, Math.sin(ang) * this.dist, alvo.z + Math.cos(ang) * this.dist + (Math.random() - 0.5) * tr); cam.lookAt(alvo.x, 0.4, alvo.z);
   }
+  /** O contrário: a que ponto da cidade corresponde um toque na tela. */
+  daTela(px, py) { V1.set((px / this.larg) * 2 - 1, 1 - (py / this.alto) * 2, 0.5).unproject(this.cam).sub(this.cam.position); const k = -this.cam.position.y / V1.y; return k > 0 ? [(this.cam.position.x + V1.x * k) / S, (this.cam.position.z + V1.z * k) / S] : null; }
   /** Onde um ponto da cidade aparece na tela, em pontos da página. */
   naTela(x, y) { V1.set(x * S, 0.4, y * S).project(this.cam); return [((V1.x + 1) / 2) * this.larg, ((1 - V1.y) / 2) * this.alto]; }
   soltar() { for (const b of this.bandos) { b.m.geometry.dispose(); b.m.dispose(); } for (const s of this.placas) if (s) { s.geometry.dispose(); /* a de todo Sprite é uma só, da biblioteca: sem isto ela segura a cena inteira na memória */ s.material.map.dispose(); s.material.dispose(); } for (const t of this.tetos) { t.geometry.dispose(); t.material.dispose(); } this.chao.geometry.dispose(); for (const m of [this.mat, this.matGel, this.matPoca, this.matFig, this.matCima, this.fig]) m.dispose(); this.r.dispose(); this.r.forceContextLoss(); }

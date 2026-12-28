@@ -107,6 +107,8 @@ export class Cena {
   /** O canhão k do navio i atirou na direção (c, s). */
   atirou(i, k, c, s, x, z) { const v = this.doNavio(i); v.cano[k] = { c, s, r: 1 }; this.estoura(x + c * 0.9, 1, z + s * 0.9, "#f4f1ea", 3, 1.1, 1.3, -1); }
   voando(dt) { let q = 0; for (const p of this.poeira) { p.t += dt; if (p.t >= p.d) continue; p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; const e = p.e * 2 * (1 - p.t / p.d); this.bolas.poe(p.x, p.y, p.z, 1, 0, e, e, e, p.c); this.poeira[q++] = p; } this.poeira.length = q; }
+  /** Onde o toque (em pontos da tela) bate na água. */
+  mar(px, py) { const v = new T.Vector3((px / this.larg) * 2 - 1, 1 - (py / this.alto) * 2, 0.5).unproject(this.cam).sub(this.cam.position), k = -this.cam.position.y / v.y; return k > 0 ? [this.cam.position.x + v.x * k, this.cam.position.z + v.z * k] : null; }
   camera(w, pos, dt, eu) {
     const { cam, alvo } = this, vf = Math.tan((cam.fov * Math.PI) / 360), hf = vf * cam.aspect, ang = this.palco ? 1.12 : 1.02; let x = 0, z = 0, d;
     if (eu >= 0) { const j = w.j[eu], q = pos[eu], e = 0.85 + 0.15 * escala(j); d = Math.max((7.4 * e) / hf, (8.2 * e) / vf); if (j.v) { x = q.x + j.vx * 9; z = q.z + j.vz * 9 + 0.4; } else { x = alvo.x; z = alvo.z; d *= 1.15; } } else { const r = w.P.R + 2.5; d = Math.max(r / hf, (r * Math.sin(ang)) / vf) + r * Math.cos(ang) * 0.62; z = 2.6; }

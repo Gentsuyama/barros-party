@@ -24,6 +24,8 @@ export class Cliente {
   }
   /** Chamado a cada quadro com o que o dedo faz agora. Cada passo leva uma mudança só. Perto do fim nada mais é mandado: chegaria com o jogo acabado. */
   apertar(c) { if (c === this.c || this.eu < 0) return; const p = Math.max(1, Math.floor(this.tempo ?? this.passoAgora()) + 1); if (p <= this.ultimoMeu || p > this.paraEm || this.visto.fim) return; this.c = c; this.ultimoMeu = p; this.minhas.push({ p, c }); this.enviar("d", [p, c]); if (this.certo) this.refazer(); }
+  /** Uma coisa que acontece uma vez: quem saiu do mata-mata joga um bônus. */
+  evento(c) { const p = Math.max(1, Math.floor(this.tempo ?? this.passoAgora()) + 1, this.ultimoMeu + 1); if (p > this.paraEm || this.visto.fim) return; this.ultimoMeu = p; this.minhas.push({ p, c }); this.enviar("d", [p, c]); if (this.certo) this.refazer(); }
   /** Refaz o adiantado a partir do confirmado. O que mudou de lugar escorrega em vez de pular. */
   refazer() {
     const era = this.pos, guia = this.guia.map((g) => [g.x, g.y]), w = this.certo; this.minhas = this.minhas.filter((m) => m.p > w.passo - 24); this.visto = clonar(w); this.antes = null; this.ate(Math.floor(this.tempo ?? this.passoAgora()) + 1);
