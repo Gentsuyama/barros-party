@@ -248,6 +248,7 @@ export class Salas {
     const naEspera = () => { if (sala.fase === "jogo" || sala.fase === "instrucao") throw new Recusa("Espere o jogo acabar."); };
     switch (m.t) {
       case "acao": {
+        if (sala.fase === "fim") return; // toque que chegou logo depois do fim: um aviso só taparia os botões
         if (sala.fase !== "jogo" || !sala.partida) throw new Recusa("O jogo já acabou.");
         const ferramenta = !!this.modulos.get(sala.partida.numero) .ferramenta;
         if (quem === sala.principal && !(ferramenta && manda)) quem = PALCO; // é a TV: a câmera dele é a do palco

@@ -1,0 +1,54 @@
+// Tudo de massinha: a pata, o patinho, o jacaré de touca, a gaivota, o ninho e o que há em volta de cada lago. A frente de todos é +z.
+import { Massa } from "./massa.js";
+import { folga } from "./lagos.js";
+
+/** Sem mexer no tamanho nem no pé: `pronta()` da massa ajusta os dois. */
+function crua(m) { const p0 = m.p; let r = 0, y0 = 1e9; for (let i = 0; i < p0.length; i += 3) { r = Math.max(r, Math.hypot(p0[i], p0[i + 2])); y0 = Math.min(y0, p0[i + 1]); } const g = m.pronta(r), p = g.attributes.position.array; for (let i = 1; i < p.length; i += 3) p[i] += y0; g.computeBoundingSphere(); return g; }
+const faz = (f, leve) => { const m = new Massa(leve); f(m); return crua(m); };
+
+export const corpoPata = () => faz((m) => { m.bo(0, 0.24, -0.06, 0.46, "#ffffff", { sy: 0.78, sz: 1.3, m: 7, n: 14 }); m.co(0, 0.36, -0.52, 0.17, 0.34, "#ffffff", { rx: -0.75, n: 8 }); m.bo(0, 0.5, 0.3, 0.22, "#ffffff", { sy: 1.2 }); m.bo(0, 0.84, 0.36, 0.285, "#ffffff", { m: 7, n: 14 }); });
+export const laco = () => faz((m) => { m.an(0, 0.6, 0.32, 0.2, 0.065, "#ffffff", { rx: 1.45, n: 14 }); for (const s of [-1, 1]) m.bo(s * 0.13, 1.13, 0.28, 0.12, "#ffffff", { sz: 0.6, m: 5, n: 8 }); m.bo(0, 1.12, 0.3, 0.06, "#ffffff"); });
+export const carinhaPata = () => faz((m) => { m.bo(0, 0.78, 0.68, 0.16, "#ff9f1c", { sy: 0.42, sz: 1.15 }); for (const s of [-1, 1]) { m.bo(s * 0.135, 0.92, 0.575, 0.075, "#ffffff", { sz: 0.6 }); m.bo(s * 0.13, 0.915, 0.615, 0.045, "#1b1530", { sz: 0.6 }); m.bo(s * 0.115, 0.935, 0.645, 0.016, "#ffffff"); m.bo(s * 0.215, 0.8, 0.52, 0.05, "#ff9fb0", { sz: 0.5 }); } });
+export const asa = () => faz((m) => { m.bo(0, 0, -0.1, 0.27, "#ffffff", { sy: 0.8, sx: 0.32, sz: 1.35, m: 5, n: 10 }); m.bo(0, 0.02, -0.42, 0.12, "#ffffff", { sx: 0.4, sz: 1.3, m: 4, n: 7 }); });
+export const patinho = () => faz((m) => { const c = "#ffd42e"; m.bo(0, 0.14, -0.03, 0.225, c, { sy: 0.85, sz: 1.2, m: 5, n: 9 }); m.co(0, 0.2, -0.25, 0.08, 0.16, c, { rx: -0.8, n: 5 }); m.bo(0, 0.4, 0.1, 0.185, c, { m: 5, n: 10 }); m.co(0, 0.55, 0.08, 0.035, 0.12, c, { rx: -0.3, n: 4 }); m.bo(0, 0.37, 0.3, 0.075, "#ff8a1c", { sy: 0.5, m: 4, n: 7 }); for (const s of [-1, 1]) { m.bo(s * 0.095, 0.445, 0.235, 0.038, "#1b1530", { m: 4, n: 6 }); m.bo(s * 0.2, 0.17, -0.04, 0.1, "#ffc400", { sx: 0.45, sz: 1.3, m: 4, n: 6 }); } });
+export const coroa = () => faz((m) => { m.to(0, 0.55, 0.08, [[0.1, 0], [0.13, 0.09], [0.1, 0.09], [0.08, 0]], "#ffb300", { n: 8 }); for (let i = 0; i < 4; i++) m.bo(Math.cos(i * 1.571) * 0.12, 0.67, 0.08 + Math.sin(i * 1.571) * 0.12, 0.03, "#ff5f8f", { m: 3, n: 5 }); });
+export const ovo = () => faz((m) => { m.bo(0, 0.2, 0, 0.21, "#fff6e0", { sy: 1.25, m: 6, n: 10 }); for (const [x, y, z] of [[0.13, 0.28, 0.12], [-0.12, 0.16, 0.14], [0.02, 0.38, 0.1]]) m.bo(x, y, z, 0.05, "#9fd8c8", { m: 3, n: 6 }); });
+export const jacare = () => faz((m) => {
+  const v = "#5fb86a", e = "#4a9d58"; m.bo(0, 0.12, -0.25, 0.55, v, { sy: 0.62, sz: 1.55, m: 7, n: 12 }); m.co(0, 0.08, -0.95, 0.34, 1.15, v, { rx: -1.57, n: 9 }); for (let i = 0; i < 6; i++) m.co(0, 0.42 - Math.max(0, i - 2) * 0.09, 0.15 - i * 0.28, 0.12 - i * 0.008, 0.2, e, { n: 5 });
+  m.bo(0, 0.2, 0.62, 0.4, v, { sy: 0.7, m: 6, n: 12 }); m.bo(0, 0.05, 1.08, 0.3, "#8fd694", { sy: 0.32, sz: 1.5, m: 5, n: 10 }); for (const s of [-1, 1]) { m.bo(s * 0.2, 0.48, 0.66, 0.145, v, { m: 5, n: 9 }); m.bo(s * 0.3, 0.24, 0.92, 0.07, "#ff9fb0", { sz: 0.5 }); m.bo(s * 0.58, 0.02, 0.15, 0.17, e, { sy: 0.5, sz: 1.3 }); m.bo(s * 0.55, 0.02, -0.65, 0.16, e, { sy: 0.5, sz: 1.3 }); }
+  m.g(0.02, 0.5, 0.42, { rx: -0.55, rz: 0.12 }, (q) => { q.an(0, 0.03, 0, 0.24, 0.07, "#ffffff", { rx: 1.57, n: 12 }); q.co(0, 0.03, 0, 0.25, 0.62, "#6d7dff", { n: 10 }); q.bo(0, 0.66, 0, 0.1, "#ffffff"); q.an(0, 0.28, 0, 0.17, 0.035, "#ffe066", { rx: 1.57, n: 10 }); });
+});
+export const focinho = () => faz((m) => { m.bo(0, 0.02, 0.38, 0.3, "#5fb86a", { sy: 0.38, sz: 1.5, m: 5, n: 10 }); for (const s of [-1, 1]) m.bo(s * 0.1, 0.12, 0.74, 0.055, "#4a9d58"); });
+export const palpebra = () => faz((m) => { for (const s of [-1, 1]) m.an(s * 0.2, 0.5, 0.78, 0.085, 0.02, "#1b3a24", { arco: 2.6, a0: 3.4, n: 7, k: 4 }); });
+export const olhao = () => faz((m) => { for (const s of [-1, 1]) { m.bo(s * 0.2, 0.52, 0.735, 0.105, "#ffffff", { sz: 0.7 }); m.bo(s * 0.19, 0.51, 0.8, 0.05, "#1b1530", { sz: 0.6 }); } });
+export const gaivota = () => faz((m) => { m.bo(0, 0, 0, 0.32, "#ffffff", { sy: 0.8, sz: 1.6, m: 6, n: 11 }); m.bo(0, 0.18, 0.5, 0.23, "#ffffff"); m.co(0, 0.14, 0.66, 0.08, 0.26, "#ffb020", { rx: 1.57, n: 6 }); for (const s of [-1, 1]) m.bo(s * 0.12, 0.25, 0.66, 0.045, "#1b1530"); m.bo(0, 0.02, -0.55, 0.2, "#dfe7f2", { sy: 0.3, sz: 1.4 }); });
+export const asona = () => faz((m) => { m.bo(0.55, 0, 0, 0.55, "#eef3fa", { sy: 0.12, sz: 0.5, m: 4, n: 9 }); m.bo(1.15, 0.02, -0.08, 0.36, "#8d9cb3", { sy: 0.12, sz: 0.5, m: 4, n: 8 }); });
+export const ninho = () => faz((m) => { m.do(0, -0.02, 0, 1.25, "#a9753f", { sy: 0.18, n: 16 }); for (const [y, R, r, c] of [[0.1, 1.2, 0.2, "#8a5a30"], [0.26, 1.28, 0.17, "#b98548"], [0.4, 1.22, 0.13, "#d3a262"]]) m.an(0, y, 0, R, r, c, { rx: 1.57, n: 18, k: 5 }); for (let i = 0; i < 16; i++) { const a = i * 2.4, s = Math.sin(a), c = Math.cos(a); m.tu([[c * 1.05, 0.2 + (i % 3) * 0.08, s * 1.05], [c * 1.42 - s * 0.35, 0.38 + (i % 4) * 0.06, s * 1.42 + c * 0.35]], 0.035, i % 2 ? "#8a5a30" : "#e0b878", { n: 4 }); } });
+export const bandeira = () => faz((m) => { m.ci(1.35, 0, -0.5, 0.05, 2, "#ffffff", { n: 6 }); m.pi(1.72, 1.68, -0.5, 0.66, 0.4, 0.07, "#ffffff", { rz: -1.57 * 0, topo: 0.75 }); m.bo(1.35, 2.06, -0.5, 0.1, "#ffffff"); });
+export const bola = () => faz((m) => { m.bo(0, 0, 0, 1, "#ffffff", { m: 5, n: 8 }); });
+
+// ---------- em volta do lago ----------
+const arvore = (m, x, z, e, c = "#58b368") => m.g(x, 0, z, { e }, (q) => { q.ci(0, 0, 0, 0.24, 1.3, "#8a5a3c", { n: 7 }); q.bo(0, 1.9, 0, 0.95, c, { m: 5 }); q.bo(0.55, 1.5, 0.25, 0.6, c, { m: 4, n: 8 }); q.bo(-0.55, 1.6, 0.1, 0.62, c, { m: 4, n: 8 }); });
+const taboa = (m, x, z, i) => { for (let k = 0; k < 3; k++) { const a = i + k * 2.1, X = x + Math.cos(a) * 0.22, Z = z + Math.sin(a) * 0.22, h = 0.9 + ((i + k) % 3) * 0.25; m.tu([[X, -0.1, Z], [X + Math.cos(a) * 0.08, h, Z]], 0.035, "#5aa05a", { n: 4 }); m.bo(X + Math.cos(a) * 0.08, h + 0.14, Z, 0.075, "#8a5a30", { sy: 2.2, m: 4, n: 6 }); } };
+const flor = (m, x, z, c) => { for (let i = 0; i < 5; i++) m.bo(x + Math.cos(i * 1.257) * 0.13, 0.2, z + Math.sin(i * 1.257) * 0.13, 0.09, c, { sy: 0.5, m: 3, n: 5 }); m.bo(x, 0.23, z, 0.07, "#ffd23d", { m: 3, n: 5 }); };
+const pedra = (m, x, z, e) => m.bo(x, 0.05, z, e, "#b9c0cc", { sy: 0.65, m: 4, n: 7 });
+const PALETA = ["#ff8fab", "#ffffff", "#ffd45c", "#c9a0ff"];
+/** Uma malha só com ilhas, folhas, mato e árvores. `lago` é o número do lago. */
+export function volta(P, lago) {
+  const m = new Massa(); let s = 77 + lago * 31; const real = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0, v = 0; i < 46 && v < 900; v++) { const x = (real() * 2 - 1) * (P.x1 + 1), z = (real() * 2 - 1) * (P.z1 + 1), f = folga(P, x, z); if (f < 0.1 && f > -0.45 && (lago !== 4 || Math.hypot(x, z) > 5)) { taboa(m, x, z, i); i++; } }
+  for (let i = 0, v = 0; i < 74 && v < 1500; v++) { const x = (real() * 2 - 1) * (P.x1 + 7), z = (real() * 2 - 1) * (P.z1 + 7), f = folga(P, x, z); if (f < -1.4 && f > -8 && P.ilhas.every((q) => Math.hypot(x - q[0], z - q[1]) > q[2])) { if (i % 5 > 1) flor(m, x, z, PALETA[i % 4]); else if (z > 0 || i % 5 === 1) { if (i % 2) flor(m, x, z, PALETA[i % 4]); else pedra(m, x, z, 0.3 + real() * 0.3); } else arvore(m, x, z, 0.9 + real() * 0.6, ["#58b368", "#7cc665", "#46a07a"][i % 3]); i++; } } // árvore alta só no fundo: na frente taparia o lago
+  for (let i = 0; i < 22; i++) { const a = real() * 6.283, d = 9 + real() * 6, x = Math.cos(a) * (P.x1 + d), z = Math.sin(a) * (P.z1 + d); if (z < 3 || Math.abs(x) > P.x1 + 4) arvore(m, x, z, 1.2 + real() * 0.8, ["#58b368", "#7cc665", "#46a07a"][i % 3]); }
+  for (const [i, [x, z, r]] of P.ilhas.entries()) {
+    if (lago === 4) { // o chafariz
+      m.ci(x, 0, z, r, 0.55, "#e8dccb", { n: 20 }); m.ci(x, 0.5, z, r * 0.84, 0.08, "#66c8ee", { n: 18 }); m.ci(x, 0.5, z, 0.32, 1.2, "#e8dccb", { n: 10 }); m.to(x, 1.6, z, [[0.3, 0], [1.05, 0.28], [1.1, 0.42], [0.9, 0.36], [0, 0.34]], "#f6ecdd", { n: 16 }); m.ci(x, 1.9, z, 0.2, 0.7, "#e8dccb", { n: 8 }); m.bo(x, 2.8, z, 0.32, "#8fdcf5"); for (let k = 0; k < 7; k++) { const a = k * 0.898; m.tu([[x, 2.8, z], [x + Math.cos(a) * 0.6, 3.05, z + Math.sin(a) * 0.6], [x + Math.cos(a) * 1.15, 2.4, z + Math.sin(a) * 1.15], [x + Math.cos(a) * 1.45, 0.6, z + Math.sin(a) * 1.45]], 0.07, "#c4f0fb", { n: 5 }); } continue;
+    }
+    m.do(x, -0.25, z, r + 0.05, "#f1d696", { sy: 0.3, n: 20 }); m.do(x, -0.1, z, r * 0.82, "#83c96b", { sy: 0.42, n: 18 });
+    if (lago === 0 && i === 0) m.g(x, 0.45, z, {}, (q) => { q.ci(0, 0, 0, 0.95, 2.6, "#fff1dc", { r2: 0.68, n: 14 }); q.co(0, 2.55, 0, 0.92, 0.85, "#e2604f", { n: 14 }); q.cx(0, 0.02, 0.86, 0.5, 0.85, 0.16, "#8a5a3c"); q.bo(0, 1.7, 0.74, 0.17, "#8fdcf5", { sz: 0.4 }); });
+    else if (r > 5) { for (let k = 0; k < 9; k++) { const a = k * 2.4, d = r * (0.2 + (k / 9) * 0.5); arvore(m, x + Math.cos(a) * d, z + Math.sin(a) * d - 0.6, 0.9 + (k % 3) * 0.2, ["#58b368", "#7cc665", "#46a07a"][k % 3]); } } else { arvore(m, x - 0.2, z - 0.2, 0.85, "#7cc665"); flor(m, x + r * 0.5, z + r * 0.45, "#ff8fab"); pedra(m, x + r * 0.55, z - r * 0.2, 0.25); }
+  }
+  for (const [i, [x, z, r]] of P.folhas.entries()) { m.to(x, 0.02, z, [[0, 0.05], [r * 0.9, 0.05], [r, 0.2], [r * 0.95, 0.02], [0, 0]].reverse(), "#62bd6d", { n: 20 }); m.ci(x, 0.045, z, r * 0.62, 0.025, "#7fd183", { n: 18, b: 0.01 }); const fx = x + r * 0.62, fz = z - r * 0.5; for (let k = 0; k < 8; k++) m.bo(fx + Math.cos(k * 0.785) * 0.24, 0.26, fz + Math.sin(k * 0.785) * 0.24, 0.17, i % 2 ? "#ffffff" : "#ffb3d1", { sy: 0.8, m: 4, n: 6 }); m.bo(fx, 0.36, fz, 0.13, "#ffd23d"); }
+  if (lago === 3) { const z = 0, L = P.agua[2][2] + 1.6; for (const s of [-1, 1]) { for (let k = 0; k <= 8; k++) { const f = (k / 8) * 2 - 1, y = 1.9 - f * f * 1.6; if (k < 8) { const g = ((k + 1) / 8) * 2 - 1, y2 = 1.9 - g * g * 1.6; m.tu([[s * 0.75, y + 0.55, z + f * L], [s * 0.75, y2 + 0.55, z + g * L]], 0.07, "#e2604f", { n: 5 }); } m.ci(s * 0.75, y, z + f * L, 0.06, 0.6, "#e2604f", { n: 5 }); } } for (let k = 0; k < 17; k++) { const f = ((k + 0.5) / 17) * 2 - 1; m.cx(0, 1.8 - f * f * 1.6, z + f * L, 1.6, 0.13, L * 0.112, k % 2 ? "#c98a5a" : "#b97a4c", { rx: f * 0.5, b: 0.04 }); } }
+  return crua(m);
+}
+export const pas = () => faz((m) => { for (let i = 0; i < 4; i++) m.g(0, 0, 0, { rz: i * 1.571 }, (q) => { q.cx(0, 0.1, 0, 0.09, 1.7, 0.06, "#8a5a3c", { b: 0.02 }); q.cx(0.2, 0.55, 0, 0.42, 1.2, 0.05, "#fff7e6", { b: 0.02 }); }); m.bo(0, 0, 0.05, 0.16, "#e2604f"); });
