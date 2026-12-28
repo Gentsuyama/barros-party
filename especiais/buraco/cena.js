@@ -8,8 +8,8 @@ import { mistura, pintarChao } from "./chao.js";
 import { CABE, cela, COS, escorrega, FINA, gerar, LADO, lugarDe, SEN, vao } from "./motor.js";
 
 const SOL = new T.Vector3(-0.46, 1, 0.4).normalize(), G = 30, LIMITE = 16;
-/** Do bom para o fraco: nitidez, sombra a partir de que tamanho (99 = sem), detalhe (pontos na tela para usar a malha cheia), coisas no ar, transparência do que tapa o buraco. */
-export const NIVEIS = [{ dpr: 2, sombra: 0, cheio: 15, ar: 90, fura: true, some: 2 }, { dpr: 1.5, sombra: 0, cheio: 24, ar: 60, fura: true, some: 2.5 }, { dpr: 1.2, sombra: 0.6, cheio: 40, ar: 36, fura: true, some: 3 }, { dpr: 1, sombra: 1.2, cheio: 70, ar: 0, fura: false, some: 3.5 }, { dpr: 0.8, sombra: 99, cheio: 999, ar: 0, fura: false, some: 4 }];
+/** Do bom para o fraco: nitidez, sombra a partir de que tamanho (99 = sem), detalhe (pontos na tela para usar a malha cheia), coisas no ar. Nada fica transparente: o buraco e o anel dele ficam por baixo de todas as coisas. */
+export const NIVEIS = [{ dpr: 2, sombra: 0, cheio: 15, ar: 90, some: 2 }, { dpr: 1.5, sombra: 0, cheio: 24, ar: 60, some: 2.5 }, { dpr: 1.2, sombra: 0.6, cheio: 40, ar: 36, some: 3 }, { dpr: 1, sombra: 1.2, cheio: 70, ar: 0, some: 3.5 }, { dpr: 0.8, sombra: 99, cheio: 999, ar: 0, some: 4 }];
 
 // ---------- os materiais: a conta da luz é feita nos pontos da malha, e a cor sai pronta para a tela ----------
 const LUGAR = /* glsl */ `
@@ -21,22 +21,21 @@ vec3 acender(vec3 base, vec3 n, float brilho) { float s = max(0., dot(n, uSol) *
 const junta = (uniforms, vertexShader, fragmentShader, o = {}) => new T.ShaderMaterial({ uniforms, vertexShader, fragmentShader, vertexColors: true, ...o });
 
 function materiais() {
-  const u = { uSol: { value: SOL }, uCor: { value: new T.Color() }, uAmb: { value: new T.Color() }, uCeu: { value: new T.Color() }, uForca: { value: 0.6 }, uLonge: { value: 999 }, uSombra: { value: new T.Color() }, uFoco: { value: new T.Vector4(0, 0, 0, 0) }, uGrao: { value: null }, uCorte: { value: new T.Vector4(0, 0, 0, 0) }, uTela: { value: new T.Vector2(1, 1) }, uTempo: { value: 0 }, uAlvo: { value: new T.Vector3() } };
-  const coisa = (fura) => junta(u, `${LUGAR}${LUZ} attribute vec2 modo; varying vec3 vC; varying float vF; uniform vec4 uFoco;
+  const u = { uSol: { value: SOL }, uCor: { value: new T.Color() }, uAmb: { value: new T.Color() }, uCeu: { value: new T.Color() }, uForca: { value: 0.6 }, uLonge: { value: 999 }, uSombra: { value: new T.Color() }, uGrao: { value: null }, uCorte: { value: new T.Vector4(0, 0, 0, 0) }, uTela: { value: new T.Vector2(1, 1) }, uTempo: { value: 0 }, uAlvo: { value: new T.Vector3() } };
+  const coisa = junta(u, `${LUGAR}${LUZ} attribute vec2 modo; varying vec3 vC;
     void main() { vec3 p = por(position) + lugar.xyz, n = normalize(por(normal)); vec3 b = color * mix(vec3(1.), tom.rgb, modo.x);
-      vC = acender(b, n, modo.y); vC *= clamp(1. + min(0., p.y) * .11, .16, 1.); vec4 q = viewMatrix * vec4(p, 1.); vC = mix(vC, uCeu, .3 * smoothstep(uLonge, uLonge * 1.9, -q.z)); gl_Position = projectionMatrix * q; vF = tom.a; }`,
-  `varying vec3 vC; varying float vF; uniform vec4 uFoco; uniform vec2 uTela;
-    void main() { ${fura ? "if (vF < .9) { vec2 d = (gl_FragCoord.xy - uFoco.xy) / uFoco.z; float r = dot(d, d); if (r < 1.) { vec2 g = mod(floor(gl_FragCoord.xy), 2.); float k = (g.x * 2. + g.y * 3. - g.x * g.y * 4.) * .25; if (k < .8 - r * .55) discard; } }" : ""} gl_FragColor = vec4(vC, 1.); }`);
+      vC = acender(b, n, modo.y); vC *= clamp(1. + min(0., p.y) * .11, .16, 1.); vec4 q = viewMatrix * vec4(p, 1.); vC = mix(vC, uCeu, .3 * smoothstep(uLonge, uLonge * 1.9, -q.z)); gl_Position = projectionMatrix * q; }`,
+    "varying vec3 vC; void main() { gl_FragColor = vec4(vC, 1.); }");
   const est = { stencilWrite: true, stencilRef: 0, stencilFunc: T.EqualStencilFunc, stencilZPass: T.IncrementStencilOp, stencilFail: T.KeepStencilOp, stencilZFail: T.KeepStencilOp };
   const chaoV = `${LUZ} varying vec3 vC; varying vec2 vP; void main() { vP = position.xz; vec4 q = viewMatrix * vec4(position, 1.); vC = mix(color, uCeu, .34 * smoothstep(uLonge, uLonge * 1.9, -q.z)); gl_Position = projectionMatrix * q; }`;
   const chao = (corta) => junta(u, chaoV, `varying vec3 vC; varying vec2 vP; uniform sampler2D uGrao; uniform vec4 uCorte; void main() { ${corta ? "float d = distance(vP, uCorte.xy) - uCorte.z; if (d > 0.) discard; " : ""} vec3 c = vC * (.93 + .14 * texture2D(uGrao, vP * .043).r); ${corta ? "c = mix(c, vec3(1.), smoothstep(-1.1, 0., d) * .85);" : ""} gl_FragColor = vec4(c, 1.); }`, { depthFunc: T.AlwaysDepth, side: T.DoubleSide, stencilWrite: true, stencilRef: 2, stencilFunc: T.NotEqualStencilFunc });
   return {
-    u, coisa: [coisa(false), coisa(true)], chao: chao(false), chaoCorta: chao(true),
+    u, coisa, chao: chao(false), chaoCorta: chao(true),
     // A sombra é a própria coisa achatada no chão, para o lado oposto ao sol. O estêncil não deixa duas sombras somarem, nem sombra dentro do buraco.
     sombra: junta(u, `${LUGAR} uniform vec3 uSol; void main() { vec3 p = por(position) + lugar.xyz; float y = max(0., p.y); p.xz -= uSol.xz / uSol.y * y * .8; gl_Position = projectionMatrix * viewMatrix * vec4(p.x, .015, p.z, 1.); }`, "uniform vec3 uSombra; void main() { gl_FragColor = vec4(uSombra, 1.); }", { vertexColors: false, blending: T.MultiplyBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: T.DoubleSide, ...est }),
     boca: junta(u, `${LUGAR} void main() { gl_Position = projectionMatrix * viewMatrix * vec4(position * lugar.w + lugar.xyz, 1.); }`, "void main() { gl_FragColor = vec4(0.); }", { vertexColors: false, colorWrite: false, depthWrite: false, depthTest: false, stencilWrite: true, stencilRef: 2, stencilFunc: T.AlwaysStencilFunc, stencilZPass: T.ReplaceStencilOp }),
     fundo: junta(u, `${LUGAR} varying float vY; varying vec3 vT; void main() { vec3 p = position * lugar.w; vY = -position.y; vT = tom.rgb; gl_Position = projectionMatrix * viewMatrix * vec4(p + lugar.xyz, 1.); }`, "varying float vY; varying vec3 vT; void main() { float f = clamp(vY / 1.7, 0., 1.); vec3 c = mix(vT * .62, vec3(.05, .035, .1), smoothstep(0., .5, f)); c *= 1. - .35 * step(.5, fract(vY * 3.2)) * (1. - f); gl_FragColor = vec4(c, 1.); }", { vertexColors: false, side: T.DoubleSide }),
-    volta: junta(u, "attribute float g; uniform vec4 uAnel; varying float vG; varying vec2 vP; void main() { vG = g; vec3 p = position * uAnel.z; gl_Position = projectionMatrix * viewMatrix * vec4(p.x + uAnel.x, .06, p.z + uAnel.y, 1.); }", "uniform vec4 uAnel; varying float vG; void main() { gl_FragColor = vG < uAnel.w ? vec4(1., .85, .2, 1.) : vec4(.04, .06, .18, .5); }", { vertexColors: false, transparent: true, depthWrite: false, depthTest: false }),
+    volta: junta(u, "attribute float g; uniform vec4 uAnel; varying float vG; varying vec2 vP; void main() { vG = g; vec3 p = position * uAnel.z; gl_Position = projectionMatrix * viewMatrix * vec4(p.x + uAnel.x, .06, p.z + uAnel.y, 1.); }", "uniform vec4 uAnel; varying float vG; void main() { gl_FragColor = vG < uAnel.w ? vec4(1., .85, .2, 1.) : vec4(.04, .06, .18, .5); }", { vertexColors: false, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }),
     // Nomes, coroa e bônus: figurinhas sempre de frente e do mesmo tamanho na tela.
     selo: junta(u, "attribute vec4 lugar; attribute vec4 giro; attribute vec4 tom; attribute vec2 desvio; varying vec2 vU; varying vec4 vT; uniform vec2 uTela; uniform float uFolha; void main() { vU = giro.xy + vec2(position.x + .5, position.y + .5) * giro.zw; vT = tom; vec4 q = projectionMatrix * viewMatrix * vec4(lugar.xyz, 1.); q.xy += (position.xy * vec2(giro.z / giro.w * uFolha, 1.) * lugar.w + desvio) / uTela * 2. * q.w; gl_Position = q; }", "uniform sampler2D uSelos; varying vec2 vU; varying vec4 vT; void main() { vec4 c = texture2D(uSelos, vU); gl_FragColor = vec4(c.rgb * vT.rgb, c.a * vT.a); }", { vertexColors: false, transparent: true, depthTest: false, depthWrite: false }),
     ar: junta(u, `attribute vec4 s; attribute vec3 c; uniform float uTempo, uPonto; uniform vec3 uAlvo, uVento; uniform float uCaixa; varying vec3 vC; void main() { vec3 p = s.xyz * uCaixa + uVento * uTempo * (.7 + s.w * .6); p.x += sin(uTempo * 1.3 + s.w * 40.) * .7; p.z += cos(uTempo * .9 + s.w * 30.) * .5; vec3 o = uAlvo - vec3(.5, 0., .5) * uCaixa; p = vec3(mod(p.x - o.x, uCaixa) + o.x, mod(p.y, uCaixa * .5) + .3, mod(p.z - o.z, uCaixa) + o.z); vC = c; vec4 q = viewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * q; gl_PointSize = uPonto * (.6 + s.w * .8) / -q.z; }`, "varying vec3 vC; void main() { vec2 d = gl_PointCoord - .5; if (dot(d, d) > .24) discard; gl_FragColor = vec4(vC, .85); }", { vertexColors: false, transparent: true, depthWrite: false }),
@@ -87,7 +86,7 @@ class Lugar {
     while (this.fila.length) { const t = this.fila.pop(); if (this.quantos[t]) { const cheio = moldar(this.mapa.b, this.mapa.nomes[t]), leve = moldar(this.mapa.b, this.mapa.nomes[t], true).malha; this.moldes[t] = { geos: [cheio.malha, leve], alto: cheio.malha.alto, fatias: silhueta(cheio.malha), tons: cheio.tons?.map(rgb) ?? null }; } if (!tudo) return false; }
     if (this.bandos) return true;
     this.chao = new T.Mesh(pintarChao(this.mapa), this.cena.mat.chao); this.chao.frustumCulled = false; this.chao.renderOrder = -20; this.grupo.add(this.chao);
-    this.bandos = this.moldes.map((m, t) => { if (!m) return null; const b = new Bando(m.geos, this.cena.mat.coisa[1], this.quantos[t], 0), s = new T.Mesh(b.geos[1], this.cena.mat.sombra); s.frustumCulled = false; s.renderOrder = -10; this.grupo.add(b.malha, s); return { ...m, b, s, r: this.mapa.R[t] }; });
+    this.bandos = this.moldes.map((m, t) => { if (!m) return null; const b = new Bando(m.geos, this.cena.mat.coisa, this.quantos[t], 0), s = new T.Mesh(b.geos[1], this.cena.mat.sombra); s.frustumCulled = false; s.renderOrder = -10; this.grupo.add(b.malha, s); return { ...m, b, s, r: this.mapa.R[t] }; });
     return true;
   }
   /** O que o motor já comeu desde o quadro passado começa a cair; o que ele desfez volta para o lugar. */
@@ -123,8 +122,8 @@ class Lugar {
           if (!T.vivo && T.s < 0.01) tortas.delete(o); else { ix = T.ux * T.a; iz = T.uz * T.a; const v = T.s + T.p * (Math.cos(T.a) - 1); x += T.ux * v; z += T.uz * v; y = -T.p * Math.sin(T.a) - T.f; }
         } else if (boca.v > 0.02 && r > R * CABE) { const q = Math.sin(j.tempo * 38 + o) * 0.018 * Math.min(1, boca.v * 3); ix = q; iz = q * 0.6; } // tampa o buraco: só treme com ele raspando embaixo
       }
-      const c = B.tons ? B.tons[mapa.c[o] % B.tons.length] : BRANCO, k = Math.round(g) & (FINA - 1), tapa = N.fura && j.foco && z > j.foco.z && z - j.foco.z < B.alto * 1.1 + r && Math.abs(x - j.foco.x) < j.foco.r + r && B.alto > j.foco.r * 0.5;
-      B.b.poe(x, y, z, e, COS[k], SEN[k], ix, iz, c[0], c[1], c[2], tapa ? 128 : 255);
+      const c = B.tons ? B.tons[mapa.c[o] % B.tons.length] : BRANCO, k = Math.round(g) & (FINA - 1);
+      B.b.poe(x, y, z, e, COS[k], SEN[k], ix, iz, c[0], c[1], c[2]);
     };
     const i0 = cela(mapa, x0 - 4), i1 = cela(mapa, x1 + 4), k0 = cela(mapa, z0 - 8), k1 = cela(mapa, z1 + 14), { era } = this;
     for (let b = k0; b <= k1; b++) for (let a = i0; a <= i1; a++) for (const o of mapa.celas[b * mapa.lado + a]) if (!era[o]) um(o, mapa.x[o], mapa.y[o], mapa.g[o] * 16);
@@ -144,7 +143,7 @@ class Lugar {
       const g = Math.round(q.g + (r < h.r * 0.6 ? q.roda * -q.y * 0.4 : 0)) & (FINA - 1), c = B.tons ? B.tons[mapa.c[o] % B.tons.length] : BRANCO; B.b.poe(h.x + q.dx, q.y, h.z + q.dz, 1, COS[g], SEN[g], T.ux * q.a, T.uz * q.a, c[0], c[1], c[2]);
     }
     if (tortas.size > 40) for (const [o, T] of tortas) if (j.tempo - T.em > 1) tortas.delete(o); // saiu da tela tombando
-    for (const B of bandos) if (B) { const g = B.r * vis.ponto > N.cheio ? 0 : 1; B.b.malha.geometry = B.b.geos[g]; B.b.malha.material = this.cena.mat.coisa[N.fura && j.jogo ? 1 : 0]; B.b.manda(); B.s.visible = B.b.n > 0 && B.r >= N.sombra && B.r * vis.ponto > 3; }
+    for (const B of bandos) if (B) { const g = B.r * vis.ponto > N.cheio ? 0 : 1; B.b.malha.geometry = B.b.geos[g]; B.b.malha.material = this.cena.mat.coisa; B.b.manda(); B.s.visible = B.b.n > 0 && B.r >= N.sombra && B.r * vis.ponto > 3; }
   }
   solta() { this.cena.palco.remove(this.grupo); this.chao?.geometry.dispose(); for (const B of this.bandos ?? []) B?.b.solta(); for (const m of this.moldes) for (const g of m?.geos ?? []) g.dispose(); this.bandos = null; this.moldes = []; this.fila = []; }
 }
@@ -162,8 +161,8 @@ export class Cena {
     const n = nomes.length, molde = (f, r) => { const m = new Massa(); f(m); return m.pronta(r); }, disco = new T.CircleGeometry(1, 40).rotateX(-Math.PI / 2), tubo = new T.LatheGeometry([[1.01, 0.01], [0.99, -0.3], [0.96, -0.8], [0.86, -1.7], [0, -1.72]].map((q) => new T.Vector2(...q)), 36);
     // O buraco: a boca (só marca onde o chão não entra), a garganta, a beirada de massinha e dois olhos na beirada de trás.
     this.boca = new Bando([disco], this.mat.boca, n, -30); this.garganta = new Bando([tubo], this.mat.fundo, n, -5);
-    this.beira = new Bando([molde((m) => m.an(0, 0, 0, 1.075, 0.1, "#ffffff", { rx: 1.5708, n: 40, k: 8, t: 1 }), 1.175)], this.mat.coisa[0], n, 1);
-    this.olho = new Bando([molde((m) => m.bo(0, 0, 0, 1, "#ffffff", { m: 8, n: 14, l: 0.35 }), 1)], this.mat.coisa[0], n * 2, 1); this.pupila = new Bando([molde((m) => m.bo(0, 0, 0, 1, "#1b1830", { m: 6, n: 10 }), 1)], this.mat.coisa[0], n * 2, 1); this.brilho = new Bando([molde((m) => m.bo(0, 0, 0, 1, "#ffffff", { m: 4, n: 6, l: 1 }), 1)], this.mat.coisa[0], n * 2, 1);
+    this.beira = new Bando([molde((m) => m.an(0, 0, 0, 1.075, 0.1, "#ffffff", { rx: 1.5708, n: 40, k: 8, t: 1 }), 1.175)], this.mat.coisa, n, 1);
+    this.olho = new Bando([molde((m) => m.bo(0, 0, 0, 1, "#ffffff", { m: 8, n: 14, l: 0.35 }), 1)], this.mat.coisa, n * 2, 1); this.pupila = new Bando([molde((m) => m.bo(0, 0, 0, 1, "#1b1830", { m: 6, n: 10 }), 1)], this.mat.coisa, n * 2, 1); this.brilho = new Bando([molde((m) => m.bo(0, 0, 0, 1, "#ffffff", { m: 4, n: 6, l: 1 }), 1)], this.mat.coisa, n * 2, 1);
     this.partes = [this.boca, this.garganta, this.beira, this.olho, this.pupila, this.brilho];
     { const a = new T.RingGeometry(1.24, 1.36, 64, 1, Math.PI / 2, -Math.PI * 2), q = a.attributes.position, gs = new Float32Array(q.count); for (let i = 0; i < q.count; i++) gs[i] = (i % 65) / 64; a.deleteAttribute("uv"); a.deleteAttribute("normal"); a.rotateX(-Math.PI / 2); a.setAttribute("g", new T.BufferAttribute(gs, 1)); this.mat.volta.uniforms = { ...this.mat.u, uAnel: { value: new T.Vector4() } }; this.mat.volta.side = T.DoubleSide; this.anel = new T.Mesh(a, this.mat.volta); this.anel.frustumCulled = false; this.anel.renderOrder = 5; this.anel.visible = false; }
     this.selar(); this.arejar();
@@ -209,7 +208,6 @@ export class Cena {
   quadro(j, dt) {
     this.tempo += dt; const u = this.mat.u, eu = this.eu >= 0 ? j.buracos[this.eu] : null; u.uTempo.value = this.tempo; j.tempo = this.tempo; j.jogo = this.jogo;
     this.mudar(j.mapa, j.chave, j.olhar.x, j.olhar.z); const vis = this.mirar(j.olhar), d = this.dpr;
-    if (this.jogo && eu) { const p = new T.Vector3(eu.x, 0, eu.z).project(this.cam); u.uFoco.value.set((p.x + 1) / 2 * this.larg * d, (p.y + 1) / 2 * this.alto * d, Math.max(1, eu.r * 1.9 * vis.ponto), 0); j.foco = eu.r > 0.1 ? eu : null; }
     if (this.corte) { const t = this.tempo - this.corte.em; this.corte.r = t * t * 34 * (j.olhar.alto / 20) + t * 9; u.uCorte.value.set(this.corte.x, this.corte.z, this.corte.r, 0); if (t > 1.7) { this.corte = null; this.velho?.solta(); this.velho = null; this.lugar.chao.material = this.mat.chao; } }
     this.lugar.comparar(j.foi, this.tempo, j.passo); this.lugar.desenhar(j, vis, this.corte && { ...this.corte, novo: true }, dt); if (this.velho) this.velho.desenhar({ ...j, pend: null, buracos: [] }, vis, this.corte, dt);
     // os buracos
