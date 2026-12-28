@@ -1,17 +1,18 @@
 // A tela da corrida: junta o mundo (mundo.js), a cena (cena.js, gente.js), os controles e o que aparece por cima.
-import { Vector3 } from "../../comum/tres/three.min.js?v=e68027fb61";
-import { boneco as carinha, corDe, h } from "../../comum/h.js?v=e68027fb61";
-import { Cena, CORES4, FIGURAS } from "./cena.js?v=e68027fb61";
-import { Controles, temToque } from "./controles.js?v=e68027fb61";
-import { Gente } from "./gente.js?v=e68027fb61";
-import { CHEGOU, corpoNovo, FORA, memoriaEm, mundoNovo, progresso, TIQUE } from "./motor.js?v=e68027fb61";
-import { Mundo } from "./mundo.js?v=e68027fb61";
-import { COMPRIDO, objetivoDe, percursoDe, PERCURSOS, TIPOS } from "./percursos.js?v=e68027fb61";
-import { montar as montarPista } from "./pista.js?v=e68027fb61";
-import { pistaDe } from "./regras.js?v=e68027fb61";
-import { TEMAS } from "./temas.js?v=e68027fb61";
-import { toca } from "./sons.js?v=e68027fb61";
-import { mini } from "./mini.js?v=e68027fb61";
+import { Vector3 } from "../../comum/tres/three.min.js?v=2917761bb5";
+import { boneco as carinha, corDe, h } from "../../comum/h.js?v=2917761bb5";
+import { projetar, seguidor } from "../../comum/seguir.js?v=2917761bb5";
+import { Cena, CORES4, FIGURAS } from "./cena.js?v=2917761bb5";
+import { Controles, temToque } from "./controles.js?v=2917761bb5";
+import { Gente } from "./gente.js?v=2917761bb5";
+import { CHEGOU, corpoNovo, FORA, memoriaEm, mundoNovo, progresso, TIQUE } from "./motor.js?v=2917761bb5";
+import { Mundo } from "./mundo.js?v=2917761bb5";
+import { COMPRIDO, objetivoDe, percursoDe, PERCURSOS, TIPOS } from "./percursos.js?v=2917761bb5";
+import { montar as montarPista } from "./pista.js?v=2917761bb5";
+import { pistaDe } from "./regras.js?v=2917761bb5";
+import { TEMAS } from "./temas.js?v=2917761bb5";
+import { toca } from "./sons.js?v=2917761bb5";
+import { mini } from "./mini.js?v=2917761bb5";
 
 const SINAIS = ["👋", "😂", "😱", "💪", "👏", "❤️"], TROTES = [["🧼", "Sabão"], ["💨", "Vento"], ["🎈", "Balão"]], NOMECOR = ["VERMELHO", "AZUL", "AMARELO", "VERDE", "ROXO"];
 const vibra = (v) => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(v); } catch { /* iPhone não vibra */ } };
@@ -55,7 +56,8 @@ export function abrir(raiz, d0, api) {
   // ---------- quem eu acompanho ----------
   const assistiveis = () => { const m = M(); if (!m) return []; const v = m.c.map((c, i) => i).filter((i) => i !== eu && m.c[i].st < CHEGOU); return v.sort((a, b) => !!dados.gente[b].id - !!dados.gente[a].id || a - b); };
   function atualizaAssiste() { const m = M(); if (!m) return; if (alvo === eu && joga && m.c[eu].st < CHEGOU) return; const l = assistiveis(); if (!l.includes(alvo) && l.length) alvo = l[0]; poe(quem, l.length ? nome(alvo) : "Ninguém na pista"); }
-  let trocaTv = 0; function diretor(t) { const m = M(); if (!m || t < trocaTv) return; const l = assistiveis(); if (!l.length) return; const g = l.filter((i) => dados.gente[i].id), q = g.length ? g : l; trocaTv = t + 7000; alvo = q[(q.indexOf(alvo) + 1) % q.length]; }
+  const seg = joga ? null : seguidor({ tela, dentro: raiz, gente: dados.gente, cores: dados.gente.map((_, i) => corI(i)), podem: () => (dados.fase === "corre" || dados.fase === "largada" ? assistiveis() : []), ponto: (i) => { const p = mundo.pos[i]; return p ? projetar(cena.cam, tela, p.x, p.y + 0.9, p.z) : null; }, aoMudar: () => { trocaTv = 0; } });
+  let trocaTv = 0; function diretor(t) { const m = M(), fixo = seg.alvo(); if (fixo >= 0) { alvo = fixo; trocaTv = 0; return; } if (!m || (t < trocaTv && assistiveis().includes(alvo))) return; const l = assistiveis(); if (!l.length) return; const g = l.filter((i) => dados.gente[i].id), q = g.length ? g : l; trocaTv = t + 7000; alvo = q[(q.indexOf(alvo) + 1) % q.length]; }
 
   // ---------- a câmera ----------
   const FOCO = new Vector3(), OLHO = new Vector3(), VER = new Vector3(); let raioPodio = 0;
@@ -67,7 +69,7 @@ export function abrir(raiz, d0, api) {
     else {
       const i = alvo >= 0 ? alvo : 0, p = mundo.pos[i] ?? { x: 0, y: 0, z: 0 }, c = m?.c[i]; if (!cam || Math.hypot(cam.x - p.x, cam.z - p.z) > 14) { cam = { x: p.x, y: Math.max(p.y, solo - 2), z: p.z }; } const k = Math.min(1, dt * 11); cam.x += (p.x - cam.x) * k; cam.z += (p.z - cam.z) * k; if (c && c.ch < 3) solo = p.y; if (c?.st !== FORA) cam.y += (Math.max(p.y, solo - 2) - cam.y) * Math.min(1, dt * (c?.ch < 2 ? 6 : 2.4));
       if (ctl && performance.now() - (ctl.mexeu ?? 0) > 1800) ctl.giro *= Math.exp(-dt * 2.2); const g = ctl?.giro ?? 0;
-      if (P.arena) { const A = P.arena, lado = A.gol && dados.tm?.[i] === 1 ? Math.PI : 0; yaw = lado + g; const D = joga ? Math.max(pe ? 12.5 : 11, P.mem ? A.r * (pe ? 2.3 : 1.6) : 0) : Math.min(24, A.r * 1.9 + 3), q = !joga ? 0.25 : P.mem ? 0.35 : 0.88; OLHO.set(cam.x * q - Math.sin(yaw) * D, cam.y + D * (pe ? 0.95 : 0.8), cam.z * q + Math.cos(yaw) * D); VER.set(cam.x * q, cam.y + 0.3, cam.z * q); }
+      if (P.arena) { const A = P.arena, lado = A.gol && dados.tm?.[i] === 1 ? Math.PI : 0; yaw = lado + g; const D = joga || seg.alvo() >= 0 ? Math.max(pe ? 12.5 : 11, P.mem ? A.r * (pe ? 2.3 : 1.6) : 0) : Math.min(24, A.r * 1.9 + 3), q = !joga && seg.alvo() < 0 ? 0.25 : P.mem ? 0.35 : 0.88; OLHO.set(cam.x * q - Math.sin(yaw) * D, cam.y + D * (pe ? 0.95 : 0.8), cam.z * q + Math.cos(yaw) * D); VER.set(cam.x * q, cam.y + 0.3, cam.z * q); }
       else { if (c) { const [x, z] = aFrente(c); if (Math.hypot(x - cam.x, z - cam.z) > 1) giroBase = giraPara(giroBase, Math.atan2(x - cam.x, -(z - cam.z)), Math.min(1, dt * 2.3)); } yaw = giroBase + g; const D = joga ? (pe ? 9 : 7.6) : 11, H = joga ? (pe ? 6.6 : 4.9) : 7; OLHO.set(cam.x - Math.sin(yaw) * D, cam.y + H, cam.z + Math.cos(yaw) * D); VER.set(cam.x + Math.sin(yaw) * 2.4, cam.y + 0.9, cam.z - Math.cos(yaw) * 2.4); }
     }
     if (medo > 0) { medo -= dt * 3; OLHO.x += Math.sin(t * 0.09) * medo * 0.16; OLHO.y += Math.cos(t * 0.11) * medo * 0.12; } const k = voo || !camAntes ? 1 : Math.min(1, dt * 9); cena.cam.position.lerp(OLHO, voo ? Math.min(1, dt * 6) : k); if (!camAntes) cena.cam.position.copy(OLHO); camAntes = true; cena.cam.lookAt(VER); return FOCO.set(VER.x, VER.y, VER.z);
@@ -86,7 +88,7 @@ export function abrir(raiz, d0, api) {
     if (!P.arena && m) { const l = ord.filter((i) => m.c[i].st <= CHEGOU).slice(0, 24); linha.hidden = false; for (const i of dados.correm ?? []) { let e = bolinhas.get(i); if (!e) { e = h("i", { cor: corI(i), class: i === eu ? "eu" : dados.gente[i].id ? "gente" : "" }); bolinhas.set(i, e); linha.append(e); } const c = m.c[i], q = c.st === CHEGOU ? 1 : Math.min(1, progresso(P, c) / P.meta); e.style.left = `${(q * 100).toFixed(1)}%`; e.hidden = !l.includes(i); } } else linha.hidden = true;
     const espia = joga && m && m.c[eu]?.st >= CHEGOU && corre && dados.fase === "corre"; if (espia !== !assiste.hidden) { assiste.hidden = !espia; ctl?.mostrar(!espia && corre); if (espia) { alvo = -1; atualizaAssiste(); } } if (espia) { atualizaAssiste(); const f = Math.max(0, trote - t); for (const b of bts) { b.disabled = f > 0; b.style.setProperty("--falta", (f / 7200).toFixed(2)); } }
     if (joga && ctl) { const v = corre && !espia && dados.fase === "corre"; if (v !== ctl.ligado) ctl.mostrar(v); if (v && !ctl.andou && passo > 60 && aviso.hidden) avisar(temToque() ? "Arraste o dedo aqui embaixo para correr" : "Setas correm, espaço pula, E mergulha, Q agarra", 900); acaba.hidden = !(dados.chefe && dados.fase === "corre"); btSinal.hidden = dados.fase !== "corre"; if (btSinal.hidden) roda.hidden = true; }
-    if (lideres) { const c = ord.slice(0, 8).map((i) => i + ":" + (x.pts?.[i] ?? "")).join(); if (c !== lideres.dataset.c) { lideres.dataset.c = c; lideres.replaceChildren(...ord.slice(0, 8).map((i, q) => h("li", { cor: dados.tm ? corTimes[dados.tm[i]] : corI(i), class: m?.c[i].st === 6 ? "saiu" : "" }, h("i", {}, String(q + 1)), carinha(dados.gente[i].boneco), h("span", {}, nome(i)), ["chegar", "ficar"].includes(def.regra) ? null : h("b", {}, String(x.pts?.[i] ?? 0))))); } }
+    seg?.pintar(alvo); if (lideres) { const c = ord.slice(0, 8).map((i) => i + ":" + (x.pts?.[i] ?? "")).join(); if (c !== lideres.dataset.c) { lideres.dataset.c = c; lideres.replaceChildren(...ord.slice(0, 8).map((i, q) => h("li", { "data-seguir": i, cor: dados.tm ? corTimes[dados.tm[i]] : corI(i), class: m?.c[i].st === 6 ? "saiu" : "" }, h("i", {}, String(q + 1)), carinha(dados.gente[i].boneco), h("span", {}, nome(i)), ["chegar", "ficar"].includes(def.regra) ? null : h("b", {}, String(x.pts?.[i] ?? 0))))); } }
     chamado(m);
   }
   const bolinhas = new Map(); let chamaEra = "";
@@ -148,5 +150,5 @@ export function abrir(raiz, d0, api) {
   }
   medir(); if (matchMedia("(pointer: coarse)").matches && (navigator.hardwareConcurrency ?? 8) <= 4) baixar(1); atualizar(dados); requestAnimationFrame(quadro);
   raiz.prova = () => { const m = M(), c = m?.c[eu]; return { fase: dados.fase, id: dados.id, passo: mundo.certo?.p, visto: m?.p, eu, pior: mundo.pior, c: c && { x: c.x, y: c.y, z: c.z, st: c.st, ch: c.ch, ri: c.ri, cp: c.cp, vx: c.vx, vz: c.vz }, prog: c && P && !P.arena ? progresso(P, c) : 0, meta: P?.meta, info: { ...cena.r.info.render }, mem: { ...cena.r.info.memory }, nivel, yaw, atraso: mundo.atraso, corpos: m?.c.map((q) => [q.x, q.y, q.z, q.st]) }; }; raiz.dentro = { mundo, cena, ctl, baixar, get M() { return M(); }, get P() { return P; } };
-  return { atualizar, desmontar() { vivo = false; removeEventListener("bp-vivo", recado); vigia.disconnect(); ctl?.desmontar(); cena.fechar(); } };
+  return { atualizar, desmontar() { vivo = false; seg?.fechar(); removeEventListener("bp-vivo", recado); vigia.disconnect(); ctl?.desmontar(); cena.fechar(); } };
 }

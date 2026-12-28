@@ -1,7 +1,8 @@
-import { aviso, h, manterAceso } from "../comum/h.js?v=e68027fb61";
-import { gaveta } from "../comum/gaveta.js?v=e68027fb61";
-import { Rede } from "../comum/rede.js?v=e68027fb61";
-import { fundo, Tv } from "../comum/tv.js?v=e68027fb61";
+import { aviso, h, manterAceso } from "../comum/h.js?v=2917761bb5";
+import { gaveta } from "../comum/gaveta.js?v=2917761bb5";
+import { aoMudarCheia, emCheia, entrarCheia, podeCheia } from "../comum/cheia.js?v=2917761bb5";
+import { Rede } from "../comum/rede.js?v=2917761bb5";
+import { fundo, Tv } from "../comum/tv.js?v=2917761bb5";
 
 const app = document.getElementById("app");
 const jogos = await fetch("api/jogos").then((r) => r.json()).catch(() => []);
@@ -16,6 +17,13 @@ const rede = new Rede(gaveta("bp-palco"), (m) => {
   else if (m.t === "sala") { const antes = sala; sala = m; tv.desenhar(sala, antes); }
 });
 tv = new Tv(app, rede, new Map(jogos.map((j) => [j.numero, j])));
+
+// O botão de tela cheia aparece ao mexer no mouse ou tocar, e some sozinho para não tapar o jogo.
+if (podeCheia()) {
+  let some = 0; const bt = h("button", { type: "button", class: "bt cheia-tv", onclick: () => { manterAceso(); entrarCheia(); } }, "⛶ Tela cheia");
+  const mostra = () => { clearTimeout(some); bt.hidden = emCheia(); some = setTimeout(() => { bt.hidden = true; }, 6000); };
+  document.body.append(bt); for (const e of ["pointermove", "pointerdown", "keydown"]) addEventListener(e, mostra, { passive: true }); aoMudarCheia(mostra); mostra();
+}
 
 function inicio() {
   const c = h("input", { class: "codigo", maxLength: 4, placeholder: "ABCD", autocomplete: "off", "aria-label": "Código da sala" });

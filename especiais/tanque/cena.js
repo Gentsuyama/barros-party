@@ -1,7 +1,7 @@
 // A arena desenhada em 2D: chão, manchas, blocos, tanques com olhos e tiros de massinha. No aparelho segue o próprio tanque; na TV enquadra as pessoas.
-import { CANHOES } from "./canhoes.js?v=e68027fb61";
-import { azulejo, clarear, Massa, TEMAS } from "./massa.js?v=e68027fb61";
-import { BLOCOS, MEIO, RAIO_MEIO, raio, vidaCheia } from "./motor.js?v=e68027fb61";
+import { CANHOES } from "./canhoes.js?v=2917761bb5";
+import { azulejo, clarear, Massa, TEMAS } from "./massa.js?v=2917761bb5";
+import { BLOCOS, MEIO, RAIO_MEIO, raio, vidaCheia } from "./motor.js?v=2917761bb5";
 const TAU = Math.PI * 2, NITIDEZ = [2, 1.5, 1.1, 0.8], AREA = 620_000;
 
 export class Cena {
@@ -22,9 +22,9 @@ export class Cena {
   sx(x) { return (x - this.cam.x) * this.z + this.tela.width / 2; } sy(y) { return (y - this.cam.y) * this.z + this.tela.height / 2; }
   olhar(q, dt) { // para onde a câmera vai
     const { w, pos } = q, eu = q.olho ?? q.eu; let ax, ay, z; // `olho`: quem saiu do mata-mata vê a partida de outro tanque, um pouco mais de longe
-    if (!this.palco && eu >= 0) { const v = CANHOES[w.j[eu].cl]?.visao ?? 1; ax = pos[eu].x; ay = pos[eu].y; z = Math.sqrt((this.w * this.a) / AREA) / (q.olho === undefined ? v : 1.45); }
-    else { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const [i, j] of w.j.entries()) if (j.vivo && (this.gente[i] || i === w.cfg.giga)) { a = Math.min(a, pos[i].x); c = Math.max(c, pos[i].x); b = Math.min(b, pos[i].y); d = Math.max(d, pos[i].y); } if (a > c) { a = b = 0; c = d = w.L; } const mz = Math.min(this.w, this.a) / 1900, M = 330; z = Math.max(mz, Math.min(0.8, this.w / (c - a + 2 * M), this.a / (d - b + 2 * M))); ax = (a + c) / 2; ay = (b + d) / 2; const fx = this.w / z / 2, fy = this.a / z / 2; ax = fx * 2 > w.L + 120 ? w.L / 2 : Math.max(fx - 60, Math.min(w.L + 60 - fx, ax)); ay = fy * 2 > w.L + 120 ? w.L / 2 : Math.max(fy - 60, Math.min(w.L + 60 - fy, ay)); }
-    if (!this.cam || Math.abs(this.cam.x - ax) + Math.abs(this.cam.y - ay) > 900) { this.cam = { x: ax, y: ay }; this.zoom = z; } const f = this.palco ? 1 - Math.exp(-dt * 2) : q.olho !== undefined ? 1 - Math.exp(-dt * 5) : 1; this.cam.x += (ax - this.cam.x) * f; this.cam.y += (ay - this.cam.y) * f; this.zoom += (z - this.zoom) * (1 - Math.exp(-dt * 3));
+    if ((!this.palco || q.olho !== undefined) && eu >= 0) { const v = CANHOES[w.j[eu].cl]?.visao ?? 1; ax = pos[eu].x; ay = pos[eu].y; z = Math.sqrt((this.w * this.a) / AREA) / (q.olho === undefined ? v : 1.45); }
+    else { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const [i, j] of w.j.entries()) if (j.vivo && this.gente[i]) { a = Math.min(a, pos[i].x); c = Math.max(c, pos[i].x); b = Math.min(b, pos[i].y); d = Math.max(d, pos[i].y); } if (a > c) { a = b = 0; c = d = w.L; } const mz = Math.min(this.w, this.a) / 1900, M = 330; z = Math.max(mz, Math.min(0.8, this.w / (c - a + 2 * M), this.a / (d - b + 2 * M))); ax = (a + c) / 2; ay = (b + d) / 2; const fx = this.w / z / 2, fy = this.a / z / 2; ax = fx * 2 > w.L + 120 ? w.L / 2 : Math.max(fx - 60, Math.min(w.L + 60 - fx, ax)); ay = fy * 2 > w.L + 120 ? w.L / 2 : Math.max(fy - 60, Math.min(w.L + 60 - fy, ay)); }
+    if (!this.cam || Math.abs(this.cam.x - ax) + Math.abs(this.cam.y - ay) > 900) { this.cam = { x: ax, y: ay }; this.zoom = z; } const f = q.olho !== undefined ? 1 - Math.exp(-dt * 5) : this.palco ? 1 - Math.exp(-dt * 2) : 1; this.cam.x += (ax - this.cam.x) * f; this.cam.y += (ay - this.cam.y) * f; this.zoom += (z - this.zoom) * (1 - Math.exp(-dt * 3));
     this.z = this.zoom * this.e; const pede = Math.max(0.35, this.z) * (this.palco ? 1.4 : 1); if (!this.massa || pede > this.assou * 1.45 || pede < this.assou * 0.5) { this.assou = pede; this.massa = new Massa(pede); this.chao = azulejo(this.tema, Math.min(1.5, Math.max(0.5, pede))); this.papel = null; }
   }
   quadro(q) {

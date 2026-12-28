@@ -1,9 +1,9 @@
 // O lado do aparelho, sem tela: guarda o que chegou, adianta o próprio boneco com a mesma conta da sala e mostra os outros um pouquinho no passado.
-import { Terreno, cabe, camera, corpo, mover, PASSO, raio, rumo } from "./fisica.js?v=e68027fb61";
-import { TAM } from "./coisas.js?v=e68027fb61";
-import { erguer, LUGARES } from "./lugares.js?v=e68027fb61";
-import { ALCANCE, COISA, corpoDe, empacota, ESCONDER, FANTASMA, OLHO, PROCURAR, Sorteia, VEL } from "./mundo.js?v=e68027fb61";
-import { abrirEu, Recebe } from "./rede.js?v=e68027fb61";
+import { Terreno, cabe, camera, corpo, mover, PASSO, raio, rumo } from "./fisica.js?v=2917761bb5";
+import { TAM } from "./coisas.js?v=2917761bb5";
+import { erguer, LUGARES } from "./lugares.js?v=2917761bb5";
+import { ALCANCE, COISA, corpoDe, empacota, ESCONDER, FANTASMA, OLHO, PROCURAR, Sorteia, VEL } from "./mundo.js?v=2917761bb5";
+import { abrirEu, Recebe } from "./rede.js?v=2917761bb5";
 
 const ATRASO = 130, volta = (a) => Math.atan2(Math.sin(a), Math.cos(a)), MIL = 4096, giro = (2 * Math.PI) / MIL;
 export { LUGARES, Terreno, cabe, FANTASMA };

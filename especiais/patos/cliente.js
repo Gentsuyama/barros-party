@@ -1,7 +1,7 @@
 // O lado do aparelho, sem tela: `certo` é o lago até onde a sala confirmou; `visto` é uma cópia adiantada até AGORA, com o meu dedo que ainda está no caminho.
 // Por isso a pata obedece na hora mesmo com a rede lenta. A ideia é a do Último de Pé (ultimo/cliente.js), refeita para os patinhos.
-import { PASSO } from "./conta.js?v=e68027fb61";
-import { andar, clonar, criar, daFoto, resumo, VAGO } from "./motor.js?v=e68027fb61";
+import { PASSO } from "./conta.js?v=2917761bb5";
+import { andar, clonar, criar, daFoto, resumo, VAGO } from "./motor.js?v=2917761bb5";
 
 const todos = (w) => [...w.m, ...w.p, ...w.h];
 export class Cliente {

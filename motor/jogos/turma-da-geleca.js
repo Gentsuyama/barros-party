@@ -1,11 +1,11 @@
 // 79. Turma da Geleca: um dedo leva a turma; ela joga geleca sozinha em quem está perto. Ajudante solto entra na turma, muro protege e parte da turma vencida muda de lado.
 // A partida é uma conta que dá sempre o mesmo resultado (web/especiais/turma/motor.js): a sala manda só o dedo de cada um, e cada aparelho refaz a cidade.
-import { PALCO, Recusa,                                                                              } from "./contrato.js?v=e68027fb61";
-import { DOIS_TIMES, explicar, lista, repartir, seg, timeEm } from "./util.js?v=e68027fb61";
-import { FACIL, JOGA, PASSO, SEG, vale } from "../../especiais/turma/conta.js?v=e68027fb61";
-import { andar, CHEFAO, criar, daFoto, mata, resumo, TIMES, tirarFoto, vidaDoChefe } from "../../especiais/turma/motor.js?v=e68027fb61";
-import { menteNova, pensar } from "../../especiais/turma/robos.js?v=e68027fb61";
-import { GELECAO } from "../../especiais/turma/tipos.js?v=e68027fb61";
+import { PALCO, Recusa,                                                                              } from "./contrato.js?v=2917761bb5";
+import { DOIS_TIMES, explicar, lista, repartir, seg, timeEm } from "./util.js?v=2917761bb5";
+import { FACIL, JOGA, PASSO, SEG, vale } from "../../especiais/turma/conta.js?v=2917761bb5";
+import { andar, CHEFAO, criar, daFoto, mata, resumo, TIMES, tirarFoto, vidaDoChefe } from "../../especiais/turma/motor.js?v=2917761bb5";
+import { menteNova, pensar } from "../../especiais/turma/robos.js?v=2917761bb5";
+import { GELECAO } from "../../especiais/turma/tipos.js?v=2917761bb5";
 
                                                                                                                                   // tema -1: sorteado
                                                                                 

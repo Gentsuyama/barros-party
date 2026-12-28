@@ -1,13 +1,14 @@
-import { aviso, boneco, calar, capa, comoJogar, confete, corDe, falar, h, manterAceso, plural, semCapa } from "../comum/h.js?v=e68027fb61";
-import { cabe, diverso, FILTROS, GRUPOS, ligados, passa } from "../comum/filtros.js?v=e68027fb61";
-import { BASE, gaveta, quemSimula } from "../comum/gaveta.js?v=e68027fb61";
-import { Rede } from "../comum/rede.js?v=e68027fb61";
-import { qr } from "../comum/qr.js?v=e68027fb61";
-import { calarSom, estaMudo, som, somPreso } from "../comum/som.js?v=e68027fb61";
-import { Pintor } from "../comum/tela.js?v=e68027fb61";
-import { continuar, escolhaDeTempo, listaDoPlacar, tira } from "../comum/mesa.js?v=e68027fb61";
-import { Tv } from "../comum/tv.js?v=e68027fb61";
-import { atualizarElenco, elencoDeHoje, folhaDePapeis } from "../comum/papeis.js?v=e68027fb61";
+import { aviso, boneco, calar, capa, comoJogar, confete, corDe, falar, h, manterAceso, plural, semCapa } from "../comum/h.js?v=2917761bb5";
+import { cabe, diverso, FILTROS, GRUPOS, ligados, passa } from "../comum/filtros.js?v=2917761bb5";
+import { BASE, gaveta, quemSimula } from "../comum/gaveta.js?v=2917761bb5";
+import { aoMudarCheia, emCheia, entrarCheia, iphone, podeCheia, sairCheia, temCheia } from "../comum/cheia.js?v=2917761bb5";
+import { Rede } from "../comum/rede.js?v=2917761bb5";
+import { qr } from "../comum/qr.js?v=2917761bb5";
+import { calarSom, estaMudo, som, somPreso } from "../comum/som.js?v=2917761bb5";
+import { Pintor } from "../comum/tela.js?v=2917761bb5";
+import { continuar, escolhaDeTempo, listaDoPlacar, tira } from "../comum/mesa.js?v=2917761bb5";
+import { Tv } from "../comum/tv.js?v=2917761bb5";
+import { atualizarElenco, elencoDeHoje, folhaDePapeis } from "../comum/papeis.js?v=2917761bb5";
 
 const app = document.getElementById("app");
 const jogos = await fetch("api/jogos").then((r) => r.json()).catch(() => []);
@@ -102,8 +103,16 @@ function barra() {
     sala.fase !== "espera" && botaoPapeis(),
     h("button", { "aria-label": "Som", onclick: (e) => { calarSom(!estaMudo()); e.currentTarget.textContent = estaMudo() ? "🔇" : "🔊"; } }, estaMudo() ? "🔇" : "🔊"),
     sala.fase !== "espera" && h("button", { "aria-label": "Como jogar", class: "ajuda", onclick: () => abrirFolha(j.nome, h("img", { class: "capa", src: capa(j.numero), alt: "", onerror: semCapa }), comoJogar(j), ouvir(j)) }, "?"),
+    temCheia() && h("button", { class: "bt-cheia", "aria-label": "Tela cheia", onclick: trocarCheia }, "⛶"),
     h("button", { "aria-label": "Menu", onclick: menu }, "☰"));
 }
+/** Entra e sai da tela cheia. No iPhone, que não deixa o site pedir, ensina o caminho. */
+function trocarCheia() {
+  if (podeCheia()) { emCheia() ? sairCheia() : entrarCheia(); return fecharFolha(); }
+  abrirFolha("⛶ Tela cheia no iPhone", h("p", {}, "O iPhone só abre em tela cheia pela Tela de Início:"), h("ol", { class: "passos-cheia" }, h("li", {}, "Toque em Compartilhar (o quadrado com a seta para cima)."), h("li", {}, "Escolha “Adicionar à Tela de Início”."), h("li", {}, "Abra o Barros Party pelo ícone novo e entre com as letras ", h("b", {}, sala?.codigo ?? "da sala"), ".")));
+}
+const pintarCheia = () => document.documentElement.classList.toggle("em-cheia", emCheia());
+aoMudarCheia(pintarCheia);
 /** Os papéis da partida, abertos só por toque. Com a folha aberta, ela acompanha o elenco enquanto o anfitrião monta. */
 let papeisAbertos = "";
 const botaoPapeis = () => h("button", { class: "botao-papeis", hidden: !sala.papeis?.length, onclick: () => { papeisAbertos = JSON.stringify(sala.papeis); abrirFolha("🎭 Papéis", folhaDePapeis(sala.papeis)); } }, "🎭", h("small", {}, "Papéis"));
@@ -116,7 +125,10 @@ const ouvir = (j) => h("button", { class: "bt", onclick: () => falar(j) }, "🔊
 
 function menu() {
   const outros = sala.pessoas.filter((p) => p.id !== sala.eu);
+  const barrados = rede.casa ? rede.ws.barrados() : [];
   abrirFolha("Sala " + sala.codigo,
+    temCheia() && h("button", { class: "bt", onclick: trocarCheia }, emCheia() ? "✕ Sair da tela cheia" : "⛶ Tela cheia"),
+    barrados.length > 0 && h("section", { class: "barrados" }, h("h3", {}, "📵 Tentaram entrar e não conseguiram"), h("ul", {}, barrados.map((b) => h("li", {}, h("b", {}, b.nome), ` às ${b.hora}`))), h("p", {}, "Peça para desligarem os dados móveis e a VPN e entrarem no mesmo Wi-Fi deste aparelho. Wi-Fi de visitante costuma bloquear.")),
     mando() && sala.fase !== "espera" && h("button", { class: "bt grande", onclick: () => { enviar("parar"); fecharFolha(); } }, "Parar este jogo"),
     mando() && sala.fase !== "jogo" && sala.fase !== "instrucao" && outros.map((p) => h("div", { class: "linha-pessoa" }, boneco(p.boneco), h("b", {}, p.nome),
       h("button", { class: "bt mini", onclick: () => { enviar("passar", { v: p.id }); fecharFolha(); } }, "Tornar anfitrião"),
@@ -356,7 +368,7 @@ function fim(antes) {
 }
 
 // ---------- tela principal: um aparelho da sala no lugar da TV ----------
-const telaCheia = () => { manterAceso(); if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); };
+const telaCheia = () => { manterAceso(); entrarCheia(); };
 const virarTela = (id) => { if (id === sala.eu) telaCheia(); enviar("principal", { v: id }); };
 const botaoDaTela = () => h("button", { class: "bt", onclick: () => virarTela(sala.eu) }, "📺 Usar este aparelho como tela principal");
 
@@ -414,11 +426,10 @@ function desligarTv() {
   fecharPainel(); tv.fechar(); tv = null; vista = null;
   document.body.classList.replace("palco", "celular"); document.body.classList.remove("tv-daqui"); document.body.dataset.fundo = "";
   document.getElementById("css-tv").media = "not all";
-  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
 }
 function peDaTv() {
   if (!tv) return;
-  const livre = sala.ferramenta || sala.fase === "espera" || sala.fase === "fim", preso = somPreso() && !estaMudo(), cheia = !!document.fullscreenElement || !document.fullscreenEnabled;
+  const livre = sala.ferramenta || sala.fase === "espera" || sala.fase === "fim", preso = somPreso() && !estaMudo(), cheia = emCheia() || !podeCheia();
   const chave = JSON.stringify([livre, preso, cheia, estaMudo(), mando(), sala.fase, sala.ferramenta, !!sala.tela?.blocos.some((b) => b.sortear || b.id === "controle" || b.nome === "adivinha-parar")]);
   if (tv.barra.dataset.chave === chave) return;
   tv.barra.dataset.chave = chave;

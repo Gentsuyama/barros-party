@@ -1,12 +1,13 @@
 // Toboágua Maluco na tela: o aparelho é o jogo inteiro (tela cheia, atrás do próprio boneco); a TV, se houver, só assiste a quem está na frente.
-import { Cena, NIVEIS } from "./cena.js?v=e68027fb61";
-import { Cliente } from "./cliente.js?v=e68027fb61";
-import { Controles } from "./controles.js?v=e68027fb61";
-import { TEMAS } from "./enfeites.js?v=e68027fb61";
-import { AGUA, AR, CHEGOU, criar, faltaFechar, feito, janelas, lugares, naJanela, PASSO, seg } from "./motor.js?v=e68027fb61";
-import { NOMES_TEMAS, PERCURSOS } from "./percursos.js?v=e68027fb61";
-import { barulho, calar, correnteza } from "./som.js?v=e68027fb61";
-import { boneco as carinha, corDe, h } from "../../comum/h.js?v=e68027fb61";
+import { Cena, NIVEIS } from "./cena.js?v=2917761bb5";
+import { Cliente } from "./cliente.js?v=2917761bb5";
+import { Controles } from "./controles.js?v=2917761bb5";
+import { TEMAS } from "./enfeites.js?v=2917761bb5";
+import { AGUA, AR, CHEGOU, criar, faltaFechar, feito, janelas, lugares, naJanela, PASSO, seg } from "./motor.js?v=2917761bb5";
+import { NOMES_TEMAS, PERCURSOS } from "./percursos.js?v=2917761bb5";
+import { barulho, calar, correnteza } from "./som.js?v=2917761bb5";
+import { boneco as carinha, corDe, h } from "../../comum/h.js?v=2917761bb5";
+import { projetar, seguidor } from "../../comum/seguir.js?v=2917761bb5";
 
 const vibra = (v) => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(v); } catch { /* iPhone não vibra */ } };
 const EMOJI = ["🐍", "🐌", "🌊", "🌀"], CARA = ["🏝️", "🍭", "🐧", "🪐"], GAVETA = "bp-toboga-facil", cem = (t) => t.toFixed(1).replace(".", ",");
@@ -64,6 +65,7 @@ export function montar(el, dados, api) {
     raiz.dataset.fase = dados.fase; fecha.hidden = !dados.chefe || dados.fase !== "corrida"; if (fecha.hidden) menu.hidden = true; ladoEra = ""; placa.hidden = true; placaEra = "";
   }
   const cartao = (a, extra = {}) => { const A = PERCURSOS[a], t = TEMAS[A.tema]; const e = h(extra.onclick ? "button" : "div", { class: "tob-cartao " + (extra.class ?? ""), type: extra.onclick ? "button" : undefined, onclick: extra.onclick, "aria-pressed": extra.onclick ? String(!!extra.marcada) : undefined }, h("i", { "aria-hidden": "true" }, CARA[A.tema]), h("div", {}, h("small", {}, `${EMOJI[A.jeito]} ${NOMES_TEMAS[A.tema]}`), h("b", {}, A.nome), h("span", {}, A.regra)), extra.votos ? h("em", {}, String(extra.votos)) : null); e.style.setProperty("--a", t.piso[0]); return e; };
+  const seg = jogo ? null : seguidor({ tela, dentro: raiz, gente, cores, podem: () => (cliente?.visto && dados.fase === "corrida" ? cliente.visto.j.flatMap((j, i) => (j.m !== CHEGOU ? [i] : [])) : []), ponto: (i) => { const p = cliente.pos[i]; return p && cena ? projetar(cena.cam, tela, p.x, p.y + 0.8, p.z) : null; } }); if (seg && cena) cena.fixo = seg.alvo;
   let pausaEra = "";
   function mostrarPausa() {
     pausa.hidden = false; const id = jogo ? gente[eu].id : null, pronto = jogo && dados.prontos.includes(id), chave = JSON.stringify([dados.r, dados.votos, dados.prontos, dados.facil, dados.chefe, dados.percurso]); if (chave === pausaEra) return; pausaEra = chave;
@@ -94,14 +96,14 @@ export function montar(el, dados, api) {
     // a placa: o que dá para fazer agora
     const f = faltaFechar(w); let q = ""; if (w.fimEm) q = ""; else if (f !== null && f < seg(20)) q = `⏱ Fecha em ${Math.ceil(f / 30)}`; else if (j?.m === AR) q = cena?.mirou ? "🟢 Vai pousar!" : "🔴 Vai errar: vire!"; else if (j?.m === AGUA && w.passo > 60 && !j.firme) { const s = [1, -1].find((k) => naJanela(P, j.s + 4, k)); if (s) q = s > 0 ? "Pule para a direita ➡️" : "⬅️ Pule para a esquerda"; } else if (j?.m === CHEGOU) q = cena?.segue >= 0 ? `👀 ${gente[cena.segue].nome}` : "";
     if (q !== placaEra) { placaEra = q; placa.hidden = !q; placa.textContent = q; placa.className = "tob-placa " + (q.startsWith("🔴") ? "alerta" : q.includes("Pule") || q.startsWith("🟢") ? "boa" : ""); }
-    if (!jogo) { const ordem = gente.map((_, i) => i).sort((a, b) => l[a] - l[b]), ch = ordem.join() + w.j.map((o) => o.m).join(""); if (ch !== ladoEra) { ladoEra = ch; lado.replaceChildren(...ordem.map((i) => h("li", { class: i === cena?.segue ? "na-tela" : "", cor: cores[i] }, h("i", {}, String(l[i] + 1)), carinha(gente[i].boneco), h("span", {}, gente[i].nome), h("b", {}, w.j[i].m === CHEGOU ? "🏁" : w.j[i].m === AR ? "🪂" : "")))); lado.style.setProperty("--n", gente.length); } }
+    if (!jogo) { const ordem = gente.map((_, i) => i).sort((a, b) => l[a] - l[b]), ch = ordem.join() + w.j.map((o) => o.m).join(""); if (ch !== ladoEra) { ladoEra = ch; lado.replaceChildren(...ordem.map((i) => h("li", { "data-seguir": i, class: i === cena?.segue ? "na-tela" : "", cor: cores[i] }, h("i", {}, String(l[i] + 1)), carinha(gente[i].boneco), h("span", {}, gente[i].nome), h("b", {}, w.j[i].m === CHEGOU ? "🏁" : w.j[i].m === AR ? "🪂" : "")))); lado.style.setProperty("--n", gente.length); } }
   }
   function nitidez(dt) { quadros.push(dt); if (quadros.length < 75) return; const m = [...quadros].sort((a, b) => a - b)[37]; quadros = []; if (m > 23 && document.visibilityState === "visible" && cena?.baixar()) nivelBom = cena.nivel; }
   function quadro(em) {
     if (!vivo) return; requestAnimationFrame(quadro); const dt = Math.min(250, em - (ultimo || em)); ultimo = em; if (!cena || document.hidden) return; const t0 = performance.now();
     if (cliente) {
       controles?.olhar(); cliente.quadro(dt); const t = cliente.tempo, falta = Math.ceil((-t * PASSO) / 1000), c = falta > 0 ? (falta <= 3 ? String(falta) : "") : t < 24 ? "Já!" : ""; if (c !== contaEra) { contaEra = c; poe(conta, c); conta.hidden = !c; if (c) barulho(c === "Já!" ? "vai" : "conta"); }
-      const w = cliente.visto; cena.quadro({ w, pos: cliente.pos, dt: dt / 1000, tempo: em / 1000, eu }); if (em - paineis > 100) { paineis = em; painel(w); const o = w.j[jogo ? eu : Math.max(0, cena.segue)]; correnteza(o.m === AGUA && w.passo ? Math.min(1, o.v / 20) : o.m === AR ? 0.6 : 0, o.m === AR); }
+      const w = cliente.visto; cena.quadro({ w, pos: cliente.pos, dt: dt / 1000, tempo: em / 1000, eu }); if (em - paineis > 100) { paineis = em; painel(w); seg?.pintar(cena.segue); const o = w.j[jogo ? eu : Math.max(0, cena.segue)]; correnteza(o.m === AGUA && w.passo ? Math.min(1, o.v / 20) : o.m === AR ? 0.6 : 0, o.m === AR); }
     } else if (amostra && em - girou > (cena.nivel < 3 ? 0 : 60)) { cena.quadro({ w: amostra, pos: amostra.j, dt: Math.min(100, em - girou) / 1000, tempo: em / 1000, eu: -1, mostrando: true }); girou = em; }
     if (avisoAte && em > avisoAte) { aviso.hidden = true; avisoAte = 0; } quadrosMs.push(performance.now() - t0); if (quadrosMs.length > 120) quadrosMs.shift(); if (dt < 240) nitidez(dt);
   }
@@ -113,6 +115,6 @@ export function montar(el, dados, api) {
   raiz.mundo = () => cliente?.visto;
   return {
     atualizar(d) { const era = dados; dados = d; if (era.fase !== d.fase || era.r !== d.r || era.t0 !== d.t0) arrumar(); else if (d.fase === "pausa") mostrarPausa(); fecha.hidden = !d.chefe || d.fase !== "corrida"; },
-    desmontar() { vivo = false; removeEventListener("bp-vivo", chegou); tela.removeEventListener("webglcontextlost", perdeu); vigia.disconnect(); controles?.soltar(); cena?.soltar(); calar(); document.documentElement.classList.remove("tob-cheia"); },
+    desmontar() { vivo = false; seg?.fechar(); removeEventListener("bp-vivo", chegou); tela.removeEventListener("webglcontextlost", perdeu); vigia.disconnect(); controles?.soltar(); cena?.soltar(); calar(); document.documentElement.classList.remove("tob-cheia"); },
   };
 }

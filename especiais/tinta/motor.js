@@ -1,8 +1,8 @@
 // O motor do Lambança: passos fixos, contas que dão o mesmo número em qualquer aparelho. A sala e cada aparelho rodam ESTE arquivo,
 // então pela rede só passam os comandos de cada um ("no passo 812 a Ana andou para lá, atirando"). A tinta nunca viaja: cada um pinta a sua cópia igual.
 // Regras para não divergir: nada de Math.random, sin, cos, hypot ou relógio aqui dentro; ângulos saem de tabelas arredondadas; posições são arredondadas a cada passo.
-import { ATIRA, CHEIO, ESPECIAL, FERRAMENTAS, MERGULHA, PULA, SUJINHOS, TANQUE } from "./ferramentas.js?v=e68027fb61";
-import { C, montarMapa, noTrilho, POR_M } from "./mapas.js?v=e68027fb61";
+import { ATIRA, CHEIO, ESPECIAL, FERRAMENTAS, MERGULHA, PULA, SUJINHOS, TANQUE } from "./ferramentas.js?v=2917761bb5";
+import { C, montarMapa, noTrilho, POR_M } from "./mapas.js?v=2917761bb5";
 
 export const TQ = 50, DT = TQ / 1000, YAW = 2160, PITS = 40, DIRS = 36, RAIO = 0.4; // ms por passo; ângulos numa volta; inclinações; direções de andar; corpo
 export const VEL = 5.3, NADA = 9.2, DEGRAU = 0.3, GRAV = 17, PULO = 6.5, VOLTA = 66, VOLTA_FACIL = 46, NOVATO = 40; // m/s; passos fora depois de virar poça; proteção ao voltar

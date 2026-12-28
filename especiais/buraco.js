@@ -1,10 +1,11 @@
 // Buraco Comilão na tela: o celular é o jogo inteiro (tela cheia, em volta do próprio buraco); a TV, se houver, só assiste: o mapa todo e, de vez em quando, quem está na frente.
 // Cada aparelho roda o mesmo motor da sala. `certo` é o jogo até onde a sala confirmou; `visto` é uma cópia adiantada até AGORA, com os meus toques que ainda
 // estão no caminho: por isso o buraco obedece na hora. Engolir rival, bônus e troca de cenário só valem quando vêm no `certo`.
-import { andar, clonar, daFoto, DIRS, ESPERA, GRADE, haTroca, limpo, maior, nivelDe, PARADO, PASSO, PRECISA, raioDe, resumo, tirarFoto } from "./buraco/motor.js?v=e68027fb61";
-import { BIOMAS } from "./buraco/biomas.js?v=e68027fb61";
-import { Cena, NIVEIS } from "./buraco/cena.js?v=e68027fb61";
-import { boneco as carinha, corDe, h } from "../comum/h.js?v=e68027fb61";
+import { andar, clonar, daFoto, DIRS, ESPERA, GRADE, haTroca, limpo, maior, nivelDe, PARADO, PASSO, PRECISA, raioDe, resumo, tirarFoto } from "./buraco/motor.js?v=2917761bb5";
+import { BIOMAS } from "./buraco/biomas.js?v=2917761bb5";
+import { Cena, NIVEIS } from "./buraco/cena.js?v=2917761bb5";
+import { boneco as carinha, corDe, h } from "../comum/h.js?v=2917761bb5";
+import { deVerdade, seguidor } from "../comum/seguir.js?v=2917761bb5";
 
 export const css = true;
 const vibra = (v) => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(v); } catch { /* iPhone não vibra */ } };
@@ -157,6 +158,7 @@ export function montar(el, dados, api) {
 
   // ---------- cada quadro ----------
   const pontosDe = (i) => dados.soma[i] + certo.p[i].pontos, foiVisto = { a: new Uint8Array(0) };
+  const emPe = () => (certo ? certo.p.flatMap((p, i) => (p.saiu || (mata() && !p.vivo) ? [] : [i])) : []), seg = jogo ? null : seguidor({ tela: moldura, dentro: raiz, gente, cores, podem: emPe, ponto: (i) => cena.naTela(buracos[i].x, buracos[i].z) }); let chega = 0;
   function tudo() { const m = visto.mapa.meia, s = 1.02, a = larg / alto; return { x: 0, z: m * 0.1, alto: Math.max(1.92 * m, (2.4 * m) / a), sobe: s }; }
   function olhar(dt, em) {
     const a = larg / alto;
@@ -165,8 +167,8 @@ export function montar(el, dados, api) {
       if (!cam) cam = { x: h0.x, z: h0.z, alto: quer * 1.5, sobe: 0.98 }; const f = 1 - Math.exp(-dt / (Math.hypot(cam.x - h0.x, cam.z - h0.z) > 12 ? 0.22 : 0.075)); cam.x += (h0.x - cam.x) * f; cam.z += (h0.z - cam.z) * f; cam.alto += (quer - cam.alto) * (1 - Math.exp(-dt / 0.6)); if (!saiu()) { longe = 0; return cam; }
       longe = Math.min(1, longe + dt / 2); const g = tudo(), p = suave(Math.max(0, longe * 2 - 1)); return { x: cam.x + (g.x - cam.x) * p, z: cam.z + (g.z - cam.z) * p, alto: cam.alto * (g.alto / cam.alto) ** p, sobe: g.sobe }; // um segundo no lugar do tombo, e o mapa inteiro aparece
     }
-    // A TV: 14 segundos do mapa todo, 9 perto de quem está na frente.
-    const t = Math.max(0, tempoCerto * PASSO / 1000) % 23, lider = dados.juntos ? 0 : [...gente.keys()].sort((x, y) => pontosDe(y) - pontosDe(x))[0]; if (t < 13 || !visao) visao = { i: lider }; const g = tudo(), b = buracos[visao.i], p = suave(Math.max(0, Math.min(1, t < 20 ? (t - 13.5) / 2 : (23 - t) / 2))), perto = { x: b.x, z: b.z, alto: Math.min(g.alto, 24 + 6.5 * b.r) };
+    // A TV: 14 segundos do mapa todo, 9 perto da pessoa de verdade que está na frente (nunca um robô). Com alguém escolhido, fica perto dele.
+    const t = Math.max(0, tempoCerto * PASSO / 1000) % 23, fixo = seg.alvo(), lider = deVerdade(emPe(), gente).sort((x, y) => pontosDe(y) - pontosDe(x))[0] ?? -1; if (fixo >= 0) visao = { i: fixo }; else if (t < 13 || !visao || !emPe().includes(visao.i)) visao = { i: lider }; const g = tudo(), b = buracos[Math.max(0, visao.i)], alvo = fixo >= 0 ? 1 : visao.i < 0 ? 0 : suave(Math.max(0, Math.min(1, t < 20 ? (t - 13.5) / 2 : (23 - t) / 2))), p = (chega += (alvo - chega) * (1 - Math.exp(-dt / 0.3))), perto = { x: b.x, z: b.z, alto: Math.min(g.alto, 24 + 6.5 * b.r) };
     if (!cam) cam = { x: perto.x, z: perto.z }; const f = 1 - Math.exp(-dt / 0.5); cam.x += (perto.x - cam.x) * f; cam.z += (perto.z - cam.z) * f; return { x: g.x + (cam.x - g.x) * p, z: g.z + (cam.z - g.z) * p, alto: g.alto * (perto.alto / g.alto) ** p, sobe: g.sobe };
   }
   function quadro(em) {
@@ -216,8 +218,9 @@ export function montar(el, dados, api) {
     if (dados.meta) { const p = Math.min(100, limpo(visto)); faixa.hidden = false; cheio.style.width = Math.min(100, (p * 100) / dados.meta) + "%"; poe(faixa.lastChild, `🧹 ${Math.floor(p)}% de ${dados.meta}%`); }
     const lados = dados.times ? [0, 1] : [...gente.keys()], total = lados.map((l) => (dados.times ? gente.reduce((s, _, i) => s + (cfg.lados[i] === l ? pontosDe(i) : 0), 0) : pontosDe(l))), caido = lados.map((l) => mata() && certo.p.every((p, i) => (dados.times ? cfg.lados[i] : i) !== l || !p.vivo)), ordem = lados.map((_, i) => i).sort((a, b) => caido[a] - caido[b] || total[b] - total[a] || a - b);
     const mostra = jogo ? ordem.slice(0, dados.times ? 2 : 3) : dados.juntos ? ordem.slice(0, 8) : ordem, chave = mostra.join();
-    if (chave !== ordemEra) { ordemEra = chave; lideres.replaceChildren(...mostra.map((l, q) => h("li", { cor: dados.times ? dados.times[l].cor : cores[l], class: jogo && l === (dados.times ? cfg.lados[eu] : eu) ? "minha" : "" }, h("i", {}, q ? String(q + 1) : "👑"), dados.times ? null : carinha(gente[l].boneco), h("span", {}, dados.times ? dados.times[l].nome : gente[l].nome, !jogo && !dados.times && !gente[l].id ? " 🤖" : ""), h("b")))); }
+    if (chave !== ordemEra) { ordemEra = chave; lideres.replaceChildren(...mostra.map((l, q) => h("li", { ...(jogo || dados.times ? {} : { "data-seguir": l }), cor: dados.times ? dados.times[l].cor : cores[l], class: jogo && l === (dados.times ? cfg.lados[eu] : eu) ? "minha" : "" }, h("i", {}, q ? String(q + 1) : "👑"), dados.times ? null : carinha(gente[l].boneco), h("span", {}, dados.times ? dados.times[l].nome : gente[l].nome, !jogo && !dados.times && !gente[l].id ? " 🤖" : ""), h("b")))); }
     for (const [q, l] of mostra.entries()) poe(lideres.children[q].lastChild, caido[l] ? "fora" : String(total[l]));
+    seg?.pintar(chega > 0.3 ? visao?.i ?? -1 : -1);
     if (!jogo) return poe(rodada, dados.rodadas > 1 ? `Partida ${dados.rodada} de ${dados.rodadas}` : "");
     const q = certo.p[eu]; poe(minha, q.saiu ? "Fora" : dados.juntos ? String(pontosDe(eu)) : `${ordem.indexOf(dados.times ? cfg.lados[eu] : eu) + 1}º  ${pontosDe(eu)}`); poe(tamanho, `Tamanho ${nivelDe(visto.p[eu].massa) + 1}`); tamanho.hidden = !!q.saiu;
     poe(efeito, [certo.passo < q.raio && "⚡", certo.passo < q.ima && "🧲", certo.passo < q.fermento && "🍞"].filter(Boolean).join(" ")); acaba.hidden = !dados.chefe || falta > 0;
@@ -228,6 +231,6 @@ export function montar(el, dados, api) {
   raiz.prova = () => ({ passo: certo?.passo, visto: visto?.passo, agora: tempoCerto, eu, quer: visto?.p[eu]?.quer, dirs: visto?.p.map((p) => p.quer), pos: pos.map((p) => [p.x, p.y]), raios: buracos.map((b) => b.r), pontos: certo?.p.map((p) => p.pontos) ?? null, massa: certo?.p.map((p) => p.massa), vivo: certo?.p[eu]?.vivo, caiu: certo?.p[eu]?.caiu, saiu: certo?.p[eu]?.saiu, longe, itens: certo?.itens.map((q) => [q.t, q.x, q.y]), meio: cena?.naTela(20, 10), limpo: certo ? limpo(certo) : null, bioma: visto ? BIOMAS[visto.mapas[visto.qual * 3]].id : null, foto: certo ? tirarFoto(certo).length : 0, nivel: cena?.nivel ?? null, corrige, conta: cena?.conta() ?? null, resumo: certo ? [certo.passo, resumo(certo)] : null });
   return {
     atualizar(d) { const era = dados; dados = d; if (era.t0 !== d.t0) tempoCerto = null; if (d.cfg.semente !== era.cfg.semente) { cfg = d.cfg; certo = visto = antes = null; seq = null; viradas = new Map(); minhas = []; vistoAte = 0; longe = 0; cam = visao = null; pediu = 0; pedir(); } },
-    desmontar() { vivo = false; clearTimeout(depois); removeEventListener("bp-vivo", chegou); vigia.disconnect(); for (const f of foraJogo.splice(0)) f(); document.documentElement.classList.remove("buraco-cheia"); desligar(); raiz.remove(); },
+    desmontar() { vivo = false; seg?.fechar(); clearTimeout(depois); removeEventListener("bp-vivo", chegou); vigia.disconnect(); for (const f of foraJogo.splice(0)) f(); document.documentElement.classList.remove("buraco-cheia"); desligar(); raiz.remove(); },
   };
 }

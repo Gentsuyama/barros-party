@@ -26,7 +26,7 @@ class Porta {
     else if (m.type === "ERROR") this.ws.close();
     else if (m.type === "EXPIRE") { if (!this.casa) this.da({ t: "nao" }); }
     else if (["OFFER", "ANSWER", "CANDIDATE"].includes(m.type) && typeof m.src === "string" && m.payload) {
-      const v = m.type === "CANDIDATE" ? { gelo: m.payload.candidate } : { sdp: m.payload.sdp };
+      const v = m.type === "CANDIDATE" ? { gelo: m.payload.candidate } : { sdp: m.payload.sdp, ...(this.casa && m.payload.metadata?.a ? { quem: m.payload.metadata } : {}) };
       if (!this.casa) { if (m.src === this.sala) { clearTimeout(this.semResposta); this.da(v); } return; }
       if (!this.vistos.has(m.src)) { if (m.type !== "OFFER") return; this.vistos.add(m.src); this.da({ t: "chegou", de: m.src }); }
       this.fios.set(m.src, m.payload.connectionId);
@@ -42,9 +42,9 @@ class Porta {
     if (this.ws?.readyState !== 1 || !(v.sdp || v.gelo)) return;
     // No formato oficial dele, completo: mensagem fora do padrão derruba a conexão.
     const connectionId = this.casa ? this.fios.get(dst) : this.meuFio, comum = { type: "data", connectionId };
-    const payload = v.gelo ? { candidate: v.gelo, ...comum } : this.casa ? { sdp: v.sdp, ...comum } : { sdp: v.sdp, ...comum, metadata: {}, label: connectionId, reliable: true, serialization: "raw" };
+    const payload = v.gelo ? { candidate: v.gelo, ...comum } : this.casa ? { sdp: v.sdp, ...comum } : { sdp: v.sdp, ...comum, metadata: v.quem ?? {}, label: connectionId, reliable: true, serialization: "raw" };
     // Se várias visitas procuram a mesma sala ausente, ele só responde a uma: para as outras, silêncio também é "não achei".
-    if (!this.casa && v.sdp) this.semResposta = setTimeout(() => this.da({ t: "nao" }), 5000);
+    if (!this.casa && v.sdp) this.semResposta = setTimeout(() => this.da({ t: "nao" }), 9000); // a casa pode ser um celular ocupado desenhando o jogo
     this.ws.send(JSON.stringify({ type: v.gelo ? "CANDIDATE" : this.casa ? "ANSWER" : "OFFER", dst, payload }));
   }
   caiu() { clearTimeout(this.semResposta); if (this.readyState === 3) return; this.readyState = 3; clearInterval(this.pulso); this.onclose?.(); }

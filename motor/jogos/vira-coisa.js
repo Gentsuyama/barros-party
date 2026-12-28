@@ -1,11 +1,11 @@
 // 57. Vira-Coisa: esconde-esconde de objetos, em 3D. Metade vira coisa e se esconde; a outra metade procura com um lançador de massinha.
 // A partida mora em web/especiais/esconde/mundo.js, e o que cada aparelho pode saber em rede.js. Aqui ficam as escolhas, os botões e as telas de texto.
-import { PALCO, Recusa,                                                                              } from "./contrato.js?v=e68027fb61";
-import { EQUIPES, explicar, lista, repartir, timeEm } from "./util.js?v=e68027fb61";
-import { LUGARES } from "../../especiais/esconde/lugares.js?v=e68027fb61";
-import { ACABOU, criar, desempacota, empacota, ESCONDER, fazer as botao, passo, procurar, PROCURAR, receber, revelar, REVELAR, rodada, TIQUE, vida } from "../../especiais/esconde/mundo.js?v=e68027fb61";
-import { fazerLote, paraQuem } from "../../especiais/esconde/rede.js?v=e68027fb61";
-import { pensar } from "../../especiais/esconde/robos.js?v=e68027fb61";
+import { PALCO, Recusa,                                                                              } from "./contrato.js?v=2917761bb5";
+import { EQUIPES, explicar, lista, repartir, timeEm } from "./util.js?v=2917761bb5";
+import { LUGARES } from "../../especiais/esconde/lugares.js?v=2917761bb5";
+import { ACABOU, AJUDANTE, criar, desempacota, empacota, ESCONDER, fazer as botao, passo, PROCURA, procurar, PROCURAR, receber, revelar, REVELAR, rodada, TIQUE, vida } from "../../especiais/esconde/mundo.js?v=2917761bb5";
+import { fazerLote, paraQuem } from "../../especiais/esconde/rede.js?v=2917761bb5";
+import { pensar } from "../../especiais/esconde/robos.js?v=2917761bb5";
 
                                                                                                                                                          // lugar: -1 sorteado
                                                                                
@@ -92,7 +92,10 @@ const base                 = {
     return { js, gente, cfg, semTempo: !!op.semTempo, fase: "jogo", rodada: 4, t0: agora, w, chefe: js[0].id, fora: [], fim: null };
   },
   agir(e, id, a, s) {
-    const i = quemE(e, id), v      = a.v; if (id === PALCO || i < 0) throw new Recusa("Você não está no jogo."); if (e.fase === "fim") throw new Recusa("O jogo já acabou.");
+    const i = quemE(e, id), v      = a.v; if (id === PALCO && a.tipo === "segue" && e.fase !== "fim") { // a tela principal escolhe quem seguir: só quem procura
+      const j = Number.isInteger(v) ? e.w.j[v] : null; if (v !== -1 && !(j && (j.p === PROCURA || j.p === AJUDANTE))) throw new Recusa("Agora não dá."); (vida(e.w)       ).tv = v; return;
+    }
+    if (id === PALCO || i < 0) throw new Recusa("Você não está no jogo."); if (e.fase === "fim") throw new Recusa("O jogo já acabou.");
     const w = e.w, x      = vida(w), j = w.j[i], tenta = (tipo        , q          ) => { const r = botao(w, x, i, tipo, q, s); if (r) throw new Recusa(r); };
     if (a.tipo === "e") { const p = desempacota(v); if (!p) throw new Recusa("Agora não dá."); receber(w, x, i, p); return; }
     if (a.tipo === "vira") { // o aparelho diz o número que recebeu; o que ele é de verdade só a sala sabe

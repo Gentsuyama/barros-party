@@ -2,10 +2,11 @@
 //  - quem cria a sala vira a CASA: o jogo inteiro roda neste aparelho (trabalhador casa.js);
 //  - quem entra é VISITA: fala direto com a casa, de aparelho para aparelho; se a rede não deixar, o porteiro repassa.
 // Só textos do jogo passam por aqui. Câmera nenhuma: não existe trilha de vídeo nem de som nesta ligação.
-import { criarCanal } from "./canal.js?v=e68027fb61";
-import { aviso } from "./h.js?v=e68027fb61";
-import { abrirPorta, TEM_PONTE } from "./porta.js?v=e68027fb61";
-import { codigoNovo, chaveNova } from "../motor/servidor/salas.js?v=e68027fb61";
+import { criarCanal } from "./canal.js?v=2917761bb5";
+import { aviso } from "./h.js?v=2917761bb5";
+import { aparelho, navegadorPreso } from "./aparelho.js?v=2917761bb5";
+import { abrirPorta, TEM_PONTE } from "./porta.js?v=2917761bb5";
+import { codigoNovo, chaveNova } from "../motor/servidor/salas.js?v=2917761bb5";
 
 const GELO = { iceServers: [{ urls: "stun:stun.cloudflare.com:3478" }] };
 const ESPERA_DIRETO = 4000, MAX_VISITA = 256 * 1024, MAX_CASA = 8_000_000, DIA = 24 * 3600_000;
@@ -14,6 +15,8 @@ const guardada = (codigo) => { try { return JSON.parse(localStorage.getItem("bp-
 
 let casa = null, falhas = 0;
 const sumidas = new Map(); // sala -> desde quando a casa não responde
+/** Quem achou a sala e não conseguiu falar com este aparelho: tipo do aparelho e hora, nada mais. Só na memória desta página. */
+const barrados = new Map();
 
 // ---------- casa: este aparelho hospeda ----------
 /** Uma aba só hospeda a mesma sala. Devolve a função que solta, ou null se outra aba já é a casa. */
@@ -34,7 +37,7 @@ class Casa {
   }
   /** O motor da sala traz muitos arquivos: se a internet tropeçar num deles, nasce de novo e ouve outra vez o que já tinham dito. */
   ligarMotor() {
-    this.motor = new Worker(new URL("../motor/online/casa.js?v=e68027fb61", import.meta.url), { type: "module" });
+    this.motor = new Worker(new URL("../motor/online/casa.js?v=2917761bb5", import.meta.url), { type: "module" });
     this.motor.onerror = (e) => {
       if (!this.fila || e.message || this.quedas >= 3) return console.error("a sala deu erro:", e.message);
       this.motor.terminate(); setTimeout(() => { if (!this.viva) return; const ditos = this.fila; this.ligarMotor(); for (const m of ditos) this.motor.postMessage(m); }, [400, 1200, 2500][this.quedas++]);
@@ -97,8 +100,9 @@ class Casa {
 
 /** Uma pessoa de fora, vista pela casa. */
 class Visita {
-  constructor(dona, de) { this.casa = dona; this.de = de; this.modo = null; this.passos = Promise.resolve(); setTimeout(() => { if (!this.modo) this.fechar(); }, 40_000); }
+  constructor(dona, de) { this.casa = dona; this.de = de; this.modo = null; this.quem = null; this.passos = Promise.resolve(); setTimeout(() => { if (!this.modo) this.fechar(); }, 40_000); }
   recebeu(v) {
+    if (v.quem && typeof v.quem.a === "string") this.quem = { a: v.quem.a.slice(0, 40), nome: String(v.quem.nome ?? "Um aparelho").slice(0, 40) };
     if (v.sdp) this.passos = this.passos.then(() => this.responder(v.sdp)).catch((e) => console.warn("sem ligação direta:", e.message));
     else if (v.gelo) this.passos = this.passos.then(() => this.pc?.addIceCandidate(v.gelo)).catch(() => {});
     else if (v.ponte) { this.largarDireto(); this.sentar("ponte", (t) => this.casa.pelaPorta({ t: "para", para: this.de, v: { j: t } })); }
@@ -123,11 +127,17 @@ class Visita {
     await pc.setLocalDescription();
     this.casa.pelaPorta({ t: "para", para: this.de, v: { sdp: pc.localDescription.toJSON() } });
   }
-  sentar(modo, enviar) { if (this.modo === modo) return; this.lugar?.sair(); this.modo = modo; this.lugar = this.casa.ligar(enviar, false); }
+  sentar(modo, enviar) { if (this.modo === modo) return; if (this.quem) barrados.delete(this.quem.a); this.lugar?.sair(); this.modo = modo; this.lugar = this.casa.ligar(enviar, false); }
   largarDireto() { const { pc, canal } = this; this.pc = this.canal = null; canal?.fechar(); pc?.close(); }
   /** Saiu da porta: quem já fala direto não precisa mais dela; quem está no meio do caminho ganha um tempo. */
   largou() { if (this.modo === "ponte") this.fechar(); else if (!this.modo) setTimeout(() => { if (!this.modo) this.fechar(); }, 10_000); }
-  fechar() { if (this.casa.visitas.get(this.de) === this) this.casa.visitas.delete(this.de); this.largarDireto(); this.lugar?.sair(); if (this.modo !== "direto") this.casa.pelaPorta({ t: "tirar", para: this.de }); }
+  /** Chegou até aqui e o caminho não abriu: o anfitrião fica sabendo, uma vez por aparelho. */
+  barrar() {
+    const q = this.quem; if (this.modo || !q || !this.casa.viva) return; const novo = !barrados.has(q.a); this.quem = null;
+    barrados.set(q.a, { nome: q.nome, hora: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) }); if (barrados.size > 12) barrados.delete(barrados.keys().next().value);
+    if (novo) aviso(`📵 ${q.nome} achou a sala, mas não conseguiu entrar. Peça para usar o mesmo Wi-Fi deste aparelho, sem dados móveis nem VPN.`);
+  }
+  fechar() { this.barrar(); if (this.casa.visitas.get(this.de) === this) this.casa.visitas.delete(this.de); this.largarDireto(); this.lugar?.sair(); if (this.modo !== "direto") this.casa.pelaPorta({ t: "tirar", para: this.de }); }
 }
 
 async function novaCasa() {
@@ -162,7 +172,7 @@ function visitar(codigo, aoTexto, aoCair) {
   return new Promise((ok, erro) => {
     const ws = abrirPorta(codigo, false), manda = (v) => { if (ws.readyState === 1) ws.send(JSON.stringify(v)); };
     let pc = null, canal = null, modo = null, acabou = false, passos = Promise.resolve(), pulso = 0, visto = 0, passo = 0;
-    const desiste = setTimeout(() => fechar("rede"), 15_000);
+    let achou = false; const desiste = setTimeout(() => fechar(achou ? "direto" : "rede"), 18_000);
     const fechar = (porque = "rede") => {
       if (acabou) return;
       acabou = true;
@@ -197,12 +207,13 @@ function visitar(codigo, aoTexto, aoCair) {
         aoFechar: () => { if (canal === c) { if (modo) fechar(); else ponte(); } },
       });
       await meu.setLocalDescription();
-      manda({ sdp: meu.localDescription.toJSON() });
+      manda({ sdp: meu.localDescription.toJSON(), quem: aparelho });
     };
     ws.onmessage = (ev) => {
       visto = Date.now();
       const m = JSON.parse(ev.data);
       if (m.t === "nao" || m.t === "espera" || m.t === "cheia") return fechar(m.t);
+      if (m.sdp) achou = true;
       if (m.t === "ola") {
         if ((TEM_PONTE && (soPonte || falhas >= 2)) || !globalThis.RTCPeerConnection) return ponte();
         prazo = setTimeout(ponte, TEM_PONTE ? ESPERA_DIRETO : 12_000);
@@ -216,7 +227,7 @@ function visitar(codigo, aoTexto, aoCair) {
 }
 
 // ---------- a cara de WebSocket ----------
-const RECADO = { nao: "Não achei essa sala. Confira as 4 letras" + (TEM_PONTE ? "." : " e se o aparelho que criou está com a tela acesa."), espera: "O aparelho que criou essa sala está fora do ar. Peça para acenderem a tela dele.", cheia: "A sala está cheia.", rede: "Não consegui ligar. Confira a internet.", direto: "Os aparelhos não conseguiram se falar. Tentem todos no mesmo Wi-Fi." };
+const RECADO = { nao: "Não achei essa sala. Confira as 4 letras" + (TEM_PONTE ? "." : " e se o aparelho que criou está com a tela acesa."), espera: "O aparelho que criou essa sala está fora do ar. Peça para acenderem a tela dele.", cheia: "A sala está cheia.", rede: "Não consegui ligar. Confira a internet.", direto: "Achei a sala, mas este aparelho não conseguiu falar com o que criou. Desligue os dados móveis e a VPN e entre no mesmo Wi-Fi dele.", preso: "Este navegador não deixa entrar. Abra o link no Chrome ou no Safari." };
 class Ligacao {
   constructor(lugar) { this.readyState = 0; this.elo = null; this.vez = 0; void this.comecar(lugar); }
   get casa() { return !!casa && this.elo?.modo === "casa"; }
@@ -244,7 +255,11 @@ class Ligacao {
   }
   recusar(v) { this.onmessage?.({ data: JSON.stringify({ t: "recusa", v }) }); }
   daqui() { const l = casa.ligar((t) => this.chegou(t), true); return { codigo: casa.codigo, modo: "casa", enviar: l.falar, fechar: l.sair }; }
-  async visita(codigo) { const e = await visitar(codigo, (t) => this.chegou(t), () => { sumidas.set(codigo, Date.now()); this.cair(); }); sumidas.delete(codigo); return e; }
+  /** `insiste`: quem tocou em entrar ganha uma segunda tentativa sozinho, porque a primeira às vezes falha por azar da rede. */
+  async visita(codigo, insiste = false) {
+    if (!TEM_PONTE && navegadorPreso()) throw new Error("preso");
+    const vai = () => visitar(codigo, (t) => this.chegou(t), () => { sumidas.set(codigo, Date.now()); this.cair(); });
+    const e = await vai().catch((x) => { if (!insiste || TEM_PONTE || !["direto", "rede"].includes(x.message)) throw x; aviso("Quase lá. Tentando de novo..."); return vai(); }); sumidas.delete(codigo); return e; }
   send(texto) {
     const m = JSON.parse(texto);
     if (m.t === "criar") return void this.ligar(async () => { casa?.fechar(); casa = await novaCasa(); return this.daqui(); }, texto);
@@ -252,7 +267,7 @@ class Ligacao {
       const codigo = String(m.codigo ?? "").trim().toUpperCase();
       if (this.elo?.codigo === codigo) return this.elo.enviar(texto);
       if (!/^[A-Z]{4}$/.test(codigo)) return queueMicrotask(() => this.recusar(RECADO.nao));
-      return void this.ligar(() => (casa?.codigo === codigo ? this.daqui() : this.visita(codigo)), texto);
+      return void this.ligar(() => (casa?.codigo === codigo ? this.daqui() : this.visita(codigo, true)), texto);
     }
     if (this.elo) this.elo.enviar(texto);
     else if (m.t === "voltar") queueMicrotask(() => this.chegou('{"t":"fora"}'));
@@ -267,6 +282,8 @@ class Ligacao {
       elo.enviar(texto);
     } catch (e) { if (vez === this.vez) this.recusar(RECADO[e.message] ?? RECADO.rede); } finally { clearTimeout(devagar); }
   }
+  /** Para o menu do anfitrião. */
+  barrados() { return [...barrados.values()]; }
   async encerrar() { await casa?.encerrar(); }
 }
 export const abrirLigacao = (lugar) => new Ligacao(lugar);

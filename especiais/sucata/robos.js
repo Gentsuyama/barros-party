@@ -1,6 +1,6 @@
 // A cabeça dos robôs da mesa (e de quem caiu da rede). Só olha o mar e aperta os mesmos botões que uma pessoa.
-import { ANCORA, DIRS, DX, DZ, ESCOLHE } from "./conta.js?v=e68027fb61";
-import { ARIETE, BARCO, CANHAO, desvia, escala, PIRATA, POLVO, soma } from "./motor.js?v=e68027fb61";
+import { ANCORA, DIRS, DX, DZ, ESCOLHE } from "./conta.js?v=2917761bb5";
+import { ARIETE, BARCO, CANHAO, desvia, escala, PIRATA, POLVO, soma } from "./motor.js?v=2917761bb5";
 
 const GOSTO = [[3, 2, 1.4, 2, 1, 1], [1.6, 3, 2.4, 2, 1, 0.8], [2, 1, 2, 1.6, 1.6, 2.4], [2.4, 1, 1, 3, 2, 1]];
 /** jeito: de 0 (distraído) a 1 (esperto). */

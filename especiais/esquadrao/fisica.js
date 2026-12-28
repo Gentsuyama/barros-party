@@ -1,5 +1,5 @@
 // Andar, bater em parede e enxergar, num mundo feito de caixas. Igual na sala e no aparelho: a posição é arredondada a cada passo, para as duas contas darem o mesmo número.
-import { AGACHA, PULA, QUIETO, velDe } from "./armas.js?v=e68027fb61";
+import { AGACHA, PULA, QUIETO, velDe } from "./armas.js?v=2917761bb5";
 
 export const RAIO = 0.35, ALTO = 1.75, BAIXO = 1.2, OLHO = 0.17, DEGRAU = 0.52, GRAV = 14, PULO = 5.65;
 const LADO = 2, EPS = 1 / 1024, Q = 1024;

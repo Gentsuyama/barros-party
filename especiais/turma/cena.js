@@ -1,8 +1,8 @@
 // O palco em 3D da Turma da Geleca. Só desenha: recebe a cidade do motor e mostra. Cada pessoinha é uma malha repetida; a cidade inteira é uma malha só.
-import * as T from "../../comum/tres/three.min.js?v=e68027fb61";
-import { bandeira, caixa, caraGelecao, chapeus, corpo, gelecao, gosminha, gota, pano, poca, presente, rosto, rua, S, telhado } from "./modelos.js?v=e68027fb61";
-import { abrigo, FORCA, PUXAR, raioTurma, vidaCheia } from "./motor.js?v=e68027fb61";
-import { GELECAO, GOSMINHA, LANCADOR } from "./tipos.js?v=e68027fb61";
+import * as T from "../../comum/tres/three.min.js?v=2917761bb5";
+import { bandeira, caixa, caraGelecao, chapeus, corpo, gelecao, gosminha, gota, pano, poca, presente, rosto, rua, S, telhado } from "./modelos.js?v=2917761bb5";
+import { abrigo, FORCA, PUXAR, raioTurma, vidaCheia } from "./motor.js?v=2917761bb5";
+import { GELECAO, GOSMINHA, LANCADOR } from "./tipos.js?v=2917761bb5";
 
 /** Do bom para o fraco: nitidez, bolinhas no ar e manchas no chão. */
 export const NIVEIS = [{ dpr: 2, po: 90, man: 170 }, { dpr: 1.5, po: 60, man: 120 }, { dpr: 1.1, po: 36, man: 70 }, { dpr: 0.85, po: 18, man: 40 }, { dpr: 0.65, po: 0, man: 16 }];
@@ -66,7 +66,7 @@ export class Cena {
     for (const b of this.bandos) b.manda(); this.figs.cel.needsUpdate = this.baloes.cel.needsUpdate = true; this.camera(w, aqui, dt); this.r.render(this.cena, this.cam);
   }
   /** A tela principal segue a briga mais interessante, sem trocar toda hora. Gente de verdade tem preferência. */
-  escolher(w, tempo) { if (tempo < this.focoAte && w.j[this.foco]?.vivo) return this.foco; let m = 0, n = -1e9; for (const [i, j] of w.j.entries()) { if (!j.vivo || i === w.cfg.giga) continue; const q = (this.lado !== undefined && w.cfg.lados[i] === this.lado ? 200 : 0) + (i < w.cfg.gente ? 60 : 0) + (w.passo - j.briga < 60 ? 40 : 0) + j.n * 2 + (i === this.foco ? 5 : 0) - (i === this.focoEra ? 30 : 0); if (q > n) { n = q; m = i; } } this.focoEra = this.foco; this.focoAte = tempo + 9; return m; }
+  escolher(w, tempo) { const fixo = this.fixo?.() ?? -1; if (fixo >= 0) { this.focoAte = 0; return fixo; } if (tempo < this.focoAte && w.j[this.foco]?.vivo) return this.foco; let m = 0, n = -1e9; const so = this.fixo && w.j.some((j, i) => j.vivo && i < w.cfg.gente); /* na tela principal, só gente de verdade enquanto houver */ for (const [i, j] of w.j.entries()) { if (!j.vivo || i === w.cfg.giga || (so && i >= w.cfg.gente)) continue; const q = (this.lado !== undefined && w.cfg.lados[i] === this.lado ? 200 : 0) + (i < w.cfg.gente ? 60 : 0) + (w.passo - j.briga < 60 ? 40 : 0) + j.n * 2 + (i === this.foco ? 5 : 0) - (i === this.focoEra ? 30 : 0); if (q > n) { n = q; m = i; } } this.focoEra = this.foco; this.focoAte = tempo + 9; return m; }
   turmas(w, guia, tempo, teto) {
     for (const [i, j] of w.j.entries()) {
       const s = this.placas[i]; if (!s) continue; const g = guia[i], x = g.x * S, z = g.y * S, minha = i === this.eu, some = !j.vivo || this.longe(x, z) || (!minha && w.m.casas.length && ((t) => t >= 0 && t !== teto)(w.m.tetoEm(g.x, g.y))); s.visible = !some; if (some) continue; const R = raioTurma(j.n) * S + 0.55;

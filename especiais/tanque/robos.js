@@ -1,7 +1,7 @@
 // O que um robô faria: quebra blocos, procura rival do tamanho dele, foge quando está mal. Quem chama sorteia (rnd de 0 a 1).
-import { AJUDA, ALCANCE, CANHOES, GRUDE } from "./canhoes.js?v=e68027fb61";
-import { CX, ESCOLHE, juntar, rumo, SY } from "./conta.js?v=e68027fb61";
-import { alvoPerto, amigo, CHEFAO, MEIO, opcoes, raio, RAIO_MEIO, TIMES, vidaDe } from "./motor.js?v=e68027fb61";
+import { AJUDA, ALCANCE, CANHOES, GRUDE } from "./canhoes.js?v=2917761bb5";
+import { CX, ESCOLHE, juntar, rumo, SY } from "./conta.js?v=2917761bb5";
+import { alvoPerto, amigo, CHEFAO, MEIO, opcoes, raio, RAIO_MEIO, TIMES, vidaDe } from "./motor.js?v=2917761bb5";
 export const menteNova = (jeito) => ({ jeito, lado: 1, vira: 0, erro: 0, foge: 0, escolhe: 0, era: -1, preso: 0, px: 0, py: 0, bloco: null });
 /** Volta o código do passo (ou uma escolha de canhão). `fixo`: não troca de canhão (para medir). */
 export function pensar(w, i, m, rnd, fixo = false) {

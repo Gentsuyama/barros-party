@@ -1,10 +1,10 @@
 // O toboágua em 3D. Só desenha o que o motor diz. As peças repetidas são cópias da mesma malha; o toboágua vai em pedaços, e só o que aparece é desenhado.
-import * as T from "../../comum/tres/three.min.js?v=e68027fb61";
-import { bolinha, corpo, crua, extra, membro, rosto } from "../ultimo/temas.js?v=e68027fb61";
-import { Massa } from "../ultimo/massa.js?v=e68027fb61";
-import { AGUA, AR, CHEGOU, daqui, feito, janelas, jatoLigado, mira, patoEm, VOLTANDO } from "./motor.js?v=e68027fb61";
-import { altura, BOIA, casa, JATO, PAD, PATO, R } from "./percursos.js?v=e68027fb61";
-import { boiaGeo, cenario, guardaSol, jatoGeo, molaGeo, padGeo, patoGeo, setaGeo, TEMAS } from "./enfeites.js?v=e68027fb61";
+import * as T from "../../comum/tres/three.min.js?v=2917761bb5";
+import { bolinha, corpo, crua, extra, membro, rosto } from "../ultimo/temas.js?v=2917761bb5";
+import { Massa } from "../ultimo/massa.js?v=2917761bb5";
+import { AGUA, AR, CHEGOU, daqui, feito, janelas, jatoLigado, mira, patoEm, VOLTANDO } from "./motor.js?v=2917761bb5";
+import { altura, BOIA, casa, JATO, PAD, PATO, R } from "./percursos.js?v=2917761bb5";
+import { boiaGeo, cenario, guardaSol, jatoGeo, molaGeo, padGeo, patoGeo, setaGeo, TEMAS } from "./enfeites.js?v=2917761bb5";
 
 /** Do bom para o fraco: nitidez, enfeites em volta, gotas no ar. */
 export const NIVEIS = [{ dpr: 2, volta: true, po: 120 }, { dpr: 1.5, volta: true, po: 80 }, { dpr: 1.1, volta: true, po: 50 }, { dpr: 0.85, volta: true, po: 24 }, { dpr: 0.65, volta: false, po: 0 }];
@@ -132,7 +132,7 @@ export class Cena {
     const { cam, anc, dir } = this, { P } = w, empe = cam.aspect < 1; let fov = empe ? 66 : 55;
     if (mostrando) { const a = tempo * 0.16, d = (P.raio + 55) * (empe ? 1.55 : 1.1), h = P.y[0]; cam.position.set(Math.cos(a) * d, h * 0.95, Math.sin(a) * d); cam.lookAt(0, h * 0.42, 0); this.pulou = true; this.fim(fov); return -1; }
     let k = eu; if (k < 0 || w.j[k].m === CHEGOU) { // a TV, e quem já chegou, assiste a quem está na frente entre os que ainda descem
-      const vale = (i) => w.j[i].m !== CHEGOU, lista = w.j.map((_, i) => i).filter(vale), pess = lista.filter((i) => w.cfg.gente[i]), l = pess.length ? pess : lista, melhor = l.sort((a, b) => feito(w, w.j[b]) - feito(w, w.j[a]))[0] ?? -1; if (this.segue < 0 || !vale(this.segue) || (melhor !== this.segue && tempo - this.trocou > 5)) { if (this.segue !== melhor) { this.trocou = tempo; if (melhor >= 0 && this.segue >= 0) this.pulou = true; } this.segue = melhor; } k = this.segue;
+      const vale = (i) => w.j[i].m !== CHEGOU, lista = w.j.map((_, i) => i).filter(vale), pess = lista.filter((i) => w.cfg.gente[i]), l = pess.length || eu < 0 ? pess : lista /* na TV, chegaram todas as pessoas: mostra a piscina, e não os robôs */, fixo = eu < 0 ? this.fixo?.() ?? -1 : -1, melhor = l.sort((a, b) => feito(w, w.j[b]) - feito(w, w.j[a]))[0] ?? -1; if (fixo >= 0) { if (this.segue !== fixo) { this.pulou = true; this.segue = fixo; } this.trocou = tempo; } else if (this.segue < 0 || !vale(this.segue) || (eu < 0 && !w.cfg.gente[this.segue]) || (melhor !== this.segue && tempo - this.trocou > 5)) { if (this.segue !== melhor) { this.trocou = tempo; if (melhor >= 0 && this.segue >= 0) this.pulou = true; } this.segue = melhor; } k = this.segue;
       if (k < 0) { cam.position.set(P.pis.x + Math.cos(tempo * 0.2) * 20, 11, P.pis.z + Math.sin(tempo * 0.2) * 20); cam.lookAt(P.pis.x, 1, P.pis.z); this.fim(fov); return -1; }
     } else this.segue = k;
     const j = w.j[k], q = pos[k], voa = j.m === AR, longe = eu < 0 ? 1.55 : 1; let tx, tz; if (j.m === AGUA) { const i = Math.min(P.n - 1, Math.floor(j.s) + 7); tx = P.tx[i]; tz = P.tz[i]; } else { tx = j.fx; tz = j.fz; }

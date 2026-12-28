@@ -72,5 +72,5 @@ export function aviso(texto) {
   avisoAberto?.remove();
   const este = avisoAberto = h("div", { class: "aviso-flutua", role: "status" }, texto);
   document.body.append(este);
-  setTimeout(() => este.remove(), 3500);
+  setTimeout(() => este.remove(), Math.max(3500, texto.length * 75)); // aviso comprido fica mais tempo na tela
 }

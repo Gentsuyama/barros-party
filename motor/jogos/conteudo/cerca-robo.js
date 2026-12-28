@@ -1,6 +1,6 @@
 // A cabeça dos robôs do Cerca Tudo. Só roda na sala: o que sai daqui é uma virada igual à de uma pessoa, e é ela que vai para os aparelhos.
                                               
-import { casa, DIRS, mover } from "../../../especiais/cerca-motor.js?v=e68027fb61";
+import { casa, DIRS, mover } from "../../../especiais/cerca-motor.js?v=2917761bb5";
 
                                                                                                    
 export const menteNova = ()        => ({ plano: [], caca: null, ate: 0, mansa: 0 });

@@ -1,13 +1,14 @@
 // A corrida neste aparelho: a rede, a câmera e tudo que fica por cima do 3D.
 // Cada aparelho roda o mesmo motor da sala. `certo` é a corrida até onde a sala confirmou; `visto` é uma cópia adiantada até AGORA, com os meus
 // comandos que ainda estão no caminho: por isso o kart obedece na hora, mesmo com a rede lenta.
-import { gaveta } from "../../comum/gaveta.js?v=e68027fb61";
-import { corDe, h } from "../../comum/h.js?v=e68027fb61";
-import { Cena, NIVEIS } from "./cena.js?v=e68027fb61";
-import { Controles, JEITOS } from "./controles.js?v=e68027fb61";
-import { andar, B, CARGA, clonar, daFoto, jeito, KARTS, LARGA, PASSO, PILOTOS, pista, PODERES, resumo } from "./motor.js?v=e68027fb61";
-import { TODAS } from "./pistas.js?v=e68027fb61";
-import { calar, roncar, tocar } from "./som.js?v=e68027fb61";
+import { gaveta } from "../../comum/gaveta.js?v=2917761bb5";
+import { corDe, h } from "../../comum/h.js?v=2917761bb5";
+import { projetar, seguidor } from "../../comum/seguir.js?v=2917761bb5";
+import { Cena, NIVEIS } from "./cena.js?v=2917761bb5";
+import { Controles, JEITOS } from "./controles.js?v=2917761bb5";
+import { andar, B, CARGA, clonar, daFoto, jeito, KARTS, LARGA, PASSO, PILOTOS, pista, PODERES, resumo } from "./motor.js?v=2917761bb5";
+import { TODAS } from "./pistas.js?v=2917761bb5";
+import { calar, roncar, tocar } from "./som.js?v=2917761bb5";
 
 export const SINAIS = ["👋 Oi!", "😂 Haha!", "👏 Boa!", "😱 Socorro!", "🔥 Estou chegando!", "🙏 Foi mal!"];
 const RAD = Math.PI / 32768, lim = (v, a, b) => (v < a ? a : v > b ? b : v), curto = (a) => ((a + 98304) & 65535) - 32768;
@@ -166,7 +167,8 @@ export function abrir(raiz, dados, api, fraco, perdeu) {
     function sujar() { const c = ["#7ddb6a", "#ff8fbf", "#ffd23d"]; suja.replaceChildren(...Array.from({ length: 7 }, (_, i) => h("i", { style: `left:${8 + ((i * 37) % 84)}%;top:${10 + ((i * 53) % 62)}%;--t:${0.7 + ((i * 7) % 5) * 0.22};background:${c[i % 3]}` }))); }
 
     // ---------- a câmera ----------
-    const cam = { x: 0, y: 0, z: 0, a: 0, alt: 0, fov: 64, perto: 1, pronta: false }, tv = { em: -99, tipo: 0, quem: 0, corte: true }, V = cena.V;
+    const cam = { x: 0, y: 0, z: 0, a: 0, alt: 0, fov: 64, perto: 1, pronta: false }, tv = { em: -99, tipo: 0, quem: Math.max(0, gente.findIndex((g) => g.id)), corte: true }, V = cena.V;
+    const seg = jogo ? null : seguidor({ tela, dentro: raiz, gente, cores: gente.map((_, i) => corDeQuem(i)), podem: () => (visto ? gente.map((_, i) => i) : []), ponto: (i) => projetar(cena.cam, tela, pos[i].x, pos[i].y + 0.8, pos[i].z), aoMudar: () => { tv.em = -999; } });
     function seguir(o, dt) {
       const k = o.k, pe = larg < alto, dist = pe ? 7.4 : 6.3, sobe = pe ? 3.9 : 2.9; if (!cam.pronta) { cam.a = o.a; cam.alt = o.y; cam.pronta = true; }
       const quer = k.gi || k.res ? cam.a : k.dr ? o.a - k.dr * -900 : o.a; cam.a += curto(quer - cam.a) * (1 - Math.exp(-dt * (k.v < 2 ? 3 : 6.5))); cam.alt += (o.y - cam.alt) * (1 - Math.exp(-dt * (o.y < cam.alt && k.ar ? 3 : 9))); if (k.y < -20 || k.res > 26) cam.alt += 0; const rapido = k.tu || k.fg ? 1 : 0; cam.fov += ((pe ? 74 : 62) + rapido * 11 - cam.fov) * (1 - Math.exp(-dt * 5));
@@ -176,10 +178,10 @@ export function abrir(raiz, dados, api, fraco, perdeu) {
       let cabe = D; for (const b of p.obst) { const X = b.x - o.x, Z = b.z - o.z, l = -X * S - Z * C, r = b.r + 1.1, q = r * r - (X * X + Z * Z - l * l); if (l > 0 && q > 0) cabe = Math.min(cabe, l - Math.sqrt(q)); } // nada fica entre a câmera e o kart
       cabe = Math.max(2.6, cabe) / D; cam.perto = cabe < cam.perto ? cabe : cam.perto + (cabe - cam.perto) * (1 - Math.exp(-dt * 3)); D *= cam.perto; H += (1 - cam.perto) * 1.6; cena.cam.position.set(o.x - S * D + Math.sin(performance.now() / 23) * t, cam.alt + H + Math.sin(performance.now() / 31) * t, o.z - C * D); cena.cam.fov = cam.fov; cena.cam.updateProjectionMatrix(); const f = giro ? 0 : 4.5; cena.cam.lookAt(V.set(o.x + s * f, cam.alt + (pe ? 1.2 : 1.35), o.z + c * f));
     }
-    /** Na TV, a câmera procura a disputa: de preferência gente, de preferência colada, de preferência na frente. */
+    /** Na TV, a câmera procura a disputa entre as pessoas de verdade: de preferência colada, de preferência na frente. Se alguém foi escolhido, fica atrás dele. */
     function dirigir(dt) {
-      const t = tempoC ?? 0, ks = visto.k; if (t - tv.em > (tv.tipo === 2 ? 110 : 190) || (ks[tv.quem].fim && t - tv.em > 60)) {
-        let m = -1e9, q = 0; for (const k of ks) { let v = (gente[k.le].id ? 6 : 0) - k.pos * 0.7 - (k.le === tv.quem ? 5 : 0) - (k.fim ? 20 : 0) + (k.fg || k.pi ? 4 : 0) + ((visto.passo * 7 + k.le * 13) % 5) * 0.6; for (const o of ks) if (o !== k) { const d = Math.hypot(o.x - k.x, o.z - k.z); if (d < 9) v += gente[o.le].id ? 4 : 1.6; } if (v > m) { m = v; q = k.le; } }
+      const t = tempoC ?? 0, ks = visto.k, fixo = seg.alvo(); if (fixo >= 0) { if (tv.quem !== fixo || tv.tipo) { tv.corte = true; cam.pronta = false; } tv.quem = fixo; tv.tipo = 0; tv.em = t; } else if (t - tv.em > (tv.tipo === 2 ? 110 : 190) || (ks[tv.quem].fim && t - tv.em > 60)) {
+        let m = -1e9, q = 0; const pess = ks.filter((k) => gente[k.le].id), l = pess.length ? pess : ks; for (const k of l) { let v = (gente[k.le].id ? 6 : 0) - k.pos * 0.7 - (k.le === tv.quem ? 5 : 0) - (k.fim ? 20 : 0) + (k.fg || k.pi ? 4 : 0) + ((visto.passo * 7 + k.le * 13) % 5) * 0.6; for (const o of ks) if (o !== k) { const d = Math.hypot(o.x - k.x, o.z - k.z); if (d < 9) v += gente[o.le].id ? 4 : 1.6; } if (v > m) { m = v; q = k.le; } }
         tv.quem = q; tv.tipo = batalha ? (tv.tipo + 1) % 2 : (tv.tipo + 1) % 4; tv.em = t; tv.corte = true; cam.pronta = false; const k = ks[q]; if (tv.tipo === 2) { const w = p.vias[k.via], j = w.fechada ? (k.i + 24) % w.n : Math.min(w.n - 1, k.i + 24), s = Math.sign(k.d || 1), d = s * (w.l + w.beira + 1.5); tv.p = [w.x[j] - w.tz[j] * d, w.y[j] + 3.2, w.z[j] + w.tx[j] * d]; }
       }
       segue = tv.quem; const o = pos[segue], s = Math.sin(o.a * RAD), c = Math.cos(o.a * RAD), P = cena.cam.position; if (t < 52 || tv.tipo === 0) { seguir(o, dt); return; } let x, y, z, fov = 52;
@@ -201,7 +203,7 @@ export function abrir(raiz, dados, api, fraco, perdeu) {
       if (batalha) { poe(lugar, `🎯${eu1.pt}`); poe(voltas, "🎈".repeat(Math.max(0, eu1.bal))); const r = cfg.dura ? Math.max(0, Math.ceil(((LARGA + cfg.dura - Math.max(LARGA, t)) * PASSO) / 1000)) : null; poe(relogio, r === null ? `até ${cfg.meta}` : `${Math.floor(r / 60)}:${String(r % 60).padStart(2, "0")}`); }
       else { poe(lugar, sos && n < 2 ? "⏱️" : `${eu1.pos + 1}º`); lugar.dataset.p = eu1.pos; const lid = jogo ? eu1 : v.k.reduce((a, b) => (b.ac > a.ac ? b : a)); poe(voltas, `Volta ${lim(lid.vo + 1, 1, cfg.voltas)}/${cfg.voltas}`); poe(relogio, tempo(Math.max(0, ((lid.fim || t) - LARGA) * PASSO)).replace(/\d$/, "")); }
       mx.clearRect(0, 0, PX, PX); mx.drawImage(fundo.c, 0, 0); const ponto = (x, z, cor, r, aro) => { const [X, Y] = fundo.em(x, z); mx.beginPath(); mx.arc(X, Y, r, 0, 7); mx.fillStyle = cor; mx.fill(); mx.lineWidth = 4; mx.strokeStyle = aro; mx.stroke(); }; for (let i = 0; i < n; i++) if (i !== segue) ponto(pos[i].x, pos[i].z, corDeQuem(i), 8, gente[i].id ? "#fff" : "#0b1330"); ponto(pos[segue].x, pos[segue].z, corDeQuem(segue), 12, "#fff");
-      if (!jogo && (vezes & 15) === 1) { const o = [...v.k].sort((a, b) => a.pos - b.pos), s = o.map((k) => [k.le, k.it && !k.ro ? k.it : 0, k.bal, k.pt, !!k.fim].join()).join("|") + segue; if (s !== lista.dataset.s) { lista.dataset.s = s; lista.replaceChildren(...o.map((k, i) => h("li", { class: k.le === segue ? "eu" : "", style: `--cor:${corDeQuem(k.le)}` }, h("i", {}, `${i + 1}º`), h("span", {}, nomeDe(k.le) + (gente[k.le].id ? "" : " 🤖")), h("b", {}, batalha ? `${k.pt}` : k.fim ? "🏁" : k.it && !k.ro ? PODERES[k.it].emoji : "")))); } }
+      if (!jogo && (vezes & 15) === 1) { const o = [...v.k].sort((a, b) => a.pos - b.pos), s = o.map((k) => [k.le, k.it && !k.ro ? k.it : 0, k.bal, k.pt, !!k.fim].join()).join("|") + segue; seg.pintar(segue); if (s !== lista.dataset.s) { lista.dataset.s = s; lista.replaceChildren(...o.map((k, i) => h("li", { "data-seguir": k.le, class: k.le === segue ? "eu" : "", style: `--cor:${corDeQuem(k.le)}` }, h("i", {}, `${i + 1}º`), h("span", {}, nomeDe(k.le) + (gente[k.le].id ? "" : " 🤖")), h("b", {}, batalha ? `${k.pt}` : k.fim ? "🏁" : k.it && !k.ro ? PODERES[k.it].emoji : "")))); } }
     }
     const vistos = new Set((guardado("kart-vistos") ?? "").split(",").filter(Boolean).map(Number));
 
@@ -216,7 +218,7 @@ export function abrir(raiz, dados, api, fraco, perdeu) {
         ate(Math.floor(tempoC) + 1); for (const d of desvio) { const f = Math.exp(-dt * 9); d.x *= f; d.y *= f; d.z *= f; d.a *= f; } ler(); const corte = tv.corte; if (jogo) seguir(pos[segue], dt); else dirigir(dt); cena.cam.updateMatrixWorld(); numeros(em);
         cena.desenhar({ v: visto, pos, passo: tempoC, eu: jogo ? segue : -1, tv: !jogo, coisas, corte }, dt);
       },
-      soltar() { acabou = true; clearTimeout(depois); removeEventListener("bp-vivo", chegou); ctl?.soltar(); roncar(0, 0, false); guarda("kart-vistos", [...vistos].join()); delete raiz.dataset.jeito; raiz.classList.remove("kart-chegou"); raiz.prova = () => ({ fase: dados.fase }); },
+      soltar() { acabou = true; seg?.fechar(); clearTimeout(depois); removeEventListener("bp-vivo", chegou); ctl?.soltar(); roncar(0, 0, false); guarda("kart-vistos", [...vistos].join()); delete raiz.dataset.jeito; raiz.classList.remove("kart-chegou"); raiz.prova = () => ({ fase: dados.fase }); },
     };
   }
 

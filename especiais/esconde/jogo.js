@@ -1,12 +1,13 @@
 // A partida na tela de cada um: junta o que chega da sala, os controles, o desenho em 3D, os sons e o painel. Na TV e para quem só assiste, segue quem procura.
-import { boneco as carinha, corDe, h } from "../../comum/h.js?v=e68027fb61";
-import { Cena, retrato } from "./cena.js?v=e68027fb61";
-import { Cliente } from "./cliente.js?v=e68027fb61";
-import { NOMES, TAM, COISAS } from "./coisas.js?v=e68027fb61";
-import { ajustes, Controles, guardar } from "./controles.js?v=e68027fb61";
-import { LUGARES } from "./lugares.js?v=e68027fb61";
-import { AJUDANTE, COISA, ESCONDER, FANTASMA, FOLEGO, OLHO, PROCURA, PROCURAR, REVELAR } from "./mundo.js?v=e68027fb61";
-import { abrirSom, fecharSom, NOMES_SOM, SOM } from "./som.js?v=e68027fb61";
+import { boneco as carinha, corDe, h } from "../../comum/h.js?v=2917761bb5";
+import { seguidor } from "../../comum/seguir.js?v=2917761bb5";
+import { Cena, retrato } from "./cena.js?v=2917761bb5";
+import { Cliente } from "./cliente.js?v=2917761bb5";
+import { NOMES, TAM, COISAS } from "./coisas.js?v=2917761bb5";
+import { ajustes, Controles, guardar } from "./controles.js?v=2917761bb5";
+import { LUGARES } from "./lugares.js?v=2917761bb5";
+import { AJUDANTE, COISA, ESCONDER, FANTASMA, FOLEGO, OLHO, PROCURA, PROCURAR, REVELAR } from "./mundo.js?v=2917761bb5";
+import { abrirSom, fecharSom, NOMES_SOM, SOM } from "./som.js?v=2917761bb5";
 
 const poe = (e, t) => { if (e.textContent !== t) e.textContent = t; }, some = (e, v) => { if (e.hidden !== !!v) e.hidden = !!v; };
 const vibra = (v) => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(v); } catch { /* iPhone não vibra */ } };
@@ -108,10 +109,13 @@ export function abrir(raiz, dados, api) {
     if (!revela) for (const g of v.gente) if (Math.hypot(g.x - v.cam[0], g.z - v.cam[2]) < 12) porNome("g" + g.i, g.x, g.y + 1.85, g.z, chip(g.i)); for (const r of rotulos.values()) if (r.vi !== pp) some(r, true);
     const y = yawAtual(); for (const e of P.rumos.children) e.style.setProperty("--g", -volta(e.vira - y) + "rad"); if (t - painelEm > 100) { painelEm = t; painel(w, meu ?? m, v, t); }
   }
+  // Na TV, quem escolhe é a sala: ela só manda o que essa pessoa vê, e só deixa seguir quem procura. Quem se esconde continua em segredo.
+  const seg = joga ? null : seguidor({ tela: P.tela, dentro: raiz, gente, podem: () => { const w = cliente.R.w; return w?.f === PROCURAR ? w.p.flatMap((p, i) => (p === PROCURA || p === AJUDANTE ? [i] : [])) : []; }, ponto: (i) => { const g = cliente.outros.get(i)?.at(-1); return g && i !== cliente.R.olha ? cena.naTela(g.x, g.y + 1, g.z) : null; }, aoMudar: (i) => api.enviar("segue", i) });
   function painel(w, j, v, t) {
+    seg?.pintar(cliente.R.olha);
     const s = cliente.resta(t), falta = w.n; poe(P.relogio, w.f > PROCURAR ? "🎉" : w.ate ? tempoDe(Math.ceil(s)) : "∞"); P.relogio.classList.toggle("acabando", w.ate > 0 && s < 10 && w.f <= PROCURAR); poe(P.parte, w.f === ESCONDER ? `Esconder · ${w.ok} de ${w.n} prontos` : w.f === PROCURAR ? `${falta} ${falta === 1 ? "escondido" : "escondidos"}` : w.nr > 1 ? `Partida ${w.r} de ${w.nr}` : "Fim da busca");
     if (w.ate && w.f <= PROCURAR && s < 5 && s > 0 && Math.ceil(s) !== meuLado) { meuLado = Math.ceil(s); SOM.tique(); }
-    const olha = !joga || papel === FANTASMA; some(P.segue, !(olha && w.f === PROCURAR && cliente.R.olha >= 0)); if (!P.segue.hidden && P.segue.dataset.i !== String(cliente.R.olha)) { P.segue.dataset.i = cliente.R.olha; P.segue.replaceChildren("👀 ", chip(cliente.R.olha), " procura"); }
+    const olha = !joga || papel === FANTASMA; some(P.segue, !(joga && olha && w.f === PROCURAR && cliente.R.olha >= 0)); if (!P.segue.hidden && P.segue.dataset.i !== String(cliente.R.olha)) { P.segue.dataset.i = cliente.R.olha; P.segue.replaceChildren("👀 ", chip(cliente.R.olha), " procura"); }
     pintarPlacarSeAberto(); if (!joga || !j) return; const pr = P.olhos.querySelector(".vc-prontos"); if (pr && !P.olhos.hidden) poe(pr, `${w.ate ? `Faltam ${Math.ceil(s)} segundos. ` : ""}${w.ok} de ${w.n} prontos.`);
     const coisa = j.p === COISA, proc = j.p === PROCURA || j.p === AJUDANTE, esc = w.f === ESCONDER, busca = w.f === PROCURAR, ve = { atira: proc && busca, vira: coisa && (esc || busca), pula: (coisa && (esc || busca)) || (proc && busca), trava: coisa && (esc || busca), gira: coisa && (esc || busca), isca: coisa && esc, pronto: coisa && esc, provoca: coisa && busca, fareja: proc && busca, assombra: j.p === FANTASMA && busca, volta: j.p === FANTASMA && busca, passa: j.p === FANTASMA && busca };
     for (const k in B) some(B[k].b, !ve[k]); some(P.mira, !(proc && busca)); some(P.folego, !(proc && busca)); if (proc) { P.folego.querySelector("b").style.transform = `scaleX(${Math.max(0, j.fol / FOLEGO)})`; P.folego.classList.toggle("pouco", j.fol <= 2); P.folego.classList.toggle("sem", j.sem > 0); }
@@ -124,5 +128,5 @@ export function abrir(raiz, dados, api) {
   }
   const copia = (c) => { const n = h("canvas", { width: c.width, height: c.height }); n.getContext("2d").drawImage(c, 0, 0); return n; }; let placarS = ""; function pintarPlacarSeAberto() { const w = cliente.R.w, s = JSON.stringify([w.s, w.p, w.f]); if (!P.placar.hidden && s !== placarS) { placarS = s; pintarPlacar(); } }
   raiz.prova = { cliente, cena, ctl, P }; pedir(); requestAnimationFrame(quadro); void mudou;
-  return { atualizar(d) { dados = d; }, desmontar() { vivo = false; for (const f of soltar) f(); ctl?.soltar(); cena.soltar(); fecharSom(); raiz.replaceChildren(); delete raiz.prova; } };
+  return { atualizar(d) { dados = d; }, desmontar() { vivo = false; seg?.fechar(); for (const f of soltar) f(); ctl?.soltar(); cena.soltar(); fecharSom(); raiz.replaceChildren(); delete raiz.prova; } };
 }

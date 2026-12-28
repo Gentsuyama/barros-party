@@ -1,5 +1,5 @@
 // O escudo de cada time, desenhado na hora: a forma, as duas cores, o pano e o bicho (ou a comida) no meio.
-import { TIMES } from "./times.js?v=e68027fb61";
+import { TIMES } from "./times.js?v=2917761bb5";
 const FORMA = [(x) => { x.moveTo(8, 8); x.lineTo(92, 8); x.lineTo(92, 55); x.quadraticCurveTo(88, 84, 50, 97); x.quadraticCurveTo(12, 84, 8, 55); x.closePath(); }, (x) => { x.arc(50, 50, 44, 0, 7); }, (x) => { x.moveTo(50, 4); for (let i = 1; i < 6; i++) x.lineTo(50 + Math.sin(i * 1.047) * 46, 50 - Math.cos(i * 1.047) * 46); x.closePath(); }, (x) => { x.moveTo(50, 5); x.quadraticCurveTo(72, 16, 94, 12); x.quadraticCurveTo(96, 70, 50, 96); x.quadraticCurveTo(4, 70, 6, 12); x.quadraticCurveTo(28, 16, 50, 5); x.closePath(); }];
 export function escudo(k, t = 48) {
   const m = TIMES[k], c = document.createElement("canvas"), n = Math.min(3, (globalThis.devicePixelRatio || 1) * 1.2); c.width = c.height = Math.round(t * n); c.className = "gr-escudo"; c.style.width = c.style.height = t + "px"; c.setAttribute("aria-hidden", "true"); const x = c.getContext("2d"); x.scale(c.width / 100, c.height / 100); x.beginPath(); FORMA[m.forma](x); x.save(); x.clip(); x.fillStyle = m.c1; x.fillRect(0, 0, 100, 100); x.fillStyle = m.c2;

@@ -89,3 +89,5 @@
 /* O voto do mapa. */
 .esq-voto { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap: .5rem; } .esq-voto button { display: flex; align-items: center; gap: .7rem; padding: .5rem; border-radius: 1rem; background: #2a3b68; text-align: left; color: #fff; opacity: 1; } .esq-voto canvas { width: 5.4rem; height: 4rem; object-fit: contain; background: #141f3c; border-radius: .6rem; flex: none; } .esq-voto span { display: grid; flex: 1; } .esq-voto small { color: #cdd6ee; } .esq-voto .meu { outline: 3px solid #ffc83d; } .esq-votos { font-size: 1.1rem; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .esq-mais { animation-duration: .01s; } }
+
+.esq-tv .seg { left: 1vw; bottom: auto; top: calc(3vh + min(15em, 32vh)); transform: none; justify-items: start; } .esq-tv .seg-fila { order: 2; justify-content: flex-start; max-width: 60vw; } /* embaixo fica o placar */

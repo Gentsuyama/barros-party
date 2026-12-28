@@ -1,6 +1,6 @@
 // Dedo, teclado e controle viram sempre a mesma coisa: um número com a direção (0 a 24) e os botões. O jeito do dedo veio do Esquadrão Massinha (ramo esquadrao).
-import { h } from "../../comum/h.js?v=e68027fb61";
-import { DEVAGAR, DIRS, EMPURRA, PULA } from "./conta.js?v=e68027fb61";
+import { h } from "../../comum/h.js?v=2917761bb5";
+import { DEVAGAR, DIRS, EMPURRA, PULA } from "./conta.js?v=2917761bb5";
 
 export class Controles {
   constructor(raiz, tela, mudou) {

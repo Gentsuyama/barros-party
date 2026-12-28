@@ -1,7 +1,7 @@
 // Tudo de papel dobrado, recorte e massinha, feito por código. A frente é +z e o alto é +y.
 // Cada ponto leva a cor e `tinta`: 1 pega a cor da nave, 0 fica como está (as beiradas brancas do papel).
-import * as T from "../../comum/tres/three.min.js?v=e68027fb61";
-import { Massa } from "../ultimo/massa.js?v=e68027fb61";
+import * as T from "../../comum/tres/three.min.js?v=2917761bb5";
+import { Massa } from "../ultimo/massa.js?v=2917761bb5";
 
 const cor = (c) => new T.Color(c);
 /** tris: [a, b, c, tom]. tom: 0 a cor da nave, 1 mais clara, 2 mais escura, ou uma cor. Com `par`, o outro lado sai espelhado. */

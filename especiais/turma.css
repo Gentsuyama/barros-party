@@ -30,3 +30,5 @@
 /* As regiões da tela principal, iguais às do 63 (ultimo.css), só para esta cena. */
 [data-arranjo=cheia][data-cena=turma] :is(.tp-fazer, .tp-pe, .tempo, .bt-continuar) { display: none !important; } [data-arranjo=cheia][data-cena=turma] .tp-topo { display: flex !important; min-height: 0; } [data-arranjo=cheia][data-cena=turma] .tp-nome { display: flex; gap: 1em; align-items: baseline; }
 [data-arranjo=cheia][data-cena=turma] .tp-centro { display: block; position: relative; margin-bottom: var(--tira); grid-row: 2 / -1; } .tp[data-arranjo=cheia][data-cena=turma] :is(.z-pri, .z-pri .dentro, .z-pri .e-turma) { position: absolute; inset: 0; } [data-arranjo=cheia][data-cena=turma] .z-mando { position: absolute; bottom: calc(0px - var(--tira) - var(--by)); left: calc(0px - var(--bx)); right: calc(0px - var(--bx)); }
+
+.tm:has(> .seg:not([hidden])) .tm-aviso { bottom: 5rem; } /* a placa da câmera fica embaixo */

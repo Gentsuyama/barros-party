@@ -1,14 +1,14 @@
 // Bicho Cresce na tela: o aparelho é o jogo inteiro (tela cheia, seguindo o próprio bicho); a TV, se houver, só assiste ao mundo todo.
-import { DEGRAUS, HABILIDADES, MUNDOS, TOPO } from "./bichos.js?v=e68027fb61";
-import { figura, nitidezDasFiguras, limpar } from "./arte.js?v=e68027fb61";
-import { alcanceDe, Cena, sinal } from "./cena.js?v=e68027fb61";
-import { TINTAS } from "./cenario.js?v=e68027fb61";
-import { Cliente } from "./cliente.js?v=e68027fb61";
-import { FACIL, GRADE, PASSO, SEG, SOLTA } from "./conta.js?v=e68027fb61";
-import { Controles } from "./controles.js?v=e68027fb61";
-import { mata as semVolta, nota, PRECISA, RAIOS } from "./motor.js?v=e68027fb61";
-import { barulho, calar } from "./som.js?v=e68027fb61";
-import { boneco as carinha, corDe, h } from "../../comum/h.js?v=e68027fb61";
+import { DEGRAUS, HABILIDADES, MUNDOS, TOPO } from "./bichos.js?v=2917761bb5";
+import { figura, nitidezDasFiguras, limpar } from "./arte.js?v=2917761bb5";
+import { alcanceDe, Cena, sinal } from "./cena.js?v=2917761bb5";
+import { TINTAS } from "./cenario.js?v=2917761bb5";
+import { Cliente } from "./cliente.js?v=2917761bb5";
+import { FACIL, GRADE, PASSO, SEG, SOLTA } from "./conta.js?v=2917761bb5";
+import { Controles } from "./controles.js?v=2917761bb5";
+import { mata as semVolta, nota, PRECISA, RAIOS } from "./motor.js?v=2917761bb5";
+import { barulho, calar } from "./som.js?v=2917761bb5";
+import { boneco as carinha, corDe, h } from "../../comum/h.js?v=2917761bb5";
 
 const vibra = (v) => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(v); } catch { /* iPhone não vibra */ } };
 let nivelBom = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3 ? 1 : 0; // aparelho modesto já começa um degrau abaixo

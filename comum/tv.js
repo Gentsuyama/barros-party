@@ -1,12 +1,12 @@
 // A TV da festa: espera com QR, instrução, partida e fim. Usada pela página /palco e pelo aparelho que vira dispositivo principal na sala.
-import { boneco, capa, comoJogar, confete, corDe, falar, h, plural, semCapa } from "../comum/h.js?v=e68027fb61";
-import { acertar, roda, Telao, zona } from "../comum/telao.js?v=e68027fb61";
-import { BASE } from "../comum/gaveta.js?v=e68027fb61";
-import { qr } from "../comum/qr.js?v=e68027fb61";
-import { som } from "../comum/som.js?v=e68027fb61";
-import { pedirCss } from "../comum/tela.js?v=e68027fb61";
-import { continuar, escolhaDeTempo } from "../comum/mesa.js?v=e68027fb61";
-import { atualizarElenco, elencoDeHoje } from "../comum/papeis.js?v=e68027fb61";
+import { boneco, capa, comoJogar, confete, corDe, falar, h, plural, semCapa } from "../comum/h.js?v=2917761bb5";
+import { acertar, roda, Telao, zona } from "../comum/telao.js?v=2917761bb5";
+import { BASE } from "../comum/gaveta.js?v=2917761bb5";
+import { qr } from "../comum/qr.js?v=2917761bb5";
+import { som } from "../comum/som.js?v=2917761bb5";
+import { pedirCss } from "../comum/tela.js?v=2917761bb5";
+import { continuar, escolhaDeTempo } from "../comum/mesa.js?v=2917761bb5";
+import { atualizarElenco, elencoDeHoje } from "../comum/papeis.js?v=2917761bb5";
 
 const { ip } = await fetch("api/endereco").then((r) => r.json()).catch(() => ({}));
 const daqui = ["127.0.0.1", "localhost"].includes(location.hostname);

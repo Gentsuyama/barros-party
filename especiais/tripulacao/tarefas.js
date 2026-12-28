@@ -1,6 +1,6 @@
 // As 24 tarefas: curtas, só com o dedo, e legíveis em 360 px. Cada função monta a sua dentro de `c.el` (uma caixa de 300 px de largura) e chama `c.fim()`.
 // `c.facil`: menos peças e mais folga. Nenhuma tem castigo: errou, tenta de novo na hora.
-import { h } from "../../comum/h.js?v=e68027fb61";
+import { h } from "../../comum/h.js?v=2917761bb5";
 
 const CORES = ["#ff5a4f", "#4aa8ff", "#ffc83d", "#48c774", "#a87bff"], FORMAS = ["●", "■", "▲", "★", "◆"];
 const ale = (n) => Math.floor(Math.random() * n), mistura = (l) => { const r = [...l]; for (let i = r.length - 1; i > 0; i--) { const j = ale(i + 1); [r[i], r[j]] = [r[j], r[i]]; } return r; };

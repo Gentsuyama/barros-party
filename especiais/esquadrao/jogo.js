@@ -1,14 +1,15 @@
 // A partida na tela de cada um: junta o que chega da sala, os controles, o desenho em 3D, os sons e o painel. Na TV, só assiste.
-import { boneco as carinha, corDe, h } from "../../comum/h.js?v=e68027fb61";
-import { ARMAS, ATIRA, DIZ, espalha, EXPLOSIVA, FACA, GRANADA, LOJA, MAX_GRANADAS, melhorSlot, MIRA, naMao, nomeItem, PISTOLA, precoDe, PRINCIPAL, tem, U } from "./armas.js?v=e68027fb61";
-import { Cena } from "./cena.js?v=e68027fb61";
-import { Cliente, MS_FOTO } from "./cliente.js?v=e68027fb61";
-import { ajustes, Controles, guardar } from "./controles.js?v=e68027fb61";
-import { olhoDe } from "./fisica.js?v=e68027fb61";
-import { C, MAPAS } from "./mapas.js?v=e68027fb61";
-import { corridaDe, EV, REVELA, TREGUA, T_BOMBA, T_DESARMA, T_PLANTA, TIQUE } from "./mundo.js?v=e68027fb61";
-import { planta } from "../esquadrao.js?v=e68027fb61";
-import { abrirSom, fecharSom, ouvirDe, SOM } from "./som.js?v=e68027fb61";
+import { boneco as carinha, corDe, h } from "../../comum/h.js?v=2917761bb5";
+import { seguidor } from "../../comum/seguir.js?v=2917761bb5";
+import { ARMAS, ATIRA, DIZ, espalha, EXPLOSIVA, FACA, GRANADA, LOJA, MAX_GRANADAS, melhorSlot, MIRA, naMao, nomeItem, PISTOLA, precoDe, PRINCIPAL, tem, U } from "./armas.js?v=2917761bb5";
+import { Cena } from "./cena.js?v=2917761bb5";
+import { Cliente, MS_FOTO } from "./cliente.js?v=2917761bb5";
+import { ajustes, Controles, guardar } from "./controles.js?v=2917761bb5";
+import { olhoDe } from "./fisica.js?v=2917761bb5";
+import { C, MAPAS } from "./mapas.js?v=2917761bb5";
+import { corridaDe, EV, REVELA, TREGUA, T_BOMBA, T_DESARMA, T_PLANTA, TIQUE } from "./mundo.js?v=2917761bb5";
+import { planta } from "../esquadrao.js?v=2917761bb5";
+import { abrirSom, fecharSom, ouvirDe, SOM } from "./som.js?v=2917761bb5";
 
 const SINAIS = ["Vamos!", "Preciso de ajuda!", "Vou para A", "Vou para B", "Rival à vista!", "Cuidado!", "Boa!", "Obrigado!", "Olhem aqui"];
 const PAPEL = ["Ataca", "Defende"], CORES_MIRA = ["#ffffff", "#7dff9a", "#ffe14a", "#ff6ad5", "#4ad9ff"], MOTIVO = ["", "O tempo acabou", "A bomba estourou", "Bomba desarmada"];
@@ -78,7 +79,7 @@ export function abrir(raiz, dados, api) {
   function marcar() { const o = olho(); if (!o || !times || fora()) return; const m = cliente.mira(o.x, o.y, o.z, o.yaw, o.pit, l); api.enviar("sinal", [8, Math.round(m.x * 100), Math.round(m.y * 100), Math.round(m.z * 100)]); }
   // ---- placar ----
   function pintarPlacar() {
-    const p = cliente.estado.p; if (!p.length || P.placar.hidden) return; const linha = (i) => { const q = p[i]; return h("li", { class: (i === eu ? "eu" : "") + (q[4] ? "" : " fora"), cor: corTime(i) }, carinha(gente[i].boneco), h("span", {}, nome(i), gente[i].id ? (q[5] ? " 🐣" : "") : " 🤖", q[8] ? " 💤" : ""), h("i", {}, corrida ? `arma ${q[3] + 1}` : q[7] >= 0 && bomba && !dados.livre ? `💰${q[7]}` : ""), h("b", {}, q[0]), h("b", {}, q[2]), h("b", {}, q[1])); }, ordem = [...p.keys()].sort((a, b) => (corrida ? p[b][3] - p[a][3] : 0) || (dados.mata ? p[b][4] - p[a][4] : 0) || p[b][0] - p[a][0] || p[a][1] - p[b][1]), cab = () => h("li", { class: "cab" }, h("span", {}, ""), h("b", {}, "Elim."), h("b", {}, "Ajuda"), h("b", {}, "Saiu"));
+    const p = cliente.estado.p; if (!p.length || P.placar.hidden) return; const linha = (i) => { const q = p[i]; return h("li", { ...(jogo ? {} : { "data-seguir": i }), class: (i === eu ? "eu" : "") + (q[4] ? "" : " fora"), cor: corTime(i) }, carinha(gente[i].boneco), h("span", {}, nome(i), gente[i].id ? (q[5] ? " 🐣" : "") : " 🤖", q[8] ? " 💤" : ""), h("i", {}, corrida ? `arma ${q[3] + 1}` : q[7] >= 0 && bomba && !dados.livre ? `💰${q[7]}` : ""), h("b", {}, q[0]), h("b", {}, q[2]), h("b", {}, q[1])); }, ordem = [...p.keys()].sort((a, b) => (corrida ? p[b][3] - p[a][3] : 0) || (dados.mata ? p[b][4] - p[a][4] : 0) || p[b][0] - p[a][0] || p[a][1] - p[b][1]), cab = () => h("li", { class: "cab" }, h("span", {}, ""), h("b", {}, "Elim."), h("b", {}, "Ajuda"), h("b", {}, "Saiu"));
     P.placar.replaceChildren(jogo ? bt("esq-x", "Fechar", () => folha("placar"), "×") : "", ...(dados.times ? [0, 1].map((t) => h("section", {}, h("h3", { cor: dados.times[t].cor }, dados.times[t].nome, bomba ? h("small", {}, PAPEL[cliente.estado.r?.[5] === t ? 0 : 1]) : ""), h("ul", {}, cab(), ordem.filter((i) => gente[i].time === t).map(linha)))) : [h("section", {}, h("ul", {}, cab(), ordem.map(linha)))]));
   }
   // ---- ajustes ----
@@ -188,13 +189,16 @@ export function abrir(raiz, dados, api) {
   function nasci(j) { const p = l.find((q) => q.i === j.b); cliente.corpoEra = j.b; cliente.rodadaEra = cliente.estado.r?.[2]; ctl.yaw = p ? p.yaw : saidaLivre(j); ctl.pit = 0; eraMao = -1; if (unica) pedidos = []; }
 
   // ---------- a TV: segue quem está na ação, com 6 segundos de atraso ----------
+  const seg = jogo ? null : seguidor({ tela: P.tela, dentro: raiz, gente, cores: gente.map((_, i) => corTime(i)), podem: () => l.map((p) => p.i).sort((a, b) => a - b), ponto: (i) => { const p = l.find((q) => q.i === i); return p ? cena.naTela(p.x, p.y + 1.1, p.z) : null; }, aoMudar: () => { camTv.em = 0; } });
+  /** Quem a câmera pode escolher sozinha: só gente de verdade. Sem ninguém, a TV mostra o mapa do alto; quem saiu e assiste no celular vê um robô. */
+  const escolhiveis = () => { const g = l.filter((p) => gente[p.i].id); return g.length || !jogo ? g : l; };
   function assistir(dt, em) {
-    const c = camTv, tem = l.find((p) => p.i === c.alvo); if (!tem || em > c.em) { const nota = (p) => { let v = Math.random() * 3 + (cena.anda[p.i].coice > 0.1 ? 8 : 0) + (p.usa ? 9 : 0) + (p.bomba ? 2 : 0) + (gente[p.i].id ? 2 : 0) + (p.i === c.alvo ? -3 : 0); for (const q of l) if (q !== p && gente[q.i].time !== gente[p.i].time) v += Math.max(0, 5 - Math.hypot(q.x - p.x, q.z - p.z) / 5); return v; }; const m = l.map((p) => [nota(p), p.i]).sort((a, b) => b[0] - a[0])[0]; c.alvo = m ? m[1] : -1; c.em = em + 6500; }
-    const p = l.find((q) => q.i === c.alvo); let x, y, z, yaw, pit;
+    const c = camTv, tem = l.find((p) => p.i === c.alvo), fixo = seg?.alvo() ?? -1; if (fixo >= 0) { c.alvo = fixo; c.em = 0; } else if (!tem || em > c.em) { const nota = (p) => { let v = Math.random() * 3 + (cena.anda[p.i].coice > 0.1 ? 8 : 0) + (p.usa ? 9 : 0) + (p.bomba ? 2 : 0) + (gente[p.i].id ? 2 : 0) + (p.i === c.alvo ? -3 : 0); for (const q of l) if (q !== p && gente[q.i].time !== gente[p.i].time) v += Math.max(0, 5 - Math.hypot(q.x - p.x, q.z - p.z) / 5); return v; }; const m = escolhiveis().map((p) => [nota(p), p.i]).sort((a, b) => b[0] - a[0])[0]; c.alvo = m ? m[1] : -1; c.em = em + (m ? 6500 : 600); }
+    const p = l.find((q) => q.i === c.alvo); seg?.pintar(p ? c.alvo : -1); let x, y, z, yaw, pit;
     if (p) { yaw = p.yaw; pit = -0.2; const s = Math.sin(yaw), k = Math.cos(yaw), ox = p.x + k * 0.55, oy = p.y + 1.95, oz = p.z - s * 0.55, d = Math.max(0.5, cliente.T.raio(ox, oy, oz, s * 0.96, 0.27, k * 0.96, 3.4) - 0.3); x = ox + s * 0.96 * d; y = oy + 0.27 * d; z = oz + k * 0.96 * d; }
     else { const a = em / 14000; x = mapaL / 2 + Math.cos(a) * mapaL * 0.42; z = mapaF / 2 + Math.sin(a) * mapaF * 0.42; y = 17; yaw = Math.atan2(x - mapaL / 2, z - mapaF / 2); pit = -0.62; }
     const f = Math.hypot(x - c.x, z - c.z) > 9 ? 1 : 1 - Math.exp(-dt / 160); c.x += (x - c.x) * f; c.y += (y - c.y) * f; c.z += (z - c.z) * f; c.yaw += volta(yaw - c.yaw) * f; c.pit += (pit - c.pit) * f; cena.olhar(c.x, c.y, c.z, c.yaw, c.pit, 0, dt); ouvirDe(c.x, c.z, c.yaw);
-    if (!jogo) poe(P.dica, espera(cliente.tk(em)) || (p ? `👀 ${nome(p.i)}` : bomba && em % 24_000 < 7000 ? "Quem está jogando não aparece aqui. Quando alguém sai, a TV mostra como foi." : "")); if (!jogo) some(P.dica, !P.dica.textContent);
+    if (!jogo) poe(P.dica, espera(cliente.tk(em)) || (p ? "" : bomba && em % 24_000 < 7000 ? "Quem está jogando não aparece aqui. Quando alguém sai, a TV mostra como foi." : "")); if (!jogo) some(P.dica, !P.dica.textContent);
   }
 
   // ---------- uma vida só ----------
@@ -251,6 +255,6 @@ export function abrir(raiz, dados, api) {
   raiz.mexe = { compra, cliente, cena, ctl, dados }; void MS_FOTO; void MIRA; void abre;
   return {
     atualizar(d) { dados = d; if (!P.menu.hidden) pintarMenu(); },
-    desmontar() { vivo = false; removeEventListener("bp-vivo", chegou); for (const f of soltar) f(); ctl?.soltar(); fecharSom(); for (const m of marcas) m.el.remove(); cena.soltar(); raiz.prova = raiz.mexe = null; document.documentElement.classList.remove("esq-cheia"); },
+    desmontar() { vivo = false; seg?.fechar(); removeEventListener("bp-vivo", chegou); for (const f of soltar) f(); ctl?.soltar(); fecharSom(); for (const m of marcas) m.el.remove(); cena.soltar(); raiz.prova = raiz.mexe = null; document.documentElement.classList.remove("esq-cheia"); },
   };
 }

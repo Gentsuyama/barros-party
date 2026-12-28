@@ -1,5 +1,5 @@
 // (Veio de web/especiais/esquadrao/modelos.js, ramo esquadrao.) Massinha: caixas de quina mole, bolas e rolinhos, tudo juntado numa malha só com a cor em cada ponto. Nenhum arquivo de modelo.
-import * as T from "../../comum/tres/three.min.js?v=e68027fb61";
+import * as T from "../../comum/tres/three.min.js?v=2917761bb5";
 
 const cor = new T.Color();
 export const clarear = (c, k) => { cor.set(c); const h = {}; cor.getHSL(h); return cor.setHSL(h.h, h.s, Math.max(0, Math.min(1, h.l * k))).getHex(); };

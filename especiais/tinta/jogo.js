@@ -1,13 +1,13 @@
 // A partida na tela de cada um: junta o que chega da sala, os controles, o desenho em 3D, os sons e o painel. Na TV, só assiste, de cima.
-import { boneco as carinha, confete, corDe, h } from "../../comum/h.js?v=e68027fb61";
-import { Cena, TINTAS } from "./cena.js?v=e68027fb61";
-import { Cliente } from "./cliente.js?v=e68027fb61";
-import { ajustes, Controles, guardar } from "./controles.js?v=e68027fb61";
-import { CHEIO, ESPECIAIS, FERRAMENTAS, SUJINHOS } from "./ferramentas.js?v=e68027fb61";
-import { MAPAS, montarMapa } from "./mapas.js?v=e68027fb61";
-import { carroEm, daFoto, dono, ondeCai, placar, TQ, ZONA_T } from "./motor.js?v=e68027fb61";
-import { Planta } from "./planta.js?v=e68027fb61";
-import { abrirSom, fecharSom, ouvirDe, SOM } from "./som.js?v=e68027fb61";
+import { boneco as carinha, confete, corDe, h } from "../../comum/h.js?v=2917761bb5";
+import { Cena, TINTAS } from "./cena.js?v=2917761bb5";
+import { Cliente } from "./cliente.js?v=2917761bb5";
+import { ajustes, Controles, guardar } from "./controles.js?v=2917761bb5";
+import { CHEIO, ESPECIAIS, FERRAMENTAS, SUJINHOS } from "./ferramentas.js?v=2917761bb5";
+import { MAPAS, montarMapa } from "./mapas.js?v=2917761bb5";
+import { carroEm, daFoto, dono, ondeCai, placar, TQ, ZONA_T } from "./motor.js?v=2917761bb5";
+import { Planta } from "./planta.js?v=2917761bb5";
+import { abrirSom, fecharSom, ouvirDe, SOM } from "./som.js?v=2917761bb5";
 
 const SINAIS = ["Vamos!", "Ajuda aqui!", "Pinta aqui!", "Boa!", "Obrigado!", "Opa, foi mal!"], ESTAMPA = ["bolinhas", "listras", "cruzinhas", "ondas"];
 const poe = (e, t) => { if (e.textContent !== t) e.textContent = t; }, some = (e, v) => { if (e.hidden !== v) e.hidden = v; }, pct = (x) => (Math.round(x * 10) / 10).toFixed(1).replace(".", ",") + "%", hora = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;

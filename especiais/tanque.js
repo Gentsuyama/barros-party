@@ -1,6 +1,7 @@
 // Tanques de Massinha na tela: o aparelho é o jogo inteiro, seguindo o próprio tanque; a TV, se houver, só assiste.
-import { boneco as carinha, corDe, h } from "../comum/h.js?v=e68027fb61";
-import { trazer } from "../comum/trazer.js?v=e68027fb61";
+import { boneco as carinha, corDe, h } from "../comum/h.js?v=2917761bb5";
+import { seguidor } from "../comum/seguir.js?v=2917761bb5";
+import { trazer } from "../comum/trazer.js?v=2917761bb5";
 export const css = true;
 const GUARDA = "bp-tanque-facil", vibra = (v) => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(v); } catch { /* iPhone não vibra */ } };
 let nivelBom = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3 ? 1 : 0; // aparelho modesto já começa um degrau abaixo
@@ -13,7 +14,7 @@ export function montar(el, dados, api) {
   })();
   return { atualizar(d) { dados = d; peca?.atualizar(d); }, desmontar() { morto = true; peca?.desmontar(); document.documentElement.classList.remove("tq-cheia"); } };
 }
-const PARTES = { cena: () => import("./tanque/cena.js?v=e68027fb61"), cliente: () => import("./tanque/cliente.js?v=e68027fb61"), conta: () => import("./tanque/conta.js?v=e68027fb61"), controles: () => import("./tanque/controles.js?v=e68027fb61"), motor: () => import("./tanque/motor.js?v=e68027fb61"), som: () => import("./tanque/som.js?v=e68027fb61"), canhoes: () => import("./tanque/canhoes.js?v=e68027fb61") };
+const PARTES = { cena: () => import("./tanque/cena.js?v=2917761bb5"), cliente: () => import("./tanque/cliente.js?v=2917761bb5"), conta: () => import("./tanque/conta.js?v=2917761bb5"), controles: () => import("./tanque/controles.js?v=2917761bb5"), motor: () => import("./tanque/motor.js?v=2917761bb5"), som: () => import("./tanque/som.js?v=2917761bb5"), canhoes: () => import("./tanque/canhoes.js?v=2917761bb5") };
 
 function jogar(raiz, dados, api, { Cena, Cliente, Controles, criar, barulho, calar, CANHOES, filhos, opcoes, XP, MAX, PASSO, SEG, GRADE, MEIO, CHEFAO, vidaCheia, lugarDoBloco }) {
   const eu = dados.eu, jogo = eu >= 0, { gente } = dados, giga = dados.cfg.giga, modo = dados.cfg.modo, cores = gente.map((g, i) => (i === giga ? "#b04fe0" : dados.times ? dados.times[dados.cfg.lados[i]].cor : corDe(g.boneco)));
@@ -23,6 +24,7 @@ function jogar(raiz, dados, api, { Cena, Cliente, Controles, criar, barulho, cal
   raiz.append(...[tela, h("div", { class: "tq-alto" }, h("div", { class: "tq-linha" }, meu, relogio), lista, jogo && h("div", { class: "tq-linha tq-mexe" }, bFacil, bOlho, bFim)), h("div", { class: "tq-topo" }, forca, jogo && nivel, cartas), aviso, conta, jogo && mata && fora, painel, menu].filter(Boolean)); if (jogo) raiz.style.setProperty("--cor", cores[eu]);
   let cliente = null, controles = null, vivo = true, ultimo = 0, quadros = [], ms = [], avisoAte = 0, contaEra = null, painelEm = 0, cartasEra = "", escondeAte = 0, facil = jogo && dados.cfg.facil[eu], amostra = criar(dados.cfg), listaEra = "", prontoEra = "", maiorColas = 0, olho = -1;
   const cena = new Cena(tela, { palco: !jogo, nivel: nivelBom, tema: dados.tema, cores, nomes: gente.map((g) => g.nome), gente: gente.map((g) => !!g.id) }); cena.corTime = dados.times?.map((t) => t.cor);
+  const seg = jogo ? null : seguidor({ tela, dentro: raiz, gente, cores, podem: () => (cliente?.certo && dados.fase === "corrida" ? cliente.certo.j.flatMap((j, i) => (j.saiu || i === dados.cfg.giga ? [] : [i])) : []), ponto: (i) => { const p = cliente.pos[i], k = tela.clientWidth / tela.width; return cena.cam && p ? [cena.sx(p.x) * k, cena.sy(p.y) * k] : null; } });
   const vigia = new ResizeObserver(() => { const r = tela.getBoundingClientRect(); if (r.width > 2) cena.medir(r.width, r.height); }); vigia.observe(tela); { const r = tela.getBoundingClientRect(); cena.medir(Math.max(2, r.width), Math.max(2, r.height)); }
 
   // ---------- quem saiu do mata-mata: assiste de outro tanque e joga blocos ----------
@@ -81,7 +83,7 @@ function jogar(raiz, dados, api, { Cena, Cliente, Controles, criar, barulho, cal
     const p = w.passo, falta = Math.max(0, Math.ceil((dados.cfg.dura - p) / SEG)); const hora = dados.semTempo ? (modo === CHEFAO || mata ? "" : `🏁 ${dados.meta}${un}`) : `${Math.floor(falta / 60)}:${String(falta % 60).padStart(2, "0")}`; poe(relogio, mata ? `${hora} 👥 ${vivos(w).length}`.trim() : hora); relogio.hidden = !relogio.textContent; relogio.classList.toggle("acaba", !dados.semTempo && falta <= 15 && p > 0);
     const ordem = gente.map((_, i) => i).filter((i) => i !== giga).sort((a, b) => w.j[a].saiu && w.j[b].saiu ? w.j[b].saiu - w.j[a].saiu : w.j[a].saiu || w.j[b].saiu ? w.j[a].saiu - w.j[b].saiu : nota(w, b) - nota(w, a) || a - b), foi = saiu(); // no mata-mata, quem está de pé vem antes
     if (jogo) { const j = w.j[eu]; poe(meu, modo === CHEFAO ? `❤️ ${Math.max(0, w.cora)}` : foi ? "Fora" : `${ordem.indexOf(eu) + 1}º · ${nota(w, eu)}${un}`); const f = j.nv >= MAX ? 1 : (j.xp - XP[j.nv]) / (XP[j.nv + 1] - XP[j.nv]); nivel.firstChild.style.width = Math.round(Math.max(0, Math.min(1, f)) * 100) + "%"; poe(nivel.lastChild, `Nível ${j.nv} · ${CANHOES[j.cl].nome}`); mostrarCartas(j); nivel.hidden = foi; bFacil.hidden = foi; bOlho.hidden = !foi || vivos(w).length < 2; fora.hidden = !foi; if (foi) { const s = Math.ceil((j.volta - p) / SEG); poe(fora.lastChild, s > 0 ? `Próximo bloco em ${s}` : "Toque na arena para jogar um bloco!"); } } else { poe(meu, modo === CHEFAO ? `❤️ ${Math.max(0, w.cora)}` : dados.modo.nome); }
-    const linhas = dados.times ? [0, 1].map((t) => [dados.times[t].nome, w.pontos[t], dados.times[t].cor, 0]) : modo === CHEFAO && jogo ? [] : (jogo ? ordem.slice(0, 3) : ordem.slice(0, 10)).map((i) => [gente[i].nome, w.j[i].saiu ? "fora" : nota(w, i) + un, cores[i], i === eu, w.j[i].nv]), ch = JSON.stringify(linhas); if (ch !== listaEra) { listaEra = ch; lista.replaceChildren(...linhas.map(([n, v, c, e, nv]) => h("li", { cor: c, class: e ? "minha" : "" }, h("span", {}, n), !jogo && nv ? h("small", {}, `nível ${nv}`) : null, h("b", {}, String(v))))); }
+    const linhas = dados.times ? [0, 1].map((t) => [dados.times[t].nome, w.pontos[t], dados.times[t].cor, 0]) : modo === CHEFAO && jogo ? [] : (jogo ? ordem.slice(0, 3) : ordem.slice(0, 10)).map((i) => [gente[i].nome, w.j[i].saiu ? "fora" : nota(w, i) + un, cores[i], i === eu, w.j[i].nv, i]), ch = JSON.stringify(linhas); if (ch !== listaEra) { listaEra = ch; lista.replaceChildren(...linhas.map(([n, v, c, e, nv, i]) => h("li", { ...(jogo || i === undefined ? {} : { "data-seguir": i }), cor: c, class: e ? "minha" : "" }, h("span", {}, n), !jogo && nv ? h("small", {}, `nível ${nv}`) : null, h("b", {}, String(v))))); }
     forca.hidden = giga < 0; if (giga >= 0) { const f = w.j[giga].hp / vidaCheia(w, giga); forca.firstChild.style.width = Math.max(0, f * 100) + "%"; poe(forca.lastChild, `👾 Bolotão ${Math.max(w.j[giga].vivo ? 1 : 0, Math.ceil(f * 100))}%`); }
   }
   /** O toque vale já no encostar: com o outro dedo andando, o navegador não manda `click`. */
@@ -94,7 +96,7 @@ function jogar(raiz, dados, api, { Cena, Cliente, Controles, criar, barulho, cal
     if (!vivo) return; requestAnimationFrame(quadro); const dt = Math.min(250, em - (ultimo || em)); ultimo = em; if (document.hidden) return; const t0 = performance.now();
     if (cliente) {
       const foi = saiu(); if (foi) assistir(); if (controles) { const c = controles.codigo(); if (dados.fase === "corrida" || cliente.passoAgora() > -3) cliente.apertar(c); } cliente.quadro(dt); const t = cliente.tempo, falta = Math.ceil((-t * PASSO) / 1000), q = falta > 0 ? (falta <= 3 ? String(falta) : "") : t < 16 ? "Já!" : ""; if (q !== contaEra) { contaEra = q; poe(conta, q); conta.hidden = !q; if (q) barulho(q === "Já!" ? "vai" : "conta"); }
-      cena.quadro({ w: cliente.visto, certo: cliente.certo, pos: cliente.pos, frac: cliente.fracao, dt: dt / 1000, tempo: em / 1000, eu, facil, olho: foi ? olho : undefined }); if (em - painelEm > 120) { painelEm = em; placas(cliente.certo ?? cliente.visto); }
+      cena.quadro({ w: cliente.visto, certo: cliente.certo, pos: cliente.pos, frac: cliente.fracao, dt: dt / 1000, tempo: em / 1000, eu, facil, olho: foi ? olho : seg && seg.alvo() >= 0 ? seg.alvo() : undefined }); if (em - painelEm > 120) { painelEm = em; seg?.pintar(); placas(cliente.certo ?? cliente.visto); }
     } else if (amostra) { cena.quadro({ w: amostra, certo: null, pos: amostra.j, frac: 1, dt: dt / 1000, tempo: em / 1000, eu }); }
     if (avisoAte && em > avisoAte) { aviso.hidden = true; avisoAte = 0; } maiorColas = Math.max(maiorColas, cena.colas); ms.push(performance.now() - t0); if (ms.length > 120) ms.shift(); if (dt < 240) nitidez(dt);
   }
@@ -102,5 +104,5 @@ function jogar(raiz, dados, api, { Cena, Cliente, Controles, criar, barulho, cal
   // Para as provas medirem de fora: nada aqui muda o jogo.
   raiz.prova = () => { const w = cliente?.visto, c = cliente?.certo; return { fase: dados.fase, serie: dados.serie, eu, passo: c?.passo, agora: cliente?.tempo, x: cliente?.pos[eu]?.x, y: cliente?.pos[eu]?.y, z: cena.zoom, nv: c?.j[eu]?.nv, cl: c?.j[eu]?.cl, pts: c?.j[eu]?.pts, vivo: c?.j[eu]?.vivo, saiu: c?.j[eu]?.saiu, olho, caiu: c?.j[eu]?.caiu, abates: c?.j[eu]?.abates, cartas: !cartas.hidden, facil, corrige: cliente?.corrige, diferentes: cliente?.diferentes, nivel: cena.nivel, colas: cena.colas, maiorColas, ms: ms.reduce((a, b) => a + b, 0) / (ms.length || 1), tiros: w?.b.length, blocos: w?.t.length }; };
   raiz.mundo = () => cliente?.visto; raiz.cliente = () => cliente; void filhos;
-  return { atualizar(d) { const era = dados; dados = d; if (era.fase !== d.fase || era.t0 !== d.t0 || era.serie !== d.serie) arrumar(); else mostrarPronto(); bFim.hidden = !d.chefe || d.fase !== "corrida"; }, desmontar() { vivo = false; removeEventListener("bp-vivo", chegou); removeEventListener("keydown", teclado); vigia.disconnect(); controles?.soltar(); cena.soltar(); calar(); } };
+  return { atualizar(d) { const era = dados; dados = d; if (era.fase !== d.fase || era.t0 !== d.t0 || era.serie !== d.serie) arrumar(); else mostrarPronto(); bFim.hidden = !d.chefe || d.fase !== "corrida"; }, desmontar() { vivo = false; seg?.fechar(); removeEventListener("bp-vivo", chegou); removeEventListener("keydown", teclado); vigia.disconnect(); controles?.soltar(); cena.soltar(); calar(); } };
 }

@@ -1,11 +1,11 @@
 // 61. Cobrinhas: cresce comendo e tenta cercar os outros. Quem bate no corpo de alguém vira comida e já volta.
 // A partida é uma conta que dá sempre o mesmo resultado (web/especiais/cobrinhas/motor.js): a sala manda só as viradas, cada aparelho refaz o resto.
-import { PALCO, Recusa,                                                                              } from "./contrato.js?v=e68027fb61";
-import { DOIS_TIMES, explicar, lista, repartir, seg, timeEm } from "./util.js?v=e68027fb61";
-import { menteNova, pensar,            } from "./conteudo/cobrinhas-robo.js?v=e68027fb61";
-import { ARENAS } from "../../especiais/cobrinhas/arenas.js?v=e68027fb61";
-import { andar, contaVidas, criar, daFoto, FACIL, PASSO, resumo, tirarFoto } from "../../especiais/cobrinhas/motor.js?v=e68027fb61";
-import { ENFEITES } from "../../especiais/cobrinhas/enfeites.js?v=e68027fb61";
+import { PALCO, Recusa,                                                                              } from "./contrato.js?v=2917761bb5";
+import { DOIS_TIMES, explicar, lista, repartir, seg, timeEm } from "./util.js?v=2917761bb5";
+import { menteNova, pensar,            } from "./conteudo/cobrinhas-robo.js?v=2917761bb5";
+import { ARENAS } from "../../especiais/cobrinhas/arenas.js?v=2917761bb5";
+import { andar, contaVidas, criar, daFoto, FACIL, PASSO, resumo, tirarFoto } from "../../especiais/cobrinhas/motor.js?v=2917761bb5";
+import { ENFEITES } from "../../especiais/cobrinhas/enfeites.js?v=2917761bb5";
 
                                                                                                                                                              // arena -1: sorteada
                                                                  

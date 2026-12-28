@@ -1,7 +1,7 @@
 // 37. Careta Espelho: imite a careta da tela e segure por 2 segundos. Cinco rodadas.
-import { acabarPorPontos, encerrarGrupo, fabricar, limite, mudar,                           } from "./camera.js?v=e68027fb61";
-import { CARETAS } from "./conteudo/careta-espelho.js?v=e68027fb61";
-import { daIdade } from "./util.js?v=e68027fb61";
+import { acabarPorPontos, encerrarGrupo, fabricar, limite, mudar,                           } from "./camera.js?v=2917761bb5";
+import { CARETAS } from "./conteudo/careta-espelho.js?v=2917761bb5";
+import { daIdade } from "./util.js?v=2917761bb5";
 
                                                                                                                       
 

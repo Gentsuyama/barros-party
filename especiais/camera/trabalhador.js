@@ -5,5 +5,5 @@ self.fetch = (alvo, op) => (new URL(alvo?.url ?? alvo, location.href).origin ===
 const abrir = XMLHttpRequest.prototype.open;
 XMLHttpRequest.prototype.open = function (metodo, alvo, ...resto) { if (new URL(alvo, location.href).origin !== location.origin) throw new Error("nada sai daqui"); return abrir.call(this, metodo, alvo, ...resto); };
 self.WebSocket = self.EventSource = undefined;
-const motor = import("../../especiais/camera/motor.js?v=e68027fb61").then((m) => m.criarMotor((r) => postMessage(r)));
+const motor = import("../../especiais/camera/motor.js?v=2917761bb5").then((m) => m.criarMotor((r) => postMessage(r)));
 onmessage = (e) => motor.then((tratar) => tratar(e.data), (erro) => postMessage({ tipo: "erro", mensagem: String(erro?.message ?? erro) }));

@@ -3,9 +3,9 @@
 //  * A sala nunca conta o número da arrumação: com ele daria para refazer as coisas de verdade e ver o que sobra.
 //  * Cada aparelho tem a sua numeração, dada na ordem em que as coisas aparecem para ele; as que aparecem juntas vão em ordem de tipo e lugar.
 //  * Só vai o que dá para ver dali. O que mudou longe dos olhos volta com outro número: ninguém fica sabendo que era a mesma coisa.
-import { TAM } from "./coisas.js?v=e68027fb61";
-import { camera } from "./fisica.js?v=e68027fb61";
-import { ACABOU, AJUDANTE, COISA, ESCONDER, escondidos, FANTASMA, PROCURA, PROCURAR, REVELAR, setor } from "./mundo.js?v=e68027fb61";
+import { TAM } from "./coisas.js?v=2917761bb5";
+import { camera } from "./fisica.js?v=2917761bb5";
+import { ACABOU, AJUDANTE, COISA, ESCONDER, escondidos, FANTASMA, PROCURA, PROCURAR, REVELAR, robo, setor } from "./mundo.js?v=2917761bb5";
 
 const cinco = (v) => Math.round(v * 20), cm = (v) => Math.round(v * 100), mil = (v) => Math.round(v * 1024);
 /** As coisas todas, numa ordem que só depende do que se vê. `chave` fica na sala. */
@@ -17,9 +17,9 @@ export function fazerLote(w, x) {
   x.lote = { k: ++x.k, l, ev: x.ev.splice(0), feito: new Map() }; return true;
 }
 const geral = (w) => { const q = w.fase === PROCURAR || w.fase === ESCONDER ? escondidos(w) : []; return { l: w.l, sm: w.fase === ACABOU ? 0 : w.sm, f: w.fase, ini: w.ini, ate: w.cfg.semTempo && w.fase < REVELAR ? 0 : w.ate, r: w.rod, nr: w.cfg.nr, n: q.length, ok: w.fase === ESCONDER ? q.filter((j) => j.ok).length : 0, p: w.j.map((j) => j.p), s: w.j.map((j) => j.pts) }; };
-/** A partir de quem se vê: a pessoa, quem o fantasma segue ou, na TV, quem procura e está há mais tempo sem aparecer. */
+/** A partir de quem se vê: a pessoa, quem o fantasma segue ou, na TV, quem escolheram nela (`x.tv`). Sem escolha, ela passa de uma pessoa que procura para outra; robô, só se ninguém de verdade procura. */
 function olhosDe(w, x, i, tela) {
-  if (i < 0) { const l = w.j.flatMap((j, k) => (j.p === PROCURA || j.p === AJUDANTE ? [k] : [])); if (!l.includes(tela.olha) || w.tk >= (tela.troca ?? 0)) { const era = l.indexOf(tela.olha); tela.olha = l[(era + 1) % l.length] ?? -1; tela.troca = w.tk + 240; } return tela.olha; }
+  if (i < 0) { const l = w.j.flatMap((j, k) => (j.p === PROCURA || j.p === AJUDANTE ? [k] : [])), pess = l.filter((k) => !robo(w, x, k)); if (l.includes(x.tv)) { tela.troca = 0; return (tela.olha = x.tv); } if (pess.length) l.splice(0, l.length, ...pess); if (!l.includes(tela.olha) || w.tk >= (tela.troca ?? 0)) { const era = l.indexOf(tela.olha); tela.olha = l[(era + 1) % l.length] ?? -1; tela.troca = w.tk + 240; } return tela.olha; }
   return w.j[i].p === FANTASMA ? w.j[i].olha : i;
 }
 /** `i`: a pessoa, ou -1 na TV. `tudo`: acabou de chegar. */

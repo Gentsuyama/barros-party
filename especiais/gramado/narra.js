@@ -1,5 +1,5 @@
 // A narração, só em texto e curta. Cada lance tem algumas frases, para não repetir sempre a mesma.
-import { EV, PEDE } from "./motor.js?v=e68027fb61";
+import { EV, PEDE } from "./motor.js?v=2917761bb5";
 let gira = 0; const um = (...l) => l[gira++ % l.length];
 /** Devolve [texto, peso] ou null. nome(i): quem é o jogador i; time(t): o nome do time. */
 export function narrar(e, nome, time, tDe) {

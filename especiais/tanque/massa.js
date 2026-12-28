@@ -1,6 +1,6 @@
 // Massinha de verdade em 2D: cada peça é um relevo (altura por ponto) iluminado uma vez e guardado como figura. Desenhar depois é só colar.
-import { CANHOES } from "./canhoes.js?v=e68027fb61";
-import { BLOCOS } from "./motor.js?v=e68027fb61";
+import { CANHOES } from "./canhoes.js?v=2917761bb5";
+import { BLOCOS } from "./motor.js?v=2917761bb5";
 
 export const novaTela = (w, a = w) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(a)); return c; };
 const rgb = (c) => { const n = parseInt(c.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };

@@ -1,5 +1,5 @@
 // Os cinco lagos. Um lago é a soma de círculos de água, com ilhas dentro. Daqui saem a margem, os lugares dos ninhos e o caminho para dar a volta numa ilha.
-import { cos, raiz, sen } from "./conta.js?v=e68027fb61";
+import { cos, raiz, sen } from "./conta.js?v=2917761bb5";
 
 /** agua: [x, z, raio, sem ninho na margem?]; ilhas e folhas: [x, z, raio]; corrente: o rio que gira; onda: de quantos em quantos segundos o chafariz empurra. */
 export const LAGOS = [

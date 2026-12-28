@@ -202,3 +202,4 @@ body[data-fundo=noite] .fundo { filter: blur(16px) brightness(.18) hue-rotate(15
 /* ---------- a página inicial de /palco (em rem) ---------- */
 .v-inicio { display: grid; place-items: center; text-align: center; } .v-inicio .fundo { filter: brightness(.6); inset: 0; width: 100%; height: 100%; } .v-inicio main { display: grid; gap: 1.6rem; justify-items: center; } .v-inicio h1 { font-size: 8.5rem; } .v-inicio .bt.grande { font-size: 2.4rem; padding: 1rem 3rem; border-radius: 2rem; } .v-inicio form { display: flex; align-items: center; gap: .8rem; padding: 1rem 1.4rem; border-radius: 1.5rem; background: #0b1330cc; } .v-inicio .codigo { width: 11rem; }
 @media (orientation: portrait) { .v-inicio h1 { font-size: 4rem; } .v-inicio .bt.grande { font-size: 1.6rem; } .v-inicio form { flex-wrap: wrap; justify-content: center; max-width: 92vw; } }
+body > .cheia-tv { position: fixed; z-index: 40; right: 1rem; bottom: 1rem; } body > .cheia-tv[hidden] { display: none; }

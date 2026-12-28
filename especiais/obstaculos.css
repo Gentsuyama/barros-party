@@ -75,3 +75,5 @@
 [data-arranjo=cheia][data-cena=obstaculos] :is(.tp-fazer, .tp-pe, .tempo, .bt-continuar) { display: none !important; } [data-arranjo=cheia][data-cena=obstaculos] .tp-topo { display: flex !important; min-height: 0; } [data-arranjo=cheia][data-cena=obstaculos] .tp-nome { display: flex; gap: 1em; align-items: baseline; }
 [data-arranjo=cheia][data-cena=obstaculos] .tp-centro { display: block; position: relative; margin-bottom: var(--tira); grid-row: 2 / -1; } .tp[data-arranjo=cheia][data-cena=obstaculos] :is(.z-pri, .z-pri .dentro, .z-pri .e-obstaculos) { position: absolute; inset: 0; } [data-arranjo=cheia][data-cena=obstaculos] .z-mando { position: absolute; bottom: calc(0px - var(--tira) - var(--by)); left: calc(0px - var(--bx)); right: calc(0px - var(--bx)); }
 .tp .obs-tv.acabou { position: relative; inset: auto; width: var(--fl); height: var(--fa); }
+
+.obs-tv .seg { bottom: 2.6rem; } /* acima da linha da corrida */

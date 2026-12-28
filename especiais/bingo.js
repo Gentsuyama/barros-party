@@ -1,7 +1,7 @@
 // Bingo. No celular: a bola da vez, a cartela e o botão. Na TV: a bola gigante e o quadro com tudo o que já saiu.
-import { h } from "../comum/h.js?v=e68027fb61";
-import { estaMudo } from "../comum/som.js?v=e68027fb61";
-import { FIGURAS } from "../especiais/bingo-figuras.js?v=e68027fb61";
+import { h } from "../comum/h.js?v=2917761bb5";
+import { estaMudo } from "../comum/som.js?v=2917761bb5";
+import { FIGURAS } from "../especiais/bingo-figuras.js?v=2917761bb5";
 export const css = true;
 
 const LETRAS = "BINGO", letra = (v) => Math.floor((v - 1) / 15);
