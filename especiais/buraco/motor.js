@@ -15,6 +15,14 @@ function sorte(v, ate) { // mulberry32, a mesma do Sorteio
   let t = v.rng; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
   return ((t ^ (t >>> 14)) >>> 0) % ate;
 }
+// ---------- a borda do buraco ----------
+// A coisa é uma caixa quadrada cujas quinas tocam a roda de raio r (o raio que está em biomas.js). O chão segura enquanto o meio dela não passa da borda;
+// para os lados, ela se apoia onde é mais larga que o buraco. Daí sai uma medida só: o VÃO, a meia largura do buraco onde essa caixa ainda entra.
+export const LADO = 0.7071;
+/** Meia largura livre do buraco (raio R) para uma coisa de raio r; 0 = os lados dela se apoiam sempre, nunca tomba. */
+export const vao = (R, r) => { const q = R * R - r * r * 0.5; return q > 0 ? Math.sqrt(q) : 0; };
+/** Quanto a coisa já escorregou para dentro depois de n passos com o meio dela no vazio. */
+export const escorrega = (R, n) => 0.011 * R * n * n;
 export const valor = (r) => Math.max(1, Math.round(r * r * 1.7));
 export const nivelDe = (massa) => { let n = 0; while (n + 1 < PRECISA.length && massa >= PRECISA[n + 1]) n++; return n; };
 export const raioDe = (v, q) => RAIOS[nivelDe(q.massa)] * (v.passo < q.fermento ? 1.3 : 1);
@@ -115,8 +123,8 @@ export function criar(cfg) {
   const v = { ...base(cfg), passo: 0, rng: cfg.semente >>> 0, prox: 160, itens: [], ev: [], qual: 0, desde: 0, comido: 0, p: lugares.map(([x, y]) => ({ x, y, vx: 0, vy: 0, dir: 16, quer: PARADO, vivo: true, volta: 0, prot: PROTEGE, raio: 0, ima: 0, fermento: 0, massa: 0, pontos: 0, comeu: 0, engoliu: 0, caiu: 0 })) };
   v.lados = lados; abrir(v); return v;
 }
-const base = (cfg) => ({ meia: cfg.meia, lados: cfg.lados, manso: !!cfg.manso, facil: !!cfg.facil, bonus: cfg.bonus !== false, cedo: cfg.cedo ?? 0, mapas: cfg.mapas, semente: cfg.semente });
-function abrir(v) { const [b, s] = v.mapas.slice(v.qual * 3); v.mapa = gerar(b, s, v.meia); v.foi = new Uint8Array(v.mapa.n); v.comido = 0; } // foi: 0 = está lá; senão, quem comeu, mais 1
+const base = (cfg) => ({ meia: cfg.meia, lados: cfg.lados, manso: !!cfg.manso, facil: !!cfg.facil, bonus: cfg.bonus !== false, cedo: cfg.cedo ?? 0, mapas: cfg.mapas, semente: cfg.semente, pend: new Map() }); // pend: o que está tombando na borda: coisa -> [de quem, há quantos passos]
+function abrir(v) { const [b, s] = v.mapas.slice(v.qual * 3); v.mapa = gerar(b, s, v.meia); v.foi = new Uint8Array(v.mapa.n); v.comido = 0; v.pend = new Map(); } // foi: 0 = está lá; senão, quem comeu, mais 1
 export const limpo = (v) => (v.comido * 100) / v.mapa.total;
 export const haTroca = (v) => v.qual * 3 + 3 < v.mapas.length;
 
@@ -146,14 +154,20 @@ export function andar(v, viradas = [], prever = false) {
     q.vx += ((para ? 0 : COS[a] * vel) - q.vx) * 0.45; q.vy += ((para ? 0 : SEN[a] * vel) - q.vy) * 0.45; if (para && Math.abs(q.vx) + Math.abs(q.vy) < 0.01) q.vx = q.vy = 0;
     q.vx = arr(q.vx); q.vy = arr(q.vy); q.x = Math.max(-v.meia, Math.min(v.meia, arr(q.x + q.vx))); q.y = Math.max(-v.meia, Math.min(v.meia, arr(q.y + q.vy)));
   }
-  // Comer: cabe quem é menor que o buraco e está com o pé na beira para dentro. Dois no mesmo passo: a vez de escolher roda.
+  // Comer: tem de caber no buraco. Quando o meio da coisa passa da borda ela tomba e escorrega; só cai quando está inteira para dentro das laterais.
+  // Se o buraco foge antes, ela fica. Dois na mesma coisa: fica com quem já a segurava; no mesmo passo, a vez de escolher roda.
+  const era = v.pend, pend = v.pend = new Map(), disputa = [], bocas = [];
   for (let k = 0; k < p.length; k++) {
     const i = (k + s) % p.length, q = p[i]; if (!q.vivo) continue;
     const R = raioDe(v, q), cresce = s < q.ima ? 1.8 : 0, x0 = cela(m, q.x - R - cresce), x1 = cela(m, q.x + R + cresce), y0 = cela(m, q.y - R - cresce), y1 = cela(m, q.y + R + cresce);
-    const come = (o, x, y) => { const r = m.R[m.t[o]]; if (r > R * CABE) return; const d = R + cresce - r * 0.42, dx = x - q.x, dy = y - q.y; if (dx * dx + dy * dy >= d * d) return; const g = valor(r); v.foi[o] = i + 1; v.comido += g; q.pontos += g; q.comeu++; v.ev.push({ t: "come", i, o, g }); engordar(v, i, v.facil ? Math.ceil(g * 1.25) : g); };
+    const come = (o, x, y, tira = false) => { const r = m.R[m.t[o]]; if (r > R * CABE) return; const livre = vao(R, r) + cresce, dx = x - q.x, dy = y - q.y, dd = dx * dx + dy * dy; if (dd >= livre * livre) return;
+      const a = era.get(o); if (pend.has(o)) return; if (a && a[0] !== i && !tira) { disputa.push([i, o, x, y]); return; }
+      const n = a && a[0] === i ? a[1] + 1 : 1, dentro = livre - r * LADO + escorrega(R, n); if (dentro < 0 || dd > dentro * dentro) { pend.set(o, [i, n]); return; } const g = valor(r); v.foi[o] = i + 1; v.comido += g; q.pontos += g; q.comeu++; v.ev.push({ t: "come", i, o, g }); engordar(v, i, v.facil ? Math.ceil(g * 1.25) : g); };
     for (let b = y0; b <= y1; b++) for (let a = x0; a <= x1; a++) for (const o of m.celas[b * m.lado + a]) if (!v.foi[o]) come(o, m.x[o], m.y[o]);
     for (let a = 0; a < m.mv.length; a++) { const o = m.mv[a].o; if (v.foi[o]) continue; const l = lugarDe(m, a, s, LUGAR); if (Math.abs(l.x) <= v.meia + 2 && Math.abs(l.y) <= v.meia + 2) come(o, l.x, l.y); }
+    bocas[i] = come;
   }
+  for (const [i, o, x, y] of disputa) if (!v.foi[o] && !pend.has(o)) bocas[i](o, x, y, true); // quem segurava largou
   if (prever) return v;
   if (!v.manso) for (let i = 0; i < p.length; i++) for (let j = 0; j < p.length; j++) {
     const a = p[i], b = p[j]; if (!a.vivo || !b.vivo || v.lados[i] === v.lados[j] || s < b.prot || s < a.prot) continue;
@@ -169,23 +183,23 @@ export function andar(v, viradas = [], prever = false) {
   if (haTroca(v) && (s >= v.mapas[v.qual * 3 + 5] || (v.cedo && limpo(v) >= v.cedo))) { v.qual++; v.desde = s; v.itens = []; abrir(v); for (const q of p) q.prot = Math.max(q.prot, s + 40); v.ev.push({ t: "troca", b: v.mapas[v.qual * 3] }); }
   return v;
 }
-export const clonar = (v) => ({ ...v, foi: v.foi.slice(), itens: v.itens.slice(), ev: [], p: v.p.map((q) => ({ ...q })) });
+export const clonar = (v) => ({ ...v, pend: new Map(v.pend), foi: v.foi.slice(), itens: v.itens.slice(), ev: [], p: v.p.map((q) => ({ ...q })) });
 
 // ---------- a foto: o jogo num texto curto (para guardar, e para quem chega ou recarrega) ----------
 const CAMPOS = ["x", "y", "vx", "vy", "dir", "quer", "vivo", "volta", "prot", "raio", "ima", "fermento", "massa", "pontos", "comeu", "engoliu", "caiu"], LETRAS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 /** Só importa se caiu ou não: seis coisas por letra. */
 function apertar(foi) { let r = ""; for (let i = 0; i < foi.length; i += 6) { let k = 0; for (let j = 0; j < 6; j++) if (foi[i + j]) k |= 1 << j; r += LETRAS[k]; } return r; }
-export const tirarFoto = (v) => JSON.stringify([v.passo, v.rng, v.prox, v.itens.flatMap((q) => [q.t, q.x, q.y]), v.qual, v.desde, apertar(v.foi), v.p.map((q) => CAMPOS.map((k) => +q[k]))]);
+export const tirarFoto = (v) => JSON.stringify([v.passo, v.rng, v.prox, v.itens.flatMap((q) => [q.t, q.x, q.y]), v.qual, v.desde, apertar(v.foi), v.p.map((q) => CAMPOS.map((k) => +q[k])), [...v.pend].flatMap(([o, [i, n]]) => [o, i, n])]);
 export function daFoto(cfg, foto) {
-  const [passo, rng, prox, itens, qual, desde, foi, ps] = JSON.parse(foto), v = { ...base(cfg), passo, rng, prox, itens: [], ev: [], qual, desde, comido: 0, p: ps.map((a) => { const q = Object.fromEntries(CAMPOS.map((k, i) => [k, a[i]])); q.vivo = !!q.vivo; return q; }) };
+  const [passo, rng, prox, itens, qual, desde, foi, ps, pend = []] = JSON.parse(foto), v = { ...base(cfg), passo, rng, prox, itens: [], ev: [], qual, desde, comido: 0, p: ps.map((a) => { const q = Object.fromEntries(CAMPOS.map((k, i) => [k, a[i]])); q.vivo = !!q.vivo; return q; }) };
   for (let i = 0; i < itens.length; i += 3) v.itens.push({ t: itens[i], x: itens[i + 1], y: itens[i + 2] });
-  abrir(v);
+  abrir(v); for (let i = 0; i < pend.length; i += 3) v.pend.set(pend[i], [pend[i + 1], pend[i + 2]]);
   for (let i = 0; i < v.foi.length; i++) if (LETRAS.indexOf(foi[Math.floor(i / 6)]) & (1 << i % 6)) { v.foi[i] = 255; v.comido += valor(v.mapa.R[v.mapa.t[i]]); }
   return v;
 }
 /** Um número que resume tudo: se o do aparelho difere do da sala, ele pede a foto de novo. */
 export function resumo(v) {
   let h = v.passo ^ v.rng ^ (v.qual << 20); const mais = (x) => { h = Math.imul(h ^ x, 0x01000193); };
-  for (let i = 0; i < v.foi.length; i++) if (v.foi[i]) mais(i); mais(v.comido); for (const q of v.p) { mais(Math.round(q.x * 1024)); mais(Math.round(q.y * 1024)); mais(q.massa); mais(q.pontos); mais(+q.vivo); mais(q.volta); mais(q.quer); }
+  for (let i = 0; i < v.foi.length; i++) if (v.foi[i]) mais(i); mais(v.comido); { let k = 0; for (const [o, [i, n]] of v.pend) k += Math.imul(o + 1, 40503) ^ (i * 64 + n); mais(k); } for (const q of v.p) { mais(Math.round(q.x * 1024)); mais(Math.round(q.y * 1024)); mais(q.massa); mais(q.pontos); mais(+q.vivo); mais(q.volta); mais(q.quer); }
   return h >>> 0;
 }

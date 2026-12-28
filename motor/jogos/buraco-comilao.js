@@ -38,11 +38,11 @@ const preparo                    = {
   tela: (p) => ({ blocos: [
     { t: "botao", id: "cenario", rotulo: { sorteado: "🎲 Cenário sorteado", escolhido: "🗺️ Eu escolho o cenário", votado: "🗳️ Cenário por votação" }[p.cenario], nota: { sorteado: `Um dos ${BIOMAS.length}, sem repetir.`, escolhido: "Toque num da lista.", votado: "Antes de cada rodada, todos votam entre 3." }[p.cenario] },
     ...(p.cenario === "escolhido" ? [{ t: "escolha"         , id: "bioma", colunas: 2         , marcada: p.bioma, opcoes: BIOMAS.map((b) => ({ v: b.id, rotulo: b.nome, emoji: b.emoji })) }] : []),
-    { t: "botao", id: "muda", rotulo: p.muda ? "🔀 Muda durante o jogo" : "📍 Um cenário por rodada", nota: p.muda ? "O lugar troca no meio e o buraco continua grande." : "O lugar é o mesmo até o fim da rodada." },
+    { t: "botao", id: "muda", rotulo: p.muda ? "🔀 Muda durante o jogo" : "📍 Um cenário só", nota: p.muda ? "O lugar troca no meio e o buraco continua grande." : "O lugar é o mesmo até o fim." },
     { t: "botao", id: "modo", rotulo: { todos: "👤 Cada um por si", equipes: "👥 Duas equipes", juntos: "🤝 Todos juntos" }[p.modo], nota: { todos: "Vence quem comer mais.", equipes: "Os pontos são da equipe.", juntos: `Limpem ${p.meta}% do mapa. Ninguém engole ninguém.` }[p.modo] },
     { t: "botao", id: "facil", rotulo: p.facil ? "🐢 Fácil" : "🏃 Normal", nota: p.facil ? "Devagar. Ninguém engole ninguém." : "Buraco maior engole o menor." },
-    { t: "botao", id: "rodadas", rotulo: p.rodadas === 1 ? "1️⃣ Uma rodada" : `🔁 ${p.rodadas} rodadas`, nota: p.rodadas === 1 ? "Uma partida e pronto." : "Os pontos vão somando." },
-    { t: "botao", id: "minutos", rotulo: `⏱️ ${p.minutos} minutos`, nota: "Em cada rodada, no jogo com tempo." },
+    { t: "botao", id: "rodadas", rotulo: p.rodadas === 1 ? "🏁 Partida única" : `🏆 Campeonato: ${p.rodadas} partidas`, nota: p.rodadas === 1 ? "Uma partida e pronto." : "Os pontos vão somando." },
+    { t: "botao", id: "minutos", rotulo: `⏱️ ${p.minutos} minutos`, nota: "No jogo com tempo." },
     { t: "botao", id: "meta", rotulo: `🧹 Limpar ${p.meta}%`, nota: "Vale em Todos juntos e no jogo sem tempo." },
     { t: "botao", id: "bonus", rotulo: p.bonus ? "⚡ Com bônus" : "Sem bônus", nota: p.bonus ? "Raio, ímã e fermento no mapa." : "Só comer e crescer." },
     { t: "botao", id: "robos", rotulo: p.robos ? "🤖 Com robôs" : "Sem robôs", nota: p.robos ? "Completam até 6. Sozinho, sempre tem." : "Só gente. Sozinho, sempre tem." },
@@ -123,7 +123,7 @@ function acabar(e        ) {
   if (juntos(e)) {
     const boas = e.limpas.filter((p) => p >= e.esc.meta).length, n = e.limpas.length, venceu = boas * 2 > n;
     vencedores = venceu ? e.js.map((j) => j.id) : [];
-    texto = n > 1 ? `Vocês limparam o mapa em ${boas} de ${n} rodadas. ${venceu ? "A turma venceu!" : "Na próxima vai!"}` : venceu ? `A turma venceu: ${e.limpas[0]}% do mapa limpo!` : `Vocês limparam ${e.limpas[0]}% do mapa. Faltou chegar a ${e.esc.meta}%.`;
+    texto = n > 1 ? `Vocês limparam o mapa em ${boas} de ${n} partidas. ${venceu ? "A turma venceu!" : "Na próxima vai!"}` : venceu ? `A turma venceu: ${e.limpas[0]}% do mapa limpo!` : `Vocês limparam ${e.limpas[0]}% do mapa. Faltou chegar a ${e.esc.meta}%.`;
   } else if (e.esc.modo === "equipes") {
     const [a, b] = [doLado(e, 0), doLado(e, 1)], g = a > b ? 0 : 1;
     vencedores = a === b ? [] : e.gente.filter((q, i) => q.id && e.lados[i] === g).map((q) => q.id );
@@ -161,13 +161,13 @@ const tabela = (e        )        => ({ t: "lista", itens: e.esc.modo === "equip
   : e.gente.map((_, i) => i).sort((a, b) => total(e, b) - total(e, a) || a - b).map((i) => ({ texto: e.gente[i].nome + (e.gente[i].id ? "" : " 🤖"), extra: String(total(e, i)), ...(e.gente[i].id ? { jogador: e.gente[i].id  } : {}) })) });
 const votacao = (e        , id               )        => (id ? { t: "escolha", id: "voto", colunas: 1, marcada: e.votos[id], opcoes: e.opcoes.map((b) => ({ v: BIOMAS[b].id, rotulo: BIOMAS[b].nome, emoji: BIOMAS[b].emoji })) }
   : { t: "lista", itens: e.opcoes.map((b) => { const n = Object.values(e.votos).filter((v) => v === BIOMAS[b].id).length; return { texto: nomeDe(b), extra: n === 1 ? "1 voto" : `${n} votos` }; }) });
-const comoFoi = (e        ) => (juntos(e) ? `Vocês limparam ${e.limpas.at(-1)}% do mapa.` : `Fim da rodada ${e.rodada - 1}.`);
+const comoFoi = (e        ) => (juntos(e) ? `Vocês limparam ${e.limpas.at(-1)}% do mapa.` : `Fim da partida ${e.rodada - 1} de ${e.esc.rodadas}.`);
 
 function fazer(e        , id               )                {
   const engole = !e.esc.facil && !juntos(e);
   if (e.fase === "fim") return { agora: id ? "Veja quem comeu mais." : "Veja como a turma foi.", porque: "Quem abriu a sala escolhe o próximo jogo." };
-  if (e.fase === "voto") return id ? { agora: e.votos[id] ? "Voto feito. Ainda dá para trocar." : "Escolha onde vai ser a rodada.", porque: "O lugar mais votado ganha. Se empatar, é sorteio." } : { agora: "Votem no próximo cenário, no celular.", porque: "O lugar mais votado ganha. Se empatar, é sorteio." };
-  if (e.fase === "intervalo") return { agora: `Já vem a rodada ${e.rodada}: ${nomeDe(e.proximo)}.`, porque: "Os pontos continuam somando." };
+  if (e.fase === "voto") return id ? { agora: e.votos[id] ? "Voto feito. Ainda dá para trocar." : "Escolha onde vai ser.", porque: "O lugar mais votado ganha. Se empatar, é sorteio." } : { agora: "Votem no próximo cenário, no celular.", porque: "O lugar mais votado ganha. Se empatar, é sorteio." };
+  if (e.fase === "intervalo") return { agora: `Já vem a partida ${e.rodada} de ${e.esc.rodadas}: ${nomeDe(e.proximo)}.`, porque: "Os pontos continuam somando." };
   if (!id) return { agora: "Sigam a partida por aqui.", porque: "Cada um joga olhando o próprio celular." };
   if (e.fase === "contagem") return { agora: "Ache o seu buraco: tem VOCÊ escrito.", porque: "Arraste o dedo na tela para andar." };
   return { agora: "Passe por baixo do que couber em você.", porque: engole ? "Quanto maior, mais coisa cabe. Fuja de quem for maior." : "Quanto maior, mais coisa cabe." };
@@ -196,7 +196,7 @@ const base                 = {
     if (id === PALCO || i < 0) throw new Recusa("Você não está no jogo.");
     if (e.fase === "fim") throw new Recusa("O jogo já acabou.");
     if (e.fase === "voto") { if (a.tipo !== "voto") throw new Recusa("Agora é hora de votar."); e.votos[id] = lerEscolha(a, e.opcoes.map((b) => BIOMAS[b].id)); if (e.js.every((j) => e.votos[j.id] || e.fora.includes(j.id))) largar(e, s, agora); return; }
-    if (e.fase === "intervalo") throw new Recusa("Já vem a próxima rodada.");
+    if (e.fase === "intervalo") throw new Recusa("Já vem a próxima partida.");
     if (a.tipo === "acabar") { if (id !== e.chefe) throw new Recusa("Só o anfitrião pode fazer isso."); if (e.fase !== "corrida") throw new Recusa("Espere a largada."); return acabarRodada(e, s, agora); }
     const v = a.v            ;
     if (a.tipo !== "vira" || !Array.isArray(v) || v.length !== 2 || !Number.isInteger(v[0]) || !Number.isInteger(v[1]) || v[1] < 0 || v[1] > DIRS) throw new Recusa("Agora não dá.");

@@ -5,7 +5,7 @@ import { BIOMAS } from "./biomas.js";
 import { moldar } from "./formas.js";
 import { Massa } from "./massa.js";
 import { mistura, pintarChao } from "./chao.js";
-import { CABE, cela, COS, FINA, gerar, lugarDe, SEN } from "./motor.js";
+import { CABE, cela, COS, escorrega, FINA, gerar, LADO, lugarDe, SEN, vao } from "./motor.js";
 
 const SOL = new T.Vector3(-0.46, 1, 0.4).normalize(), G = 30, LIMITE = 16;
 /** Do bom para o fraco: nitidez, sombra a partir de que tamanho (99 = sem), detalhe (pontos na tela para usar a malha cheia), coisas no ar, transparência do que tapa o buraco. */
@@ -58,15 +58,33 @@ class Bando {
 const rgb = (c) => { const k = parseInt(c.slice(1), 16); return [k >> 16 & 255, k >> 8 & 255, k & 255]; }, BRANCO = [255, 255, 255];
 const mola = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2); // cresce, passa um pouquinho e volta
 
+/** A silhueta de uma coisa: o raio dela em cada fatia de altura. Quem tem pé fino e copa larga (árvore, moinho) afunda o pé e fica preso pela copa. */
+const FATIAS = 16;
+function silhueta(malha) { const p = malha.attributes.position.array, f = new Float32Array(FATIAS); for (let i = 0; i < p.length; i += 3) { const k = Math.min(FATIAS - 1, Math.max(0, Math.floor((p[i + 1] / malha.alto) * FATIAS))); f[k] = Math.max(f[k], Math.hypot(p[i], p[i + 2])); } return f; }
+/** Até onde ela desce num buraco de raio R, com o meio a `d` do centro dele: a primeira fatia que não passa encosta na borda. */
+const afunda = (B, R, d) => { let k = 0; while (k < FATIAS * 0.6 && B.fatias[k] + d <= R) k++; return (k / FATIAS) * B.alto; };
+
+/** O tombo de uma coisa na borda, visto de lado: ela gira na borda de cá (a `p` do meio dela) até a lateral bater na borda de lá.
+    Quem é bem maior que o vão fica presa, inclinada; quem tampa o buraco inteiro nem mexe. `T`: { a: inclinação, w: velocidade dela, s: quanto escorregou, ux, uz: para onde }. */
+const MAX = 1.05, QUICA = 0.28;
+function tombar(q, d, r, R, C, alto, dt, teto = MAX) {
+  const solta = C > 0 && d < C, aperto = solta ? Math.max(0, 0.24 - 0.5 * Math.max(0, r / R - 1)) : 0, // apoiada dos dois lados ficaria reta: afunda um pouco assim mesmo, para se ver que não coube
+    lim = solta ? Math.min(teto, Math.max(aperto, Math.acos(Math.min(1, (r * LADO + C - d) / (2 * C))))) : teto, peso = 24 / (0.8 + 0.28 * alto);
+  q.w += (solta ? peso * (0.55 + 0.45 * Math.min(1, (C - d) / (r * LADO + 0.01))) : -peso * 1.25) * dt; q.w *= Math.exp(-dt * 1.4); q.a += q.w * dt;
+  if (q.a > lim) { if (q.a - lim > 0.02) q.a = Math.max(lim, q.a - dt * 5); else q.a = lim; if (q.w > 0) q.w = q.w > 0.5 ? -q.w * QUICA : 0; } // bateu na lateral
+  if (q.a < 0) { q.a = 0; q.w = q.w < -0.5 ? -q.w * QUICA : 0; } // bateu no chão: balança e para
+  return solta || q.a > 0.004 || Math.abs(q.w) > 0.05;
+}
+
 /** Um mapa montado: o chão, e um bando por tipo. */
 class Lugar {
   constructor(cena, mapa) {
-    this.cena = cena; this.mapa = mapa; this.B = BIOMAS[mapa.b]; this.era = null; this.quedas = new Map(); this.bandos = null; this.grupo = new T.Group(); this.fila = mapa.nomes.map((_, i) => i); this.moldes = [];
+    this.cena = cena; this.mapa = mapa; this.B = BIOMAS[mapa.b]; this.era = null; this.quedas = new Map(); this.tortas = new Map(); this.bandos = null; this.grupo = new T.Group(); this.fila = mapa.nomes.map((_, i) => i); this.moldes = [];
     this.quantos = new Uint16Array(mapa.nomes.length); for (const t of mapa.t) this.quantos[t]++;
   }
   /** Faz um pedaço da montagem por vez. Devolve true quando acabou. */
   montar(tudo = false) {
-    while (this.fila.length) { const t = this.fila.pop(); if (this.quantos[t]) { const cheio = moldar(this.mapa.b, this.mapa.nomes[t]), leve = moldar(this.mapa.b, this.mapa.nomes[t], true).malha; this.moldes[t] = { geos: [cheio.malha, leve], alto: cheio.malha.alto, tons: cheio.tons?.map(rgb) ?? null }; } if (!tudo) return false; }
+    while (this.fila.length) { const t = this.fila.pop(); if (this.quantos[t]) { const cheio = moldar(this.mapa.b, this.mapa.nomes[t]), leve = moldar(this.mapa.b, this.mapa.nomes[t], true).malha; this.moldes[t] = { geos: [cheio.malha, leve], alto: cheio.malha.alto, fatias: silhueta(cheio.malha), tons: cheio.tons?.map(rgb) ?? null }; } if (!tudo) return false; }
     if (this.bandos) return true;
     this.chao = new T.Mesh(pintarChao(this.mapa), this.cena.mat.chao); this.chao.frustumCulled = false; this.chao.renderOrder = -20; this.grupo.add(this.chao);
     this.bandos = this.moldes.map((m, t) => { if (!m) return null; const b = new Bando(m.geos, this.cena.mat.coisa[1], this.quantos[t], 0), s = new T.Mesh(b.geos[1], this.cena.mat.sombra); s.frustumCulled = false; s.renderOrder = -10; this.grupo.add(b.malha, s); return { ...m, b, s, r: this.mapa.R[t] }; });
@@ -77,36 +95,55 @@ class Lugar {
     if (!this.era) { this.era = foi.slice(); return; }
     const { era, mapa } = this;
     for (let o = 0; o < foi.length; o++) if (foi[o] !== era[o]) {
-      if (foi[o] && !era[o] && foi[o] !== 255) { const a = mapa.anda[o], l = a < 0 ? null : lugarDe(mapa, a, passo); this.quedas.set(o, { em: tempo, i: foi[o] - 1, x: l ? l.x : mapa.x[o], y: l ? l.y : mapa.y[o], g: l ? l.g : mapa.g[o] * 16, dx: null, dy: 0 }); }
+      if (foi[o] && !era[o] && foi[o] !== 255) { const a = mapa.anda[o], l = a < 0 ? null : lugarDe(mapa, a, passo); this.quedas.set(o, { i: foi[o] - 1, x: l ? l.x : mapa.x[o], z: l ? l.y : mapa.y[o], g: l ? l.g : mapa.g[o] * 16, T: this.tortas.get(o) ?? null, y: 0, v: 0, nova: true }); this.tortas.delete(o); }
       else if (!foi[o]) this.quedas.delete(o);
       era[o] = foi[o];
     }
   }
-  desenhar(j, vis, corte) {
-    const { mapa, bandos } = this, { buracos } = j, N = NIVEIS[this.cena.nivel], perto = [], L = {};
+  desenhar(j, vis, corte, dt = 0) {
+    const { mapa, bandos, tortas } = this, { buracos } = j, N = NIVEIS[this.cena.nivel], perto = [], L = {};
     for (const b of bandos) b?.b.zera();
     for (const h of buracos) if (h.r > 0.05) perto.push(h);
     const minimo = (N.some * (j.jogo ? 1 : 0.8)) / vis.ponto, { x0, x1, z0, z1 } = vis;
     const um = (o, x, z, g) => {
       const t = mapa.t[o], B = bandos[t], r = B.r; if (r < minimo && !corte) return;
       const folga = r + B.alto * 0.55; if (z < z0 - r || z > z1 + folga) return; const f = (z - z0) / (z1 - z0), a = vis.a0 + (vis.a1 - vis.a0) * f; if (x < vis.cx - a - folga || x > vis.cx + a + folga) return;
-      let e = 1, ix = 0, iz = 0;
+      let e = 1, ix = 0, iz = 0, y = 0;
       if (corte) { const d = corte.r - Math.hypot(x - corte.x, z - corte.z); if (corte.novo) { if (d < 0) return; e = mola(d / 9); } else if (d > 0) return; }
-      for (const h of perto) { const R = h.r, dx = h.x - x, dz = h.z - z, lim = R + r * 0.5; if (dx * dx + dz * dz < lim * lim) { const d = Math.sqrt(dx * dx + dz * dz) || 1; if (r <= R * CABE) { const q = Math.min(1, (lim - d) / (r * 0.95)) * 0.42; ix = (dx / d) * q; iz = (dz / d) * q; } else { const q = Math.sin(j.tempo * 38 + o) * 0.035 * Math.min(1, h.v * 3); ix = q; iz = q * 0.6; } break; } }
+      let T = tortas.get(o), boca = null, melhor = 1e9;
+      for (const h of perto) { const dx = h.x - x, dz = h.z - z, d2 = dx * dx + dz * dz, m = h.r + r; if (d2 < m * m && d2 < melhor) { melhor = d2; boca = h; } }
+      if (boca || T) {
+        const R = boca ? boca.r : 0, cabe = r <= R * CABE, rp = cabe ? r : Math.max(B.fatias[0], B.fatias[1]), C = boca ? vao(R, rp) : 0, d = Math.sqrt(melhor), pega = j.pend?.get(o);
+        if (!T && C > 0 && d < C) tortas.set(o, T = { a: 0, w: 0.3, s: 0, ux: 0, uz: 1, p: 0, f: 0, em: 0 });
+        if (T) {
+          if (T.em !== j.tempo) { // uma conta por quadro
+            T.em = j.tempo; if (C > 0 && d < C) { if (d > 0.02) { T.ux = (boca.x - x) / d; T.uz = (boca.z - z) / d; } T.p = C - d; }
+            const s = pega && boca ? Math.min(d, escorrega(R, pega[1])) : 0; T.s += (s - T.s) * (1 - Math.exp(-dt / (s > T.s ? 0.04 : 0.12))); const f = boca && !cabe ? afunda(B, R, d) : 0; T.f += (f - T.f) * (1 - Math.exp(-dt / (f > T.f ? 0.16 : 0.07))); T.vivo = tombar(T, d, rp, R, C, B.alto, dt, f > 0 ? 0.24 : rp < r * 0.8 ? 0.4 : MAX) || T.f > 0.01;
+          }
+          if (!T.vivo && T.s < 0.01) tortas.delete(o); else { ix = T.ux * T.a; iz = T.uz * T.a; const v = T.s + T.p * (Math.cos(T.a) - 1); x += T.ux * v; z += T.uz * v; y = -T.p * Math.sin(T.a) - T.f; }
+        } else if (boca.v > 0.02 && r > R * CABE) { const q = Math.sin(j.tempo * 38 + o) * 0.018 * Math.min(1, boca.v * 3); ix = q; iz = q * 0.6; } // tampa o buraco: só treme com ele raspando embaixo
+      }
       const c = B.tons ? B.tons[mapa.c[o] % B.tons.length] : BRANCO, k = Math.round(g) & (FINA - 1), tapa = N.fura && j.foco && z > j.foco.z && z - j.foco.z < B.alto * 1.1 + r && Math.abs(x - j.foco.x) < j.foco.r + r && B.alto > j.foco.r * 0.5;
-      B.b.poe(x, 0, z, e, COS[k], SEN[k], ix, iz, c[0], c[1], c[2], tapa ? 128 : 255);
+      B.b.poe(x, y, z, e, COS[k], SEN[k], ix, iz, c[0], c[1], c[2], tapa ? 128 : 255);
     };
     const i0 = cela(mapa, x0 - 4), i1 = cela(mapa, x1 + 4), k0 = cela(mapa, z0 - 8), k1 = cela(mapa, z1 + 14), { era } = this;
     for (let b = k0; b <= k1; b++) for (let a = i0; a <= i1; a++) for (const o of mapa.celas[b * mapa.lado + a]) if (!era[o]) um(o, mapa.x[o], mapa.y[o], mapa.g[o] * 16);
     for (let a = 0; a < mapa.mv.length; a++) { const o = mapa.mv[a].o; if (era[o]) continue; const l = lugarDe(mapa, a, j.passo, L); if (Math.abs(l.x) > mapa.meia + 3 || Math.abs(l.y) > mapa.meia + 3) continue; um(o, l.x, l.y, l.g); }
-    // As que estão caindo: tombam para o meio do buraco e vão junto com ele, se ele andar.
+    // As que estão caindo: descem presas entre as laterais. Quem entra justo desce quase em pé, raspando; quem é miúda tomba à vontade. Se o buraco anda, a parede leva junto.
     for (const [o, q] of this.quedas) {
-      const h = buracos[q.i], B = bandos[mapa.t[o]], t = j.tempo - q.em; if (!h || !B) { this.quedas.delete(o); continue; }
-      if (q.dx === null) { q.dx = q.x - h.x; q.dy = q.y - h.z; }
-      const vai = Math.min(1, t / 0.45), y = -0.5 * G * (0.6 + 0.12 * B.r) * Math.max(0, t - 0.05) ** 2, d = Math.hypot(q.dx, q.dy) || 1, k = 1 - vai * 0.75, a = Math.min(1.25, 0.42 + t * 2.1) * Math.min(1, d / (h.r * 0.45)), g = Math.round(q.g + t * 90) & (FINA - 1);
-      if (y < -B.alto - 2.2 * Math.max(1.2, h.r)) { this.quedas.delete(o); continue; }
-      const c = B.tons ? B.tons[mapa.c[o] % B.tons.length] : BRANCO; B.b.poe(h.x + q.dx * k, y, h.z + q.dy * k, 1 - vai * 0.12, COS[g], SEN[g], (-q.dx / d) * a, (-q.dy / d) * a, c[0], c[1], c[2]);
+      const h = buracos[q.i], B = bandos[mapa.t[o]]; if (!h || !B || h.r < 0.1) { this.quedas.delete(o); continue; }
+      const r = B.r, w = r * LADO, C = Math.max(w, vao(h.r, r));
+      if (q.nova) {
+        q.nova = false; const dx = h.x - q.x, dz = h.z - q.z, d = Math.hypot(dx, dz); q.T ??= { a: 0, w: 0, s: 0, p: Math.max(0, C - d), ux: d > 0.02 ? dx / d : 0, uz: d > 0.02 ? dz / d : 1 };
+        const T = q.T, v = T.s + T.p * (Math.cos(T.a) - 1); q.dx = q.x + T.ux * v - h.x; q.dz = q.z + T.uz * v - h.z; q.y = -T.p * Math.sin(T.a) - (T.f ?? 0); q.a = T.a; q.w = Math.max(T.w, 6 / (1 + 0.5 * B.alto)); q.roda = ((o % 7) - 3) * 14;
+      }
+      const T = q.T, fundo = Math.min(B.alto, Math.max(0.05, -q.y)), sobra = 2 * (C - w * Math.cos(q.a)), lim = Math.min(1.35, Math.asin(Math.min(1, Math.max(0, sobra) / fundo))), preso = q.a >= lim - 0.001;
+      q.v -= G * (0.75 + 0.1 * r) * (preso ? 0.6 : 1) * dt; q.y += q.v * dt; q.w *= Math.exp(-dt * 0.6); q.a += q.w * dt; if (q.a > lim) { q.a += (lim - q.a) * (1 - Math.exp(-dt / 0.03)); q.w = q.w > 0 ? -q.w * QUICA : q.w; } if (q.a < 0) { q.a = 0; q.w = Math.abs(q.w) * QUICA; }
+      const cabe = Math.max(0, C - w), fora = Math.hypot(q.dx, q.dz); if (fora > cabe) { const k = 1 - (1 - cabe / fora) * (1 - Math.exp(-dt / 0.05)); q.dx *= k; q.dz *= k; }
+      if (q.y < -B.alto - 2.2 * Math.max(1.2, h.r)) { this.quedas.delete(o); continue; }
+      const g = Math.round(q.g + (r < h.r * 0.6 ? q.roda * -q.y * 0.4 : 0)) & (FINA - 1), c = B.tons ? B.tons[mapa.c[o] % B.tons.length] : BRANCO; B.b.poe(h.x + q.dx, q.y, h.z + q.dz, 1, COS[g], SEN[g], T.ux * q.a, T.uz * q.a, c[0], c[1], c[2]);
     }
+    if (tortas.size > 40) for (const [o, T] of tortas) if (j.tempo - T.em > 1) tortas.delete(o); // saiu da tela tombando
     for (const B of bandos) if (B) { const g = B.r * vis.ponto > N.cheio ? 0 : 1; B.b.malha.geometry = B.b.geos[g]; B.b.malha.material = this.cena.mat.coisa[N.fura && j.jogo ? 1 : 0]; B.b.manda(); B.s.visible = B.b.n > 0 && B.r >= N.sombra && B.r * vis.ponto > 3; }
   }
   solta() { this.cena.palco.remove(this.grupo); this.chao?.geometry.dispose(); for (const B of this.bandos ?? []) B?.b.solta(); for (const m of this.moldes) for (const g of m?.geos ?? []) g.dispose(); this.bandos = null; this.moldes = []; this.fila = []; }
@@ -174,7 +211,7 @@ export class Cena {
     this.mudar(j.mapa, j.chave, j.olhar.x, j.olhar.z); const vis = this.mirar(j.olhar), d = this.dpr;
     if (this.jogo && eu) { const p = new T.Vector3(eu.x, 0, eu.z).project(this.cam); u.uFoco.value.set((p.x + 1) / 2 * this.larg * d, (p.y + 1) / 2 * this.alto * d, Math.max(1, eu.r * 1.9 * vis.ponto), 0); j.foco = eu.r > 0.1 ? eu : null; }
     if (this.corte) { const t = this.tempo - this.corte.em; this.corte.r = t * t * 34 * (j.olhar.alto / 20) + t * 9; u.uCorte.value.set(this.corte.x, this.corte.z, this.corte.r, 0); if (t > 1.7) { this.corte = null; this.velho?.solta(); this.velho = null; this.lugar.chao.material = this.mat.chao; } }
-    this.lugar.comparar(j.foi, this.tempo, j.passo); this.lugar.desenhar(j, vis, this.corte && { ...this.corte, novo: true }); if (this.velho) this.velho.desenhar(j, vis, this.corte);
+    this.lugar.comparar(j.foi, this.tempo, j.passo); this.lugar.desenhar(j, vis, this.corte && { ...this.corte, novo: true }, dt); if (this.velho) this.velho.desenhar({ ...j, pend: null, buracos: [] }, vis, this.corte, dt);
     // os buracos
     for (const p of this.partes) p.zera(); this.selos.zera(); const letra = j.letra * d;
     for (const [i, h] of j.buracos.entries()) {

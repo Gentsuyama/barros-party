@@ -17,8 +17,8 @@ export function montar(el, dados, api) {
   const cores = gente.map((g, i) => (dados.times ? dados.times[cfg.lados[i]].cor : corDe(g.boneco)));
   const aviso = h("div", { class: "buraco-aviso", role: "status", hidden: true }), relogio = h("b", { class: "buraco-relogio" }), minha = h("b", { class: "buraco-minha" }), lideres = h("ol", { class: "buraco-lideres" }), efeito = h("span", { class: "buraco-bonus" }), tamanho = h("span", { class: "buraco-tamanho" });
   const cheio = h("i"), faixa = h("div", { class: "buraco-limpo", hidden: true }, cheio, h("b")), soma = h("div", { class: "buraco-somas", "aria-hidden": "true" }), rodada = h("span", { class: "buraco-rodada" });
-  const acaba = h("button", { type: "button", class: "buraco-acaba", "aria-label": "Acabar a rodada", hidden: true, onclick: () => { pergunta.hidden = !pergunta.hidden; } }, "🏁");
-  const pergunta = h("div", { class: "buraco-fim", role: "group", hidden: true }, h("b", {}, "Acabar a rodada agora?"), h("div", {}, h("button", { type: "button", class: "bt forte", onclick: () => { pergunta.hidden = true; api.enviar("acabar"); } }, "Sim, acabar"), h("button", { type: "button", class: "bt", onclick: () => { pergunta.hidden = true; } }, "Não")));
+  const acaba = h("button", { type: "button", class: "buraco-acaba", "aria-label": "Acabar a partida", hidden: true, onclick: () => { pergunta.hidden = !pergunta.hidden; } }, "🏁");
+  const pergunta = h("div", { class: "buraco-fim", role: "group", hidden: true }, h("b", {}, "Acabar a partida agora?"), h("div", {}, h("button", { type: "button", class: "bt forte", onclick: () => { pergunta.hidden = true; api.enviar("acabar"); } }, "Sim, acabar"), h("button", { type: "button", class: "bt", onclick: () => { pergunta.hidden = true; } }, "Não")));
   const problema = h("div", { class: "buraco-fim buraco-sem3d", role: "alert", hidden: true }, h("b"), h("span"), h("button", { type: "button", class: "bt forte", onclick: () => { problema.hidden = true; raiz.classList.remove("sem-3d"); quedas = 0; ligar(); } }, "Tentar de novo"));
   const moldura = h("div", { class: "buraco-quadro" }), raiz = h("div", { class: "buraco " + (jogo ? "buraco-jogo" : "buraco-tv"), cor: jogo ? cores[eu] : null });
   if (jogo) raiz.append(moldura, h("div", { class: "buraco-alto" }, minha, relogio, tamanho), faixa, lideres, efeito, soma, acaba, aviso, problema, pergunta);
@@ -183,7 +183,7 @@ export function montar(el, dados, api) {
       let foi = visto.foi; if (jogo && certo && certo.qual === visto.qual && certo.foi.length === foi.length) { if (foiVisto.a.length !== foi.length) foiVisto.a = new Uint8Array(foi.length); const a = foiVisto.a, c = certo.foi, meuN = eu + 1; for (let i = 0; i < a.length; i++) a[i] = foi[i] === meuN ? meuN : c[i]; foi = a; }
       const v = visto, l = v.mapas.slice(v.qual * 3);
       try {
-        cena.quadro({ mapa: v.mapa, chave: l[0] + "/" + l[1], foi, passo: v.passo - 1 + fracao, itens: (certo ?? v).itens, buracos, anel: jogo ? progresso(meu.massa) : null, olhar: olhar(dt, em), letra: jogo ? Math.max(15, Math.min(22, Math.min(larg, alto) / 22)) : Math.max(16, alto / 26) }, dt);
+        cena.quadro({ mapa: v.mapa, chave: l[0] + "/" + l[1], foi, pend: v.pend, passo: v.passo - 1 + fracao, itens: (certo ?? v).itens, buracos, anel: jogo ? progresso(meu.massa) : null, olhar: olhar(dt, em), letra: jogo ? Math.max(15, Math.min(22, Math.min(larg, alto) / 22)) : Math.max(16, alto / 26) }, dt);
         if (haTroca(v)) cena.adiantar(l[3], l[4], v.meia); nitidez(ms, em);
       } catch (e) { console.error(e); desligar(); sem3d("A imagem parou neste aparelho", "Os pontos estão guardados. Toque para abrir de novo."); }
     }
@@ -208,7 +208,7 @@ export function montar(el, dados, api) {
     const mostra = jogo ? ordem.slice(0, dados.times ? 2 : 3) : dados.juntos ? ordem.slice(0, 8) : ordem, chave = mostra.join();
     if (chave !== ordemEra) { ordemEra = chave; lideres.replaceChildren(...mostra.map((l, q) => h("li", { cor: dados.times ? dados.times[l].cor : cores[l], class: jogo && l === (dados.times ? cfg.lados[eu] : eu) ? "minha" : "" }, h("i", {}, q ? String(q + 1) : "👑"), dados.times ? null : carinha(gente[l].boneco), h("span", {}, dados.times ? dados.times[l].nome : gente[l].nome, !jogo && !dados.times && !gente[l].id ? " 🤖" : ""), h("b")))); }
     for (const [q, l] of mostra.entries()) poe(lideres.children[q].lastChild, String(total[l]));
-    if (!jogo) return poe(rodada, dados.rodadas > 1 ? `Rodada ${dados.rodada} de ${dados.rodadas}` : "");
+    if (!jogo) return poe(rodada, dados.rodadas > 1 ? `Partida ${dados.rodada} de ${dados.rodadas}` : "");
     const q = certo.p[eu]; poe(minha, dados.juntos ? String(pontosDe(eu)) : `${ordem.indexOf(dados.times ? cfg.lados[eu] : eu) + 1}º  ${pontosDe(eu)}`); poe(tamanho, `Tamanho ${nivelDe(visto.p[eu].massa) + 1}`);
     poe(efeito, [certo.passo < q.raio && "⚡", certo.passo < q.ima && "🧲", certo.passo < q.fermento && "🍞"].filter(Boolean).join(" ")); acaba.hidden = !dados.chefe || falta > 0;
   }
