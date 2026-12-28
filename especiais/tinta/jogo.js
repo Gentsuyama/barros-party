@@ -1,0 +1,120 @@
+// A partida na tela de cada um: junta o que chega da sala, os controles, o desenho em 3D, os sons e o painel. Na TV, só assiste, de cima.
+import { boneco as carinha, confete, corDe, h } from "../../comum/h.js";
+import { Cena, TINTAS } from "./cena.js";
+import { Cliente } from "./cliente.js";
+import { ajustes, Controles, guardar } from "./controles.js";
+import { CHEIO, ESPECIAIS, FERRAMENTAS, SUJINHOS } from "./ferramentas.js";
+import { MAPAS, montarMapa } from "./mapas.js";
+import { carroEm, daFoto, dono, ondeCai, placar, TQ, ZONA_T } from "./motor.js";
+import { Planta } from "./planta.js";
+import { abrirSom, fecharSom, ouvirDe, SOM } from "./som.js";
+
+const SINAIS = ["Vamos!", "Ajuda aqui!", "Pinta aqui!", "Boa!", "Obrigado!", "Opa, foi mal!"], ESTAMPA = ["bolinhas", "listras", "cruzinhas", "ondas"];
+const poe = (e, t) => { if (e.textContent !== t) e.textContent = t; }, some = (e, v) => { if (e.hidden !== v) e.hidden = v; }, pct = (x) => (Math.round(x * 10) / 10).toFixed(1).replace(".", ",") + "%", hora = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+const vibra = (v) => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(v); } catch { /* iPhone não vibra */ } };
+
+export function abrir(raiz, dados, api) {
+  const { gente, cfg } = dados, eu = dados.eu, jogo = eu >= 0, meuTime = jogo ? gente[eu].time : 0, junto = cfg.modo === 3, nome = (i) => gente[i]?.nome ?? "Um sujinho", M = montarMapa(cfg.mapa), cor = (t) => TINTAS[t], curtoT = (t) => dados.times[t].nome.replace(/^Time /, "");
+  const bt = (classe, rotulo, f, ...filhos) => h("button", { type: "button", class: classe, "aria-label": rotulo, onclick: f }, filhos);
+  const P = { tela: h("canvas", { class: "tnt-tela", "aria-label": jogo ? "O jogo em 3D" : "O mapa se pintando" }), alto: h("div", { class: "tnt-alto" }), relogio: h("strong", { class: "tnt-relogio" }), marca: h("div", { class: "tnt-marca" }), mini: h("div", { class: "tnt-mini" }), icones: h("div", { class: "tnt-icones" }), aviso: h("div", { class: "tnt-aviso", role: "status", hidden: true }), feed: h("ul", { class: "tnt-feed" }), tanque: h("div", { class: "tnt-tanque", "aria-label": "Tinta no tanque" }, h("i"), h("span")), dor: h("div", { class: "tnt-dor" }), fora: h("div", { class: "tnt-fora", hidden: true }), folha: h("div", { class: "tnt-folha", hidden: true }), prender: h("button", { type: "button", class: "tnt-prender", hidden: true }, "Clique para jogar"), perdeu: h("div", { class: "tnt-erro", hidden: true }, h("b", {}, "O 3D parou um instante."), h("p", {}, "Ele já volta. Se demorar, recarregue a página: seu lugar está guardado.")), conta: h("div", { class: "tnt-conta", hidden: true }), larga: h("div", { class: "tnt-larga", hidden: true }) };
+  raiz.style.setProperty("--minha", cor(meuTime)); raiz.replaceChildren(P.tela); let ctl = null, vivo = true, era = performance.now(), pediu = -9999, painelEm = 0, miniEm = 0, avisoAte = 0, fim = null, aberta = null, soltar = [], poca = null, estrela = false, estavaFundo = false, ultSeg = -1, ferramenta = -1, faltaRelogio = null, balao = new Map(), curto = 0, contas = { n: 0, desde: era, pior: 0, js: 0 };
+  const cliente = new Cliente({ cfg, eu, enviar: (t) => api.enviar("e", t), pedir, ler: jogo ? (_j, _p) => ctl.ler(cliente.visto, eu) : null, aoEvento });
+  const cena = new Cena(P.tela, M, gente.map((g) => ({ nome: g.nome, cor: cor(g.time), propria: corDe(g.boneco), time: g.time })), { cfg, tv: !jogo, nivel: matchMedia("(pointer: coarse)").matches ? 1 : 0, aoPerder: () => some(P.perdeu, false), aoVoltar: () => { some(P.perdeu, true); refolhar(); } });
+  const planta = new Planta(M, cfg), refolhar = () => { if (cliente.vis) cena.pintar(cliente.vis, null); };
+  function pedir(ja) { const a = performance.now(); if (fim || (!ja && a - pediu < 700)) return; pediu = a; api.enviar("vivo"); }
+
+  // ---------- montar ----------
+  P.mini.append(planta.tela); const pontos = gente.map((g, i) => h("i", { class: i === eu ? "eu" : "", cor: cor(g.time) })), carroP = h("i", { class: "carro" }, "🛒"); P.mini.append(...pontos); if (cfg.modo === 2) P.mini.append(carroP); P.mini.style.aspectRatio = `${M.larg} / ${M.fundo}`; P.alto.append(P.relogio, P.marca);
+  if (jogo) {
+    P.icones.append(bt("tnt-ico", "Ajustes", () => folha("menu"), "⚙️"), bt("tnt-ico", "Sinais para o time", () => folha("sinais"), "📣"), (P.tool = bt("tnt-ico tnt-tool", "Trocar de ferramenta", () => folha("tools"), "🔫")));
+    ctl = new Controles(raiz, P.tela, { menu: () => folha("menu"), sinais: () => folha("sinais"), ferramentas: () => folha("tools"), preso: (v) => some(P.prender, v || ctl?.usou !== "rato" || !!fim || !!aberta), tecla: teclaNaFolha, controle: controleNaFolha }); ctl.facil = ajustes.facil || dados.facil;
+    raiz.append(P.dor, P.alto, P.mini, P.icones, P.feed, P.aviso, P.tanque, P.fora, P.larga, P.folha, P.prender, P.conta, P.perdeu); P.prender.onclick = () => { ctl.usar("rato"); ctl.prender(); }; some(P.prender, ctl.toque); if (ajustes.facil && !dados.facil) setTimeout(() => vivo && api.enviar("facil", true), 400);
+  } else raiz.append(P.alto, P.feed, P.aviso, P.larga, P.conta, P.perdeu);
+  const ouve = (o, t, f) => { o.addEventListener(t, f); soltar.push(() => o.removeEventListener(t, f)); }; ouve(window, "pointerdown", abrirSom); ouve(window, "keydown", abrirSom); abrirSom(); ouve(window, "bp-vivo", (ev) => { const m = ev.detail; if (fim || !m) return; if (m.t0 !== undefined) dados.t0 = m.t0; cliente.recebe(m); });
+  const vigia = new ResizeObserver(() => medir()); vigia.observe(raiz); soltar.push(() => vigia.disconnect()); function medir() { const r = raiz.getBoundingClientRect(); if (r.width > 1) { cena.tamanho(Math.round(r.width), Math.round(r.height)); raiz.classList.toggle("em-pe", r.height > r.width); } } medir(); pedir();
+
+  // ---------- folhas: só abrem quando a pessoa pede; a de ferramentas também aparece na largada e na volta ----------
+  function folha(q) { if (aberta === q) q = null; aberta = q; ctl.parado = q === "menu"; some(P.folha, !q); raiz.classList.toggle("com-folha", !!q); document.documentElement.classList.toggle("tnt-aberta", !!q); if (q && document.pointerLockElement) document.exitPointerLock(); if (q === "menu") menu(); else if (q === "sinais") P.folha.replaceChildren(h("header", {}, h("b", {}, "📣 Sinais"), fecha()), h("div", { class: "tnt-sinais" }, SINAIS.map((s, i) => bt("", s, () => { api.enviar("sinal", i); folha(null); }, s)))); else if (q === "tools") P.folha.replaceChildren(h("header", {}, h("b", {}, "Trocar de ferramenta"), fecha()), h("p", {}, "Na sua base troca na hora. Fora dela, troca quando você voltar."), escolher()); if (!q && ctl.usou === "rato") ctl.prender(); }
+  const fecha = () => bt("tnt-x", "Fechar", () => folha(null), "✕");
+  function escolher(curta) { const j = cliente.visto?.j[eu], q = j?.qf ?? 0; return h("div", { class: "tnt-tools tnt-rola" + (curta ? " curta" : "") }, FERRAMENTAS.map((f, i) => bt("tnt-f" + (i === q ? " ligado" : ""), `${f.nome}. ${f.diz}`, (ev) => { api.enviar("f", i); for (const b of ev.currentTarget.parentNode.children) b.classList.toggle("ligado", b === ev.currentTarget); SOM.sai(); if (!curta) folha(null); }, h("span", {}, f.emoji), h("b", {}, f.nome), h("small", {}, f.diz), h("em", {}, `${ESPECIAIS[f.esp].emoji} ${ESPECIAIS[f.esp].nome}`)))); }
+  function menu() {
+    const chave = (rotulo, k, nota, f) => bt("tnt-chave" + (ajustes[k] ? " ligado" : ""), rotulo, () => { ajustes[k] = !ajustes[k]; guardar(); f?.(ajustes[k]); ctl.mostrar(); menu(); }, h("b", {}, rotulo), h("small", {}, nota)), barra = (rotulo, k, a, b) => h("label", {}, h("span", {}, rotulo), h("input", { type: "range", min: a, max: b, step: 0.05, value: ajustes[k], oninput: (e) => { ajustes[k] = +e.target.value; guardar(); ctl.mostrar(); } }));
+    P.folha.replaceChildren(h("header", {}, h("b", {}, "⚙️ Ajustes"), fecha()), h("div", { class: "tnt-rola tnt-menu" }, dados.facil ? h("p", {}, "🐣 O Fácil está ligado para todos.") : chave("🐣 Modo Fácil", "facil", "Pinta sozinho, a mira ajuda e a câmera acompanha.", (v) => { ctl.facil = v; api.enviar("facil", v); }), h("div", { class: "tnt-escolhe" }, h("span", {}, "Ajuda da mira"), ["Sem", "Boa", "Muita"].map((t, i) => bt(ajustes.ajuda === i ? "ligado" : "", t, () => { ajustes.ajuda = i; guardar(); menu(); }, t))), barra("Velocidade do olhar", "sens", 0.4, 2.2), barra("Tamanho dos botões", "tam", 0.8, 1.35), chave("🫲 Canhoto", "canhoto", "Troca os lados da tela."),
+      h("p", {}, ctl.usou === "toque" ? "Toque rápido em 🌊 para ficar mergulhado. Arraste em 🎨 para mirar enquanto pinta." : "WASD anda, mouse mira, clique pinta, Shift mergulha, espaço pula, E solta o especial, F troca de ferramenta, Z faz sinais."), dados.chefe && dados.fase === "jogo" ? bt("tnt-acaba", "Acabar a partida", (ev) => { const b = ev.currentTarget; if (b.dataset.certo) { api.enviar("acabar"); folha(null); } else { b.dataset.certo = 1; b.textContent = "Toque de novo para acabar"; } }, "🏁 Acabar a partida") : ""));
+  }
+  function teclaNaFolha(k) { if (fim) { if (k === "Enter" || k === "Space") pularConta(); return true; } if (k === "Escape" && aberta) { folha(null); return true; } const n = /^Digit([1-9])$/.exec(k)?.[1]; if (n && (aberta || curto)) { (aberta ? P.folha : P.larga.hidden ? P.fora : P.larga).querySelectorAll(".tnt-sinais button, .tnt-f")[n - 1]?.click(); return true; } return false; }
+  let foco = 0; function controleNaFolha(novo) { if (fim) { if (novo(0)) pularConta(); return true; } const f = aberta ? P.folha : curto ? (P.larga.hidden ? P.fora : P.larga) : null; if (!f) return false; const bs = [...f.querySelectorAll("button, input")]; if (novo(13) || novo(15)) foco++; else if (novo(12) || novo(14)) foco--; else if (novo(0)) bs[foco]?.click(); else if (novo(1) && aberta) folha(null); else return !!aberta; foco = (foco + bs.length) % Math.max(1, bs.length); bs[foco]?.focus(); return true; }
+
+  // ---------- o que acontece ----------
+  const avisar = (t, ms = 2200) => { poe(P.aviso, t); some(P.aviso, false); avisoAte = performance.now() + ms; }, contar = (...f) => { const l = h("li", {}, f); P.feed.append(l); while (P.feed.children.length > 4) P.feed.firstChild.remove(); setTimeout(() => l.remove(), 4200); }, quem = (i) => (i < 0 ? h("b", {}, "🟤 Um sujinho") : h("b", { cor: cor(gente[i].time) }, nome(i)));
+  function aoEvento(e, meu) {
+    const [k, i] = e, v = cliente.visto ?? cliente.certo, onde = (q) => { const j = v?.j[q]; return j ? [j.x, j.z] : null; };
+    if (meu) { // adiantado: o que eu faço, e as gotas que caem (a conta é a mesma na sala)
+      if (k === "usa") { const F = FERRAMENTAS[v.j[i].f]; cena.anda[i].tiro = 1; SOM.usa(v.j[i].f === 4 ? "balde" : F.tipo, i === eu ? null : onde(i)); }
+      else if (k === "estoura") { const [, x, y, z, tm, r] = e; cena.espalha(x, y + 0.2, z, junto && tm ? "#6d5a3f" : cor(tm), cena.nivel > 3 ? 7 : 18, 4.6, 0.15, 650); SOM.ploc([x, z], r > 1); } else if (i !== eu) return; else if (k === "pula") SOM.pula(); else if (k === "seco") { SOM.seco(); avisar("Tanque vazio! Mergulhe na sua cor 🌊", 1400); } return;
+    }
+    if (k === "especial") { const [, , q, x, y, z] = e; cena.espalha(x, y + 0.6, z, [cor(gente[i].time), "#ffffff"], 26, 5, 0.14, 800); SOM.especial(i === eu ? null : [x, z]); if (!jogo) contar(quem(i), ` soltou ${ESPECIAIS[q].emoji}`); }
+    else if (k === "poca") { const [, , de, x, y, z] = e; cena.espalha(x, y + 0.6, z, de < 0 ? "#6d5a3f" : cor(gente[de].time), 30, 4.4, 0.17, 850); SOM.poca([x, z]); contar(quem(de), " molhou ", quem(i)); if (i === eu) { poca = { x, y, z, de, em: performance.now() }; vibra([60, 40, 60]); ctl.preso = false; largarEscolha(P.fora, "Você virou poça!"); } else if (de === eu) { SOM.molhou(); vibra(30); } }
+    else if (k === "nasce") { cena.camera = i === eu ? null : cena.camera; if (i === eu) { poca = null; virarParaOMeio(); fecharEscolha(P.fora); SOM.volta(); } }
+    else if (k === "levou") { if (i === eu) { SOM.levou(); vibra(25); } else if (e[2] === eu) SOM.acertou(); } else if (k === "lavou") { const [, q, x, y, z, de] = e; cena.espalha(x, y + 0.6, z, ["#8a6f4c", "#ffffff"], 22, 4, 0.16, 800); SOM.poca([x, z]); if (de === eu) SOM.molhou(); if (q === 3) contar(quem(de), " lavou o Sujão!"); }
+    else if (k === "zona") { const t = i, meuT = t === meuTime && jogo; avisar(t < 0 ? `${dados.times[e[2]].nome} perdeu a zona!` : meuT ? "A zona é de vocês! Segurem!" : `${dados.times[t].nome} pegou a zona!`); SOM.avisa(jogo ? (t < 0 ? e[2] !== meuTime : meuT) : t >= 0); } else if (k === "carro") { if (performance.now() - (P.carroEm ?? 0) > 4000) { P.carroEm = performance.now(); avisar(jogo && i === meuTime ? "O carrinho está andando para vocês!" : `${dados.times[i].nome} está levando o carrinho!`, 1600); } }
+    else if (k === "onda") { avisar(["🧽 Primeira onda de sujinhos!", "💨 Segunda onda: tem Lameiro!", "👑 Última onda: olha o Sujão!"][i - 1], 2600); SOM.avisa(true); } else if (k === "brota") cena.espalha(e[1], e[2] + 0.3, e[3], "#6d5a3f", 10, 3, 0.13, 500); else if (k === "sinal") { if (!jogo || gente[i].time === meuTime) { balao.set(i, performance.now() + 2600); contar(quem(i), ": " + SINAIS[e[2]]); if (i !== eu) SOM.tique(false); } }
+  }
+  function virarParaOMeio() { const j = (cliente.certo ?? cliente.visto)?.j[eu]; if (j && ctl) { ctl.yaw = Math.atan2(-(M.larg / 2 - j.x), -(M.fundo / 2 - j.z)); ctl.pit = -0.05; } }
+  function largarEscolha(p, titulo) { if (!jogo || curto === p) return; curto = p; const n = h("b", { class: "tnt-n" }); p.replaceChildren(h("header", {}, h("b", {}, titulo), n), escolher(true)); p.n = n; some(p, false); raiz.classList.add("escolhe"); setTimeout(() => p.querySelector(".ligado")?.scrollIntoView({ block: "nearest", inline: "center" }), 0); }
+  function fecharEscolha(p) { if (p.hidden) return; some(p, true); curto = 0; raiz.classList.remove("escolhe"); }
+
+  // ---------- painel ----------
+  function painel(em) {
+    const v = cliente.certo, vis = cliente.visto; if (!v || !vis) return; const t = cliente.tempo ?? 0, j = jogo ? vis.j[eu] : null;
+    if (t < 0) { const s = Math.ceil((-t * TQ) / 1000); if (jogo) { largarEscolha(P.larga, `${MAPAS[cfg.mapa].emoji} ${MAPAS[cfg.mapa].nome}. Escolha a ferramenta:`); poe(P.larga.n, String(s)); } else { some(P.larga, false); poe(P.larga, String(s)); } if (s !== ultSeg && s <= 3) SOM.tique(false); ultSeg = s; }
+    else if (!P.larga.hidden || ultSeg > 0) { fecharEscolha(P.larga); some(P.larga, true); if (ultSeg > 0 && t < 40) { SOM.tique(true); avisar(jogo ? (junto ? "Limpem tudo!" : `Pinte de ${curtoT(meuTime).toLowerCase()}! Sua estampa: ${ESTAMPA[meuTime]}`) : "Valendo!", 2400); } ultSeg = 0; }
+    if (dados.dura) { const s = Math.max(0, Math.ceil(((dados.dura - Math.max(0, t)) * TQ) / 1000)); poe(P.relogio, hora(s)); P.relogio.classList.toggle("acabando", s <= 10); if (s !== faltaRelogio && s <= 10 && s > 0 && t > 0) SOM.tique(s === 1); if (s === 60 && faltaRelogio === 61) avisar("Falta 1 minuto!"); faltaRelogio = s; } else poe(P.relogio, hora(Math.max(0, Math.floor((t * TQ) / 1000))));
+    if (cfg.modo === 0) { if (!dados.dura) { const pt = Math.max(95 / v.n, [0, 0, 66, 52, 42][v.n] - Math.floor(v.passo / 100)); poe(P.marca, `Ganha quem pintar ${Math.round(pt)}%`); } }
+    else if (junto) { const a = (v.area[0] * 100) / v.total; P.marca.replaceChildren(h("div", { class: "tnt-meta" }, h("i", { style: `width:${Math.min(100, a)}%;background:${cor(0)}` }), h("u", { style: `left:${dados.meta}%` }), h("span", {}, `${Math.round(a)}% de ${dados.meta}%`))); }
+    else { const pts = placar(v), z = cfg.modo === 1; P.marca.replaceChildren(...dados.times.map((q, k) => h("div", { class: "tnt-time" + (z && v.zd === k ? " dono" : ""), style: `--c:${cor(k)}` }, h("i", { style: `width:${Math.max(3, pts[k])}%` }), h("span", {}, z ? `${"🎯".repeat(v.zd === k ? 1 : 0)}${Math.ceil(v.zf[k] / 20)}` : `${v.cr.e === k ? "🛒" : ""}${pts[k]}%`)))); }
+    if (j) {
+      const F = FERRAMENTAS[j.f]; if (ferramenta !== j.f) { ferramenta = j.f; P.tool.firstChild.textContent = F.emoji; P.bEsp = ctl.bt.especial; P.bEsp.firstChild.textContent = ESPECIAIS[F.esp].emoji; P.bEsp.setAttribute("aria-label", "Especial: " + ESPECIAIS[F.esp].nome); }
+      const tq = j.tq / 10; P.tanque.firstChild.style.width = tq + "%"; P.tanque.classList.toggle("pouco", tq < 18); poe(P.tanque.lastChild, F.tipo === "canudo" && j.cg ? `mirando ${Math.min(100, Math.round((j.cg / 18) * 100))}%` : F.tipo === "pipoca" && j.cg && j.cg < 10 ? "esquentando..." : tq < 18 ? "mergulhe para encher" : ""); some(P.tanque, !j.vi);
+      const cheio = j.esp >= CHEIO; ctl.bt.especial.style.setProperty("--p", Math.round((j.esp / CHEIO) * 100) + "%"); ctl.bt.especial.classList.toggle("cheio", cheio); if (cheio && !estrela) { SOM.cheio(); avisar(`${ESPECIAIS[F.esp].emoji} ${ESPECIAIS[F.esp].nome}: ${ctl.usou === "toque" ? "toque no botão que brilha" : "aperte E"}!`, 2400); } estrela = cheio; ctl.bt.mergulha.classList.toggle("ligado", !!j.mg);
+      const hp = v.j[eu].vi ? v.j[eu].hp : 100, por = v.j[eu].por; P.dor.style.opacity = String(Math.max(0, (92 - hp) / 92)); P.dor.style.setProperty("--c", junto || por < 0 ? "#6d5a3f" : cor(gente[por].time)); if (poca) poe(P.fora.n ?? P.fora, String(Math.max(1, Math.ceil(((v.j[eu].vol - v.passo) * TQ) / 1000)))); if (!!j.mg !== estavaFundo) { estavaFundo = !!j.mg; if (j.vi) (j.mg ? SOM.mergulha : SOM.sai)(); }
+      if (em - miniEm > (cena.nivel > 3 ? 1500 : 500)) { miniEm = em; planta.pintar(cliente.vis); } for (const [i, p] of pontos.entries()) { const q = vis.j[i], ve = q.vi && (q.tm === meuTime || !q.mg); some(p, !ve); if (ve) { p.style.left = (q.x * 100) / M.larg + "%"; p.style.top = (q.z * 100) / M.fundo + "%"; } }
+      if (cfg.modo === 2) { const [x, z] = carroEm(v); carroP.style.left = (x * 100) / M.larg + "%"; carroP.style.top = (z * 100) / M.fundo + "%"; }
+    }
+    if (avisoAte && em > avisoAte) { some(P.aviso, true); avisoAte = 0; } void SUJINHOS; void ZONA_T;
+  }
+
+  // ---------- a contagem do fim: sobe, conta, revela ----------
+  function comecarFim(d) {
+    if (fim) return; aberta = null; document.documentElement.classList.remove("tnt-aberta"); some(P.folha, true); if (document.pointerLockElement) document.exitPointerLock(); if (ctl) { ctl.parado = true; ctl.pau.hidden = true; } const v = daFoto(cfg, d.foto); cliente.vis = v.g; cena.pintar(v.g, null); cena.mira.visible = cena.vcAnel.visible = false; const pts = cfg.modo === 0 || junto ? d.fim.pct : d.fim.pontos, falta = d.prazo - api.agora();
+    fim = { d, pts, v, em: performance.now() - Math.max(0, 9000 - falta), topo: Math.max(...pts, 1), revelou: false, tique: 0 }; raiz.classList.add("contando"); for (const e of [P.fora, P.larga, P.prender, P.aviso]) some(e, true); P.feed.replaceChildren(); const ordem = [...pts.keys()];
+    P.conta.replaceChildren(h("b", { class: "tnt-res" }, "Contando a tinta..."), h("div", { class: "tnt-barras" }, ordem.map((t) => h("div", { class: "tnt-barra e" + t, style: `--c:${cor(t)}` }, h("span", {}, junto ? "Pintado" : curtoT(t)), h("div", {}, h("i")), h("strong", {}, "")))), junto ? h("p", {}, `A meta era ${dados.meta}%`) : "", jogo ? h("button", { type: "button", class: "tnt-pula", onclick: pularConta }, "Pular ⏭️") : ""); some(P.conta, false); fim.barras = [...P.conta.querySelectorAll(".tnt-barra")]; P.tela.addEventListener("click", pularConta);
+  }
+  function pularConta() { if (!fim || !jogo) return; fim.em = Math.min(fim.em, performance.now() - 6000); if (!fim.pulou && fim.revelou) { fim.pulou = true; api.enviar("pular"); const b = P.conta.querySelector(".tnt-pula"); if (b) { b.textContent = "Esperando os outros..."; b.disabled = true; } } }
+  function contarFim(em) {
+    const s = (em - fim.em) / 1000, k = Math.max(0, Math.min(1, (s - 1.2) / 3.6)), q = k < 0.7 ? k * 0.9 : 0.63 + (1 - (1 - (k - 0.7) / 0.3) ** 3) * 0.37; cena.deCima(Math.min(1, s / 1.3), raiz.classList.contains("em-pe") ? 0.1 : 0.06); // sobe devagar, segura e dispara no fim
+    fim.barras.forEach((b, t) => { b.children[1].firstChild.style.width = (fim.pts[t] * q * 100) / Math.max(fim.topo, junto ? 100 : 0) + "%"; poe(b.lastChild, k >= 1 ? pct(fim.pts[t]) : k > 0 ? pct(fim.pts[t] * q).replace(/,\d/, "") : ""); }); if (k > 0 && k < 1 && em - fim.tique > 90) { fim.tique = em; SOM.conta(k); }
+    if (k >= 1 && !fim.revelou) { fim.revelou = true; const g = fim.d.fim.ganhou; poe(P.conta.firstChild, fim.d.fim.texto); if (g >= 0) fim.barras[g]?.classList.add("ganhou"); const bom = !jogo || g === meuTime; SOM.avisa(bom); if (g >= 0 && bom) confete(); const b = P.conta.querySelector(".tnt-pula"); if (b) b.textContent = "Continuar ⏭️"; }
+  }
+
+  // ---------- cada quadro ----------
+  function quadro(em) {
+    if (!vivo) return; requestAnimationFrame(quadro); const dt = Math.min(120, em - era); era = em; if (dt <= 0) return; const ini = performance.now(); contas.n++; contas.pior = Math.max(contas.pior, dt); cena.uni.relogio.value = em / 1000;
+    if (fim) { cena.povoar([], 0, dt, eu); cena.nSombra = 0; contarFim(em); cena.faiscas(dt); cena.desenhar(em); cena.medir(dt); return; }
+    ctl?.controle(dt); ctl?.quadro(dt); if (!cliente.certo && em - pediu > 1500) pedir(); let alvo = (api.agora() - dados.t0) / TQ; if (cliente.certo && dados.fase === "jogo" && alvo - cliente.certo.passo > 45) { if (em - pediu > 2500) pedir(); alvo = cliente.certo.passo + 34; }
+    cliente.relogio(alvo, dt); if (cliente.certo && !cliente.visto) cliente.refazer(); cliente.passar(dt); const v = cliente.visto; if (!v) { cena.deCima(1); cena.desenhar(em); return; }
+    if (cliente.sujas === null) { cena.pintar(cliente.vis, null); cliente.sujas = []; planta.pintar(cliente.vis); } else if (cliente.sujas.length) { cena.pintar(cliente.vis, cliente.sujas); cliente.sujas.length = 0; } if (cliente.pi.length) { SOM.ploc([cliente.pi[0], cliente.pi[2]], false); cena.caiu(cliente.pi); }
+    const l = v.j.map((j, i) => { const [x, y, z] = cliente.lugar(i); return { i, x, y, z, j }; }); cena.povoar(l, v.passo, dt, eu); cena.coisas(cliente, dt); cena.faiscas(dt);
+    if (jogo) {
+      if (P.virou === undefined) { P.virou = 1; virarParaOMeio(); } const j = v.j[eu], o = l[eu]; if (poca) { ctl.yaw += dt * 0.0003; cena.seguir(poca.x, poca.y + 0.4, poca.z, ctl.yaw, -0.3, dt, true); cena.marcar(null); cena.aqui(null); } else { cena.seguir(o.x, o.y, o.z, ctl.yaw, ctl.pit, dt, j.mg); cena.aqui([o.x, o.y, o.z], cor(meuTime)); const mostra = j.vi && !j.mg && !ctl.facil; cena.marcar(mostra ? ondeCai(v, eu) : null, j.tq < 60 ? "#ff8f8f" : dono(v, M, j.x, j.z) < 0 ? "#fff" : "#ffffff"); } ouvirDe(cena.cam.position.x, cena.cam.position.z, ctl.yaw);
+    } else { cena.deCima(1, 0.05); ouvirDe(M.larg / 2, M.fundo / 2, 0); }
+    if (em - painelEm > 90) { painelEm = em; painel(em); } contas.js += performance.now() - ini; cena.desenhar(em); cena.medir(dt);
+  }
+  if (dados.fim) comecarFim(dados); requestAnimationFrame(quadro);
+  raiz.prova = (espia) => { const v = cliente.visto, j = v?.j[eu], s = (performance.now() - contas.desde) / 1000, r = { pronto: !!v, fase: dados.fase, tempo: cliente.tempo, passo: cliente.certo?.passo, eu: j && { x: j.x, y: j.y, z: j.z, tq: j.tq, esp: j.esp, vi: j.vi, mg: j.mg, f: j.f, pt: j.pt, mo: j.mo, sp: j.sp, yaw: ctl.yaw }, area: cliente.certo?.area, total: cliente.certo?.total, quadros: contas.n / s, pior: contas.pior, js: contas.js / Math.max(1, contas.n), nivel: cena.nivel, chamadas: cena.chamadas, tris: cena.tris, corrige: cliente.corrige, diferente: cliente.diferente, conferidos: cliente.conferidos, fim: !!fim, revelou: !!fim?.revelou }; if (!espia) contas = { n: 0, desde: performance.now(), pior: 0, js: 0 }; return r; };
+  raiz.teste = { cliente, cena, ctl, dados };
+  return {
+    atualizar(d) { const f = d.facil; Object.assign(dados, d); if (ctl) ctl.facil = ajustes.facil || f; if (d.fim) comecarFim(d); },
+    desmontar() { vivo = false; for (const f of soltar.splice(0)) f(); document.documentElement.classList.remove("tnt-aberta"); ctl?.soltar(); cena.soltar(); fecharSom(); void carinha; },
+  };
+}

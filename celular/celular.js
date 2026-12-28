@@ -229,8 +229,9 @@ function instrucao() {
     app.querySelector(".sei").disabled = pronto;
     app.querySelector(".sei").textContent = rotuloSei(pronto);
     app.querySelector(".quantos").textContent = quantosProntos();
-    const time = app.querySelector(".escolha-time"); // o jogo pode ganhar ou perder as equipes quando o anfitrião muda uma opção
-    if (time && sala.times) time.pintar(); else if (time) time.remove(); else if (sala.times) app.querySelector(".pe").prepend(escolhaDeTime());
+    // O jogo pode mudar o número de times nas opções (ou ficar sem times): aí o botão nasce de novo.
+    const et = app.querySelector(".escolha-time"), nt = sala.times?.length ?? 0;
+    if ((et?.quantos ?? 0) === nt) et?.pintar(); else { et?.remove(); if (nt) app.querySelector(".pe").prepend(escolhaDeTime()); }
     trocarTempo(app);
     elencoNaInstrucao();
     return;
@@ -285,7 +286,7 @@ function escolhaDeTime() {
     tanto.setAttribute("aria-pressed", String(tantoFaz && !t));
   }
   pintar();
-  return Object.assign(h("div", { class: "escolha-time" }, botao, lista), { pintar });
+  return Object.assign(h("div", { class: "escolha-time" }, botao, lista), { pintar, quantos: sala.times.length });
 }
 const quantosProntos = () => `${jogam().filter((p) => p.pronto).length} de ${jogam().length} prontos`;
 
