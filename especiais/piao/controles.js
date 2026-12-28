@@ -18,7 +18,7 @@ export class Controles {
       if (ev.type === "keydown") { if (!this.teclas.size) this.desde = performance.now(); this.teclas.add(k); this.lerTeclas(); } else if (this.teclas.has(k)) { const m = this.tecla && { a: this.tecla.a, f: this.forca() }; this.teclas.delete(k); if (m) { this.soltou(m.a, m.f); this.teclas.clear(); this.tecla = null; } }
     };
     ouvir(window, "keydown", tecla); ouvir(window, "keyup", tecla); ouvir(window, "blur", () => this.largar()); ouvir(document, "visibilitychange", () => { if (document.hidden) this.largar(); });
-    ouvir(document, "touchmove", (ev) => { if (!ev.target.closest?.(".pia-rola, dialog")) ev.preventDefault(); }, { passive: false }); ouvir(document, "gesturestart", (ev) => ev.preventDefault(), { passive: false }); ouvir(raiz, "contextmenu", (ev) => ev.preventDefault());
+    ouvir(document, "touchmove", (ev) => { if (ev.cancelable && !ev.target.closest?.(".pia-rola, dialog")) ev.preventDefault(); }, { passive: false }); ouvir(document, "gesturestart", (ev) => ev.preventDefault(), { passive: false }); ouvir(raiz, "contextmenu", (ev) => ev.preventDefault());
   }
   lerTeclas() { const t = this.teclas, x = +t.has("r") - +t.has("l"), y = +t.has("d") - +t.has("u"); this.tecla = x || y ? { a: Math.atan2(y, x) } : null; }
   forca() { return Math.min(1, 0.15 + (performance.now() - this.desde) / 550); }
