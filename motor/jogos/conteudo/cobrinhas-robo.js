@@ -9,7 +9,8 @@ const SET = 32, COS = Array.from({ length: SET }, (_, i) => Math.cos((i * 2 * Ma
 /** O código da virada (direção, +128 correndo), ou null para seguir como está. `arte` de 0 a 1: quanto enxerga longe, corre e persegue. */
 export function pensar(v     , i        , m       , s         , arte        )                {
   const p = v.p[i], n = v.passo, { modo, lados, giga } = v.cfg, w = mundoDe(v); if (!p.vivo) { m.d = -1; m.caca = -1; return null; }
-  if (!p.giga && s.real() > 0.62 + arte * 0.5) return null; // distração de gente: o robô mais novo demora a reparar
+  const mata = v.cfg.renasce === false; // sem outra vida: repara mais, já anda desviando antes de a calma da largada acabar, e persegue menos
+  if (!p.giga && s.real() > (mata ? 0.8 : 0.62) + arte * 0.5) return null; // distração de gente: o robô mais novo demora a reparar
   const olho = (p.giga ? 6 : 4.5 + arte * 4) * U, perto = new Float64Array(SET).fill(olho), eu = raioDe(p);
   // 1. O que há em volta: corpos, muros e beirada, por setor.
   const marca = (dx        , dy        , larg        ) => {
@@ -17,8 +18,8 @@ export function pensar(v     , i        , m       , s         , arte        )   
     const c = Math.atan2(dy, dx) * SET / (2 * Math.PI), abre = Math.max(0.5, Math.asin(Math.min(1, larg / Math.max(larg, d))) * SET / (2 * Math.PI)), livreAte = Math.max(0, d - larg);
     for (let q = Math.ceil(c - abre); q <= c + abre; q++) { const z = ((q % SET) + SET) % SET; if (livreAte < perto[z]) perto[z] = livreAte; }
   };
-  if (!solta(p, n + 12)) for (const [j, o] of v.p.entries()) {
-    if (j === i || !o.vivo || lados[j] === lados[i] || solta(o, n + 8)) continue;
+  if (!solta(p, n + (mata ? 50 : 12))) for (const [j, o] of v.p.entries()) {
+    if (j === i || !o.vivo || lados[j] === lados[i] || solta(o, n + (mata ? 50 : 8))) continue;
     const larg = (eu + raioDe(o)) * 0.95;
     for (let c = o.ini + (o.giga ? 16 : 0); c < o.bx.length;) { const dx = o.bx[c] - p.x, dy = o.by[c] - p.y, d = Math.hypot(dx, dy); if (d < olho + larg) { marca(dx, dy, larg); c += 2; } else c += o.sal.length ? 3 : Math.max(2, Math.floor((d - olho - larg) / 50)); }
     if (arte > 0.2 || p.giga) for (let k = 2; k <= 6; k += 2) marca(o.x + COS[o.dir >> 2] * 40 * k - p.x, o.y + SEN[o.dir >> 2] * 40 * k - p.y, larg); // para onde a cabeça dele vai
@@ -47,7 +48,7 @@ export function pensar(v     , i        , m       , s         , arte        )   
     }
     // perseguir: passar na frente de quem está perto
     if (modo !== 4 && modo !== 2 && !v.cfg.manso && !cheio) {
-      if (m.caca < 0 && n > m.ate && s.real() < arte * 0.05) for (const j of s.embaralhar([...v.p.keys()])            ) { const o = v.p[j]; if (o.vivo && lados[j] !== lados[i] && !o.facil && !solta(o, n + 20) && dd(o.x, o.y) < (4 + arte * 5) * U && p.m > 24) { m.caca = j; m.ate = n + 60; break; } }
+      if (m.caca < 0 && n > m.ate && s.real() < arte * (mata ? 0.012 : 0.05)) for (const j of s.embaralhar([...v.p.keys()])            ) { const o = v.p[j]; if (o.vivo && lados[j] !== lados[i] && !o.facil && !solta(o, n + 20) && dd(o.x, o.y) < (4 + arte * 5) * U && p.m > 24) { m.caca = j; m.ate = n + 60; break; } }
       if (m.caca >= 0) { const o = v.p[m.caca]; if (n > m.ate || !o.vivo) { m.caca = -1; m.ate = n + 260; } else { quer(o.x + COS[o.dir >> 2] * 4.5 * U, o.y + SEN[o.dir >> 2] * 4.5 * U, 50); corre = p.m > 20 && dd(o.x, o.y) > 1.5 * U; } }
     }
   }
@@ -58,7 +59,7 @@ export function pensar(v     , i        , m       , s         , arte        )   
     const a = (q * 2 * Math.PI) / SET, vira = Math.min((q - atual) & 31, (atual - q) & 31) / 16;
     // Virar para trás leva tempo: conta o espaço que há no caminho da curva.
     const meio = perto[(atual + Math.round((((q - atual + 48) & 31) - 16) / 2)) & 31], espaco = Math.min(perto[q], vira > 0.4 ? meio * 1.4 : 1e9), basta = Math.min(1, espaco / Math.min(olho, Math.max(4 * U, Math.min(alvoD, olho))));
-    const k = Math.cos(a - g) * 1.1 + basta * 3.2 - vira * 0.35 - (espaco < 1.6 * U ? 3 : 0);
+    const k = Math.cos(a - g) * 1.1 + basta * (mata ? 4 : 3.2) - vira * 0.35 - (espaco < (mata ? 2.2 : 1.6) * U ? 3 : 0);
     if (k > nota) { nota = k; melhor = q; }
   }
   if (perto[atual] < 1.6 * U && arte > 0.6 && perto[melhor] > 3 * U) corre = false;

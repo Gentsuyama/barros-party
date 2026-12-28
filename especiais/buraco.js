@@ -1,7 +1,7 @@
 // Buraco Comilão na tela: o celular é o jogo inteiro (tela cheia, em volta do próprio buraco); a TV, se houver, só assiste: o mapa todo e, de vez em quando, quem está na frente.
 // Cada aparelho roda o mesmo motor da sala. `certo` é o jogo até onde a sala confirmou; `visto` é uma cópia adiantada até AGORA, com os meus toques que ainda
 // estão no caminho: por isso o buraco obedece na hora. Engolir rival, bônus e troca de cenário só valem quando vêm no `certo`.
-import { andar, clonar, daFoto, DIRS, ESPERA, haTroca, limpo, MAIOR, nivelDe, PARADO, PASSO, PRECISA, raioDe, resumo, tirarFoto } from "./buraco/motor.js";
+import { andar, clonar, daFoto, DIRS, ESPERA, GRADE, haTroca, limpo, maior, nivelDe, PARADO, PASSO, PRECISA, raioDe, resumo, tirarFoto } from "./buraco/motor.js";
 import { BIOMAS } from "./buraco/biomas.js";
 import { Cena, NIVEIS } from "./buraco/cena.js";
 import { boneco as carinha, corDe, h } from "../comum/h.js";
@@ -29,6 +29,7 @@ export function montar(el, dados, api) {
   let certo = null, visto = null, viradas = new Map(), minhas = [], seq = null, pediu = 0, recebeu = 0, vistoAte = 0, corrige = 0, antes = null, tempoCerto = null, fracao = 0;
   let cena = null, tela = null, quedas = 0, vivo = true, ultimoQuadro = 0, quadros = [], somaMs = 0, cam = null, larg = 1, alto = 1, visao = null, esperaMedir = 0;
   const lista = gente.map(() => ({ x: 0, y: 0 })), desvio = gente.map(() => ({ x: 0, y: 0 })), pos = lista, buracos = gente.map(() => ({ x: 0, z: 0, r: 0, dir: 16, v: 0, bate: 0 }));
+  const mata = () => cfg.renasce === false, saiu = () => jogo && !!certo?.p[eu].saiu; let longe = 0; // no mata-mata, quem saiu vê o mapa inteiro e joga bônus nele
   const agoraP = () => (api.agora() - dados.t0) / PASSO; // em passos, com fração: negativo durante a contagem
   function pedir() { if (!vivo || performance.now() - pediu < 700) return; pediu = performance.now(); api.enviar("vivo"); }
   const guardar = (p, i, d) => { if (!viradas.has(p)) viradas.set(p, []); viradas.get(p).push([i, d]); if (i === eu) { const q = minhas.findIndex((m) => m.d === d); if (q >= 0) minhas.splice(0, q + 1); } };
@@ -81,10 +82,11 @@ export function montar(el, dados, api) {
   function aconteceu(e) {
     if (e.t === "come" && e.i !== eu) buracos[e.i].bate = 1;
     else if (e.t === "engole") {
-      if (e.j === eu) { avisar(`${gente[e.i].nome} engoliu você! Já já você volta.`, ESPERA * PASSO, "ruim"); api.som("errado"); vibra([120, 60, 120]); ultD = null; }
+      if (e.j === eu) { avisar(`${gente[e.i].nome} engoliu você! ${mata() ? "Você está fora." : "Já já você volta."}`, mata() ? 2600 : ESPERA * PASSO, "ruim"); if (mata()) { minhas = []; clearTimeout(depois); dedo = null; guia.hidden = true; } api.som("errado"); vibra([120, 60, 120]); ultD = null; }
       else if (e.i === eu) { avisar(`Você engoliu ${gente[e.j].nome}!`, 1600, "bom"); mostrar("+" + e.g, true); api.som("tambor"); vibra([30, 40, 70]); }
-      else if (!jogo) { api.som("tambor", 0.5); avisar(`😮 ${gente[e.i].nome} engoliu ${gente[e.j].nome}!`, 2600); }
+      else if (!jogo || mata()) { api.som("tambor", 0.5); avisar(`😮 ${gente[e.i].nome} engoliu ${gente[e.j].nome}!`, 2600); }
     } else if (e.t === "bonus" && e.i === eu) { avisar(["⚡ Mais rápido!", "🧲 Puxa de longe!", "🍞 Cresceu por um tempo!"][e.b], 1300, "bom"); api.som("dia", 0.6); vibra(15); }
+    else if (e.t === "presente") { if (e.i === eu) { api.som("dia", 0.6); vibra(15); } }
     else if (e.t === "volta" && e.i === eu) { if (dedo?.d !== undefined) mandar(dedo.d); else avisar("Arraste o dedo para andar", 2500); }
     else if (e.t === "troca") { nomear(e.b); api.som("dia", 0.6); }
   }
@@ -92,8 +94,14 @@ export function montar(el, dados, api) {
 
   // ---------- o dedo ----------
   let dedo = null, ultD = null, ultEm = 0, depois = 0; const teclas = new Set();
+  function jogar(ev) { // já saí: o toque joga um bônus ali
+    if (!cena || !cfg.bonus || longe < 0.9 || certo.passo < certo.p[eu].volta) return;
+    const r = tela.getBoundingClientRect(), q = cena.chaoEm(ev.clientX - r.left, ev.clientY - r.top); if (!q) return;
+    const [a, b] = q.map((x) => Math.floor((x / (cfg.meia - 4) + 1) * (GRADE / 2))); if (a < -2 || b < -2 || a > GRADE + 1 || b > GRADE + 1) return; // um dedo na beirada vale a beirada
+    const casa = (x) => Math.max(0, Math.min(GRADE - 1, x)); api.enviar("vira", [Math.max(1, Math.floor(tempoCerto ?? agoraP()) + 1), DIRS + 1 + casa(b) * GRADE + casa(a)]);
+  }
   function mandar(d) {
-    if (!certo || agoraP() < -100) return;
+    if (saiu() || !certo || agoraP() < -100) return;
     const dif = ultD === null || (d === PARADO) !== (ultD === PARADO) ? 99 : d === PARADO ? 0 : Math.min((d - ultD) & (DIRS - 1), (ultD - d) & (DIRS - 1)), agora = performance.now();
     clearTimeout(depois); if (dif < 2) return;
     if (agora - ultEm < 90) { depois = setTimeout(() => mandar(d), 92 - (agora - ultEm)); return; } // no máximo 11 toques por segundo; o último sempre vai
@@ -103,7 +111,7 @@ export function montar(el, dados, api) {
   }
   const direcao = (dx, dy) => (Math.round((Math.atan2(dy, dx) * DIRS) / (2 * Math.PI)) + DIRS) % DIRS;
   const botao = (ev) => ev.target.closest?.("button, .buraco-fim, dialog");
-  const desce = (ev) => { if (botao(ev)) return; ev.preventDefault(); if (dedo) return; try { moldura.setPointerCapture(ev.pointerId); } catch { /* dedo de mentira */ } dedo = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, px: ev.clientX, py: ev.clientY }; guia.hidden = false; guiar(); };
+  const desce = (ev) => { if (botao(ev)) return; ev.preventDefault(); if (saiu()) return jogar(ev); if (dedo) return; try { moldura.setPointerCapture(ev.pointerId); } catch { /* dedo de mentira */ } dedo = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, px: ev.clientX, py: ev.clientY }; guia.hidden = false; guiar(); };
   const mexe = (ev) => {
     if (!dedo || ev.pointerId !== dedo.id) return;
     dedo.px = ev.clientX; dedo.py = ev.clientY; const dx = dedo.px - dedo.x, dy = dedo.py - dedo.y, r = Math.hypot(dx, dy);
@@ -154,7 +162,8 @@ export function montar(el, dados, api) {
     const a = larg / alto;
     if (jogo) {
       const h0 = buracos[eu], R = Math.max(1.35, raioDe(visto, visto.p[eu])), quer = Math.max(11 + 6.2 * R, (8.5 + 4.9 * R) / a);
-      if (!cam) cam = { x: h0.x, z: h0.z, alto: quer * 1.5, sobe: 0.98 }; const f = 1 - Math.exp(-dt / (Math.hypot(cam.x - h0.x, cam.z - h0.z) > 12 ? 0.22 : 0.075)); cam.x += (h0.x - cam.x) * f; cam.z += (h0.z - cam.z) * f; cam.alto += (quer - cam.alto) * (1 - Math.exp(-dt / 0.6)); return cam;
+      if (!cam) cam = { x: h0.x, z: h0.z, alto: quer * 1.5, sobe: 0.98 }; const f = 1 - Math.exp(-dt / (Math.hypot(cam.x - h0.x, cam.z - h0.z) > 12 ? 0.22 : 0.075)); cam.x += (h0.x - cam.x) * f; cam.z += (h0.z - cam.z) * f; cam.alto += (quer - cam.alto) * (1 - Math.exp(-dt / 0.6)); if (!saiu()) { longe = 0; return cam; }
+      longe = Math.min(1, longe + dt / 2); const g = tudo(), p = suave(Math.max(0, longe * 2 - 1)); return { x: cam.x + (g.x - cam.x) * p, z: cam.z + (g.z - cam.z) * p, alto: cam.alto * (g.alto / cam.alto) ** p, sobe: g.sobe }; // um segundo no lugar do tombo, e o mapa inteiro aparece
     }
     // A TV: 14 segundos do mapa todo, 9 perto de quem está na frente.
     const t = Math.max(0, tempoCerto * PASSO / 1000) % 23, lider = dados.juntos ? 0 : [...gente.keys()].sort((x, y) => pontosDe(y) - pontosDe(x))[0]; if (t < 13 || !visao) visao = { i: lider }; const g = tudo(), b = buracos[visao.i], p = suave(Math.max(0, Math.min(1, t < 20 ? (t - 13.5) / 2 : (23 - t) / 2))), perto = { x: b.x, z: b.z, alto: Math.min(g.alto, 24 + 6.5 * b.r) };
@@ -175,7 +184,7 @@ export function montar(el, dados, api) {
     for (const [i, q] of visto.p.entries()) {
       const b = buracos[i], c = (certo ?? visto).p[i], quer = c.vivo ? raioDe(visto, q) : 0; b.x = pos[i].x; b.z = pos[i].y; b.r += (quer - b.r) * (1 - Math.exp(-dt / (c.vivo ? 0.13 : 0.07))); if (b.r < 0.02) b.r = 0; b.dir = q.dir; b.v = Math.min(1, Math.abs(q.vx) + Math.abs(q.vy)); b.bate *= Math.exp(-dt / 0.12);
       b.pisca = visto.passo < q.prot && tempoCerto > 0; b.coroa = !dados.times && !dados.juntos && q.pontos === topo && topo > 0; b.voce = i === eu && tempoCerto < 40; b.nome = jogo || gente[i].id !== null || k <= 8;
-      if (jogo && !cfg.manso && !eNosso(i)) { const r = raioDe(visto, q); b.marca = r >= meuR * MAIOR ? AMEACA : meuR >= r * MAIOR ? PRESA : null; }
+      b.marca = null; if (jogo && !cfg.manso && !eNosso(i) && !saiu()) { const r = raioDe(visto, q); b.marca = r >= meuR * maior(visto) ? AMEACA : meuR >= r * maior(visto) ? PRESA : null; }
     }
     if (junto && em - juntoEm > 260) { mostrar("+" + junto, junto > 30); junto = 0; juntoEm = 0; }
     if (cena) {
@@ -183,7 +192,7 @@ export function montar(el, dados, api) {
       let foi = visto.foi; if (jogo && certo && certo.qual === visto.qual && certo.foi.length === foi.length) { if (foiVisto.a.length !== foi.length) foiVisto.a = new Uint8Array(foi.length); const a = foiVisto.a, c = certo.foi, meuN = eu + 1; for (let i = 0; i < a.length; i++) a[i] = foi[i] === meuN ? meuN : c[i]; foi = a; }
       const v = visto, l = v.mapas.slice(v.qual * 3);
       try {
-        cena.quadro({ mapa: v.mapa, chave: l[0] + "/" + l[1], foi, pend: v.pend, passo: v.passo - 1 + fracao, itens: (certo ?? v).itens, buracos, anel: jogo ? progresso(meu.massa) : null, olhar: olhar(dt, em), letra: jogo ? Math.max(15, Math.min(22, Math.min(larg, alto) / 22)) : Math.max(16, alto / 26) }, dt);
+        cena.quadro({ mapa: v.mapa, chave: l[0] + "/" + l[1], foi, pend: v.pend, passo: v.passo - 1 + fracao, itens: (certo ?? v).itens, buracos, anel: jogo && !saiu() ? progresso(meu.massa) : null, olhar: olhar(dt, em), letra: jogo ? Math.max(15, Math.min(22, Math.min(larg, alto) / 22)) : Math.max(16, alto / 26) }, dt);
         if (haTroca(v)) cena.adiantar(l[3], l[4], v.meia); nitidez(ms, em);
       } catch (e) { console.error(e); desligar(); sem3d("A imagem parou neste aparelho", "Os pontos estão guardados. Toque para abrir de novo."); }
     }
@@ -201,23 +210,24 @@ export function montar(el, dados, api) {
     const falta = Math.ceil((-tempoCerto * PASSO) / 1000), t = dados.dura ? Math.max(0, Math.ceil(((dados.dura - tempoCerto) * PASSO) / 1000)) : null, B = BIOMAS[visto.mapas[visto.qual * 3]];
     if (falta > 0) { avisar(`${B.emoji} ${B.nome}\n${falta}`, 400, "contagem"); if (falta !== somS && falta <= 3) api.som("tique"); somS = falta; }
     else if (jogo && certo.p[eu].vivo && certo.p[eu].quer === PARADO && certo.passo < 200 && !minhas.length && aviso.hidden) avisar("Arraste o dedo para andar", 400);
-    poe(relogio, falta > 0 ? "" : t === null ? "sem tempo" : `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`);
+    poe(relogio, falta > 0 ? "" : (t === null ? (mata() ? "" : "sem tempo") : `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`) + (mata() ? `  👥 ${certo.p.filter((p) => p.vivo).length}` : ""));
+    if (saiu() && aviso.hidden) { const s = Math.ceil(((certo.p[eu].volta - certo.passo) * PASSO) / 1000); avisar(!cfg.bonus ? "Você está fora. Veja quem fica de pé!" : s > 0 ? `Você está fora. Próximo bônus em ${s}` : "Você está fora. Toque no mapa para jogar um bônus!", 260, "baixo"); }
     relogio.classList.toggle("acabando", t !== null && t <= 10 && falta <= 0); if (t !== null && t <= 5 && t > 0 && t !== somS && falta <= 0) { api.som("tique"); somS = t; }
     if (dados.meta) { const p = Math.min(100, limpo(visto)); faixa.hidden = false; cheio.style.width = Math.min(100, (p * 100) / dados.meta) + "%"; poe(faixa.lastChild, `🧹 ${Math.floor(p)}% de ${dados.meta}%`); }
-    const lados = dados.times ? [0, 1] : [...gente.keys()], total = lados.map((l) => (dados.times ? gente.reduce((s, _, i) => s + (cfg.lados[i] === l ? pontosDe(i) : 0), 0) : pontosDe(l))), ordem = lados.map((_, i) => i).sort((a, b) => total[b] - total[a] || a - b);
+    const lados = dados.times ? [0, 1] : [...gente.keys()], total = lados.map((l) => (dados.times ? gente.reduce((s, _, i) => s + (cfg.lados[i] === l ? pontosDe(i) : 0), 0) : pontosDe(l))), caido = lados.map((l) => mata() && certo.p.every((p, i) => (dados.times ? cfg.lados[i] : i) !== l || !p.vivo)), ordem = lados.map((_, i) => i).sort((a, b) => caido[a] - caido[b] || total[b] - total[a] || a - b);
     const mostra = jogo ? ordem.slice(0, dados.times ? 2 : 3) : dados.juntos ? ordem.slice(0, 8) : ordem, chave = mostra.join();
     if (chave !== ordemEra) { ordemEra = chave; lideres.replaceChildren(...mostra.map((l, q) => h("li", { cor: dados.times ? dados.times[l].cor : cores[l], class: jogo && l === (dados.times ? cfg.lados[eu] : eu) ? "minha" : "" }, h("i", {}, q ? String(q + 1) : "👑"), dados.times ? null : carinha(gente[l].boneco), h("span", {}, dados.times ? dados.times[l].nome : gente[l].nome, !jogo && !dados.times && !gente[l].id ? " 🤖" : ""), h("b")))); }
-    for (const [q, l] of mostra.entries()) poe(lideres.children[q].lastChild, String(total[l]));
+    for (const [q, l] of mostra.entries()) poe(lideres.children[q].lastChild, caido[l] ? "fora" : String(total[l]));
     if (!jogo) return poe(rodada, dados.rodadas > 1 ? `Partida ${dados.rodada} de ${dados.rodadas}` : "");
-    const q = certo.p[eu]; poe(minha, dados.juntos ? String(pontosDe(eu)) : `${ordem.indexOf(dados.times ? cfg.lados[eu] : eu) + 1}º  ${pontosDe(eu)}`); poe(tamanho, `Tamanho ${nivelDe(visto.p[eu].massa) + 1}`);
+    const q = certo.p[eu]; poe(minha, q.saiu ? "Fora" : dados.juntos ? String(pontosDe(eu)) : `${ordem.indexOf(dados.times ? cfg.lados[eu] : eu) + 1}º  ${pontosDe(eu)}`); poe(tamanho, `Tamanho ${nivelDe(visto.p[eu].massa) + 1}`); tamanho.hidden = !!q.saiu;
     poe(efeito, [certo.passo < q.raio && "⚡", certo.passo < q.ima && "🧲", certo.passo < q.fermento && "🍞"].filter(Boolean).join(" ")); acaba.hidden = !dados.chefe || falta > 0;
   }
 
   addEventListener("bp-vivo", chegou); pedir(); arrumar(); ligar(); requestAnimationFrame(quadro);
   // Para as provas medirem de fora (testes e ferramentas): nada aqui muda o jogo.
-  raiz.prova = () => ({ passo: certo?.passo, visto: visto?.passo, agora: tempoCerto, eu, quer: visto?.p[eu]?.quer, dirs: visto?.p.map((p) => p.quer), pos: pos.map((p) => [p.x, p.y]), raios: buracos.map((b) => b.r), pontos: certo?.p.map((p) => p.pontos) ?? null, massa: certo?.p.map((p) => p.massa), vivo: certo?.p[eu]?.vivo, caiu: certo?.p[eu]?.caiu, limpo: certo ? limpo(certo) : null, bioma: visto ? BIOMAS[visto.mapas[visto.qual * 3]].id : null, foto: certo ? tirarFoto(certo).length : 0, nivel: cena?.nivel ?? null, corrige, conta: cena?.conta() ?? null, resumo: certo ? [certo.passo, resumo(certo)] : null });
+  raiz.prova = () => ({ passo: certo?.passo, visto: visto?.passo, agora: tempoCerto, eu, quer: visto?.p[eu]?.quer, dirs: visto?.p.map((p) => p.quer), pos: pos.map((p) => [p.x, p.y]), raios: buracos.map((b) => b.r), pontos: certo?.p.map((p) => p.pontos) ?? null, massa: certo?.p.map((p) => p.massa), vivo: certo?.p[eu]?.vivo, caiu: certo?.p[eu]?.caiu, saiu: certo?.p[eu]?.saiu, longe, itens: certo?.itens.map((q) => [q.t, q.x, q.y]), meio: cena?.naTela(20, 10), limpo: certo ? limpo(certo) : null, bioma: visto ? BIOMAS[visto.mapas[visto.qual * 3]].id : null, foto: certo ? tirarFoto(certo).length : 0, nivel: cena?.nivel ?? null, corrige, conta: cena?.conta() ?? null, resumo: certo ? [certo.passo, resumo(certo)] : null });
   return {
-    atualizar(d) { const era = dados; dados = d; if (era.t0 !== d.t0) tempoCerto = null; if (d.cfg.semente !== era.cfg.semente) { cfg = d.cfg; certo = visto = antes = null; seq = null; viradas = new Map(); minhas = []; vistoAte = 0; cam = visao = null; pediu = 0; pedir(); } },
+    atualizar(d) { const era = dados; dados = d; if (era.t0 !== d.t0) tempoCerto = null; if (d.cfg.semente !== era.cfg.semente) { cfg = d.cfg; certo = visto = antes = null; seq = null; viradas = new Map(); minhas = []; vistoAte = 0; longe = 0; cam = visao = null; pediu = 0; pedir(); } },
     desmontar() { vivo = false; clearTimeout(depois); removeEventListener("bp-vivo", chegou); vigia.disconnect(); for (const f of foraJogo.splice(0)) f(); document.documentElement.classList.remove("buraco-cheia"); desligar(); raiz.remove(); },
   };
 }

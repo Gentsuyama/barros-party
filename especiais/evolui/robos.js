@@ -1,17 +1,17 @@
 // A cabeça dos bichos do lugar. Roda só na sala (e nas provas): olha em volta, foge do maior, vai atrás do menor, senão come.
 import { DIRS, direcao, DX, DY, HAB, seg } from "./conta.js";
-import { alcance, CABE, dentro, enxerga, RAIOS, seguro, tipoDe, usando, vale } from "./motor.js";
+import { alcance, aperto, CABE, dentro, enxerga, RAIOS, seguro, tipoDe, usando, vale } from "./motor.js";
 
 /** esperto: de 0 (distraído) a 1 (não perde uma). */
 export const menteNova = (esperto = 0.5) => ({ esperto, d: 0, cansa: 0, alvo: -1, desde: 0, vira: 0, comida: -1 });
 export function pensar(w, i, m, real) {
   const j = w.j[i], p = w.passo; if (!j?.vivo) { m.alvo = -1; m.comida = -1; return 0; }
-  const r = RAIOS[j.n], robo = !w.cfg.gente[i], ve = 5 + m.esperto * 4 + r, nota = robo ? 1.2 + m.esperto * 5 : ve * 0.72; let fx = 0, fy = 0, medo = 0, perigo = null, dPerigo = 1e9, presa = -1, melhor = 1e9;
+  const r = RAIOS[j.n], robo = !w.cfg.gente[i], brabo = aperto(w), ve = 5 + m.esperto * 4 + r, nota = robo ? 1.2 + m.esperto * 5 : ve * 0.72; let fx = 0, fy = 0, medo = 0, perigo = null, dPerigo = 1e9, presa = -1, melhor = 1e9;
   for (let k = 0; k < w.j.length; k++) {
     const o = w.j[k]; if (k === i || !o.vivo || !enxerga(w, i, k)) continue; const dx = o.x - j.x, dy = o.y - j.y, d = Math.sqrt(dx * dx + dy * dy) - RAIOS[o.n] - r * 0.5;
     if (o.n > j.n && d < nota) { const f = 1 / Math.max(0.3, d); fx -= dx * f * f; fy -= dy * f * f; medo += f; if (d < dPerigo) { dPerigo = d; perigo = o; } }
     else if (o.n < j.n && d < ve && !seguro(w, o)) {
-      let custo = d - o.n * 0.35; if (robo && w.cfg.gente[k]) { custo += o.facil ? 5 : 3; if (d > (o.facil ? 3 : m.esperto < 0.3 ? 1.5 : 99)) continue; } // só os espertos caçam gente, e quase nenhum caça quem está no Fácil
+      let custo = d - o.n * 0.35; if (robo && w.cfg.gente[k] && !(brabo && !o.facil)) { custo += o.facil ? 5 : 3; if (d > (o.facil ? 3 : m.esperto < 0.3 ? 1.5 : 99)) continue; } // só os espertos caçam gente, e quase nenhum caça quem está no Fácil
       if (custo < melhor) { melhor = custo; presa = k; }
     }
   }
@@ -22,7 +22,7 @@ export function pensar(w, i, m, real) {
     const { larg: W, alto: H } = w.cfg, b = 4; if (j.x < b) x += (b - j.x) / b; if (j.x > W - b) x -= (j.x - W + b) / b; if (j.y < b) y += (b - j.y) / b; if (j.y > H - b) y -= (j.y - H + b) / b;
     if (pode && dPerigo < 2.6 && real() < 0.12 + m.esperto * 0.3) usa = u !== "bote" && u !== "suga" && u !== "lingua" || real() < 0.2;
   } else if (presa >= 0 && m.cansa < p) {
-    if (m.alvo !== presa) { m.alvo = presa; m.desde = p; } if (p - m.desde > seg(2.5 + m.esperto * 3)) { m.cansa = p + seg(robo ? 5 : 2); m.alvo = -1; } // não persegue para sempre
+    if (m.alvo !== presa) { m.alvo = presa; m.desde = p; } if (p - m.desde > seg(2.5 + m.esperto * 3)) { m.cansa = p + seg(robo ? 5 - brabo : 2); m.alvo = -1; } // não persegue para sempre
     const o = w.j[presa], dx = o.x + o.vx * 0.3 * m.esperto - j.x, dy = o.y + o.vy * 0.3 * m.esperto - j.y, d = Math.sqrt(dx * dx + dy * dy) || 1; x = dx / d; y = dy / d; const mira = (dx * j.fx + dy * j.fy) / d;
     if (pode && real() < 0.15 + m.esperto * 0.3) usa = (u === "bote" && d < 4.5 + r && mira > 0.9) || (u === "corre" && d > 2) || (u === "lingua" && d < alcance(u, j.n) && mira > 0.8) || ((u === "suga" || u === "choque") && d < alcance(u, j.n) * 0.85) || (u === "some" && d > 3) || (u === "plana" && d > 6);
   } else {

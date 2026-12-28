@@ -8,7 +8,7 @@
 .buraco-alto { position: absolute; top: var(--al); left: var(--es); display: flex; align-items: center; gap: .45rem; font-weight: 800; line-height: 1; flex-wrap: wrap; max-width: calc(100vw - 8.4rem); }
 .buraco-minha { padding: .4rem .7rem; border-radius: 1rem; background: var(--cor); color: var(--escuro); font-size: 1.4rem; white-space: pre; box-shadow: 0 .15rem .5rem #0006; font-variant-numeric: tabular-nums; }
 .buraco-jogo .buraco-relogio { padding: .35rem .6rem; border-radius: .9rem; background: #0b1330b0; font-size: 1.15rem; font-variant-numeric: tabular-nums; } .buraco-relogio:empty { display: none; } .buraco-relogio.acabando { background: var(--coral) !important; }
-.buraco-tamanho { padding: .3rem .6rem; border-radius: .8rem; background: #0b1330a8; font-size: .9rem; }
+.buraco-tamanho[hidden] { display: none; } .buraco-tamanho { padding: .3rem .6rem; border-radius: .8rem; background: #0b1330a8; font-size: .9rem; }
 .buraco-jogo .buraco-lideres { position: absolute; top: calc(var(--al) + 3.2rem); right: var(--di); }
 .buraco-lideres { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: .2rem; }
 .buraco-lideres li { display: flex; align-items: center; gap: .3rem; border-radius: .7rem; font-weight: 700; line-height: 1.1; } .buraco-lideres i { font-style: normal; min-width: 1.3em; text-align: center; } .buraco-lideres b { margin-left: auto; font-variant-numeric: tabular-nums; }
@@ -21,6 +21,7 @@
 .buraco-guia { position: absolute; left: -46px; top: -46px; width: 92px; height: 92px; border-radius: 50%; background: #fff2; border: 2px solid #fff4; } .buraco-guia[hidden] { display: none; } .buraco-guia i { position: absolute; left: 27px; top: 27px; width: 34px; height: 34px; border-radius: 50%; background: #fff7; }
 .buraco-aviso { font-weight: 800; text-align: center; line-height: 1.15; text-wrap: balance; white-space: pre-line; }
 .buraco-jogo .buraco-aviso { position: absolute; left: 50%; top: 21%; transform: translateX(-50%); width: max-content; max-width: min(88vw, 26rem); padding: .5rem 1rem; border-radius: 1.1rem; background: #0b1330d0; font-size: 1.2rem; } .buraco-jogo .buraco-aviso.bom { background: var(--verde); color: var(--escuro); } .buraco-jogo .buraco-aviso.ruim { background: #b8394b; } .buraco-jogo .buraco-aviso:is(.lugar, .contagem) { font-size: 1.6rem; }
+.buraco-jogo .buraco-aviso.baixo { top: auto; bottom: max(1rem, env(safe-area-inset-bottom)); max-width: 70vw; font-size: 1.05rem; } .buraco-relogio { white-space: pre; }
 .buraco-acaba { position: absolute; right: var(--di); bottom: max(.7rem, env(safe-area-inset-bottom)); width: 2.75rem; height: 2.75rem; border-radius: 50%; background: #0b1330a8; font-size: 1.2rem; }
 .buraco-fim { position: absolute; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(22rem, 92vw); display: grid; gap: .6rem; padding: .9rem; border-radius: 1.2rem; background: var(--cartao); text-align: center; z-index: 2; } .buraco-fim[hidden] { display: none; } .buraco-fim div { display: flex; gap: .5rem; } .buraco-fim .bt { flex: 1; } .buraco-sem3d { bottom: auto; top: 30%; }
 /* Da barra do alto ficam só o som e o menu, por cima do jogo. */

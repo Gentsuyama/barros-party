@@ -1,6 +1,6 @@
 // A cabeça dos robôs do Buraco Comilão. Só roda na sala: o que sai daqui é uma virada igual à de uma pessoa, e é ela que vai para os aparelhos.
                                               
-import { CABE, cela, DIRS, lugarDe, MAIOR, PARADO, raioDe, valor } from "../../../especiais/buraco/motor.js";
+import { CABE, cela, DIRS, lugarDe, maior, PARADO, raioDe, valor } from "../../../especiais/buraco/motor.js";
 
                                                                                                        
 export const menteNova = ()        => ({ alvo: null, ate: 0, caca: null, mansa: 0 });
@@ -10,18 +10,18 @@ export const rumo = (dx        , dy        ) => (Math.round((Math.atan2(dy, dx) 
     Para onde ir agora, ou null para seguir como está. `coragem` de 0 a 1: escolhe melhor a comida e persegue mais. */
 export function pensar(v     , i        , m       , s         , coragem = 0.5, distraido = 0)                {
   const q = v.p[i]; if (!q.vivo) { m.alvo = null; m.caca = null; return null; }
-  const R = raioDe(v, q), mapa = v.mapa; let foge                          = null;
+  const mata = v.renasce === false, R = raioDe(v, q), mapa = v.mapa; let foge                          = null;
   if (!v.manso) {
-    let perto = 1e9;
+    let perto = 1e9; const longe = mata ? 24 + R * 3 : 8 + R * 2, vontade = mata ? (v.passo < 400 ? 0 : 0.35) : 0.12; // no mata-mata, os primeiros 20 segundos são para crescer; depois, a caça
     for (const [j, o] of v.p.entries()) {
       if (j === i || !o.vivo || v.lados[j] === v.lados[i]) continue;
       const Ro = raioDe(v, o), d = Math.hypot(o.x - q.x, o.y - q.y);
-      if (Ro > R * MAIOR && v.passo > q.prot - 10 && d < Ro + 4 + coragem * 3 && d < perto) { perto = d; foge = [q.x * 2 - o.x, q.y * 2 - o.y]; }
-      else if (m.caca === null && R > Ro * (MAIOR + 0.05) && v.passo > m.mansa && v.passo > o.prot && d < 8 + R * 2 && s.real() < coragem * 0.12) { m.caca = j; m.ate = v.passo + 60; m.mansa = v.passo + 240; }
+      if (Ro > R * maior(v) && v.passo > q.prot - 10 && d < Ro + 4 + coragem * 3 && d < perto) { perto = d; foge = [q.x * 2 - o.x, q.y * 2 - o.y]; }
+      else if (m.caca === null && R > Ro * (maior(v) + (mata ? 0 : 0.05)) && v.passo > m.mansa && v.passo > o.prot && d < longe && s.real() < coragem * vontade) { m.caca = j; m.ate = v.passo + (mata ? 160 : 60); m.mansa = v.passo + (mata ? 200 : 240); }
     }
   }
   if (foge) { m.alvo = null; m.caca = null; const l = v.meia - 2; return troca(q, rumo(Math.max(-l, Math.min(l, foge[0])) - q.x, Math.max(-l, Math.min(l, foge[1])) - q.y)); }
-  if (m.caca !== null) { const o = v.p[m.caca]; if (!o.vivo || v.passo > m.ate || R < raioDe(v, o) * MAIOR) m.caca = null; else return troca(q, rumo(o.x + o.vx * 6 - q.x, o.y + o.vy * 6 - q.y)); }
+  if (m.caca !== null) { const o = v.p[m.caca]; if (!o.vivo || v.passo > m.ate || R < raioDe(v, o) * maior(v)) m.caca = null; else return troca(q, rumo(o.x + o.vx * 6 - q.x, o.y + o.vy * 6 - q.y)); }
   for (const it of v.itens) if (Math.hypot(it.x - q.x, it.y - q.y) < 9 + R) return troca(q, rumo(it.x - q.x, it.y - q.y));
   if (!m.alvo || v.passo > m.ate || Math.hypot(m.alvo[0] - q.x, m.alvo[1] - q.y) < R * 0.5) {
     // A melhor mordida por perto: vale o que dá em pontos, dividido pelo caminho. Longe demais, olha o mapa todo.

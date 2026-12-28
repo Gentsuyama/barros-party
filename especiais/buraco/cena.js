@@ -204,6 +204,9 @@ export class Cena {
     const chao = (v) => { const y = s - meio * v * c, a = c + meio * v * s; return y <= 0.05 ? 1e3 : { z: o.z + d * c - (d * s * a) / y, t: (d * s) / y }; }, cima = chao(1), baixo = chao(-1); // onde a beira de cima e a de baixo da tela tocam o chão
     return { cx: o.x, z0: cima.z, z1: baixo.z, a0: cima.t * meio * cam.aspect, a1: baixo.t * meio * cam.aspect, x0: o.x - cima.t * meio * cam.aspect, x1: o.x + cima.t * meio * cam.aspect, ponto: (this.alto * this.dpr) / o.alto };
   }
+  /** Que ponto do chão está debaixo deste ponto da tela (em pontos da página, a partir do canto do desenho). */
+  chaoEm(px, py) { const a = this.cam.position, v = new T.Vector3((px / this.larg) * 2 - 1, 1 - (py / this.alto) * 2, 0.5).unproject(this.cam), k = a.y / (a.y - v.y); return k > 0 ? [a.x + (v.x - a.x) * k, a.z + (v.z - a.z) * k] : null; }
+  naTela(x, z) { const v = new T.Vector3(x, 0, z).project(this.cam); return [((v.x + 1) / 2) * this.larg, ((1 - v.y) / 2) * this.alto]; }
   /** Um quadro. j: { mapa, chave, foi, passo, itens, buracos: [{x, z, r, dir, v, pisca, imune, marca}], anel, olhar, destaque } */
   quadro(j, dt) {
     this.tempo += dt; const u = this.mat.u, eu = this.eu >= 0 ? j.buracos[this.eu] : null; u.uTempo.value = this.tempo; j.tempo = this.tempo; j.jogo = this.jogo;

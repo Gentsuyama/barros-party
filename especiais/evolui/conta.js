@@ -18,5 +18,8 @@ for (let i = 0; i < DIRS; i++) { DX.push(Math.round(sen((i * V) / DIRS) * 1e6) /
 /** O que o aparelho manda: direção (0 a 24), mais HAB com o botão apertado; ou FACIL / FACIL + 1 para desligar e ligar o modo Fácil. */
 export const HAB = 32, FACIL = 64;
 export const valido = (c) => Number.isInteger(c) && (c === FACIL || c === FACIL + 1 || (c >= 0 && c < 64 && (c & 31) <= DIRS));
+/** No mata-mata, quem saiu solta uma comida no mapa: SOLTA + a casa, numa grade de GRADE por GRADE. */
+export const SOLTA = 100, GRADE = 32;
+export const validoFora = (c) => Number.isInteger(c) && c >= SOLTA && c < SOLTA + GRADE * GRADE;
 /** A direção mais perto de (x, y). */
 export const direcao = (x, y) => (Math.abs(x) + Math.abs(y) < 1e-9 ? 0 : ((Math.round((Math.atan2(x, -y) * DIRS) / V) + DIRS) % DIRS) + 1);

@@ -1,7 +1,7 @@
 // Cobrinhas na tela: o celular é o jogo inteiro, em volta da própria cobrinha; a TV, se houver, só assiste à arena toda.
 // Cada aparelho roda o mesmo motor da sala. `certo` é o jogo até onde a sala confirmou; daí até AGORA cada cabeça é adivinhada (`adiante`), a minha com
 // os meus toques que ainda estão no caminho: por isso ela obedece na hora mesmo com a rede lenta. Trombada só vale quando vem no `certo`.
-import { alcance, andar, daFoto, DIRS, encosta, FUJONA, mover, mundoDe, PASSO, PODERES, pontosDe, rabo, raioDaArena, raioDe, resumo, solta, U } from "./cobrinhas/motor.js";
+import { alcance, andar, contaVidas, daFoto, DIRS, encosta, FUJONA, mover, mundoDe, PASSO, PODERES, pontosDe, rabo, raioDaArena, raioDe, resumo, solta, U } from "./cobrinhas/motor.js";
 import { arena, bola, cabeca, corBase, corpo, desenharFruta, ehEscura, grao, limpar, obstaculos, retrato, TAM_GRAO } from "./cobrinhas/desenho.js";
 import { ENFEITES } from "./cobrinhas/enfeites.js";
 import { boneco as carinha, h } from "../comum/h.js";
@@ -60,7 +60,7 @@ function vestir(el, dados, api) {
   const previa = h("canvas", { class: "cob-previa", "aria-label": "Sua cobrinha" }), arm = armario(visual, (v) => api.enviar("enfeite", v), cor(eu));
   const facil = h("button", { type: "button", class: "cob-facil", onclick: () => api.enviar("facil", !dados.cfg.facil[eu]) }), pronto = h("button", { type: "button", class: "bt forte cob-pronto", onclick: () => api.enviar("pronto") }), quem = h("p", { class: "cob-quem" });
   el.append(h("div", { class: "cobrinhas cob-vestir" }, h("div", { class: "cob-topo" }, previa, h("div", { class: "cob-botoes" }, h("button", { type: "button", class: "cob-dado", onclick: arm.sorteia }, "🎲 Sortear"), facil)), arm.el, h("div", { class: "cob-pe" }, quem, pronto)));
-  const por = () => { const f = dados.cfg.facil[eu]; facil.textContent = f ? "🐢 Fácil: bater só encolhe" : "🏃 Normal. Mudar para Fácil"; facil.classList.toggle("sim", f); facil.setAttribute("aria-pressed", String(f)); pronto.textContent = dados.prontos[eu] ? "Esperando os outros..." : "Pronto!"; pronto.disabled = dados.prontos[eu]; const falta = dados.gente.filter((g, i) => g.id && !dados.prontos[i] && i !== eu).map((g) => g.nome); quem.textContent = falta.length ? `Faltam: ${falta.slice(0, 4).join(", ")}${falta.length > 4 ? ` e mais ${falta.length - 4}` : ""}` : "É só enfeite: todas andam igual."; };
+  const por = () => { const f = dados.cfg.facil[eu]; facil.textContent = f ? (dados.cfg.renasce === false ? "🐢 Fácil: aguenta 2 batidas" : "🐢 Fácil: bater só encolhe") : "🏃 Normal. Mudar para Fácil"; facil.classList.toggle("sim", f); facil.setAttribute("aria-pressed", String(f)); pronto.textContent = dados.prontos[eu] ? "Esperando os outros..." : "Pronto!"; pronto.disabled = dados.prontos[eu]; const falta = dados.gente.filter((g, i) => g.id && !dados.prontos[i] && i !== eu).map((g) => g.nome); quem.textContent = falta.length ? `Faltam: ${falta.slice(0, 4).join(", ")}${falta.length > 4 ? ` e mais ${falta.length - 4}` : ""}` : "É só enfeite: todas andam igual."; };
   por();
   const pinta = (em) => { if (!vivo) return; requestAnimationFrame(pinta); const [x, L, A] = quadroDe(previa); if (L < 2) return; const r = Math.min(A * 0.19, L * 0.1); retrato(x, L * 0.72, A * 0.56, L * 0.58, r, visual, em, { time: cor(eu) }); };
   requestAnimationFrame(pinta);
@@ -72,7 +72,7 @@ function letra(x, v, a, b, t, cor = "#fff") { x.font = `800 ${t}px Baloo, sans-s
 function fim(el, dados) {
   let vivo = true; const c = h("canvas", { class: "cob-podio", "aria-label": "O tamanho de cada cobrinha" }); el.append(h("div", { class: "cobrinhas cob-fim-foto" + (dados.eu < 0 ? " cob-fim-tv" : "") }, c)); const i0 = performance.now();
   const pinta = (em) => { if (!vivo) return; requestAnimationFrame(pinta); const [x, L, A] = quadroDe(c); if (L < 2) return; const mostra = dados.ordem.slice(0, Math.max(3, Math.min(8, Math.floor(A / 44)))), a = A / mostra.length, maior = Math.max(12, ...dados.tam.filter((_, i) => i !== dados.cfg.giga)), cresce = Math.min(1, (em - i0) / 1400), r = Math.min(a * 0.22, L * 0.035);
-    for (const [q, i] of mostra.entries()) { const Y = a * (q + 0.56), cheio = L * 0.2 + (L * 0.42 * Math.sqrt(dados.tam[i] / maior)), k = cheio * (1 - (1 - cresce) ** 3); if (i === dados.eu) { x.fillStyle = "#ffffff26"; x.beginPath(); x.roundRect(2, a * q + 2, L - 4, a - 4, 12); x.fill(); } retrato(x, L * 0.03 + k + r, Y, k, r, dados.visual[i], em + i * 300, { time: dados.times?.[dados.cfg.lados[i]].cor }); x.textAlign = "left"; const t = Math.min(a * 0.36, L * 0.045); x.font = `800 ${t}px Baloo, sans-serif`; x.textBaseline = "middle"; x.lineJoin = "round"; x.lineWidth = t * 0.26; x.strokeStyle = "#1a1030"; x.fillStyle = "#fff"; const v = `${q ? q + 1 + "º" : "👑"} ${dados.gente[i].nome} ${dados.tam[i]}`, X = L * 0.03 + k + r * 3.4; x.strokeText(v, X, Y, L - X - 6); x.fillText(v, X, Y, L - X - 6); } };
+    for (const [q, i] of mostra.entries()) { const Y = a * (q + 0.56), cheio = L * 0.2 + (L * 0.42 * Math.sqrt(dados.tam[i] / maior)), k = cheio * (1 - (1 - cresce) ** 3); if (i === dados.eu) { x.fillStyle = "#ffffff26"; x.beginPath(); x.roundRect(2, a * q + 2, L - 4, a - 4, 12); x.fill(); } retrato(x, L * 0.03 + k + r, Y, k, r, dados.visual[i], em + i * 300, { time: dados.times?.[dados.cfg.lados[i]].cor }); x.textAlign = "left"; const t = Math.min(a * 0.36, L * 0.045); x.font = `800 ${t}px Baloo, sans-serif`; x.textBaseline = "middle"; x.lineJoin = "round"; x.lineWidth = t * 0.26; x.strokeStyle = "#1a1030"; x.fillStyle = "#fff"; const v = `${q ? q + 1 + "º" : "👑"} ${dados.gente[i].nome} ${dados.saiu?.[i] ? "saiu com " + dados.saiu[i] : dados.tam[i]}`, X = L * 0.03 + k + r * 3.4; x.strokeText(v, X, Y, L - X - 6); x.fillText(v, X, Y, L - X - 6); } };
   requestAnimationFrame(pinta); return { atualizar(d) { dados = d; }, desmontar() { vivo = false; } };
 }
 
@@ -85,7 +85,7 @@ function jogar(el, dados, api) {
   const corre = h("button", { type: "button", class: "cob-corre", "aria-label": "Correr" }, "⚡");
   const acaba = h("button", { type: "button", class: "cob-redondo", "aria-label": "Acabar a partida", hidden: true, onclick: () => { pergunta.hidden = !pergunta.hidden; } }, "🏁");
   const pergunta = h("div", { class: "cob-pergunta", role: "group", hidden: true }, h("b", {}, "Acabar a partida agora?"), h("div", {}, h("button", { type: "button", class: "bt forte", onclick: () => { pergunta.hidden = true; api.enviar("acabar"); } }, "Sim, acabar"), h("button", { type: "button", class: "bt", onclick: () => { pergunta.hidden = true; } }, "Não")));
-  const botaoFacil = h("button", { type: "button", class: "cob-redondo", hidden: cfg.modo === 3, onclick: () => { const q = !certo?.p[eu].facil; api.enviar("facil", q); avisar(q ? "🐢 Fácil: bater só encolhe" : "🏃 Normal", 1600); } });
+  const botaoFacil = h("button", { type: "button", class: "cob-redondo", hidden: contaVidas(cfg), onclick: () => { const q = !certo?.p[eu].facil; api.enviar("facil", q); avisar(q ? "🐢 Fácil: bater só encolhe" : "🏃 Normal", 1600); } });
   const troca = h("button", { type: "button", class: "cob-redondo", "aria-label": "Trocar o enfeite", onclick: () => { gaveta.hidden = !gaveta.hidden; } }, "🎨"), arm = jogo ? armario(visual[eu], (v) => api.enviar("enfeite", v), time(eu)) : null, gaveta = h("div", { class: "cob-gaveta", hidden: true }, arm?.el, h("button", { type: "button", class: "bt", onclick: () => { gaveta.hidden = true; } }, "Voltar ao jogo"));
   const raiz = h("div", { class: "cobrinhas " + (jogo ? "cob-jogo" : "cob-tv"), cor: jogo ? corI(eu) : null });
   if (jogo) raiz.append(tela, h("div", { class: "cob-alto" }, minha, relogio), h("div", { class: "cob-esq" }, mini, meta, efeito), lideres, corre, h("div", { class: "cob-canto" }, troca, botaoFacil, acaba), aviso, pergunta, gaveta);
@@ -96,6 +96,7 @@ function jogar(el, dados, api) {
   let certo = null, w = null, viradas = new Map(), minhas = [], seq = null, pediu = 0, recebeu = 0, adiante = [], feito = 0, t0 = dados.t0, diferente = 0, conferiu = 0, corrige = 0;
   let agora = null, ultimoQuadro = 0, quadros = [], nivel = 0, zoom = 0, cam = null, vivo = true, larg = 1, alto = 1, escala = 1, batendo = -1;
   const desvio = gente.map(() => ({ x: 0, y: 0 })), pos = gente.map(() => ({ x: 0, y: 0, a: 0 })), marcas = [], somem = new Map(); let seguidas = 0, ultNhac = 0;
+  const mata = cfg.renasce === false, caiu = (p) => mata && (p.fant || p.vidas <= 0), saiu = () => jogo && !!certo && caiu(certo.p[eu]); // no mata-mata quem sai vira vaga-lume e solta docinhos
   const agoraP = () => (api.agora() - t0) / PASSO; // em passos, com fração: negativo durante a contagem
   function pedir() { if (performance.now() - pediu < 700) return; pediu = performance.now(); api.enviar("vivo"); }
   const guardar = (p, i, c) => { if (!viradas.has(p)) viradas.set(p, []); viradas.get(p).push([i, c]); if (i === eu && c < 256) { const q = minhas.findIndex((m) => m.c === c); if (q >= 0) minhas.splice(0, q + 1); } };
@@ -158,15 +159,15 @@ function jogar(el, dados, api) {
     const nome = (i) => gente[i]?.nome ?? "", p = certo.p[e.i];
     if (e.t === "cai" || e.t === "bate") {
       marca({ t: "pingos", x: (e.x ?? p.x) / U, y: (e.y ?? p.y) / U, cor: corI(e.i), dura: 800 });
-      if (e.i === eu) { avisar(e.t === "bate" ? `Opa! Bateu em ${nome(e.por)} e encolheu.` : `${nome(e.por)} cercou você! Já já você volta.`, 1500, "ruim"); api.som("errado", 0.8); vibra([90, 50, 90]); treme = performance.now(); ult = null; }
+      if (e.i === eu) { avisar(e.t === "bate" ? `Opa! Bateu em ${nome(e.por)} e encolheu.` : `${nome(e.por)} cercou você!${mata ? "" : " Já já você volta."}`, 1500, "ruim"); api.som("errado", 0.8); vibra([90, 50, 90]); treme = performance.now(); ult = null; }
       else if (e.por === eu) { avisar(`Você cercou ${nome(e.i)}! Coma tudo!`, 1700, "bom"); api.som("tambor"); vibra([30, 40, 60]); }
-      else if (!jogo && e.t === "cai") { api.som("tambor", 0.35); avisar(`${nome(e.por)} cercou ${nome(e.i)}!`, 2200); }
+      else if ((!jogo || mata) && e.t === "cai") { api.som("tambor", 0.35); avisar(`${nome(e.por)} cercou ${nome(e.i)}!`, 2200); }
     } else if (e.t === "escudo") { marca({ t: "anel", x: p.x / U, y: p.y / U, cor: "#fff", dura: 500 }); if (e.i === eu) { avisar("🛡️ O escudo salvou você!", 1500, "bom"); api.som("certo", 0.6); vibra(40); } }
     else if (e.t === "poder") { if (e.i === eu) { avisar(NOME_PODER[e.b], 1500, "bom"); api.som("dia", 0.6); vibra(20); } else if (e.b === 5 && jogo && certo.p[eu].ef[5] > certo.passo) avisar(`❄️ ${nome(e.i)} gelou você!`, 1400, "ruim"); marca({ t: "anel", x: p.x / U, y: p.y / U, cor: "#ffe27a", dura: 450 }); }
     else if (e.t === "volta" && e.i === eu) { cam = null; avisar("😋 Com fome: comida vale o dobro!", 1600, "bom"); if (dedo?.d !== undefined) mandar(dedo.d, dedo.corre); }
     else if (e.t === "pegou") { avisar(e.i === eu ? "Pegou! Leve para a sua cesta!" : `${nome(e.i)} pegou a fruta ${dados.times[e.f].nome.replace("Time ", "do ")}!`, 1900, e.i === eu || jogo && cfg.lados[e.i] === cfg.lados[eu] ? "bom" : "ruim"); api.som("tique"); }
     else if (e.t === "ponto") { avisar(`🧺 Ponto do ${dados.times[cfg.lados[e.i]].nome}!`, 2000, jogo && cfg.lados[e.i] !== cfg.lados[eu] ? "ruim" : "bom"); api.som("certo"); marca({ t: "anel", x: p.x / U, y: p.y / U, cor: "#ffe27a", dura: 800 }); }
-    else if (e.t === "fora") { if (e.i === eu) avisar("✨ Agora você é um vaga-lume! Segure para soltar um docinho.", 4500); else avisar(`${nome(e.i)} saiu da arena.`, 1600); }
+    else if (e.t === "fora") { if (e.i === eu) { if (mata) { ult = null; cam = null; } avisar(mata ? `${nome(e.por)} cercou você! Você está fora. Agora é um vaga-lume.` : "✨ Agora você é um vaga-lume! Segure para soltar um docinho.", mata ? 2600 : 4500, mata ? "ruim" : ""); } else if (!mata) avisar(`${nome(e.i)} saiu da arena.`, 1600); }
     else if (e.t === "chuva") { marca({ t: "chuva", x: e.x / U, y: e.y / U, dura: 4200 }); if (jogo) avisar("🍬 Chuva de doces! Siga a seta.", 1700); api.som("tique", 0.6); }
     else if (e.t === "fujona" && jogo) avisar("🌟 Uma estrelinha fujona apareceu!", 1500);
     else if (e.t === "mordeu") { marca({ t: "pingos", x: e.x / U, y: e.y / U, cor: "#ff5d8f", dura: 500 }); if (e.i === eu) { api.som("certo", 0.6); vibra(25); marca({ t: "texto", v: "Nhac!", x: e.x / U, y: e.y / U - 1, dura: 700 }); } else if (!jogo) api.som("tique", 0.5); }
@@ -257,7 +258,7 @@ function jogar(el, dados, api) {
     if (agora > 0) ate(Math.floor(agora) + 1); for (const d of desvio) { const f = Math.exp(-dt / 110); d.x *= f; d.y *= f; } ler(); nitidez(dt); if (jogo) lerControle(); if (larg < 2) return;
     const curto = Math.min(larg, alto), n = cfg.n, passo = Math.max(0, agora), R = raioDaArena(cfg, passo); let z, X, Y;
     if (jogo) {
-      const quer = curto / (15.5 + Math.min(7, Math.sqrt(certo.p[eu].m) * 0.33)); zoom = zoom ? zoom + (quer - zoom) * Math.min(1, dt / 700) : quer; z = zoom;
+      const quer = saiu() ? curto / 28 : curto / (15.5 + Math.min(7, Math.sqrt(certo.p[eu].m) * 0.33)); zoom = zoom ? zoom + (quer - zoom) * Math.min(1, dt / 700) : quer; z = zoom;
       const p = pos[eu]; if (!cam || Math.hypot(cam.x - p.x, cam.y - p.y) > 14) cam = { x: p.x, y: p.y }; else { const f = Math.min(1, dt / 60); cam.x += (p.x - cam.x) * f; cam.y += (p.y - cam.y) * f; }
       X = larg / 2 - cam.x * z; Y = alto / 2 - cam.y * z; const tr = em - treme; if (tr < 280) { X += Math.sin(em / 17) * 7 * (1 - tr / 280); Y += Math.cos(em / 13) * 5 * (1 - tr / 280); }
       p.tx = p.x * z + X; p.ty = p.y * z + Y; if (mouse && !dedo) seguirMouse();
@@ -302,7 +303,7 @@ function jogar(el, dados, api) {
     }
     if (w.a.noite) escuro(z, X, Y, em);
     // nomes por cima de tudo, setas e dedo
-    const lider = cfg.modo === 0 ? certo.p.reduce((m, p, i) => (p.m > certo.p[m].m ? i : m), 0) : -1;
+    const lider = cfg.modo === 0 ? certo.p.reduce((m, p, i) => (!caiu(p) && (m < 0 || p.m > certo.p[m].m) ? i : m), -1) : -1;
     const etiquetas = [];
     for (const [i, a, b, r] of cabecas) {
       if (a < -40 || b < -40 || a > larg + 40 || b > alto + 40) continue; if (w.a.noite && jogo && i !== eu && Math.hypot(a - pos[eu].tx, b - pos[eu].ty) > z * 9) continue;
@@ -339,13 +340,14 @@ function jogar(el, dados, api) {
     const falta = Math.ceil((-agora * PASSO) / 1000), fimEm = cfg.modo === 3 ? 0 : dados.dura, t = fimEm ? Math.max(0, Math.ceil(((fimEm - agora) * PASSO) / 1000)) : null, vivas = certo.p.filter((p) => p.vidas > 0 && !p.fant).length;
     if (falta > 0) { avisar(jogo ? `${falta}... ${w.a.emoji} ${w.a.nome}: ${w.a.regra}` : `${falta}`, 400, jogo ? "" : "contagem"); if (falta !== somS && falta <= 3) api.som("tique"); somS = falta; }
     else if (jogo && !ult && certo.passo < 200 && aviso.hidden) avisar("Arraste para virar. Segure parado para correr.", 400);
-    poe(relogio, falta > 0 ? "" : cfg.modo === 3 ? `⭕ ${vivas} na arena` : t === null ? (cfg.modo === 0 || cfg.modo === 1 ? `até ${dados.meta}` : "sem tempo") : `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`); relogio.classList.toggle("acabando", t !== null && t <= 10 && falta <= 0); if (t !== null && t <= 5 && t > 0 && t !== somS && falta <= 0) { api.som("tique"); somS = t; }
-    poe(meta, cfg.modo === 4 ? `🐲 ${Math.ceil((certo.p[giga].m * 100) / certo.vidaG)}%  ❤️ ${Math.max(0, certo.cora)}` : cfg.modo === 2 ? `🧺 ${certo.pontos[0]} x ${certo.pontos[1]}` : !jogo ? `${w.a.emoji} ${w.a.nome}` : cfg.modo === 3 && !certo.p[eu].fant ? "❤️".repeat(Math.max(0, certo.p[eu].vidas)) : "");
-    const lados = dados.times ? [0, 1] : [...gente.keys()].filter((i) => i !== giga), vale = (l) => (cfg.modo === 2 ? certo.pontos[l] : dados.times ? certo.p.reduce((s, p, i) => s + (cfg.lados[i] === l ? p.m : 0), 0) : cfg.modo === 3 && certo.p[l].vidas <= 0 ? 0 : certo.p[l].m), v = new Map(lados.map((l) => [l, vale(l)])), ordem = [...lados].sort((a, b) => v.get(b) - v.get(a) || a - b), mostra = jogo ? ordem.slice(0, 3) : ordem, chave = mostra.join() + visual.map((q) => q[0]).join();
+    poe(relogio, (falta > 0 ? "" : cfg.modo === 3 ? `⭕ ${vivas} na arena` : t === null ? (mata ? "" : cfg.modo === 0 || cfg.modo === 1 ? `até ${dados.meta}` : "sem tempo") : `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`) + (mata && cfg.modo !== 3 && falta <= 0 ? `  👥 ${vivas}` : ""));
+    if (saiu() && aviso.hidden) avisar("Você está fora. Voe e segure parado para soltar um docinho!", 400, "baixo"); relogio.classList.toggle("acabando", t !== null && t <= 10 && falta <= 0); if (t !== null && t <= 5 && t > 0 && t !== somS && falta <= 0) { api.som("tique"); somS = t; }
+    poe(meta, cfg.modo === 4 ? `🐲 ${Math.ceil((certo.p[giga].m * 100) / certo.vidaG)}%  ❤️ ${Math.max(0, certo.cora)}` : cfg.modo === 2 ? `🧺 ${certo.pontos[0]} x ${certo.pontos[1]}` : !jogo ? `${w.a.emoji} ${w.a.nome}` : (cfg.modo === 3 || (mata && certo.p[eu].facil)) && !certo.p[eu].fant ? "❤️".repeat(Math.max(0, certo.p[eu].vidas)) : "");
+    const lados = dados.times ? [0, 1] : [...gente.keys()].filter((i) => i !== giga), vale = (l) => (cfg.modo === 2 ? certo.pontos[l] : dados.times ? certo.p.reduce((s, p, i) => s + (cfg.lados[i] === l && !caiu(p) ? p.m : 0), 0) : caiu(certo.p[l]) ? 0 : cfg.modo === 3 && certo.p[l].vidas <= 0 ? 0 : certo.p[l].m), v = new Map(lados.map((l) => [l, vale(l)])), ordem = [...lados].sort((a, b) => v.get(b) - v.get(a) || a - b), mostra = jogo ? ordem.slice(0, 3) : ordem, chave = mostra.join() + visual.map((q) => q[0]).join();
     if (chave !== ordemEra) { ordemEra = chave; lideres.replaceChildren(...mostra.map((l, q) => h("li", { cor: dados.times ? dados.times[l].cor : corI(l), class: jogo && (dados.times ? l === cfg.lados[eu] : l === eu) ? "minha" : !jogo && ehEscura(dados.times ? dados.times[l].cor : corI(l)) ? "escura" : "" }, h("i", {}, q ? String(q + 1) : "👑"), dados.times || jogo ? null : carinha(gente[l].boneco), h("span", {}, dados.times ? dados.times[l].nome : gente[l].nome, !jogo && !dados.times && !gente[l].id ? " 🤖" : ""), h("b")))); }
-    for (const [q, l] of mostra.entries()) poe(lideres.children[q].lastChild, String(v.get(l)));
+    for (const [q, l] of mostra.entries()) poe(lideres.children[q].lastChild, mata && !v.get(l) ? "fora" : String(v.get(l)));
     if (!jogo) return; const p = certo.p[eu];
-    poe(minha, dados.times || cfg.modo === 4 ? String(p.m) : `${ordem.indexOf(eu) + 1}º  ${p.m}`); raiz.style.setProperty("--cor", corI(eu)); minha.classList.toggle("escura", ehEscura(corI(eu)));
+    poe(minha, caiu(p) ? "Fora" : dados.times || cfg.modo === 4 ? String(p.m) : `${ordem.indexOf(eu) + 1}º  ${p.m}`); raiz.style.setProperty("--cor", corI(eu)); minha.classList.toggle("escura", ehEscura(corI(eu)));
     poe(efeito, PODERES.map((_, i) => (p.ef[i] > certo.passo ? `${EMOJI[i]}${i === 2 ? "" : " " + Math.ceil(((p.ef[i] - certo.passo) * PASSO) / 1000)}` : "")).filter(Boolean).join("  "));
     poe(botaoFacil, p.facil ? "🐢" : "🏃"); botaoFacil.setAttribute("aria-label", p.facil ? "Está no Fácil. Mudar para o Normal" : "Está no Normal. Mudar para o Fácil"); corre.classList.toggle("vazio", p.vivo && p.m <= 10); acaba.hidden = !dados.chefe || falta > 0;
     const m = mini.getContext("2d"), e = 88 / (cfg.n * U / 2), ri = raioDaArena(cfg, agora) * e; m.clearRect(0, 0, 176, 176); m.fillStyle = "#1a1030b0"; m.beginPath(); m.arc(88, 88, 87, 0, TAU); m.fill(); m.fillStyle = w.a.chao + "90"; m.beginPath(); m.arc(88, 88, Math.max(2, ri - 3), 0, TAU); m.fill();
@@ -356,7 +358,7 @@ function jogar(el, dados, api) {
 
   addEventListener("bp-vivo", chegou); pedir(); arrumar(); medir(); requestAnimationFrame(quadro);
   // Para as provas medirem de fora (testes e ferramentas): nada aqui muda o jogo.
-  raiz.prova = () => ({ passo: certo?.passo, agora, eu, nivel, corrige, diferente, conferiu, vivo: certo?.p[eu]?.vivo, m: certo?.p[eu]?.m, caiu: certo?.p[eu]?.caiu, cercou: certo?.p[eu]?.cercou, dir: adiante[eu]?.q.dir, quer: adiante[eu]?.q.quer, queres: adiante.map((a) => a.q.quer), corre: adiante[eu]?.q.boost, resumo: certo ? [certo.passo, resumo(certo)] : null, pos: pos.map((p) => [p.x, p.y]), tam: certo?.p.map((p) => p.m), n: cfg.n, batendo, pontos: certo?.p.reduce((s, p) => s + p.bx.length - p.ini, 0) });
+  raiz.prova = () => ({ passo: certo?.passo, agora, eu, nivel, corrige, diferente, conferiu, vivo: certo?.p[eu]?.vivo, m: certo?.p[eu]?.m, caiu: certo?.p[eu]?.caiu, saiu: saiu(), comida: certo?.cx.length, cercou: certo?.p[eu]?.cercou, dir: adiante[eu]?.q.dir, quer: adiante[eu]?.q.quer, queres: adiante.map((a) => a.q.quer), corre: adiante[eu]?.q.boost, resumo: certo ? [certo.passo, resumo(certo)] : null, pos: pos.map((p) => [p.x, p.y]), tam: certo?.p.map((p) => p.m), n: cfg.n, batendo, pontos: certo?.p.reduce((s, p) => s + p.bx.length - p.ini, 0) });
   raiz.jogo = () => certo; // para o robô de teste enxergar o que a pessoa vê
   return {
     atualizar(d) { if (d.t0 !== dados.t0) { t0 = d.t0; agora = null; } dados = d; vestirTodos(d.visual.map((v, i) => [i, ...v])); },

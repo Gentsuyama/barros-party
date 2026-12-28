@@ -242,12 +242,12 @@ function instrucao() {
     h("div", { class: "pe" }, sala.times && escolhaDeTime(), h("div", { class: "linha" }, ouvir(j), mando() && h("button", { class: "bt", onclick: () => enviar("comecar") }, "Começar já")),
       h("button", { class: "bt forte grande sei", disabled: pronto, onclick: () => { som("certo"); enviar("sei"); } }, rotuloSei(pronto))));
   elencoNaInstrucao();
-  if (abrirAjustes === sala.numero && sala.preparo) app.querySelector(".ajustes").showModal();
+  if (abrirAjustes === sala.numero && sala.preparo) app.querySelector(".do-jogo").showModal();
   abrirAjustes = null;
 }
 /** A engrenagem do jogo: modos e opções moram numa folha própria. No botão fica escrito o que está valendo. */
-const botaoDeAjustes = () => h("button", { type: "button", class: "bt engrenagem larga", hidden: true, "aria-haspopup": "dialog", onclick: () => app.querySelector(".ajustes").showModal() }, h("span", { "aria-hidden": "true" }, "⚙️"), h("span", {}, h("b", {}, "Ajustar o jogo"), h("small")));
-const folhaDeAjustes = (j) => h("dialog", { class: "folha ajustes", "aria-label": "Ajustes do jogo", onclick: (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); } },
+const botaoDeAjustes = () => h("button", { type: "button", class: "bt engrenagem larga", hidden: true, "aria-haspopup": "dialog", onclick: () => app.querySelector(".do-jogo").showModal() }, h("span", { "aria-hidden": "true" }, "⚙️"), h("span", {}, h("b", {}, "Ajustar o jogo"), h("small")));
+const folhaDeAjustes = (j) => h("dialog", { class: "folha do-jogo", "aria-label": "Ajustes do jogo", onclick: (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); } },
   h("div", { class: "miolo" }, h("header", {}, h("h2", {}, "⚙️ " + j.nome), h("button", { type: "button", "aria-label": "Fechar os ajustes", onclick: (e) => e.currentTarget.closest("dialog").close() }, "✕")),
     h("main", { class: "mexer" }), h("button", { type: "button", class: "bt forte grande", onclick: (e) => e.currentTarget.closest("dialog").close() }, "Salvar e voltar")));
 /** O que está valendo agora, em poucas palavras: os rótulos dos botões e a opção marcada de cada lista. */
@@ -259,7 +259,7 @@ function elencoNaInstrucao() {
   papeisDaVez();
   const el = app.querySelector(".mexer"), botao = app.querySelector(".engrenagem");
   botao.hidden = !sala.preparo;
-  if (!sala.preparo) { app.querySelector(".ajustes").close(); pintor?.fechar(); pintor = null; return; }
+  if (!sala.preparo) { app.querySelector(".do-jogo").close(); pintor?.fechar(); pintor = null; return; }
   botao.querySelector("small").textContent = sala.papeis?.length ? "Trocar os personagens ou sortear outros" : oQueVale(sala.preparo) || "Modos e opções";
   pintor ??= novoPintor(el, false, "preparo");
   pintor.mostrar(sala.preparo);

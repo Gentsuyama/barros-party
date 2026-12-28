@@ -8,6 +8,9 @@ export const COS = Array.from({ length: FINA }, (_, i) => Math.round(Math.cos((i
 /** O tamanho do buraco em cada nível e quanto é preciso comer para chegar lá. */
 export const RAIOS = [1.35, 1.75, 2.25, 2.85, 3.55, 4.35, 5.25, 6.25, 7.3, 8.4, 9.6, 10.8], PRECISA = [0, 12, 34, 75, 145, 265, 450, 720, 1100, 1650, 2500, 3900];
 export const ESPERA = 60, PROTEGE = 60, BONUS = ["raio", "ima", "fermento"], DURA = [120, 160, 140], MAIOR = 1.15, CABE = 0.94;
+export const PRESENTE = 160, GRADE = 64; // quem saiu do mata-mata joga um bônus a cada 8 segundos, numa das 64 x 64 casas do mapa
+/** Quanto maior é preciso ser para engolir o outro. No mata-mata, basta um tamanho a mais. */
+export const maior = (v) => (v.renasce ? MAIOR : 1.1);
 const PEGA = 1.6, FICA = 0.6, CELA = 10; // alcançar um bônus; quanto da comida sobra para quem foi engolido; lado do quadrado do índice
 
 function sorte(v, ate) { // mulberry32, a mesma do Sorteio
@@ -120,10 +123,10 @@ export function lugarDe(m, i, p, r = {}) {
 /** `mapas`: [bioma, semente, passo em que entra] em trincas. O segundo em diante troca o cenário no meio da rodada; `cedo` (em %) troca antes se o mapa esvaziar. */
 export function criar(cfg) {
   const { lados, lugares } = cfg;
-  const v = { ...base(cfg), passo: 0, rng: cfg.semente >>> 0, prox: 160, itens: [], ev: [], qual: 0, desde: 0, comido: 0, p: lugares.map(([x, y]) => ({ x, y, vx: 0, vy: 0, dir: 16, quer: PARADO, vivo: true, volta: 0, prot: PROTEGE, raio: 0, ima: 0, fermento: 0, massa: 0, pontos: 0, comeu: 0, engoliu: 0, caiu: 0 })) };
+  const v = { ...base(cfg), passo: 0, rng: cfg.semente >>> 0, prox: 160, itens: [], ev: [], qual: 0, desde: 0, comido: 0, p: lugares.map(([x, y]) => ({ x, y, vx: 0, vy: 0, dir: 16, quer: PARADO, vivo: true, volta: 0, prot: PROTEGE, raio: 0, ima: 0, fermento: 0, massa: 0, pontos: 0, comeu: 0, engoliu: 0, caiu: 0, saiu: 0 })) };
   v.lados = lados; abrir(v); return v;
 }
-const base = (cfg) => ({ meia: cfg.meia, lados: cfg.lados, manso: !!cfg.manso, facil: !!cfg.facil, bonus: cfg.bonus !== false, cedo: cfg.cedo ?? 0, mapas: cfg.mapas, semente: cfg.semente, pend: new Map() }); // pend: o que está tombando na borda: coisa -> [de quem, há quantos passos]
+const base = (cfg) => ({ meia: cfg.meia, lados: cfg.lados, manso: !!cfg.manso, facil: !!cfg.facil, bonus: cfg.bonus !== false, renasce: cfg.renasce !== false, cedo: cfg.cedo ?? 0, mapas: cfg.mapas, semente: cfg.semente, pend: new Map() }); // pend: o que está tombando na borda: coisa -> [de quem, há quantos passos]
 function abrir(v) { const [b, s] = v.mapas.slice(v.qual * 3); v.mapa = gerar(b, s, v.meia); v.foi = new Uint8Array(v.mapa.n); v.comido = 0; v.pend = new Map(); } // foi: 0 = está lá; senão, quem comeu, mais 1
 export const limpo = (v) => (v.comido * 100) / v.mapa.total;
 export const haTroca = (v) => v.qual * 3 + 3 < v.mapas.length;
@@ -138,16 +141,22 @@ function voltar(v, i) {
   }
   q.x = arr(bx); q.y = arr(by); q.vx = q.vy = 0; q.vivo = true; q.prot = v.passo + PROTEGE; v.ev.push({ t: "volta", i });
 }
+/** Quem já saiu do mata-mata escolhe uma casa do mapa e joga ali um bônus ao acaso. */
+export const lugarDaCasa = (meia, c) => [(((c % GRADE) + 0.5) / (GRADE / 2) - 1) * (meia - 4), ((Math.floor(c / GRADE) + 0.5) / (GRADE / 2) - 1) * (meia - 4)];
+function presente(v, i, c) {
+  const q = v.p[i]; if (!q.saiu || !v.bonus || v.passo < q.volta || v.itens.length >= 12 || c >= GRADE * GRADE) return;
+  const [x, y] = lugarDaCasa(v.meia, c); q.volta = v.passo + PRESENTE; v.itens.push({ t: sorte(v, 3), x, y }); v.ev.push({ t: "presente", i, x, y });
+}
 const arr = (x) => Math.round(x * 1024) / 1024;
 /** Quem está para trás cresce mais depressa (os pontos não mudam): a partida não se decide no primeiro minuto, e criança não fica pequena até o fim. */
-function engordar(v, i, k) { const q = v.p[i], era = nivelDe(q.massa); let maior = era; for (const o of v.p) maior = Math.max(maior, nivelDe(o.massa)); q.massa += Math.round(k * (1 + Math.min(5, maior - era) * 0.5)); const n = nivelDe(q.massa); if (n > era) v.ev.push({ t: "cresce", i, n }); }
+function engordar(v, i, k) { const q = v.p[i], era = nivelDe(q.massa); let topo = era; for (const o of v.p) topo = Math.max(topo, nivelDe(o.massa)); q.massa += Math.round(k * (1 + Math.min(5, topo - era) * (v.renasce ? 0.5 : 0.2))); const n = nivelDe(q.massa); if (n > era) v.ev.push({ t: "cresce", i, n }); }
 
 const LUGAR = {};
 /** Um passo. `prever`: o aparelho adianta o próprio boneco; engolir rival, pegar bônus e trocar de cenário só valem quando a sala confirma. */
 export function andar(v, viradas = [], prever = false) {
   const p = v.p, s = ++v.passo, m = v.mapa; v.ev = [];
-  for (const [i, d] of viradas) if (p[i]) { p[i].quer = d; if (d < DIRS) p[i].dir = d; }
-  if (!prever) for (const [i, q] of p.entries()) if (!q.vivo && s >= q.volta) voltar(v, i);
+  for (const [i, d] of viradas) if (d > DIRS) { if (p[i] && !prever) presente(v, i, d - DIRS - 1); } else if (p[i]) { p[i].quer = d; if (d < DIRS) p[i].dir = d; }
+  if (!prever) for (const [i, q] of p.entries()) if (!q.vivo && !q.saiu && s >= q.volta) voltar(v, i);
   for (const q of p) {
     if (!q.vivo) continue;
     const R = raioDe(v, q), vel = (0.33 + R * 0.034) * (s < q.raio ? 1.45 : 1) * (v.facil ? 0.88 : 1), para = q.quer >= DIRS, a = (q.quer * FINA) / DIRS;
@@ -171,9 +180,9 @@ export function andar(v, viradas = [], prever = false) {
   if (prever) return v;
   if (!v.manso) for (let i = 0; i < p.length; i++) for (let j = 0; j < p.length; j++) {
     const a = p[i], b = p[j]; if (!a.vivo || !b.vivo || v.lados[i] === v.lados[j] || s < b.prot || s < a.prot) continue;
-    const Ra = raioDe(v, a), Rb = raioDe(v, b); if (Ra < Rb * MAIOR) continue;
+    const Ra = raioDe(v, a), Rb = raioDe(v, b); if (Ra < Rb * maior(v)) continue;
     const dx = a.x - b.x, dy = a.y - b.y, d = Ra - Rb * 0.35; if (dx * dx + dy * dy >= d * d) continue;
-    const g = 15 + Math.floor(b.massa * 0.3); a.pontos += g; a.engoliu++; b.caiu++; b.vivo = false; b.volta = s + ESPERA; b.massa = Math.floor(b.massa * FICA); b.raio = b.ima = b.fermento = 0; b.quer = PARADO;
+    const g = 15 + Math.floor(b.massa * 0.3); a.pontos += g; a.engoliu++; b.caiu++; b.vivo = false; b.volta = s + ESPERA; b.massa = Math.floor(b.massa * FICA); b.raio = b.ima = b.fermento = 0; b.quer = PARADO; if (!v.renasce) { b.saiu = s; b.volta = s + 40; } // `volta` passa a ser quando ele pode jogar o próximo bônus
     v.ev.push({ t: "engole", i, j, g }); engordar(v, i, g);
   }
   if (v.bonus) {
@@ -186,12 +195,12 @@ export function andar(v, viradas = [], prever = false) {
 export const clonar = (v) => ({ ...v, pend: new Map(v.pend), foi: v.foi.slice(), itens: v.itens.slice(), ev: [], p: v.p.map((q) => ({ ...q })) });
 
 // ---------- a foto: o jogo num texto curto (para guardar, e para quem chega ou recarrega) ----------
-const CAMPOS = ["x", "y", "vx", "vy", "dir", "quer", "vivo", "volta", "prot", "raio", "ima", "fermento", "massa", "pontos", "comeu", "engoliu", "caiu"], LETRAS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+const CAMPOS = ["x", "y", "vx", "vy", "dir", "quer", "vivo", "volta", "prot", "raio", "ima", "fermento", "massa", "pontos", "comeu", "engoliu", "caiu", "saiu"], LETRAS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 /** Só importa se caiu ou não: seis coisas por letra. */
 function apertar(foi) { let r = ""; for (let i = 0; i < foi.length; i += 6) { let k = 0; for (let j = 0; j < 6; j++) if (foi[i + j]) k |= 1 << j; r += LETRAS[k]; } return r; }
 export const tirarFoto = (v) => JSON.stringify([v.passo, v.rng, v.prox, v.itens.flatMap((q) => [q.t, q.x, q.y]), v.qual, v.desde, apertar(v.foi), v.p.map((q) => CAMPOS.map((k) => +q[k])), [...v.pend].flatMap(([o, [i, n]]) => [o, i, n])]);
 export function daFoto(cfg, foto) {
-  const [passo, rng, prox, itens, qual, desde, foi, ps, pend = []] = JSON.parse(foto), v = { ...base(cfg), passo, rng, prox, itens: [], ev: [], qual, desde, comido: 0, p: ps.map((a) => { const q = Object.fromEntries(CAMPOS.map((k, i) => [k, a[i]])); q.vivo = !!q.vivo; return q; }) };
+  const [passo, rng, prox, itens, qual, desde, foi, ps, pend = []] = JSON.parse(foto), v = { ...base(cfg), passo, rng, prox, itens: [], ev: [], qual, desde, comido: 0, p: ps.map((a) => { const q = Object.fromEntries(CAMPOS.map((k, i) => [k, +a[i] || 0])); q.vivo = !!q.vivo; return q; }) };
   for (let i = 0; i < itens.length; i += 3) v.itens.push({ t: itens[i], x: itens[i + 1], y: itens[i + 2] });
   abrir(v); for (let i = 0; i < pend.length; i += 3) v.pend.set(pend[i], [pend[i + 1], pend[i + 2]]);
   for (let i = 0; i < v.foi.length; i++) if (LETRAS.indexOf(foi[Math.floor(i / 6)]) & (1 << i % 6)) { v.foi[i] = 255; v.comido += valor(v.mapa.R[v.mapa.t[i]]); }

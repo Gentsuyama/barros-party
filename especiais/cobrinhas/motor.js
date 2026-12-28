@@ -5,7 +5,7 @@ import { ARENAS } from "./arenas.js";
 export const PASSO = 50, U = 128, DIRS = 128, ANDA = 36; // ms por passo; pedacinhos por casa; direções na volta inteira; quanto se anda por passo (5,6 casas por segundo)
 const cos = (i, k) => Math.round(Math.cos((i * 2 * Math.PI) / DIRS) * k), sen = (i, k) => Math.round(Math.sin((i * 2 * Math.PI) / DIRS) * k), todas = Array.from({ length: DIRS }, (_, i) => i);
 const VX = todas.map((i) => cos(i, ANDA)), VY = todas.map((i) => sen(i, ANDA)), GX = todas.map((i) => cos(i, 1024)), GY = todas.map((i) => sen(i, 1024));
-export const MIN = 10, ESPERA = 26, PROTEGE = 44, GRACA = 4, DEVOLVE = 60; // menor tamanho; passos até voltar; passos sem bater ao voltar; pontos novos do corpo que ainda não derrubam; % que vira comida
+export const MIN = 10, ESPERA = 26, PROTEGE = 44, GRACA = 4, DEVOLVE = 60, CALMA = 200; // menor tamanho; passos até voltar; passos sem bater ao voltar; pontos novos do corpo que ainda não derrubam; % que vira comida; no mata-mata, os 10 segundos da largada em que ninguém derruba ninguém
 export const PODERES = ["turbo", "ima", "escudo", "fantasma", "dobro", "gelo"], DURA = [100, 200, 400, 100, 200, 70], FUJONA = 6;
 export const FACIL = 256; // código da virada: 0 a 127 direção, +128 acelerando, 256 modo normal, 257 modo fácil
 const VALE = [1, 3, 8, 1]; // bolinha, docinho, bolo, farelo; de 4 em diante é o que sobrou de uma cobrinha
@@ -49,7 +49,10 @@ export function livre(v, x, y, folga) {
 }
 const na = (z, x, y) => { if (!z.r) return x >= z.x && x < z.x + z.w && y >= z.y && y < z.y + z.h; const d = dist(x - z.x, y - z.y); return d < z.r && d >= z.dentro; };
 
-const nova = (i, cfg) => ({ x: 0, y: 0, dir: 0, quer: 0, boost: false, m: 12, vivo: false, volta: 0, prot: 0, facil: !!cfg.facil[i], ef: [0, 0, 0, 0, 0, 0], salto: 0, porta: 0, gasta: 0, morde: 0, caiu: 0, cercou: 0, maior: 12, leva: false, saiu: 0, vidas: cfg.facil[i] ? 4 : 2, giga: cfg.giga === i, fant: false, tonta: 0, bx: [], by: [], ini: 0, sal: [] });
+/** No mata-mata (renasce: false) e na arena que encolhe, as vidas acabam: quem fica sem nenhuma sai, e a pessoa vira vaga-lume. Campo ausente = renasce. */
+export const contaVidas = (cfg) => cfg.modo === 3 || cfg.renasce === false;
+const vidasDe = (cfg, i) => (cfg.renasce === false ? (cfg.facil[i] ? 3 : 1) : cfg.facil[i] ? 4 : 2);
+const nova = (i, cfg) => ({ x: 0, y: 0, dir: 0, quer: 0, boost: false, m: 12, vivo: false, volta: 0, prot: 0, facil: !!cfg.facil[i], ef: [0, 0, 0, 0, 0, 0], salto: 0, porta: 0, gasta: 0, morde: 0, caiu: 0, cercou: 0, maior: 12, leva: false, saiu: 0, vidas: vidasDe(cfg, i), giga: cfg.giga === i, fant: false, tonta: 0, bx: [], by: [], ini: 0, sal: [] });
 export function criar(cfg, semente) {
   const k = cfg.lados.length, v = { cfg, passo: 0, rng: semente >>> 0, ev: [], p: cfg.lados.map((_, i) => nova(i, cfg)), cx: [], cy: [], ct: [], itens: [], pontos: [0, 0], frutas: [-1, -1], cora: 6 + 3 * cfg.gente, chuva: null, vidaG: 0 };
   if (cfg.giga >= 0) { const g = v.p[cfg.giga]; g.m = v.vidaG = 110 + 90 * (k - 1); g.maior = g.m; }
@@ -83,7 +86,7 @@ function nascer(v, i, largada = false) {
     if (d > nota) { nota = d; bx = x; by = y; }
   }
   const dir = dirDe(w.R - bx || 1, w.R - by);
-  Object.assign(p, { x: bx, y: by, dir, quer: dir, boost: false, vivo: true, prot: v.passo + PROTEGE, bx: [bx], by: [by], ini: 0, sal: [], salto: 0, porta: 0, gasta: 0, tonta: 0 });
+  Object.assign(p, { x: bx, y: by, dir, quer: dir, boost: false, vivo: true, prot: v.passo + (largada && v.cfg.renasce === false ? CALMA : PROTEGE), bx: [bx], by: [by], ini: 0, sal: [], salto: 0, porta: 0, gasta: 0, tonta: 0 });
 }
 
 /**
@@ -153,16 +156,16 @@ function cortar(v, i, tira, cor) { // perde `tira` de tamanho; o que perdeu cai 
   p.ini += larga;
 }
 function bater(v, i, por) {
-  const p = v.p[i], { modo } = v.cfg;
+  const p = v.p[i], { modo } = v.cfg, conta = contaVidas(v.cfg);
   if (p.ef[2] > v.passo) { p.ef[2] = 0; p.prot = v.passo + 34; v.ev.push({ t: "escudo", i }); return; }
   for (let t = 0; t < 2; t++) if (v.frutas[t] === i) { v.frutas[t] = -1; p.leva = false; v.ev.push({ t: "perdeu", i, f: t }); }
   p.caiu++; if (por >= 0) v.p[por].cercou++;
-  if (p.facil && (modo !== 3 || --p.vidas > 0)) { cortar(v, i, Math.floor(p.m * 0.2), i); p.prot = v.passo + 40; v.ev.push({ t: "bate", i, por }); return; }
+  if (p.facil && (!conta || --p.vidas > 0)) { cortar(v, i, Math.floor(p.m * 0.2), i); p.prot = v.passo + 40; v.ev.push({ t: "bate", i, por }); return; }
   if (modo === 4 && i < v.cfg.gente) v.cora--;
   p.vivo = false; p.boost = false; v.ev.push({ t: "cai", i, por, x: p.x, y: p.y, m: p.m });
   cortar(v, i, Math.floor((p.m * DEVOLVE) / 100), i); p.bx = [p.x]; p.by = [p.y]; p.ini = 0; p.sal = []; p.ef = [0, 0, 0, 0, 0, 0];
   p.volta = v.passo + ESPERA;
-  if (modo === 3 && (p.facil || --p.vidas <= 0)) { p.volta = 0; p.saiu = v.passo; p.vivo = false; if (i < v.cfg.gente) Object.assign(p, { fant: true, m: MIN, gasta: v.passo }); v.ev.push({ t: "fora", i }); }
+  if (conta && (p.facil || --p.vidas <= 0)) { p.volta = 0; p.saiu = v.passo; p.vivo = false; if (i < v.cfg.gente) Object.assign(p, { fant: true, m: MIN, gasta: v.passo }); v.ev.push({ t: "fora", i, por }); }
 }
 
 /** Um passo do jogo. `viradas`: [[quem, código], ...]. O que aconteceu fica em `v.ev`. */
@@ -215,6 +218,8 @@ function comer(v, n) {
 export const solta = (p, n) => p.prot > n || p.ef[3] > n; // sem encostar em ninguém
 function baterTodos(v, n) {
   const { lados, modo, giga } = v.cfg, hits = [];
+  // A calma da largada acaba só quando a cobrinha não está por cima de ninguém: assim ninguém sai do mata-mata sem ter culpa.
+  if (v.cfg.renasce === false && n < CALMA * 2) for (const [i, p] of v.p.entries()) if (p.vivo && p.prot === n + 1 && v.p.some((o, j) => j !== i && o.vivo && lados[i] !== lados[j] && encosta(o, p.x, p.y, alcance(p, o) + U, o.ini, o.bx.length) >= 0)) p.prot++;
   for (const [i, p] of v.p.entries()) {
     if (!p.vivo || solta(p, n)) continue;
     for (const [j, o] of v.p.entries()) {

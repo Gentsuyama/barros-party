@@ -4,23 +4,25 @@ import { PALCO, Recusa,                                                         
 import { DOIS_TIMES, explicar, lerEscolha, lista, quemFalta, repartir, seg, timeEm } from "./util.js";
 import { menteNova, pensar,            } from "./conteudo/buraco-robo.js";
 import { BIOMAS, doId } from "../../especiais/buraco/biomas.js";
-import { andar, criar, daFoto, DIRS, limpo, nivelDe, PARADO, PASSO, resumo, tirarFoto } from "../../especiais/buraco/motor.js";
+import { andar, criar, daFoto, DIRS, GRADE, limpo, nivelDe, PARADO, PASSO, resumo, tirarFoto } from "../../especiais/buraco/motor.js";
 
-                                                                                                                                                                                                                                                        
+                                                                                                                                                                                                                                                                          
                                                                  
-                                                                                                                                             
+                                                                                                                                                                
                                                                                          
                
                                                                                                                                                                                                                  
                                                                                                                                                
                                                                                                                                                                                                                                                          
-                                                                                                                                                                
+                                                                                                                                                                                                                                                        
   
 const ROBOS = ["Pipoca", "Bolota", "Farofa", "Jujuba", "Paçoca", "Biscoito", "Pudim", "Azeitona", "Quindim", "Tapioca", "Chuchu", "Rabanete", "Cocada", "Canjica", "Brigadeiro", "Beiju"];
-const MESA = 6, ATRASO = [2, 8], ADIANTE = 3, FOTO = 160, PARADA = 30, NUNCA = 1e9; // com pouca gente, robôs completam até 6; o resto é em passos
+const MESA = 6, ATRASO = [2, 8], ADIANTE = 3, FOTO = 160, PARADA = 30, NUNCA = 1e9, RESPIRO = 30; // com pouca gente, robôs completam até 6; o resto é em passos
 
-const PADRAO           = { cenario: "sorteado", bioma: "ny", muda: false, rodadas: 1, minutos: 2, modo: "todos", meta: 85, facil: false, bonus: true, robos: true };
+const PADRAO           = { cenario: "sorteado", bioma: "ny", muda: false, rodadas: 1, minutos: 2, modo: "todos", meta: 85, facil: false, bonus: true, robos: true, renasce: true };
 const roda =     (o              , v   ) => o[(o.indexOf(v) + 1) % o.length];
+/** Onde ninguém engole ninguém, ou os pontos vão somando no campeonato, não há mata-mata. */
+const podeMata = (p          ) => !p.facil && p.modo !== "juntos" && p.rodadas === 1;
 const preparo                    = {
   novo: (_n, _s, antes) => ({ ...PADRAO, ...antes }),
   agir(p, a) {
@@ -31,7 +33,7 @@ const preparo                    = {
       case "minutos": p.minutos = roda([2, 3, 5]         , p.minutos); break;
       case "modo": p.modo = roda(["todos", "equipes", "juntos"]         , p.modo); break;
       case "meta": p.meta = roda([70, 85, 95]         , p.meta); break;
-      case "muda": case "facil": case "bonus": case "robos": p[a.tipo] = !p[a.tipo]; break;
+      case "muda": case "facil": case "bonus": case "robos": case "renasce": p[a.tipo] = !p[a.tipo]; break;
       default: throw new Recusa("Escolha uma das opções.");
     }
   },
@@ -41,6 +43,7 @@ const preparo                    = {
     { t: "botao", id: "muda", rotulo: p.muda ? "🔀 Muda durante o jogo" : "📍 Um cenário só", nota: p.muda ? "O lugar troca no meio e o buraco continua grande." : "O lugar é o mesmo até o fim." },
     { t: "botao", id: "modo", rotulo: { todos: "👤 Cada um por si", equipes: "👥 Duas equipes", juntos: "🤝 Todos juntos" }[p.modo], nota: { todos: "Vence quem comer mais.", equipes: "Os pontos são da equipe.", juntos: `Limpem ${p.meta}% do mapa. Ninguém engole ninguém.` }[p.modo] },
     { t: "botao", id: "facil", rotulo: p.facil ? "🐢 Fácil" : "🏃 Normal", nota: p.facil ? "Devagar. Ninguém engole ninguém." : "Buraco maior engole o menor." },
+    ...(podeMata(p) ? [{ t: "botao"         , id: "renasce", rotulo: p.renasce ? "🔁 Renascer: sim" : "💥 Renascer: não", nota: p.renasce ? "Quem é engolido volta logo, um pouco menor." : "Mata-mata: quem é engolido sai. Vence quem ficar de pé." }] : []),
     { t: "botao", id: "rodadas", rotulo: p.rodadas === 1 ? "🏁 Partida única" : `🏆 Campeonato: ${p.rodadas} partidas`, nota: p.rodadas === 1 ? "Uma partida e pronto." : "Os pontos vão somando." },
     { t: "botao", id: "minutos", rotulo: `⏱️ ${p.minutos} minutos`, nota: "No jogo com tempo." },
     { t: "botao", id: "meta", rotulo: `🧹 Limpar ${p.meta}%`, nota: "Vale em Todos juntos e no jogo sem tempo." },
@@ -93,8 +96,8 @@ function largar(e        , s         , agora        ) {
   // Troca de cenário: a cada minuto, mais ou menos. Sem troca, um mapa quase vazio enche de novo com outra planta, para o tempo render até o fim.
   const trocas = c.muda ? c.minutos : juntos(e) || e.semTempo ? 0 : 2;
   for (let i = 1; i <= trocas; i++) { const b = c.muda ? tresDe(e, s)[0] : e.proximo; if (c.muda) e.usados.push(b); mapas.push(b, semente(), c.muda && !e.semTempo ? Math.round((passos * i) / (trocas + 1)) : NUNCA); }
-  const meia = Math.round(Math.max(58, Math.min(130, (juntos(e) ? 66 * Math.sqrt(c.minutos / 2) : 85) * Math.sqrt(k / 6))));
-  const cfg      = { meia, lados: e.lados, manso: c.facil || juntos(e), facil: c.facil, bonus: c.bonus, cedo: trocas ? (c.muda ? 70 : 90) : 0, mapas, semente: s.int(1, 2 ** 31 - 1) };
+  const renasce = c.renasce || !podeMata(c), meia = Math.round(Math.max(58, Math.min(130, (juntos(e) ? 66 * Math.sqrt(c.minutos / 2) : renasce ? 85 : 60) * Math.sqrt(k / 6)))); // no mata-mata o mapa é menor: os buracos se encontram
+  const cfg      = { meia, lados: e.lados, manso: c.facil || juntos(e), facil: c.facil, bonus: c.bonus, cedo: trocas ? (c.muda ? 70 : 90) : 0, mapas, semente: s.int(1, 2 ** 31 - 1), renasce };
   const v = criar({ ...cfg, lugares: lugares(e, meia, s) });
   Object.assign(e, { cfg, fase: "contagem", prazo: agora + seg(5), t0: agora + seg(5), passo: 0, dura: e.semTempo ? 0 : passos, foto: tirarFoto(v), feitas: [], fila: [], sai: [], mandado: 0, conferido: 0, vez: e.gente.map(() => 0), pontos: e.gente.map(() => 0), pct: 0 });
   vivas.delete(e);
@@ -104,16 +107,31 @@ const total = (e        , i        ) => e.soma[i] + e.pontos[i];
 /** Quanto do que havia já foi comido. Com troca de cenário no meio, vale o de agora. */
 const meta = (e        ) => ((juntos(e) || e.semTempo) && !(e.esc.muda && !juntos(e)) ? e.esc.meta : 0);
 
+const mata = (e        ) => e.cfg.renasce === false;
+const saidas = (e        )           => e.saiu ?? viva(e).v.p.map((q     ) => q.saiu);
+const membros = (e        , l        ) => (e.esc.modo === "equipes" ? e.lados.flatMap((x, i) => (x === l ? [i] : [])) : [l]);
+const dePe = (e        , l        ) => { if (!mata(e)) return true; const s = saidas(e); return membros(e, l).some((i) => !s[i]); };
+/** No mata-mata, quem está de pé fica na frente de quem saiu; entre os que saíram, vale quem durou mais. `l`: a pessoa ou a equipe. */
+const nota = (e        , l        )         => { const pontos = e.esc.modo === "equipes" ? doLado(e, l) : total(e, l); if (!mata(e)) return pontos; const s = saidas(e); return dePe(e, l) ? 1e7 + pontos : Math.max(...membros(e, l).map((i) => s[i])); };
+/** Sobrou um lado só, ou já não há gente de verdade jogando. Espera um instante para todos verem o último engolido. */
+function decidido(e        , x      ) {
+  if (!mata(e)) return false;
+  const p = x.v.p, ultimo = Math.max(...p.map((q     ) => q.saiu)); if (!ultimo || e.passo - ultimo < RESPIRO) return false;
+  return new Set(e.lados.filter((_, i) => p[i].vivo)).size < 2 || !e.gente.some((g, i) => g.id && p[i].vivo);
+}
+const relogio = (passos        ) => { const t = Math.floor((passos * PASSO) / 1000); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; };
+
 function acabarRodada(e        , s         , agora        ) {
   const { v } = viva(e);
   e.pontos = v.p.map((q     ) => q.pontos); e.pct = Math.floor(limpo(v)); e.limpas.push(e.pct); // a troca de cenário zera a limpeza: em Todos juntos quem conta é o último
   for (const [i, f] of e.fez.entries()) { f.comeu += v.p[i].comeu; f.engoliu += v.p[i].engoliu; f.massa = Math.max(f.massa, v.p[i].massa); }
+  if (mata(e)) e.saiu = v.p.map((q     ) => q.saiu);
   e.soma = e.soma.map((p, i) => p + e.pontos[i]); e.foto = ""; e.feitas = []; e.fila = []; e.sai = []; e.pontos = e.gente.map(() => 0);
   if (e.rodada >= e.esc.rodadas) return acabar(e);
   e.fase = e.esc.cenario === "votado" ? "voto" : "intervalo"; e.prazo = agora + seg(e.fase === "voto" ? 15 : 10); escolher(e, s); e.rodada++;
 }
 function acabar(e        ) {
-  const ordem = e.soma.map((_, i) => i).sort((a, b) => e.soma[b] - e.soma[a] || a - b), destaques           = [];
+  const ordem = e.soma.map((_, i) => i).sort((a, b) => nota(e, b) - nota(e, a) || a - b), destaques           = [];
   const topo = (k                               ) => { const m = Math.max(...e.fez.map((f) => f[k])); return { m, quem: lista(e.gente.filter((_, i) => e.fez[i][k] === m).slice(0, 3).map((g) => g.nome)) }; };
   const maior = topo("massa"), comeu = topo("comeu"), engoliu = topo("engoliu");
   if (maior.m > 0) destaques.push(`🕳️ Maior buraco: ${maior.quem}, tamanho ${nivelDe(maior.m) + 1}`);
@@ -125,15 +143,18 @@ function acabar(e        ) {
     vencedores = venceu ? e.js.map((j) => j.id) : [];
     texto = n > 1 ? `Vocês limparam o mapa em ${boas} de ${n} partidas. ${venceu ? "A turma venceu!" : "Na próxima vai!"}` : venceu ? `A turma venceu: ${e.limpas[0]}% do mapa limpo!` : `Vocês limparam ${e.limpas[0]}% do mapa. Faltou chegar a ${e.esc.meta}%.`;
   } else if (e.esc.modo === "equipes") {
-    const [a, b] = [doLado(e, 0), doLado(e, 1)], g = a > b ? 0 : 1;
-    vencedores = a === b ? [] : e.gente.filter((q, i) => q.id && e.lados[i] === g).map((q) => q.id );
-    texto = a === b ? "Empate! As duas equipes comeram o mesmo tanto." : `${DOIS_TIMES[g].nome} venceu: ${Math.max(a, b)} pontos contra ${Math.min(a, b)}!`;
+    const [a, b] = [doLado(e, 0), doLado(e, 1)], g = nota(e, 0) > nota(e, 1) ? 0 : 1, empate = nota(e, 0) === nota(e, 1);
+    vencedores = empate ? [] : e.gente.filter((q, i) => q.id && e.lados[i] === g).map((q) => q.id );
+    texto = empate ? "Empate! As duas equipes comeram o mesmo tanto." : !dePe(e, 1 - g) ? `${DOIS_TIMES[g].nome} venceu: a outra equipe foi toda engolida!` : `${DOIS_TIMES[g].nome} venceu: ${Math.max(a, b)} pontos contra ${Math.min(a, b)}!`;
   } else {
     // Robô é só companhia: com duas pessoas ou mais, vence a melhor delas. Sozinho, é preciso passar os robôs.
-    const pessoas = ordem.filter((i) => e.gente[i].id), contra = pessoas.length > 1 ? pessoas : ordem, melhor = e.soma[contra[0]], quais = melhor ? contra.filter((i) => e.soma[i] === melhor) : [];
+    const pessoas = ordem.filter((i) => e.gente[i].id), contra = pessoas.length > 1 ? pessoas : ordem, melhor = e.soma[contra[0]], quais = melhor || mata(e) ? contra.filter((i) => nota(e, i) === nota(e, contra[0])) : [], varios = quais.length > 1;
     vencedores = quais.flatMap((i) => e.gente[i].id ?? []);
     texto = !quais.length ? "Ninguém comeu nada desta vez." : `${lista(quais.map((i) => e.gente[i].nome))} ${quais.length > 1 ? "comeram" : "comeu"} ${melhor} pontos e ${quais.length > 1 ? "empataram na frente" : "venceu"}!`;
-    if (quais.length && !vencedores.length) texto += ` Você fez ${e.soma[pessoas[0]]}.`;
+    if (mata(e) && dePe(e, contra[0]) && ordem.filter((i) => dePe(e, i)).length === 1) texto = `${e.gente[contra[0]].nome} ficou de pé até o fim e venceu!`;
+    else if (!dePe(e, contra[0])) texto = `${lista(quais.map((i) => e.gente[i].nome))} ${varios ? "duraram mais e empataram na frente" : "durou mais e venceu"}!`;
+    if (!vencedores.length && !dePe(e, pessoas[0])) texto += ` Você ficou em ${ordem.indexOf(pessoas[0]) + 1}º lugar.`;
+    else if (quais.length && !vencedores.length) texto += ` Você fez ${e.soma[pessoas[0]]}.`;
   }
   e.fim = { ordem, destaques, texto, vencedores }; e.fase = "fim";
 }
@@ -157,19 +178,20 @@ function umPasso(e        , x      , s         ) {
 const especial = (e        , eu        )        => ({ t: "especial", nome: "buraco", dados: {
   fase: e.fase, eu, cfg: e.cfg, t0: e.t0, dura: e.dura, meta: meta(e), juntos: juntos(e), rodada: e.rodada, rodadas: e.esc.rodadas, soma: e.soma, gente: e.gente, times: e.esc.modo === "equipes" ? DOIS_TIMES : null, chefe: eu >= 0 && e.gente[eu].id === e.chefe,
 } });
-const tabela = (e        )        => ({ t: "lista", itens: e.esc.modo === "equipes" ? [0, 1].sort((a, b) => doLado(e, b) - doLado(e, a)).map((l) => ({ texto: DOIS_TIMES[l].nome, extra: String(doLado(e, l)), cor: DOIS_TIMES[l].cor }))
-  : e.gente.map((_, i) => i).sort((a, b) => total(e, b) - total(e, a) || a - b).map((i) => ({ texto: e.gente[i].nome + (e.gente[i].id ? "" : " 🤖"), extra: String(total(e, i)), ...(e.gente[i].id ? { jogador: e.gente[i].id  } : {}) })) });
+const tabela = (e        )        => ({ t: "lista", itens: e.esc.modo === "equipes" ? [0, 1].sort((a, b) => nota(e, b) - nota(e, a)).map((l) => ({ texto: DOIS_TIMES[l].nome, extra: dePe(e, l) ? String(doLado(e, l)) : "caiu", cor: DOIS_TIMES[l].cor }))
+  : e.gente.map((_, i) => i).sort((a, b) => nota(e, b) - nota(e, a) || a - b).map((i) => ({ texto: e.gente[i].nome + (e.gente[i].id ? "" : " 🤖"), extra: dePe(e, i) ? String(total(e, i)) : `saiu com ${relogio(saidas(e)[i])}`, ...(e.gente[i].id ? { jogador: e.gente[i].id  } : {}) })) });
 const votacao = (e        , id               )        => (id ? { t: "escolha", id: "voto", colunas: 1, marcada: e.votos[id], opcoes: e.opcoes.map((b) => ({ v: BIOMAS[b].id, rotulo: BIOMAS[b].nome, emoji: BIOMAS[b].emoji })) }
   : { t: "lista", itens: e.opcoes.map((b) => { const n = Object.values(e.votos).filter((v) => v === BIOMAS[b].id).length; return { texto: nomeDe(b), extra: n === 1 ? "1 voto" : `${n} votos` }; }) });
 const comoFoi = (e        ) => (juntos(e) ? `Vocês limparam ${e.limpas.at(-1)}% do mapa.` : `Fim da partida ${e.rodada - 1} de ${e.esc.rodadas}.`);
 
 function fazer(e        , id               )                {
   const engole = !e.esc.facil && !juntos(e);
-  if (e.fase === "fim") return { agora: id ? "Veja quem comeu mais." : "Veja como a turma foi.", porque: "Quem abriu a sala escolhe o próximo jogo." };
+  if (e.fase === "fim") return { agora: id ? (mata(e) ? "Veja quem ficou de pé." : "Veja quem comeu mais.") : "Veja como a turma foi.", porque: "Quem abriu a sala escolhe o próximo jogo." };
   if (e.fase === "voto") return id ? { agora: e.votos[id] ? "Voto feito. Ainda dá para trocar." : "Escolha onde vai ser.", porque: "O lugar mais votado ganha. Se empatar, é sorteio." } : { agora: "Votem no próximo cenário, no celular.", porque: "O lugar mais votado ganha. Se empatar, é sorteio." };
   if (e.fase === "intervalo") return { agora: `Já vem a partida ${e.rodada} de ${e.esc.rodadas}: ${nomeDe(e.proximo)}.`, porque: "Os pontos continuam somando." };
   if (!id) return { agora: "Sigam a partida por aqui.", porque: "Cada um joga olhando o próprio celular." };
   if (e.fase === "contagem") return { agora: "Ache o seu buraco: tem VOCÊ escrito.", porque: "Arraste o dedo na tela para andar." };
+  if (mata(e)) return { agora: "Passe por baixo do que couber em você.", porque: "Mata-mata: quem é engolido sai. Fuja de quem for maior." };
   return { agora: "Passe por baixo do que couber em você.", porque: engole ? "Quanto maior, mais coisa cabe. Fuja de quem for maior." : "Quanto maior, mais coisa cabe." };
 }
 
@@ -199,8 +221,9 @@ const base                 = {
     if (e.fase === "intervalo") throw new Recusa("Já vem a próxima partida.");
     if (a.tipo === "acabar") { if (id !== e.chefe) throw new Recusa("Só o anfitrião pode fazer isso."); if (e.fase !== "corrida") throw new Recusa("Espere a largada."); return acabarRodada(e, s, agora); }
     const v = a.v            ;
-    if (a.tipo !== "vira" || !Array.isArray(v) || v.length !== 2 || !Number.isInteger(v[0]) || !Number.isInteger(v[1]) || v[1] < 0 || v[1] > DIRS) throw new Recusa("Agora não dá.");
+    if (a.tipo !== "vira" || !Array.isArray(v) || v.length !== 2 || !Number.isInteger(v[0]) || !Number.isInteger(v[1]) || v[1] < 0 || v[1] > DIRS + (mata(e) ? GRADE * GRADE : 0)) throw new Recusa("Agora não dá.");
     if (e.fila.length > 3 * 8 * e.gente.length) return; // ninguém vira tantas vezes assim
+    if (!!viva(e).v.p[i].saiu !== v[1] > DIRS) return; // quem saiu do mata-mata não anda mais: joga um bônus na casa v[1] - DIRS - 1
     // A virada vale no passo em que o dedo virou. Se ele já passou na sala, vale agora; se isso é comum, a sala passa a esperar um pouco mais.
     const x = viva(e), tarde = e.fase === "corrida" && v[0] <= e.passo ? 1 : 0;
     x.tarde.push(tarde); if (x.tarde.length > 24) x.tarde.shift(); x.folga += tarde;
@@ -216,7 +239,7 @@ const base                 = {
     const x = viva(e), m = meta(e);
     while (e.passo < ate) {
       umPasso(e, x, s);
-      if ((e.dura && e.passo >= e.dura) || limpo(x.v) >= (m || 100)) return acabarRodada(e, s, agora);
+      if ((e.dura && e.passo >= e.dura) || limpo(x.v) >= (m || 100) || decidido(e, x)) return acabarRodada(e, s, agora);
     }
   },
   ritmo: (e) => (e.fase === "corrida" ? PASSO : 0),
