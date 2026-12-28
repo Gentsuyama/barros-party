@@ -197,7 +197,6 @@ export const CENAS = {
         texto(ctx, String(pontos(q, f.g)), f.x, q.u * 1.5, q.u * 2, tom(f.g.cor, 0.3));
         etiqueta(ctx, q, f, H);
       }
-      if (q.d.fase === "descanso") texto(ctx, `Rodada ${q.d.rodada + 1} de ${q.d.total} já vem`, W / 2, H * 0.4, q.u * 1.5, COR.amarelo, { largura: W * 0.9 });
     },
     simular(q, m) {
       const g = q.gente[m], alvo = q.d.fase === "jogo" && q.v && g.ref && q.d.baloes.filter((b) => b.tipo === "cor" && !g.mem.feitos?.has(b.i) && b.i % 4 !== m).map((b) => balaoNoQuadro(b, q.agora, g.ref, ...pedaco(q, g))).map((p) => p && { x: (p.x - g.ref.x) / g.ref.t, y: (p.y - g.ref.y) / g.ref.t }).find((p) => p && p.y < 0.4 && p.y > -2.2);
@@ -460,7 +459,7 @@ export const CENAS = {
         etiqueta(ctx, q, { ...f, g }, H);
         const conta = Math.ceil((d.de + 3000 - q.agora) / 1000);
         if (d.fase === "corrida" && conta > 0) texto(ctx, String(conta), f.x, H * 0.45, u * 6, COR.amarelo);
-        if (d.fase === "descanso") texto(ctx, d.rodada < d.total ? "Respire fundo!" : `${c.moedas} moedas!`, f.x, H * 0.45, u * 2, COR.amarelo, { largura: f.L * 0.9 });
+        if (d.fase === "descanso") texto(ctx, `${c.moedas} moedas!`, f.x, H * 0.45, u * 2, COR.amarelo, { largura: f.L * 0.9 });
       });
     },
     simular(q, m, t) {

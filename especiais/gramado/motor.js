@@ -266,7 +266,7 @@ export function passo(w, cmds = []) {
   if (b.q >= 0) { const j = w.j[b.q]; if (j.ex) b.q = -1; else { noPe(j, b); w.pos = j.t; w.n.posse[j.t]++; if (j.ac !== AC.SEGURA) disputar(w, cx); } }
   else { if (bolaAnda(b, chao(w), T)) { avisar(w, EV.TRAVE); b.te = 0; b.al = -1; } w.n.posse[b.ut]++; if (!defesaDoGoleiro(w, cx)) pegar(w); }
   if (w.fs !== "jogo") return; if (saiu(w)) return;
-  if (!w.dura) { w.rel++; return; } w.rel++; const fim = w.parte < 3 ? w.dura * 30 : Math.max(30, w.dura / 2) * 30; if (w.rel >= fim && (w.rel > fim + 240 || !perigo(w))) fimDaParte(w);
+  if (!w.dura) { w.rel++; return; } w.rel++; const fim = w.parte < 3 ? w.dura * 60 : Math.max(30, w.dura / 2) * 30; if (w.rel >= fim && (w.rel > fim + 240 || !perigo(w))) fimDaParte(w);
 }
 /** Não se apita no meio de um ataque. */
 const perigo = (w) => { const T = TAM[w.tam]; return Math.abs(w.b.x) > T.L * 0.3 && Math.sign(w.b.x) === lado(w.b.q >= 0 ? w.j[w.b.q].t : w.b.ut); };
@@ -274,8 +274,8 @@ const perigo = (w) => { const T = TAM[w.tam]; return Math.abs(w.b.x) > T.L * 0.3
 export const sozinho = (p, b, i) => { if (!p) return true; if (p.gui) { if (b.q >= 0 || b.al !== i || (p.d && p.gd && Math.min(Math.abs(p.d - p.gd), DIRS - Math.abs(p.d - p.gd)) > 5) || (p.d && !p.gd)) p.gui = 0; else return true; } return !!p.facil && !p.d; };
 export const velocidade = (w, i) => { const j = w.j[i]; return (0.99 + (j.pa === "A" ? 0.02 : 0)) * (0.75 + 0.25 * j.me) * chao(w).anda; };
 function fimDaParte(w) {
-  if (w.parte === 1) { w.parte = 2; w.rel = 0; w.fs = "intervalo"; w.ft = 0; w.par = null; for (const j of w.j) { j.k = null; agir(j, 0); } avisar(w, EV.INTERVALO); return; }
-  if (w.pl[0] === w.pl[1] && w.desempate) { if (w.parte === 2) { w.parte = 3; w.rel = 0; avisar(w, EV.EXTRA); return saida(w, 0); } return comecarPenaltis(w); } acabar(w);
+  // Um tempo só, sem intervalo: a parte 1 é o jogo todo e a 3, o tempo extra.
+  if (w.pl[0] === w.pl[1] && w.desempate) { if (w.parte < 3) { w.parte = 3; w.rel = 0; avisar(w, EV.EXTRA); return saida(w, 0); } return comecarPenaltis(w); } acabar(w);
 }
 export function acabar(w) { w.fs = "fim"; w.ft = 0; for (const j of w.j) { j.k = null; j.ac = 0; j.at = 0; } avisar(w, EV.FIM); }
 

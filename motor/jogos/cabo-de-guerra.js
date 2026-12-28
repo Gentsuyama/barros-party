@@ -1,4 +1,4 @@
-// 33. Cabo de Guerra: toque no ritmo do tambor. Equipe junta puxa mais que equipe apressada.
+// 33. Cabo de Guerra: uma puxada só. Toque no ritmo do tambor. Equipe junta puxa mais que equipe apressada.
 import { PALCO, Recusa,                                      } from "./contrato.js";
 import { DOIS_TIMES, repartir, seg, timeEm, pontosDosTimes } from "./util.js";
 
@@ -6,18 +6,18 @@ import { DOIS_TIMES, repartir, seg, timeEm, pontosDosTimes } from "./util.js";
                
                                                                                                                
                                                                                                                      
-                                                                                                                                                                                                
+                                                                                                                                                                                       
   
 
 const TIMES = DOIS_TIMES.map((t) => t.nome);
-const BPM = [80, 92, 104, 112, 120];
-const DURA = 45;
-const FORCA = 5;
+const BPM = 96;
+const DURA = 80;
+const FORCA = 3; // a equipe perfeita contra ninguém leva uns 13 s para vencer; cada batida vale mais que a anterior, para a corda decidir sozinha
 
 const meu = (e        , id        ) => (e.times[0].includes(id) ? 0 : 1);
 
 function preparar(e        , agora        ) {
-  e.fase = "preparar"; e.prazo = agora + seg(5); e.t0 = e.prazo; e.periodo = Math.round(60000 / BPM[e.rodada]);
+  e.fase = "preparar"; e.prazo = agora + seg(5); e.t0 = e.prazo; e.periodo = Math.round(60000 / BPM);
   e.pos = 0; e.fechadas = 0; e.batidas = {}; e.ultimo = {}; e.ganhou = -1;
 }
 
@@ -36,7 +36,7 @@ function fecharBatidas(e        , agora        ) {
   // Uma batida fecha meio tempo depois, mais uma folga para o toque chegar pela rede.
   while (agora >= e.t0 + e.fechadas * e.periodo + e.periodo / 2 + 500 && Math.abs(e.pos) < 100) {
     const toques = e.batidas[e.fechadas] ?? {};
-    e.pos = Math.max(-100, Math.min(100, e.pos + (forca(e.times[1], toques) - forca(e.times[0], toques)) * FORCA));
+    e.pos = Math.max(-100, Math.min(100, e.pos + (forca(e.times[1], toques) - forca(e.times[0], toques)) * FORCA * (1 + e.fechadas / 9)));
     delete e.batidas[e.fechadas];
     e.fechadas++;
   }
@@ -46,23 +46,18 @@ function fecharRodada(e        , agora        ) {
   if (e.ganhou >= 0) e.vitorias[e.ganhou]++;
   e.fase = "placar"; e.prazo = agora + seg(6);
 }
-function seguir(e        , agora        ) {
-  const [a, b] = e.vitorias;
-  const jogadas = e.rodada + 1;
-  if (a >= 2 || b >= 2 || (jogadas >= 3 && a !== b) || jogadas >= BPM.length) {
-    e.fase = "fim";
-    if (a === b) { e.vencedores = []; e.texto = `Empate em ${a} a ${b}! A corda não quis escolher ninguém.`; return; }
-    const v = a > b ? 0 : 1;
-    e.vencedores = [...e.times[v]];
-    e.texto = `${TIMES[v]} venceu o Cabo de Guerra por ${Math.max(a, b)} a ${Math.min(a, b)}!`;
-  } else { e.rodada++; preparar(e, agora); }
+function acabar(e        ) {
+  e.fase = "fim"; const v = e.ganhou;
+  if (v < 0) { e.vencedores = []; e.texto = "Empate! A corda não quis escolher ninguém."; return; }
+  e.vencedores = [...e.times[v]];
+  e.texto = `${TIMES[v]} venceu o Cabo de Guerra${Math.abs(e.pos) >= 100 ? "" : ", com a corda mais perto"}!`;
 }
 
 const dadosCorda = (e        ) => ({
   t: "especial"         , nome: "corda",
-  dados: { fase: e.fase, pos: Math.round(e.pos), t0: e.t0, periodo: e.periodo, times: e.times, equipes: DOIS_TIMES, vitorias: e.vitorias, ganhou: e.fase === "fim" ? (e.vitorias[0] === e.vitorias[1] ? -1 : e.vitorias[0] > e.vitorias[1] ? 0 : 1) : e.ganhou },
+  dados: { fase: e.fase, pos: Math.round(e.pos), t0: e.t0, periodo: e.periodo, times: e.times, equipes: DOIS_TIMES, vitorias: e.vitorias, ganhou: e.ganhou },
 });
-const placarTexto = (e        ) => `${TIMES[0]} ${e.vitorias[0]} x ${e.vitorias[1]} ${TIMES[1]}`;
+const deQuem = (e        ) => (Math.abs(e.pos) < 5 ? "A corda está no meio." : `A corda está com ${TIMES[e.pos > 0 ? 1 : 0]}.`);
 
 export const jogo                 = {
   numero: 33,
@@ -99,20 +94,20 @@ export const jogo                 = {
     if (agora < e.prazo) return;
     if (e.fase === "times") preparar(e, agora);
     else if (e.fase === "preparar") { e.fase = "puxar"; e.prazo = e.t0 + seg(DURA); }
-    else seguir(e, agora);
+    else acabar(e);
   },
   visaoDoJogador(e, id)       {
     if (e.fase === "fim") return { titulo: e.vencedores.includes(id) ? "Sua equipe venceu!" : "Fim de jogo", blocos: [{ t: "texto", v: e.texto }] };
     const time = meu(e, id);
     if (e.fase === "times") return { titulo: `Você é do ${TIMES[time]}`, prazo: e.prazo, blocos: [
       { t: "emoji", v: time === 0 ? "🟡" : "🔴" }, { t: "texto", v: "Toque junto com o tambor. Juntos puxam mais." }] };
-    if (e.fase === "placar") return { titulo: e.ganhou < 0 ? "Deu empate" : e.ganhou === time ? "Puxaram bem!" : "Quase!", prazo: e.prazo, blocos: [{ t: "texto", v: placarTexto(e), tom: "grande" }] };
+    if (e.fase === "placar") return { titulo: e.ganhou < 0 ? "Deu empate" : e.ganhou === time ? "Puxaram bem!" : "Quase!", prazo: e.prazo, blocos: [{ t: "texto", v: e.ganhou < 0 ? "Ninguém cedeu." : `${TIMES[e.ganhou]} puxou a corda!`, tom: "grande" }] };
     return { titulo: TIMES[time], prazo: e.prazo, blocos: [{ t: "especial", nome: "ritmo", dados: { fase: e.fase, t0: e.t0, periodo: e.periodo, time, pos: Math.round(e.pos) } }] };
   },
   visaoDoPalco(e)       {
     if (e.fase === "fim") return { titulo: "Fim do cabo", som: "aplauso", fundo: "festa", blocos: [{ t: "texto", v: e.texto, tom: "grande" }, dadosCorda(e)] };
-    const titulo = e.fase === "times" ? "Formando as equipes" : e.fase === "preparar" ? `Rodada ${e.rodada + 1}: preparar!` : e.fase === "puxar" ? "PUXEM!" : e.ganhou < 0 ? "Empate!" : `${TIMES[e.ganhou]} puxou!`;
-    return { titulo, prazo: e.prazo, som: e.fase === "placar" ? "aplauso:" + e.rodada : undefined, blocos: [dadosCorda(e), { t: "texto", v: placarTexto(e), tom: "grande" }] };
+    const titulo = e.fase === "times" ? "Formando as equipes" : e.fase === "preparar" ? "Preparar!" : e.fase === "puxar" ? "PUXEM!" : e.ganhou < 0 ? "Empate!" : `${TIMES[e.ganhou]} puxou!`;
+    return { titulo, prazo: e.prazo, som: e.fase === "placar" ? "aplauso:" + e.rodada : undefined, blocos: [dadosCorda(e), { t: "texto", v: deQuem(e), tom: "grande" }] };
   },
   resultado: (e) => (e.fase === "fim" ? { vencedores: e.vencedores, texto: e.texto } : null),
   relogioCorre: (e) => e.fase === "preparar" || e.fase === "puxar", // o tambor é o relógio

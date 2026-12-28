@@ -56,7 +56,8 @@ const resumo = (e        )        => ({ t: "lista", itens: [...e.js].sort((a, b)
 export const jogo                 = {
   numero: 46,
   iniciar(js, op, s, agora) {
-    const e = { js, op, rodada: 1, total: js.length <= 2 ? 4 : Math.min(5, js.length), dj: s.int(0, js.length - 1), faltas: 0, t0: 0, pronto: [], anda: {}, tocadas: [], texto: "", vencedores: [],
+    const e = { js, op, rodada: 1, total: 1, // uma música por partida; quem quer outra toca em jogar de novo
+       dj: s.int(0, js.length - 1), faltas: 0, t0: 0, pronto: [], anda: {}, tocadas: [], texto: "", vencedores: [],
       nivel: Object.fromEntries(js.map((j) => [j.id, j.faixa === 8 ? 1 : 2])), pontos: Object.fromEntries(js.map((j) => [j.id, 0])) }                     ;
     escolher(e, agora);
     return e;
