@@ -15,9 +15,11 @@ const manda = (m         ) => postMessage(m);
 let atende                               = null;
 const espera           = [];
 onmessage = (ev                      ) => { if (ev.data.t === "abrir") void abrir(ev.data); else if (atende) atende(ev.data); else espera.push(ev.data); };
+manda({ t: "pronto" }); // todos os arquivos chegaram
 
 async function abrir({ codigo, copia }                                    ) {
-  const jogos = (await (await fetch(new URL("../../api/jogos", import.meta.url))).json())          ;
+  let jogos         = [];
+  for (const ms of [400, 1200, 2500, 0]) try { jogos = (await (await fetch(new URL("../../api/jogos", import.meta.url))).json())          ; break; } catch (e) { if (!ms) throw e; await new Promise((r) => setTimeout(r, ms)); } // a internet tropeçou: tenta de novo
   const salas = new Salas(jogos, MODULOS);
   if (copia) try { salas.repor(copia, Date.now()); } catch (e) { console.error("cópia da sala estragada:", e); }
   const atendente = criarAtendente(salas, { codigo });

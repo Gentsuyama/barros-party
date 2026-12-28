@@ -30,23 +30,32 @@ async function trancar(codigo) {
 class Casa {
   constructor(codigo, chave, solta) {
     this.codigo = codigo; this.chave = chave; this.solta = solta; this.telas = new Map(); this.visitas = new Map(); this.n = 0; this.viva = true; this.tentativa = 0;
+    this.fila = []; this.quedas = 0; this.ligarMotor();
+  }
+  /** O motor da sala traz muitos arquivos: se a internet tropeçar num deles, nasce de novo e ouve outra vez o que já tinham dito. */
+  ligarMotor() {
     this.motor = new Worker(new URL("../motor/online/casa.js", import.meta.url), { type: "module" });
-    this.motor.onerror = (e) => console.error("a sala deu erro:", e.message);
+    this.motor.onerror = (e) => {
+      if (!this.fila || e.message || this.quedas >= 3) return console.error("a sala deu erro:", e.message);
+      this.motor.terminate(); setTimeout(() => { if (!this.viva) return; const ditos = this.fila; this.ligarMotor(); for (const m of ditos) this.motor.postMessage(m); }, [400, 1200, 2500][this.quedas++]);
+    };
     this.motor.onmessage = ({ data: m }) => {
-      if (m.t === "para") this.telas.get(m.para)?.(m.v);
+      if (m.t === "pronto") this.fila = null;
+      else if (m.t === "para") this.telas.get(m.para)?.(m.v);
       else if (m.t === "copia") this.guardar(m.v);
       else if (m.t === "pulso") { if (this.porta?.readyState === 1) this.porta.send("ping"); } // vem do trabalhador: não atrasa com a aba atrás
       else if (m.t === "acabou") setTimeout(() => this.fechar(), 400); // dá tempo de o recado chegar às visitas
     };
   }
+  aoMotor(m) { this.fila?.push(m); this.motor.postMessage(m); }
   guardar(sala) { try { localStorage.setItem("bp-casa-" + this.codigo, JSON.stringify({ chave: this.chave, quando: Date.now(), sala })); } catch { /* sem espaço: a festa segue, só não volta se recarregar */ } }
-  abrir(copia) { this.motor.postMessage({ t: "abrir", codigo: this.codigo, copia }); }
+  abrir(copia) { this.aoMotor({ t: "abrir", codigo: this.codigo, copia }); }
   /** Liga uma tela ao jogo. Devolve por onde ela fala e como sai. */
   ligar(aoTexto, dono) {
     const de = "t" + ++this.n;
     this.telas.set(de, aoTexto);
-    this.motor.postMessage({ t: "chegou", de, dono });
-    return { falar: (v) => this.motor.postMessage({ t: "texto", de, v }), sair: () => { if (this.telas.delete(de)) this.motor.postMessage({ t: "saiu", de }); } };
+    this.aoMotor({ t: "chegou", de, dono });
+    return { falar: (v) => this.aoMotor({ t: "texto", de, v }), sair: () => { if (this.telas.delete(de)) this.aoMotor({ t: "saiu", de }); } };
   }
   /** Avisa o porteiro que a sala está aqui. "ok" ou "ocupada"; sem internet, rejeita (e quem já está ligado direto continua). */
   registrar() {
@@ -75,7 +84,7 @@ class Casa {
     });
   }
   pelaPorta(m) { if (this.porta?.readyState === 1) this.porta.send(JSON.stringify(m)); }
-  encerrar() { this.motor.postMessage({ t: "encerrar" }); return new Promise((r) => { this.aoFechar = r; setTimeout(r, 1500); }); }
+  encerrar() { this.aoMotor({ t: "encerrar" }); return new Promise((r) => { this.aoFechar = r; setTimeout(r, 1500); }); }
   fechar(esquecer = true) {
     if (esquecer) { this.pelaPorta({ t: "fim" }); localStorage.removeItem("bp-casa-" + this.codigo); }
     this.viva = false;

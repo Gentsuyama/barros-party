@@ -1,6 +1,7 @@
 // Futebol de Carros na tela. No aparelho de cada um: 3D em tela cheia, atrás do próprio carro. Na tela principal: câmera de transmissão e placar grande.
 // A física e a rede moram em futebol/motor.js e futebol/cliente.js; o desenho, em futebol/cena.js. Aqui se junta tudo: relógio, câmera, botões e avisos.
 import { h } from "../comum/h.js";
+import { trazer } from "../comum/trazer.js";
 import { CAMPOS } from "./futebol/campos.js";
 import { Previsao } from "./futebol/cliente.js";
 import { ajustes, Controles, guardar, temToque } from "./futebol/controles.js";
@@ -30,7 +31,7 @@ export function montar(el, dados, api) {
 
   async function arrumar() { // um campo novo: refaz a conta e o cenário
     M = mundo(dados.cfg); P = new Previsao(M, eu); tempoP = null; cam.novo = true; pediu = -1e9; pedir(); cena?.soltar(); cena = null; if (semGl) return;
-    try { Cena ??= (await import("./futebol/cena.js")).Cena; await document.fonts?.ready; if (!vivo || acabou) return; const novo = trocarTela(); cena = new Cena(novo, M, dados.gente, cores); cena.nivel = nivel; larg = 0; }
+    try { Cena ??= (await trazer(() => import("./futebol/cena.js"))).Cena; await document.fonts?.ready; if (!vivo || acabou) return; const novo = trocarTela(); cena = new Cena(novo, M, dados.gente, cores); cena.nivel = nivel; larg = 0; }
     catch (e) { semGl = true; console.warn("sem 3D:", e); raiz.append(h("div", { class: "fut-folha fut-sem3d" }, h("b", {}, "Este aparelho não abriu o 3D."), h("p", {}, "Feche outras abas e recarregue a página. Enquanto isso, um robô pode dirigir por você."), h("button", { type: "button", class: "bt forte", onclick: () => location.reload() }, "Recarregar"))); }
   }
   let telaDe = tela; function trocarTela() { if (!telaDe.usada) { telaDe.usada = true; return telaDe; } const n = telaDe.cloneNode(); n.usada = true; telaDe.replaceWith(n); telaDe = n; if (controles) { controles.soltar(); controles.bola.remove(); raiz.querySelector(".fut-botoes")?.remove(); controles = ligar(); } return n; }

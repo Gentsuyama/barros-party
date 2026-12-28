@@ -1,12 +1,13 @@
 // Desenha a Tela que o servidor manda (jogos/contrato.ts). Só refaz o bloco que mudou: quem está digitando não perde o texto.
 import { boneco, confete, corDe, h } from "./h.js";
+import { trazer } from "./trazer.js";
 import { musica, som } from "./som.js";
 import { encaixar, versoDoPapel } from "./papeis.js";
 
 /** O CSS de um especial, uma vez só. Quem monta a peça espera por ele: sem isso ela piscava sem estilo. */
 const folhas = new Map();
 export function pedirCss(nome) {
-  if (!folhas.has(nome)) folhas.set(nome, new Promise((ok) => document.head.append(h("link", { rel: "stylesheet", href: `especiais/${nome}.css`, "data-especial": nome, onload: ok, onerror: ok }))));
+  if (!folhas.has(nome)) folhas.set(nome, trazer(() => new Promise((ok, falha) => document.head.append(h("link", { rel: "stylesheet", href: `especiais/${nome}.css`, "data-especial": nome, onload: ok, onerror: (e) => { e.target.remove(); falha(new TypeError("sem o estilo de " + nome)); } })))).catch((e) => { console.error(e); folhas.delete(nome); }));
   return folhas.get(nome);
 }
 const COM_RASCUNHO = new Set(["entrada", "campos", "desenhar"]);
@@ -269,12 +270,12 @@ export class Pintor {
     let vivo = null, morto = false, dados = b.dados;
     peca.atualizar = (n) => { dados = n.dados; vivo?.atualizar?.(dados); };
     peca.fim = () => { morto = true; vivo?.desmontar?.(); musica.parar(); };
-    import(`../especiais/${b.nome}.js`).then(async (m) => {
+    trazer(() => import(`../especiais/${b.nome}.js`)).then(async (m) => {
       if (m.css) await pedirCss(b.nome);
       if (morto) return;
       const c = this.ctx;
       vivo = m.montar(el, dados, { enviar: (t, v) => c.enviar(t, v), agora: () => c.agora(), som, musica, palco: c.palco, eu: c.eu, jogadores: c.pessoas().map((p) => ({ id: p.id, nome: p.nome, boneco: p.boneco, cor: corDe(p.boneco), equipe: p.equipe })) });
-    }).catch((e) => { console.error(e); el.textContent = "Não consegui abrir esta parte do jogo. Recarregue a página."; });
+    }).catch((e) => { console.error(e); el.replaceChildren(h("p", {}, "Não consegui abrir esta parte do jogo."), h("button", { type: "button", class: "bt forte", onclick: () => location.reload() }, "Tentar de novo")); });
     return el;
   }
 }
