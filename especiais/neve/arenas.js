@@ -6,7 +6,7 @@ const PI = 3.141592653589793;
 /** Junta as peças. `e`: a escala (mais gente, mais gelo); `sorte(k)`: de 0 a 1, da semente; `f`: quanto o relógio estica sem tempo. Horas em segundos. */
 export class Monta {
   constructor(e, sorte, f = 1) { this.e = e; this.sorte = sorte; this.ft = f; this.p = []; this.raio = 0; this.nasce = 5.6; this.postes = []; this.q = 0; }
-  poe(f, x, z, a, b, h, ang, cai, o = {}) { this.p.push({ f, x: x * this.e, z: z * this.e, a: a * this.e, b: b * this.e, h, ang, cai: Math.round(cai * this.ft * 30), solta: o.solta ? Math.round(o.solta * this.ft * 30) : 0, enc: o.enc ? Math.round(o.enc * this.ft * 30) : 0, w: (o.w ?? 0) / 30, t: o.t ?? 0, ponte: o.ponte ?? 0 }); return this.p.length - 1; }
+  poe(f, x, z, a, b, h, ang, cai, o = {}) { this.p.push({ f, x: x * this.e, z: z * this.e, a: a * this.e, b: b * this.e, h, ang, cai: Math.round((o.solta ? o.solta * this.ft + (cai - o.solta) * Math.min(1.45, this.ft) : cai * this.ft) * 30), solta: o.solta ? Math.round(o.solta * this.ft * 30) : 0, enc: o.enc ? Math.round(o.enc * this.ft * 30) : 0, w: (o.w ?? 0) / 30, t: o.t ?? 0, ponte: o.ponte ?? 0 }); return this.p.length - 1; }
   disco(a, cai, o) { return this.poe(PRATO, 0, 0, a, 0, 0, 0, cai, o); }
   /** Um anel em `n` fatias. Cada fatia cai entre t0 e t1, em ordem sorteada (ou na ordem dada por `ordem(i)`). */
   anel(a, b, n, t0, t1, o = {}) {

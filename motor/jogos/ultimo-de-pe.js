@@ -1,17 +1,18 @@
-// 63. Último de Pé: o chão vai caindo e vence quem sobrar. Rodadas curtas, cada uma numa arena com a sua regra.
+// 63. Último de Pé: o chão vai caindo e vence quem sobrar. Uma partida só, com vidas, numa arena com a sua regra; o Campeonato soma várias, curtas e de uma vida.
 // A partida é uma conta que dá sempre o mesmo resultado (web/especiais/ultimo/motor.js): a sala manda só os botões de cada um, e cada aparelho refaz a arena.
 import { PALCO, Recusa,                                                                              } from "./contrato.js";
+import { botoesPartida, guardadas, tocouPartida } from "./conteudo/partida-unica.js";
 import { DOIS_TIMES, explicar, lista, repartir, seg, timeEm } from "./util.js";
 import { ARENAS } from "../../especiais/ultimo/arenas.js";
 import { PASSO } from "../../especiais/ultimo/conta.js";
-import { andar, criar, daFoto, lugares, resumo, tirarFoto } from "../../especiais/ultimo/motor.js";
+import { andar, criar, daFoto, lugares, noJogo, resumo, tirarFoto } from "../../especiais/ultimo/motor.js";
 import { menteNova, pensar } from "../../especiais/ultimo/robos.js";
 
-                                                                                                                                                                               
+                                                                                                                                                                        
                                                                                 
                                                                                     
                                                                                          
-                                                                                                                                                                                   
+                                                                                                                                                                                                  
                
                                                                                                                                              
                                                                                                                                                                                                        
@@ -22,21 +23,24 @@ import { menteNova, pensar } from "../../especiais/ultimo/robos.js";
 const ROBOS = ["Pipoca", "Bolota", "Farofa", "Jujuba", "Paçoca", "Biscoito", "Pudim", "Azeitona", "Quindim", "Tapioca", "Chuchu", "Rabanete", "Cocada", "Canjica", "Brigadeiro", "Beiju"];
 const MESA = 8, PONTOS = [5, 4, 3, 2]; // com pouca gente, robôs completam até 8; do quinto lugar em diante, 1 ponto
 const ATRASO = [2, 9], ADIANTE = 3, FOTO = 150, PARADA = 45; // passos
-const PADRAO           = { rodadas: 5, escolha: "sorteio", familia: false, equipes: false, poderes: true, robos: true, facil: false };
+const QUANTAS = [3, 5, 7, 10], VIDAS = 3; // na partida única cada um tem três vidas (mais nas arenas de queda fácil); no Campeonato, uma por partida
+const PADRAO           = { partidas: 1, escolha: "sorteio", familia: false, equipes: false, poderes: true, robos: true, facil: false };
 const roda =     (o              , v   ) => o[(o.indexOf(v) + 1) % o.length];
 
+const limpas = (antes         ) => { const p = guardadas(PADRAO, antes, QUANTAS); if (!["sorteio", "voto", "dono"].includes(p.escolha)) p.escolha = "sorteio"; return p; };
+
 const preparo                    = {
-  novo: (_n, _s, antes) => ({ ...PADRAO, ...antes }),
+  novo: (_n, _s, antes) => limpas(antes),
   agir(p, a) {
-    if (a.tipo === "rodadas") p.rodadas = roda([3, 5, 7, 10]         , p.rodadas);
-    else if (a.tipo === "escolha") p.escolha = roda(["sorteio", "voto", "dono"]         , p.escolha);
+    if (tocouPartida(p, a, QUANTAS, 5)) return;
+    if (a.tipo === "escolha") p.escolha = roda(["sorteio", "voto", "dono"]         , p.escolha);
     else if (["familia", "equipes", "poderes", "robos", "facil"].includes(a.tipo)) { const k = a.tipo             ; p[k] = !p[k]; } else throw new Recusa("Escolha uma das opções.");
   },
   tela: (p) => ({ blocos: [
-    { t: "botao", id: "familia", rotulo: p.familia ? "💛 Família" : "🏆 Último de pé", nota: p.familia ? "Todos voltam. Ganha quem cair menos." : "Quem cai vira nuvem até a próxima rodada." },
-    { t: "botao", id: "rodadas", rotulo: `🔁 ${p.rodadas} rodadas`, nota: `Perto de ${Math.round(p.rodadas)} minutos.` },
-    { t: "botao", id: "escolha", rotulo: { sorteio: "🎲 Arenas sorteadas", voto: "🗳️ Arenas votadas", dono: "👉 O anfitrião escolhe" }[p.escolha], nota: { sorteio: "Sem repetir na noite.", voto: "Três opções a cada rodada.", dono: "Você escolhe cada arena." }[p.escolha] },
-    { t: "botao", id: "equipes", rotulo: p.equipes ? "👥 Duas equipes" : "👤 Cada um por si", nota: p.equipes ? "O ponto é da equipe que sobrar." : "Pontos pela ordem de saída." },
+    { t: "botao", id: "familia", rotulo: p.familia ? "💛 Família" : "🧍 Último de pé", nota: p.familia ? "Todos voltam sempre. Ganha quem cair menos." : "Quem sai de vez vira nuvem: ajuda ou atrapalha." },
+    ...botoesPartida(p, p.familia ? "Uma arena só, perto de 2 minutos e meio." : "Vidas para voltar, numa arena só. Perto de 2 minutos e meio.", "Partidas curtas de uma vida só, cada uma numa arena. Soma pontos."),
+    { t: "botao", id: "escolha", rotulo: { sorteio: "🎲 Arena sorteada", voto: "🗳️ Arena votada", dono: "👉 O anfitrião escolhe" }[p.escolha], nota: { sorteio: "Sem repetir na noite.", voto: "Três opções para a turma.", dono: "Você escolhe a arena." }[p.escolha] },
+    { t: "botao", id: "equipes", rotulo: p.equipes ? "👥 Duas equipes" : "👤 Cada um por si", nota: p.equipes ? "Vence a equipe que sobrar." : "Vence quem sobrar." },
     { t: "botao", id: "poderes", rotulo: p.poderes ? "⚡ Com poderes" : "Sem poderes", nota: p.poderes ? "Pulo alto, pé firme, balão e corrida." : "Só andar, pular e empurrar." },
     { t: "botao", id: "facil", rotulo: p.facil ? "🐢 Fácil para todos" : "🏃 Normal", nota: p.facil ? "A primeira queda não vale." : "Cada um pode ligar o Fácil para si." },
     { t: "botao", id: "robos", rotulo: p.robos ? "🤖 Com robôs" : "Sem robôs", nota: p.robos ? "Completam até 8. Sozinho, sempre tem." : "Só gente. Sozinho, sempre tem." },
@@ -56,7 +60,8 @@ export function viva(e        )       {
 /** Marca os botões para um passo que ainda não aconteceu. Um passo só leva uma mudança de cada pessoa: aperto e soltura rápidos não se perdem. */
 function marcar(e        , i        , c        , passo        ) { const p = Math.max(passo, e.passo + 1, e.vez[i] + 1); e.vez[i] = p; e.fila.push(p, i, c); e.sai.push(p, i, c); }
 
-// ---------- as rodadas ----------
+// ---------- as partidas ----------
+const unica = (e        ) => e.c.partidas === 1;
 const livres = (e        ) => { const todas = ARENAS.map((_         , i        ) => i)            , novas = todas.filter((a) => !e.vistas.includes(a) && !e.velhas.includes(a)); return novas.length >= 3 ? novas : [...novas, ...e.velhas.filter((a) => !e.vistas.includes(a)), ...e.vistas].filter((a, i, l) => l.indexOf(a) === i).slice(0, 3); };
 function abrirPausa(e        , s         , agora        ) {
   const l = s.embaralhar(livres(e)); // três opções, de preferência de temas diferentes
@@ -67,7 +72,7 @@ function comecarRodada(e        , s         , agora        ) {
   const votos = Object.values(e.votos); let a = e.arena;
   if (e.c.escolha === "voto" && votos.length) { const conta = e.opcoes.map((o) => votos.filter((v) => v === o).length), m = Math.max(...conta); a = s.um(e.opcoes.filter((_, i) => conta[i] === m)); } else if (e.c.escolha === "dono" && votos.length) a = votos[0];
   e.arena = a; if (!e.vistas.includes(a)) e.vistas.push(a);
-  const n = e.gente.length; e.cfg = { arena: a, semente: s.int(0, 2 ** 31 - 1), n, lados: e.lados, gente: e.gente.map((g) => !!g.id && !e.fora.includes(g.id)), facil: e.gente.map((g) => !!g.id && (e.c.facil || e.quer.includes(g.id))), familia: e.c.familia, poderes: e.c.poderes, calmo: e.semTempo, lugar: s.embaralhar(e.gente.map((_, i) => i)) };
+  const n = e.gente.length; e.cfg = { arena: a, semente: s.int(0, 2 ** 31 - 1), n, lados: e.lados, gente: e.gente.map((g) => !!g.id && !e.fora.includes(g.id)), facil: e.gente.map((g) => !!g.id && (e.c.facil || e.quer.includes(g.id))), familia: e.c.familia, poderes: e.c.poderes, calmo: e.semTempo, lugar: s.embaralhar(e.gente.map((_, i) => i)), vidas: unica(e) ? ARENAS[a].vidas ?? VIDAS : 1 };
   e.foto = tirarFoto(criar(e.cfg)); e.feitas = []; e.fila = []; e.sai = []; e.vez = e.gente.map(() => 0); e.passo = 0; e.seq = 0; e.mandado = 0; e.conferido = 0; e.fase = "contagem"; e.prazo = agora + seg(4); e.t0 = e.prazo;
 }
 const todosProntos = (e        ) => e.js.every((j) => e.prontos.includes(j.id) || e.fora.includes(j.id)) && e.prontos.length > 0;
@@ -76,26 +81,29 @@ function fecharRodada(e        , s         , agora        , vale = true) {
   e.ganhou = e.gente.map(() => 0);
   if (vale) {
     if (e.c.equipes) {
-      const nota = [0, 1].map((t) => { const l = w.j.filter((_     , i        ) => e.lados[i] === t); return e.c.familia ? -l.reduce((q        , j     ) => q + j.quedas, 0) / Math.max(1, l.length) : Math.max(...l.map((j     ) => (j.vivo === 1 ? 1e6 : j.saiu))); }), m = Math.max(...nota), foi = [0, 1].filter((t) => nota[t] === m);
-      for (const t of foi) e.times[t]++; e.ganhou = e.gente.map((_, i) => (foi.includes(e.lados[i]) ? 1 : 0)); texto = foi.length > 1 ? "Empate! Um ponto para cada equipe." : `${DOIS_TIMES[foi[0]].nome} ${e.c.familia ? "caiu menos" : "ficou de pé"}!`;
+      const nota = [0, 1].map((t) => { const l = w.j.filter((_     , i        ) => e.lados[i] === t); return e.c.familia ? -l.reduce((q        , j     ) => q + j.quedas, 0) / Math.max(1, l.length) : Math.max(...l.map((j     ) => (noJogo(j) ? 1e6 : j.saiu))); }), m = Math.max(...nota), foi = [0, 1].filter((t) => nota[t] === m);
+      for (const t of foi) e.times[t]++; e.ganhou = e.gente.map((_, i) => (foi.includes(e.lados[i]) ? 1 : 0)); texto = foi.length > 1 ? unica(e) ? "Empate!" : "Empate! Um ponto para cada equipe." : `${DOIS_TIMES[foi[0]].nome} ${e.c.familia ? "caiu menos" : "ficou de pé"}!`;
     } else {
-      e.ganhou = lugar.map((l) => PONTOS[l] ?? 1); const v = e.gente.filter((_, i) => lugar[i] === 0).map((g) => g.nome);
+      e.ganhou = lugar.map((l) => (unica(e) ? e.gente.length - l : PONTOS[l] ?? 1)); const v = e.gente.filter((_, i) => lugar[i] === 0).map((g) => g.nome);
       texto = e.c.familia ? (v.length > 4 ? `${v.length} empataram com menos quedas!` : `${lista(v)} ${v.length > 1 ? "caíram" : "caiu"} menos!`) : v.length > 4 ? `${v.length} saíram juntos: empate!` : `${lista(v)} ${v.length > 1 ? "saíram juntos: empate!" : "ficou de pé!"}`;
     }
     e.gente.forEach((_, i) => { e.pontos[i] += e.ganhou[i]; const k = e.contas[i], j = w.j[i]; if (!lugar[i]) k.vit++; k.emp += j.nEmp; k.der += j.nDer; k.pul += j.nPul; k.quedas += j.quedas; });
-  } else texto = "Rodada encerrada, sem pontos.";
+  } else texto = "Partida encerrada, sem pontos.";
   e.ult = { arena: e.arena, lugar, quedas, texto }; e.sai = []; e.fila = []; e.feitas = [];
-  if (e.rodada >= e.c.rodadas) return acabar(e); e.rodada++; abrirPausa(e, s, agora);
+  if (e.rodada >= e.c.partidas) return acabar(e); e.rodada++; abrirPausa(e, s, agora);
 }
 function acabar(e        ) {
   const nota = (i        ) => (e.c.equipes ? e.times[e.lados[i]] * 1000 + e.contas[i].vit : e.pontos[i]), ordem = e.gente.map((_, i) => i).sort((a, b) => nota(b) - nota(a) || e.contas[b].vit - e.contas[a].vit || a - b), destaques           = [];
   const topo = (k             , min        , f                                  ) => { const m = Math.max(...e.contas.map((c) => c[k])); if (m >= min) destaques.push(f(lista(e.gente.filter((_, i) => e.contas[i][k] === m).slice(0, 3).map((g) => g.nome)), m)); };
-  topo("vit", 1, (q, m) => `🏆 Mais rodadas ganhas: ${q}, ${m}`); topo("emp", 1, (q, m) => `✋ Mais empurrões: ${q}, ${m}`); topo("pul", 1, (q, m) => `🐸 Mais pulos: ${q}, ${m}`);
+  if (!unica(e)) topo("vit", 1, (q, m) => `🏆 Mais partidas ganhas: ${q}, ${m}`); topo("emp", 1, (q, m) => `✋ Mais empurrões: ${q}, ${m}`); topo("pul", 1, (q, m) => `🐸 Mais pulos: ${q}, ${m}`);
   let vencedores          , texto        ;
-  if (e.c.equipes) { const [a, b] = e.times, v = a === b ? -1 : a > b ? 0 : 1; vencedores = v < 0 ? [] : e.gente.flatMap((g, i) => (g.id && e.lados[i] === v ? [g.id] : [])); texto = v < 0 ? `Empate! ${a} a ${b}.` : `${DOIS_TIMES[v].nome} venceu por ${Math.max(a, b)} a ${Math.min(a, b)}!`; }
+  if (e.c.equipes) { const [a, b] = e.times, v = a === b ? -1 : a > b ? 0 : 1; vencedores = v < 0 ? [] : e.gente.flatMap((g, i) => (g.id && e.lados[i] === v ? [g.id] : [])); texto = v < 0 ? `Empate! ${a} a ${b}.` : `${DOIS_TIMES[v].nome} venceu por ${Math.max(a, b)} a ${Math.min(a, b)}!`; if (unica(e)) texto = !a && !b ? "A partida parou antes do fim." : v < 0 ? "As equipes empataram!" : `${DOIS_TIMES[v].nome} ${e.c.familia ? "caiu menos" : "ficou de pé"} e venceu!`; }
   else { // Robô é só companhia: com duas pessoas ou mais, vence a melhor delas. Sozinho, é preciso passar os robôs.
     const pessoas = ordem.filter((i) => e.gente[i].id), contra = pessoas.length > 1 ? pessoas : ordem, m = e.pontos[contra[0]], topoDe = contra.filter((i) => e.pontos[i] === m); vencedores = m ? topoDe.flatMap((i) => e.gente[i].id ?? []) : [];
     texto = m ? `${lista(topoDe.map((i) => e.gente[i].nome))} ${topoDe.length > 1 ? "empataram na frente" : "venceu"} com ${m} ${m === 1 ? "ponto" : "pontos"}!` : "O jogo parou antes do primeiro ponto."; if (m && !vencedores.length) texto += ` Você fez ${e.pontos[pessoas[0]]}.`;
+    if (unica(e)) { // na partida única não há pontos: conta quem ficou de pé por último
+      const nomes = lista(topoDe.map((i) => e.gente[i].nome)), feito = e.c.familia ? "caiu menos" : "ficou de pé"; texto = !m ? "A partida parou antes do fim." : topoDe.length > 1 ? `${nomes} empataram!` : e.pontos[ordem[0]] > m ? `${e.gente[ordem[0]].nome} ${feito}. Entre as pessoas, venceu ${nomes}!` : `${nomes} ${feito} e venceu!`;
+    }
   }
   e.fim = { ordem, destaques, texto, vencedores }; e.fase = "fim"; e.cfg = null; e.foto = ""; e.feitas = []; e.fila = []; e.sai = [];
 }
@@ -112,17 +120,17 @@ function umPasso(e        , x      , s         ) {
 
 // ---------- as telas ----------
 const dados = (e        , eu        ) => ({
-  fase: e.fase, eu, r: e.rodada, total: e.c.rodadas, arena: e.arena, cfg: e.cfg, t0: e.t0, prazo: e.fase === "pausa" && !e.semTempo ? e.prazo : null, gente: e.gente.map((g) => ({ id: g.id, nome: g.nome, boneco: g.boneco })), lados: e.lados, equipes: e.c.equipes ? DOIS_TIMES : null, familia: e.c.familia,
+  fase: e.fase, eu, r: e.rodada, total: e.c.partidas, arena: e.arena, cfg: e.cfg, t0: e.t0, prazo: e.fase === "pausa" && !e.semTempo ? e.prazo : null, gente: e.gente.map((g) => ({ id: g.id, nome: g.nome, boneco: g.boneco })), lados: e.lados, equipes: e.c.equipes ? DOIS_TIMES : null, familia: e.c.familia,
   chefe: eu >= 0 && e.gente[eu].id === e.chefe, modo: e.c.escolha, opcoes: e.opcoes, votos: e.votos, prontos: e.prontos, pontos: e.pontos, times: e.times, ganhou: e.ganhou, ult: e.ult, vistas: e.vistas, facil: eu >= 0 && (e.c.facil || e.quer.includes(e.gente[eu].id )), facilDeTodos: e.c.facil,
 });
 const especial = (e        , eu        ) => ({ t: "especial"         , nome: "ultimo", dados: dados(e, eu) });
-const tabela = (e        ) => ({ t: "lista"         , itens: e.c.equipes ? [0, 1].sort((a, b) => e.times[b] - e.times[a]).map((t) => ({ texto: DOIS_TIMES[t].nome, extra: String(e.times[t]), cor: DOIS_TIMES[t].cor })) : e.fim .ordem.map((i) => ({ texto: e.gente[i].nome + (e.gente[i].id ? "" : " 🤖"), extra: String(e.pontos[i]), ...(e.gente[i].id ? { jogador: e.gente[i].id  } : {}) })) });
+const tabela = (e        ) => ({ t: "lista"         , itens: e.c.equipes ? [0, 1].sort((a, b) => e.times[b] - e.times[a]).map((t) => ({ texto: DOIS_TIMES[t].nome, extra: unica(e) ? (e.times[t] ? "🏆" : "") : String(e.times[t]), cor: DOIS_TIMES[t].cor })) : e.fim .ordem.map((i) => ({ texto: e.gente[i].nome + (e.gente[i].id ? "" : " 🤖"), extra: unica(e) ? (e.contas[i].quedas === 1 ? "1 queda" : `${e.contas[i].quedas} quedas`) : String(e.pontos[i]), ...(e.gente[i].id ? { jogador: e.gente[i].id  } : {}) })) });
 
 function fazer(e        , id               )                {
   if (e.fase === "fim") return { agora: id ? "Veja quem ficou mais tempo de pé." : "Veja quem ficou mais tempo de pé.", porque: "Quem abriu a sala escolhe o próximo jogo." };
   if (!id) return { agora: "Sigam a arena inteira por aqui.", porque: "Cada um joga olhando o próprio aparelho." };
-  if (e.fase === "pausa") return e.c.escolha === "voto" ? { agora: "Vote na próxima arena.", porque: "Cada arena tem uma regra diferente." } : { agora: "Leia a regra da próxima arena.", porque: "Quando todos tocarem em Pronto, começa." };
-  return { agora: "Fique de pé: o chão vai cair.", porque: e.c.familia ? "Quem cai volta. Ganha quem cair menos." : "Quem cai vira nuvem e ainda ajuda ou atrapalha." };
+  if (e.fase === "pausa") return e.c.escolha === "voto" ? { agora: "Vote na arena.", porque: "Cada arena tem uma regra diferente." } : { agora: "Leia a regra da arena.", porque: "Quando todos tocarem em Pronto, começa." };
+  return { agora: "Fique de pé: o chão vai cair.", porque: e.c.familia ? "Quem cai volta. Ganha quem cair menos." : "Quem sai de vez vira nuvem e ainda ajuda ou atrapalha." };
 }
 
 const base                 = {
@@ -132,7 +140,7 @@ const base                 = {
   timeDe: (e, id) => { const i = e.gente.findIndex((g) => g.id === id); return e.c.equipes && i >= 0 ? e.lados[i] : null; },
   lembrar: (e) => [...e.velhas.filter((a) => !e.vistas.includes(a)), ...e.vistas].map((a) => "arena " + a), // a sala guarda só a última lista: vai a noite inteira
   iniciar(js, op, s, agora) {
-    const c           = { ...PADRAO, ...(op.preparo                        ) }, gente          = js.map((j) => ({ id: j.id, nome: j.nome, boneco: j.boneco, jeito: 0.55 }));
+    const c           = limpas(op.preparo), gente          = js.map((j) => ({ id: j.id, nome: j.nome, boneco: j.boneco, jeito: 0.55 }));
     const faltam = js.length === 1 || c.robos ? Math.max(0, MESA - js.length) : 0, nomes = s.embaralhar(ROBOS).filter((x) => js.every((j) => j.nome.toLowerCase() !== x.toLowerCase())), bonecos = s.embaralhar(Array.from({ length: 16 }, (_, i) => i).filter((b) => js.every((j) => j.boneco !== b)));
     for (let i = 0; i < faltam; i++) gente.push({ id: null, nome: nomes[i], boneco: bonecos[i], jeito: Math.round((c.facil ? 0.1 + s.real() * 0.35 : 0.3 + s.real() * 0.5) * 100) / 100 });
     const times = c.equipes ? repartir(js, 2, s) : null, lados = gente.map((g, i) => (times ? (g.id ? timeEm(times, g.id)  : -1) : i));
@@ -148,7 +156,7 @@ const base                 = {
     if (id === PALCO || i < 0) throw new Recusa("Você não está no jogo.");
     if (a.tipo === "b" && Array.isArray(a.v) && Number.isInteger(a.v[0]) && (a.v[0] < e.rodada || a.v[0] === e.rodada && (e.fase === "pausa" || e.fase === "fim"))) return; // o dedo soltou quando a rodada já tinha acabado: não é erro de ninguém
     if (e.fase === "fim") throw new Recusa("O jogo já acabou.");
-    if (a.tipo === "facil") { if (typeof a.v !== "boolean") throw new Recusa("Escolha sim ou não."); e.quer = e.quer.filter((q) => q !== id); if (a.v) e.quer.push(id); return; } // vale a partir da próxima rodada
+    if (a.tipo === "facil") { if (typeof a.v !== "boolean") throw new Recusa("Escolha sim ou não."); e.quer = e.quer.filter((q) => q !== id); if (a.v) e.quer.push(id); return; } // vale a partir da próxima arena
     if (["acabar", "acabarRodada", "seguir"].includes(a.tipo) && id !== e.chefe) throw new Recusa("Só o anfitrião pode fazer isso.");
     if (["pronto", "voto", "seguir"].includes(a.tipo) && e.fase !== "pausa") return; // tocou no instante em que a rodada começou
     if (a.tipo === "acabar") return acabar(e);
@@ -200,7 +208,7 @@ const base                 = {
     return { fundo: "festa", som: "fim", blocos: [{ t: "texto", v: e.fim .texto, tom: "grande" }, tabela(e), ...e.fim .destaques.map((v) => ({ t: "texto"         , v }))] };
   },
   resultado: (e) => (e.fim ? { vencedores: e.fim.vencedores, texto: e.fim.texto } : null),
-  placar: (e)          => (e.c.equipes ? DOIS_TIMES.map((t, i) => ({ nome: t.nome, pontos: e.times[i], cor: t.cor })) : e.gente.map((g, i) => ({ nome: g.nome, pontos: e.pontos[i], ...(g.id ? { jogador: g.id } : {}) }))),
+  placar: (e)                      => unica(e) ? undefined : (e.c.equipes ? DOIS_TIMES.map((t, i) => ({ nome: t.nome, pontos: e.times[i], cor: t.cor })) : e.gente.map((g, i) => ({ nome: g.nome, pontos: e.pontos[i], ...(g.id ? { jogador: g.id } : {}) }))),
   relogioCorre: (e) => e.fase === "contagem" || e.fase === "corrida",
   espera: (e) => (e.fase === "corrida" ? 1 : e.prazo),
   faltam: (e) => (e.fase === "corrida" ? null : e.fase === "pausa" ? e.js.filter((j) => !e.prontos.includes(j.id)).map((j) => j.id) : []),

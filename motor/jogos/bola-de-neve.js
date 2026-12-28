@@ -1,17 +1,18 @@
-// 67. Bola de Neve: andar faz a bola crescer, soltar o dedo atira, e o gelo vai encolhendo. Rodadas curtas, cada uma numa arena.
+// 67. Bola de Neve: andar faz a bola crescer, soltar o dedo atira, e o gelo vai encolhendo. Uma partida só, com três vidas; o Campeonato soma várias, curtas e de uma vida.
 // A partida é uma conta que dá sempre o mesmo resultado (web/especiais/neve/motor.js): a sala manda só os botões de cada um, e cada aparelho refaz a arena. O esqueleto é o do Último de Pé (63).
 import { PALCO, Recusa,                                                                              } from "./contrato.js";
+import { botoesPartida, guardadas, tocouPartida } from "./conteudo/partida-unica.js";
 import { explicar, lista, seg } from "./util.js";
 import { ARENAS } from "../../especiais/neve/arenas.js";
 import { andar, ATIRA, criar, daFoto, DEVAGAR, lugares, resumo, tirarFoto } from "../../especiais/neve/motor.js";
 import { menteNova, pensar } from "../../especiais/neve/robos.js";
 import { DIRS, PASSO } from "../../especiais/ultimo/conta.js";
 
-                                                                              
+                                                                            
                                                                                 
                                                                                     
                                                                                          
-                                                                                                                              
+                                                                                                                                             
                
                                                                                                                             
                                                                                                                                                       
@@ -22,16 +23,17 @@ import { DIRS, PASSO } from "../../especiais/ultimo/conta.js";
 const ROBOS = ["Floquinho", "Picolé", "Cenoura", "Cachecol", "Gorro", "Sorvete", "Chocolate", "Meia", "Pinguim", "Geleia", "Pantufa", "Granizo", "Trenó", "Luva", "Bolota", "Raspadinha"];
 const MESA = 8, PONTOS = [5, 4, 3, 2]; // com pouca gente, robôs completam até 8; do quinto lugar em diante, 1 ponto. Cada derrubada vale mais 1
 const ATRASO = [2, 9], ADIANTE = 3, FOTO = 150, PARADA = 45; // passos
-const PADRAO           = { rodadas: 5, robos: true, facil: false };
+const QUANTAS = [3, 5, 7], VIDAS = 3; // na partida única cada um tem três vidas; no Campeonato, uma por partida
+const PADRAO           = { partidas: 1, robos: true, facil: false };
 
 const preparo                    = {
-  novo: (_n, _s, antes) => ({ ...PADRAO, ...antes }),
+  novo: (_n, _s, antes) => guardadas(PADRAO, antes, QUANTAS),
   agir(p, a) {
-    if (a.tipo === "rodadas") p.rodadas = p.rodadas === 3 ? 5 : p.rodadas === 5 ? 7 : 3;
-    else if (a.tipo === "robos" || a.tipo === "facil") p[a.tipo] = !p[a.tipo]; else throw new Recusa("Escolha uma das opções.");
+    if (tocouPartida(p, a, QUANTAS, 5)) return;
+    if (a.tipo === "robos" || a.tipo === "facil") p[a.tipo] = !p[a.tipo]; else throw new Recusa("Escolha uma das opções.");
   },
   tela: (p) => ({ blocos: [
-    { t: "botao", id: "rodadas", rotulo: `🔁 ${p.rodadas} rodadas`, nota: `Perto de ${Math.round(p.rodadas * 0.75)} minutos, cada uma numa arena.` },
+    ...botoesPartida(p, "Três vidas, sem parar até o fim. Perto de 3 minutos.", "Partidas curtas de uma vida só, cada uma numa arena. Soma pontos."),
     { t: "botao", id: "facil", rotulo: p.facil ? "🐢 Fácil para todos" : "🏃 Normal", nota: p.facil ? "Mira ajudada, e a primeira queda não vale." : "Cada um pode ligar o Fácil para si." },
     { t: "botao", id: "robos", rotulo: p.robos ? "🤖 Com robôs" : "Sem robôs", nota: p.robos ? "Completam até 8. Sozinho, sempre tem." : "Só gente. Sozinho, sempre tem." },
   ] }),
@@ -50,35 +52,39 @@ export function viva(e        )       {
 /** Marca os botões para um passo que ainda não aconteceu. Um passo só leva uma mudança de cada pessoa: toque rápido não se perde. */
 function marcar(e        , i        , c        , passo        ) { const p = Math.max(passo, e.passo + 1, e.vez[i] + 1); e.vez[i] = p; e.fila.push(p, i, c); e.sai.push(p, i, c); }
 
-// ---------- as rodadas ----------
+// ---------- as partidas ----------
+const unica = (e        ) => e.c.partidas === 1;
 function abrirPausa(e        , s         , agora        ) {
   const todas = ARENAS.map((_         , i        ) => i)            , novas = todas.filter((a) => !e.vistas.includes(a) && !e.velhas.includes(a)), quase = todas.filter((a) => !e.vistas.includes(a));
   e.arena = s.um(novas.length ? novas : quase.length ? quase : todas.filter((a) => a !== e.arena)); e.prontos = []; e.cfg = null; e.foto = ""; e.fase = "pausa"; e.prazo = agora + seg(e.ult ? 9 : 8);
 }
 function comecarRodada(e        , s         , agora        ) {
   if (!e.vistas.includes(e.arena)) e.vistas.push(e.arena); const n = e.gente.length;
-  e.cfg = { arena: e.arena, semente: s.int(0, 2 ** 31 - 1), n, gente: e.gente.map((g) => !!g.id && !e.fora.includes(g.id)), facil: e.gente.map((g) => !!g.id && (e.c.facil || e.quer.includes(g.id))), calmo: e.semTempo, lugar: s.embaralhar(e.gente.map((_, i) => i)) };
+  e.cfg = { arena: e.arena, semente: s.int(0, 2 ** 31 - 1), n, gente: e.gente.map((g) => !!g.id && !e.fora.includes(g.id)), facil: e.gente.map((g) => !!g.id && (e.c.facil || e.quer.includes(g.id))), calmo: e.semTempo, lugar: s.embaralhar(e.gente.map((_, i) => i)), vidas: unica(e) ? VIDAS : 1 };
   e.foto = tirarFoto(criar(e.cfg)); e.feitas = []; e.fila = []; e.sai = []; e.vez = e.gente.map(() => 0); e.passo = 0; e.seq = 0; e.mandado = 0; e.conferido = 0; e.fase = "contagem"; e.prazo = agora + seg(4); e.t0 = e.prazo;
 }
 const todosProntos = (e        ) => e.prontos.length > 0 && e.js.every((j) => e.prontos.includes(j.id) || e.fora.includes(j.id));
 function fecharRodada(e        , s         , agora        , vale = true) {
-  const { w } = viva(e), lugar = lugares(w)            , der = w.j.map((j     ) => j.nDer)            ; let texto = "Rodada encerrada, sem pontos."; e.ganhou = e.gente.map(() => 0);
+  const { w } = viva(e), lugar = lugares(w)            , der = w.j.map((j     ) => j.nDer)            ; let texto = "Partida encerrada, sem pontos."; e.ganhou = e.gente.map(() => 0);
   if (vale) {
-    e.ganhou = lugar.map((l, i) => (PONTOS[l] ?? 1) + der[i]); const v = e.gente.filter((_, i) => lugar[i] === 0).map((g) => g.nome);
+    e.ganhou = lugar.map((l, i) => (unica(e) ? e.gente.length - l : (PONTOS[l] ?? 1) + der[i])); const v = e.gente.filter((_, i) => lugar[i] === 0).map((g) => g.nome);
     texto = v.length > 4 ? `${v.length} ficaram juntos: empate!` : v.length > 1 ? `${lista(v)}: empate!` : `${v[0]} ficou de pé!`;
     e.gente.forEach((_, i) => { e.pontos[i] += e.ganhou[i]; const k = e.contas[i], j = w.j[i]; if (!lugar[i]) k.vit++; k.der += j.nDer; k.ace += j.nAce; k.tiro += j.nTiro; k.maior = Math.max(k.maior, Math.round(j.maior * 100)); });
   }
   e.ult = { arena: e.arena, lugar, der, texto }; e.sai = []; e.fila = []; e.feitas = [];
-  if (e.rodada >= e.c.rodadas) return acabar(e); e.rodada++; abrirPausa(e, s, agora);
+  if (e.rodada >= e.c.partidas) return acabar(e); e.rodada++; abrirPausa(e, s, agora);
 }
 function acabar(e        ) {
   const ordem = e.gente.map((_, i) => i).sort((a, b) => e.pontos[b] - e.pontos[a] || e.contas[b].vit - e.contas[a].vit || a - b), destaques           = [];
   const topo = (k             , min        , f                                  ) => { const m = Math.max(...e.contas.map((c) => c[k])); if (m >= min) destaques.push(f(lista(e.gente.filter((_, i) => e.contas[i][k] === m).slice(0, 3).map((g) => g.nome)), m)); };
-  topo("der", 1, (q, m) => `💥 Quem mais derrubou: ${q}, ${m}`); topo("vit", 1, (q, m) => `🏆 Mais rodadas ganhas: ${q}, ${m}`); topo("maior", 30, (q, m) => `⛄ Maior bola: ${q}, ${m}% do máximo`);
+  topo("der", 1, (q, m) => `💥 Quem mais derrubou: ${q}, ${m}`); if (!unica(e)) topo("vit", 1, (q, m) => `🏆 Mais partidas ganhas: ${q}, ${m}`); topo("maior", 30, (q, m) => `⛄ Maior bola: ${q}, ${m}% do máximo`);
   // Robô é só companhia: com duas pessoas ou mais, vence a melhor delas. Sozinho, é preciso passar os robôs.
   const pessoas = ordem.filter((i) => e.gente[i].id), contra = pessoas.length > 1 ? pessoas : ordem, m = e.pontos[contra[0]], topoDe = contra.filter((i) => e.pontos[i] === m), vencedores = m ? topoDe.flatMap((i) => e.gente[i].id ?? []) : [];
   const pt = (v        ) => `${v} ${v === 1 ? "ponto" : "pontos"}`, abaixo = m > 0 && vencedores.length > 0 && e.pontos[ordem[0]] > m; // com robô na frente, a frase diz de quem está falando
   let texto = m ? `${abaixo ? "Entre as pessoas: " : ""}${lista(topoDe.map((i) => e.gente[i].nome))} ${topoDe.length > 1 ? "empataram na frente" : "venceu"} com ${pt(m)}!` : "O jogo parou antes do primeiro ponto."; if (m && !vencedores.length) texto += ` Você fez ${pt(e.pontos[pessoas[0]])}.`;
+  if (unica(e)) { // na partida única não há pontos: conta quem ficou mais tempo no gelo
+    const nomes = lista(topoDe.map((i) => e.gente[i].nome)); texto = !m ? "A partida parou antes do fim." : topoDe.length > 1 ? `${nomes} empataram!` : e.pontos[ordem[0]] > m ? `${e.gente[ordem[0]].nome} ficou de pé. Entre as pessoas, venceu ${nomes}!` : `${nomes} ficou de pé e venceu!`;
+  }
   e.fim = { ordem, destaques, texto, vencedores }; e.fase = "fim"; e.cfg = null; e.foto = ""; e.feitas = []; e.fila = []; e.sai = [];
 }
 function umPasso(e        , x      , s         ) {
@@ -93,14 +99,14 @@ function umPasso(e        , x      , s         ) {
 
 // ---------- as telas ----------
 const especial = (e        , eu        ) => ({ t: "especial"         , nome: "neve", dados: {
-  cheia: true, fase: e.fase, eu, r: e.rodada, total: e.c.rodadas, arena: e.arena, cfg: e.cfg, t0: e.t0, prazo: e.fase === "pausa" && !e.semTempo ? e.prazo : null, gente: e.gente.map((g) => ({ id: g.id, nome: g.nome, boneco: g.boneco })),
+  cheia: true, fase: e.fase, eu, r: e.rodada, total: e.c.partidas, arena: e.arena, cfg: e.cfg, t0: e.t0, prazo: e.fase === "pausa" && !e.semTempo ? e.prazo : null, gente: e.gente.map((g) => ({ id: g.id, nome: g.nome, boneco: g.boneco })),
   chefe: eu >= 0 && e.gente[eu].id === e.chefe, prontos: e.prontos, pontos: e.pontos, ganhou: e.ganhou, ult: e.ult, facil: eu >= 0 && (e.c.facil || e.quer.includes(e.gente[eu].id )), facilDeTodos: e.c.facil,
 } });
-const tabela = (e        ) => ({ t: "lista"         , itens: e.fim .ordem.map((i) => ({ texto: e.gente[i].nome + (e.gente[i].id ? "" : " 🤖"), extra: String(e.pontos[i]), ...(e.gente[i].id ? { jogador: e.gente[i].id  } : {}) })) });
+const tabela = (e        ) => ({ t: "lista"         , itens: e.fim .ordem.map((i) => ({ texto: e.gente[i].nome + (e.gente[i].id ? "" : " 🤖"), extra: unica(e) ? `💥 ${e.contas[i].der}` : String(e.pontos[i]), ...(e.gente[i].id ? { jogador: e.gente[i].id  } : {}) })) });
 function fazer(e        , id               )                {
   if (e.fase === "fim") return { agora: "Veja quem ficou mais tempo no gelo.", porque: "Quem abriu a sala escolhe o próximo jogo." };
   if (!id) return { agora: "Sigam o gelo inteiro por aqui.", porque: "Cada um joga olhando o próprio aparelho." };
-  if (e.fase === "pausa") return { agora: "Olhe a próxima arena e toque em Pronto.", porque: "Quando todos tocarem, começa." };
+  if (e.fase === "pausa") return { agora: "Olhe a arena e toque em Pronto.", porque: "Quando todos tocarem, começa." };
   return { agora: "Arraste para juntar neve. Solte para atirar!", porque: "Bola grande empurra longe, mas deixa você lento." };
 }
 
@@ -109,7 +115,7 @@ const base                 = {
   preparo,
   lembrar: (e) => [...e.velhas.filter((a) => !e.vistas.includes(a)), ...e.vistas].map((a) => "arena " + a),
   iniciar(js, op, s, agora) {
-    const c           = { ...PADRAO, ...(op.preparo                        ) }, gente          = js.map((j) => ({ id: j.id, nome: j.nome, boneco: j.boneco, jeito: 0.5 }));
+    const c           = guardadas(PADRAO, op.preparo, QUANTAS), gente          = js.map((j) => ({ id: j.id, nome: j.nome, boneco: j.boneco, jeito: 0.5 }));
     const faltam = js.length === 1 || c.robos ? Math.max(0, MESA - js.length) : 0, nomes = s.embaralhar(ROBOS).filter((x) => js.every((j) => j.nome.toLowerCase() !== x.toLowerCase())), bonecos = s.embaralhar(Array.from({ length: 16 }, (_, i) => i).filter((b) => js.every((j) => j.boneco !== b)));
     for (let i = 0; i < faltam; i++) gente.push({ id: null, nome: nomes[i], boneco: bonecos[i], jeito: Math.round((c.facil ? s.real() * 0.3 : 0.2 + s.real() * 0.5) * 100) / 100 });
     const e         = {
@@ -123,7 +129,7 @@ const base                 = {
     if (id === PALCO || i < 0) throw new Recusa("Você não está no jogo.");
     if (a.tipo === "b" && Array.isArray(a.v) && Number.isInteger(a.v[0]) && (a.v[0] < e.rodada || a.v[0] === e.rodada && (e.fase === "pausa" || e.fase === "fim"))) return; // o dedo soltou quando a rodada já tinha acabado: não é erro de ninguém
     if (e.fase === "fim") throw new Recusa("O jogo já acabou.");
-    if (a.tipo === "facil") { if (typeof a.v !== "boolean") throw new Recusa("Escolha sim ou não."); e.quer = e.quer.filter((q) => q !== id); if (a.v) e.quer.push(id); return; } // vale a partir da próxima rodada
+    if (a.tipo === "facil") { if (typeof a.v !== "boolean") throw new Recusa("Escolha sim ou não."); e.quer = e.quer.filter((q) => q !== id); if (a.v) e.quer.push(id); return; } // vale a partir da próxima arena
     if (["acabar", "acabarRodada", "seguir"].includes(a.tipo) && id !== e.chefe) throw new Recusa("Só o anfitrião pode fazer isso.");
     if (["pronto", "seguir"].includes(a.tipo) && e.fase !== "pausa") return; // tocou no instante em que a rodada começou
     if (a.tipo === "acabar") return acabar(e);
@@ -171,7 +177,7 @@ const base                 = {
     return { fundo: "festa", som: "fim", blocos: [{ t: "texto", v: e.fim .texto, tom: "grande" }, tabela(e), ...e.fim .destaques.map((v) => ({ t: "texto"         , v }))] };
   },
   resultado: (e) => (e.fim ? { vencedores: e.fim.vencedores, texto: e.fim.texto } : null),
-  placar: (e)          => e.gente.map((g, i) => ({ nome: g.nome, pontos: e.pontos[i], ...(g.id ? { jogador: g.id } : {}) })),
+  placar: (e)                      => unica(e) ? undefined : e.gente.map((g, i) => ({ nome: g.nome, pontos: e.pontos[i], ...(g.id ? { jogador: g.id } : {}) })),
   relogioCorre: (e) => e.fase === "contagem" || e.fase === "corrida",
   espera: (e) => (e.fase === "corrida" ? 1 : e.prazo),
   faltam: (e) => (e.fase === "corrida" ? null : e.fase === "pausa" ? e.js.filter((j) => !e.prontos.includes(j.id)).map((j) => j.id) : []),

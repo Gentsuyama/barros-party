@@ -8,25 +8,29 @@ import { assumir, avisarSinal, comprar, corridaDe, criar, encerrar, encomendar, 
 import { desempacota, empacota, fazerLote, paraQuem, paraTv } from "../../especiais/esquadrao/rede.js";
 import { NIVEIS, pensar } from "../../especiais/esquadrao/robos.js";
 
-                                                                                                                                                      // mapa: -1 sorteado, -2 votado
+                                                                                                                                                                                // mapa: -1 sorteado, -2 votado; partidas e livre só valem na Bomba, dur nos outros
                                                                                
                                                                         
                                                                                                                                                                                                                                                                                  
 
 export const TIMES = [EQUIPES[5], EQUIPES[2]]; // laranja e azul: as duas cores que mais gente distingue
 const NOMES = ["Bomba", "Mata-mata em equipes", "Todos contra todos", "Corrida das armas", "Treino"], EMOJI = ["💣", "⚔️", "🌪️", "🏃", "🎯"];
-const NOTAS = ["Uma equipe planta, a outra impede. Depois trocam.", "Quem sai volta em 3 segundos. Vale o total da equipe.", "Cada um por si. Quem sai volta em 3 segundos.", "Cada eliminação dá outra arma. A última é a espátula.", "Alvos e robôs, sem pressa e sem fim de pente."];
-const DURA = [["Melhor de 5 rodadas", "Melhor de 7 rodadas", "Melhor de 13 rodadas"], ["3 minutos", "5 minutos", "8 minutos"], ["3 minutos", "5 minutos", "8 minutos"], ["8 armas", "15 armas", "15 armas, até 12 minutos"], ["3 minutos", "5 minutos", "8 minutos"]];
+const NOTAS = ["Uma equipe planta a bomba, a outra impede.", "Quem sai volta em 3 segundos. Vale o total da equipe.", "Cada um por si. Quem sai volta em 3 segundos.", "Cada eliminação dá outra arma. A última é a espátula.", "Alvos e robôs, sem pressa e sem fim de pente."];
+const DURA = [[], ["3 minutos", "5 minutos", "8 minutos"], ["3 minutos", "5 minutos", "8 minutos"], ["8 armas", "15 armas", "15 armas, até 12 minutos"], ["3 minutos", "5 minutos", "8 minutos"]];
 const ROBOS = ["Pipoca", "Bolota", "Farofa", "Jujuba", "Paçoca", "Biscoito", "Pudim", "Azeitona", "Quindim", "Tapioca", "Chuchu", "Rabanete", "Cocada", "Canjica", "Brigadeiro", "Beiju"];
-const PADRAO           = { modo: 0, mapa: -1, dur: 0, robos: 4, nivel: 1, fogo: false, livre: false };
+const PADRAO           = { modo: 1, mapa: -1, partidas: 1, dur: 0, robos: 4, nivel: 1, fogo: false, livre: false };
+const COMO                         = { estourou: "plantou e protegeu a bomba", desarmou: "desarmou a bomba", tempo: "defendeu até o fim" };
 const roda =    (l              , v   )    => l[(l.indexOf(v) + 1) % l.length];
 const emEquipe = (m        ) => m === 0 || m === 1;
+const escolhas = (p         )           => { const q = { ...PADRAO, ...(p                     ) }; if (![1, 5, 7, 13].includes(q.partidas)) q.partidas = 1; return q; };
 
 const preparo                    = {
-  novo: (_n, _s, antes) => ({ ...PADRAO, ...antes }),
+  // o que veio guardado de antes da partida única trazia a Bomba em várias rodadas: volta para o jogo contínuo
+  novo: (_n, _s, antes) => (antes && !("partidas" in antes) && (antes            ).modo === 0 ? escolhas({ ...(antes          ), modo: PADRAO.modo, dur: PADRAO.dur }) : escolhas(antes)),
   agir(p, a) {
     if (a.tipo === "modo") p.modo = (p.modo + 1) % 5;
     else if (a.tipo === "mapa") p.mapa = p.mapa >= COM_BOMBA - 1 ? -2 : p.mapa + 1;
+    else if (a.tipo === "partidas") p.partidas = roda([1, 5, 7, 13]         , p.partidas);
     else if (a.tipo === "dur") p.dur = roda([0, 1, 2]         , p.dur);
     else if (a.tipo === "robos") p.robos = roda([0, 3, 4, 5, 6]         , p.robos);
     else if (a.tipo === "nivel") p.nivel = roda([0, 1, 2, 3]         , p.nivel);
@@ -35,11 +39,12 @@ const preparo                    = {
   tela: (p) => ({ blocos: [
     { t: "botao", id: "modo", rotulo: `${EMOJI[p.modo]} ${NOMES[p.modo]}`, nota: NOTAS[p.modo] },
     ...(p.modo === 4 ? [] : [{ t: "botao"         , id: "mapa", rotulo: p.mapa === -1 ? "🎲 Mapa sorteado" : p.mapa === -2 ? "🗳️ Mapa por voto" : `${MAPAS[p.mapa].emoji} ${MAPAS[p.mapa].nome}`, nota: p.mapa === -1 ? "Um dos cinco, ao acaso." : p.mapa === -2 ? "Todos escolhem antes de começar." : MAPAS[p.mapa].diz + "." }]),
-    { t: "botao", id: "dur", rotulo: `⏱️ ${DURA[p.modo][p.dur]}`, nota: p.modo === 0 ? "Na metade, as equipes trocam de lado." : p.modo === 3 ? "Vence quem passar por todas." : p.modo === 4 ? "Sem tempo, o anfitrião acaba quando quiser." : `Sem tempo, vale até ${(p.modo === 1 ? META.mata : META.todos)[p.dur]} eliminações.` },
+    p.modo === 0 ? { t: "botao", id: "partidas", rotulo: p.partidas === 1 ? "🏁 Partida única" : `🏆 Campeonato: melhor de ${p.partidas}`, nota: p.partidas === 1 ? "Quem sai volta logo. Dá para comprar uma arma boa." : "Quem sai espera a próxima. Na metade, trocam de lado." }
+    : { t: "botao", id: "dur", rotulo: `⏱️ ${DURA[p.modo][p.dur]}`, nota: p.modo === 3 ? "Vence quem passar por todas." : p.modo === 4 ? "Sem tempo, o anfitrião acaba quando quiser." : `Sem tempo, vale até ${(p.modo === 1 ? META.mata : META.todos)[p.dur]} eliminações.` },
     { t: "botao", id: "robos", rotulo: p.robos ? `🤖 Robôs até ${p.robos} contra ${p.robos}` : "🤖 Sem robôs", nota: p.robos ? "Completam quem faltar." : "Só gente. Sozinho, sempre tem robô." },
     { t: "botao", id: "nivel", rotulo: `🧠 Robôs: ${NIVEIS[p.nivel].nome}`, nota: ["Demoram e erram muito.", "Erram um pouco.", "Miram bem.", "Para quem já joga há tempo."][p.nivel] },
     { t: "botao", id: "fogo", rotulo: p.fogo ? "🔥 Fogo amigo ligado" : "🤝 Sem fogo amigo", nota: p.fogo ? "Cuidado: acerta os companheiros." : "O tiro passa pelos companheiros." },
-    ...(p.modo === 0 ? [{ t: "botao"         , id: "livre", rotulo: p.livre ? "💰 Dinheiro livre" : "🪙 Dinheiro por rodada", nota: p.livre ? "Todos compram o que quiserem." : "Vencer e eliminar rende mais." }] : []),
+    ...(p.modo === 0 && p.partidas > 1 ? [{ t: "botao"         , id: "livre", rotulo: p.livre ? "💰 Dinheiro livre" : "🪙 Dinheiro contado", nota: p.livre ? "Todos compram o que quiserem." : "Vencer e eliminar rende mais." }] : []),
   ] }),
   papeis: () => [],
 };
@@ -47,7 +52,7 @@ const preparo                    = {
 function comecar(e        , s         , agora        ) {
   if (e.cfg.modo === 4) e.mapa = COM_BOMBA; else if (e.cfg.mapa >= 0) e.mapa = e.cfg.mapa;
   else { const v = Object.values(e.votos), n = Array.from({ length: COM_BOMBA }, (_, k) => v.filter((x) => x === k).length), topo = Math.max(...n); e.mapa = s.um([...n.keys()].filter((k) => n[k] === topo)); }
-  e.w = criar({ mapa: e.mapa, modo: MODOS[e.cfg.modo], dur: e.cfg.dur, nivel: e.cfg.nivel, fogo: e.cfg.fogo, livre: e.cfg.livre, semTempo: e.semTempo, gente: e.gente }, s);
+  e.w = criar({ mapa: e.mapa, modo: MODOS[e.cfg.modo], dur: e.cfg.dur, max: e.cfg.partidas, nivel: e.cfg.nivel, fogo: e.cfg.fogo, livre: e.cfg.livre && e.cfg.partidas > 1, semTempo: e.semTempo, gente: e.gente }, s);
   e.fase = "jogo"; e.t0 = agora; e.prazo = 0; acertarFora(e);
 }
 const acertarFora = (e        ) => { if (e.w) vida(e.w).fora = new Set(e.gente.flatMap((g, i) => (g.id && e.fora.includes(g.id) ? [i] : []))); };
@@ -60,6 +65,7 @@ function acabar(e        ) {
   if (emEquipe(e.cfg.modo)) {
     vencedores = f.time < 0 ? [] : gente.filter((i) => j[i].time === f.time).map((i) => e.gente[i].id );
     texto = f.time < 0 ? `Empate em ${w.pl[0]} a ${w.pl[1]}!` : `${TIMES[f.time].nome} venceu por ${w.pl[f.time]} a ${w.pl[1 - f.time]}!`;
+    if (e.cfg.modo === 0 && e.cfg.partidas === 1) texto = f.time < 0 ? "O jogo parou antes do fim." : `${TIMES[f.time].nome} venceu: ${COMO[w.motivo] ?? "levou a melhor"}!`;
   } else if (e.cfg.modo === 4) { vencedores = gente.map((i) => e.gente[i].id ); texto = `Treino feito! ${lista(gente.slice(0, 4).map((i) => `${nome(i)} acertou ${j[i].k}`))}.`; }
   else { // robô é companhia: com duas pessoas ou mais, vence a melhor delas
     const v = (gente.length > 1 ? gente : f.ordem)[0]; vencedores = e.gente[v].id ? [e.gente[v].id ] : [];
@@ -71,7 +77,7 @@ function acabar(e        ) {
 
 const quemE = (e        , id        ) => e.gente.findIndex((g) => g.id === id);
 const dados = (e        , i        ) => ({
-  fase: e.fase, eu: i, modo: e.cfg.modo, mapa: e.mapa, dur: e.cfg.dur, gente: e.gente, times: emEquipe(e.cfg.modo) ? TIMES : null, chefe: i >= 0 && e.gente[i].id === e.chefe, fogo: e.cfg.fogo, livre: e.cfg.livre || e.cfg.modo !== 0, semTempo: e.semTempo,
+  fase: e.fase, eu: i, modo: e.cfg.modo, mapa: e.mapa, dur: e.cfg.dur, partidas: e.cfg.partidas, gente: e.gente, times: emEquipe(e.cfg.modo) ? TIMES : null, chefe: i >= 0 && e.gente[i].id === e.chefe, fogo: e.cfg.fogo, livre: e.cfg.livre && e.cfg.partidas > 1 || e.cfg.modo !== 0, semTempo: e.semTempo,
   ...(e.fase === "voto" ? { votos: Array.from({ length: COM_BOMBA }, (_, k) => Object.entries(e.votos).filter(([, v]) => v === k).map(([id]) => id)), prazo: e.prazo } : {}),
 });
 const especial = (e        , i        ) => ({ t: "especial"         , nome: "esquadrao", dados: dados(e, i) });
@@ -90,7 +96,7 @@ const base                 = {
   times: (_n, op) => (emEquipe((op.preparo                        )?.modo ?? PADRAO.modo) ? TIMES : null),
   timeDe: (e, id) => { const i = quemE(e, id); return i >= 0 && emEquipe(e.cfg.modo) ? e.gente[i].time : null; },
   iniciar(js, op, s, agora) {
-    const cfg           = { ...PADRAO, ...(op.preparo                        ) }, eq = emEquipe(cfg.modo), t = eq ? repartir(js, 2, s) : null;
+    const cfg = escolhas(op.preparo), eq = emEquipe(cfg.modo), t = eq ? repartir(js, 2, s) : null;
     const gente          = js.map((j, i) => ({ id: j.id, nome: j.nome, boneco: j.boneco, time: t ? timeEm(t, j.id)  : cfg.modo === 4 ? 0 : i }));
     const nomes = s.embaralhar(ROBOS).filter((n) => js.every((j) => j.nome.toLowerCase() !== n.toLowerCase())), livres = s.embaralhar(Array.from({ length: 16 }, (_, i) => i).filter((b) => js.every((j) => j.boneco !== b)));
     const poe = (time        ) => gente.push({ id: null, nome: nomes.pop() , boneco: livres.pop() ?? s.int(0, 15), time });
@@ -153,7 +159,7 @@ const base                 = {
   },
   resultado: (e) => (e.fim ? { vencedores: e.fim.vencedores, texto: e.fim.texto } : null),
   placar(e)                      {
-    if (!e.w) return undefined; if (emEquipe(e.cfg.modo)) return TIMES.map((t, i) => ({ nome: t.nome, pontos: e.w.pl[i], cor: t.cor }));
+    if (!e.w) return undefined; if (e.cfg.modo === 0 && e.cfg.partidas === 1) return undefined; if (emEquipe(e.cfg.modo)) return TIMES.map((t, i) => ({ nome: t.nome, pontos: e.w.pl[i], cor: t.cor }));
     return e.gente.flatMap((g, i) => (e.cfg.modo === 4 && !g.id ? [] : [{ nome: g.nome, pontos: e.cfg.modo === 3 ? e.w.j[i].sub : e.w.j[i].k, ...(g.id ? { jogador: g.id } : {}) }]));
   },
   relogioCorre: (e) => e.fase === "jogo",

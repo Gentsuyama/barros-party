@@ -3,7 +3,7 @@ import { ARENAS } from "./piao/arenas.js";
 import { Cena } from "./piao/cena.js";
 import { Cliente } from "./piao/cliente.js";
 import { Controles } from "./piao/controles.js";
-import { AVISO, criar, FORCAS, GIRANDO, GUDE, juntar, lugares, VOLTAS } from "./piao/motor.js";
+import { AVISO, criar, devolve, FAMILIA_LONGA, FORCAS, GIRANDO, GUDE, juntar, lugares, VOLTAS } from "./piao/motor.js";
 import { barras, BARRAS, PIOES } from "./piao/pioes.js";
 import { barulho, calar } from "./piao/som.js";
 import { PASSO } from "./ultimo/conta.js";
@@ -15,13 +15,13 @@ let nivelBom = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMem
 const G_FACIL = "bp-piao-facil", G_PIAO = "bp-piao-escolha", le = (k) => { try { return localStorage.getItem(k); } catch { return null; } }, guarda = (k, v) => { try { localStorage.setItem(k, v); } catch { /* navegação privada */ } };
 
 export function montar(el, dados, api) {
-  const eu = dados.eu, jogo = eu >= 0, { gente } = dados, cores = gente.map((g) => corDe(g.boneco));
+  const unica = dados.total === 1, eu = dados.eu, noJogo = (j) => j.vivo === GIRANDO || devolve(j), jogo = eu >= 0, { gente } = dados, cores = gente.map((g) => corDe(g.boneco));
   const tela = h("canvas", { class: "pia-tela", "aria-label": jogo ? "A arena. Arraste o dedo e solte para jogar o seu pião." : "A arena inteira" });
   const rodada = h("b", { class: "pia-rodada" }), quantos = h("b"), derrubou = h("b", { hidden: true }), alto = h("div", { class: "pia-alto" }, rodada, quantos, jogo && derrubou), placa = h("div", { class: "pia-placa", role: "status", hidden: true }, "⚠️ A borda vai cair!");
   const giroV = h("i"), giroT = h("span", {}, "Giro"), giro = h("div", { class: "pia-giro", hidden: true }, giroT, h("div", {}, giroV)), dedo = h("div", { class: "pia-ensina", hidden: true, "aria-hidden": "true" }, h("i", {}, "👆"), h("b", {}, "Arraste e solte!"));
   const aviso = h("div", { class: "pia-aviso", role: "status", hidden: true }), conta = h("div", { class: "pia-conta", hidden: true }), lado = h("ol", { class: "pia-lado" }), pausa = h("section", { class: "pia-pausa pia-rola", hidden: true }), problema = h("div", { class: "pia-sem3d", role: "alert", hidden: true });
   const fecha = h("button", { type: "button", class: "pia-acaba", "aria-label": "Acabar", hidden: true, onclick: () => { menu.hidden = !menu.hidden; } }, "🏁");
-  const menu = h("div", { class: "pia-menu", role: "group", hidden: true }, h("b", {}, "Acabar agora?"), ...[["Só esta rodada", "acabarRodada"], ["O jogo inteiro", "acabar"]].map(([t, a]) => h("button", { type: "button", class: "bt", onclick: () => { menu.hidden = true; api.enviar(a); } }, t)), h("button", { type: "button", class: "bt forte", onclick: () => { menu.hidden = true; } }, "Continuar jogando"));
+  const menu = h("div", { class: "pia-menu", role: "group", hidden: true }, h("b", {}, "Acabar agora?"), ...(unica ? [["Acabar a partida", "acabar"]] : [["Só esta partida", "acabarRodada"], ["O campeonato inteiro", "acabar"]]).map(([t, a]) => h("button", { type: "button", class: "bt", onclick: () => { menu.hidden = true; api.enviar(a); } }, t)), h("button", { type: "button", class: "bt forte", onclick: () => { menu.hidden = true; } }, "Continuar jogando"));
   const raiz = h("div", { class: "pia " + (jogo ? "pia-jogo" : "pia-tv"), cor: jogo ? cores[eu] : null }, tela, alto, placa, lado, jogo && giro, jogo && dedo, aviso, conta, pausa, problema, jogo && fecha, jogo && menu);
   el.append(raiz);
   let cliente = null, cena = null, controles = null, vivo = true, ultimo = 0, quadros = [], amostra = null, avisoAte = 0, contaEra = null, ladoEra = "", paineis = 0, quadrosMs = [], jogou = 0, fracoEm = 0, retratos = null;
@@ -49,13 +49,14 @@ export function montar(el, dados, api) {
     if (e.t === "fieira") { barulho("fieira", meu ? 1 : v * 0.4); cena?.estoura(e.x, e.z, { r: 1, g: 0.85, b: 0.3 }, 10, 4); cena?.onda(e.x, e.z, 2.6, { r: 1, g: 0.9, b: 0.4 }, 0.35); }
     else if (e.t === "cresceu") { barulho("cresceu", meu ? 1 : v * 0.4); cena?.onda(j.x, j.z, 4.5, cena.gente[e.i].cor, 0.5); if (meu) vibra([30, 30, 60]); }
     else if (e.t === "caiu" || e.t === "parou") {
-      barulho(e.t, meu ? 1 : 0.45); cena?.estoura(e.x, e.z, cena.gente[e.i].cor, 14, 5, 1.2); const como = e.t === "caiu" ? "caiu" : "parou de girar", fica = dados.familia || j.sal;
-      if (meu) { vibra([80, 40, 80]); avisar(fica ? (e.t === "caiu" ? "Opa! Já já você volta." : "Acabou o giro! Já já você volta.") : e.por >= 0 ? `${gente[e.por].nome} tirou você!` : e.t === "caiu" ? "Você caiu!" : "Acabou o seu giro!", 1700, "ruim"); }
-      else if (e.por === eu && jogo) avisar(w.j[eu].vivo === GUDE ? `A bolinha derrubou ${gente[e.i].nome}!` : `${gente[e.i].nome} ${como}! Você cresceu!`, 1600, "bom"); else if (!jogo) avisar(e.por >= 0 ? `${gente[e.por].nome} derrubou ${gente[e.i].nome}!` : `${gente[e.i].nome} ${como}!`, 1500);
+      barulho(e.t, meu ? 1 : 0.45); cena?.estoura(e.x, e.z, cena.gente[e.i].cor, 14, 5, 1.2); const como = e.t === "caiu" ? "caiu" : "parou de girar", fica = dados.familia || j.sal || j.vidas > 0;
+      if (meu) { vibra([80, 40, 80]); avisar(fica ? (e.t === "caiu" ? "Opa! " : "Acabou o giro! ") + (unica && !dados.familia && !j.sal ? (j.vidas === 1 ? "Última vida!" : `Restam ${j.vidas} vidas.`) : "Já já você volta.") : e.por >= 0 ? `${gente[e.por].nome} tirou você!` : e.t === "caiu" ? "Você caiu!" : "Acabou o seu giro!", 1700, "ruim"); }
+      else if (e.por === eu && jogo) avisar(w.j[eu].vivo === GUDE ? `A bolinha derrubou ${gente[e.i].nome}!` : `${gente[e.i].nome} ${como}! ${e.vida ? "Mais uma vida!" : "Você cresceu!"}`, 1600, "bom"); else if (!jogo) avisar(e.por >= 0 ? `${gente[e.por].nome} derrubou ${gente[e.i].nome}!` : `${gente[e.i].nome} ${como}!`, 1500);
     } else if (e.t === "gude") { if (meu) avisar("Agora você é bolinha de gude. Empurre os outros!", 2600); }
     else if (e.t === "volta") { barulho("volta", meu ? 1 : 0.2); if (meu && e.salvo) avisar("Essa não valeu! Tente de novo.", 1800, "bom"); }
+    else if (e.t === "subita") { vibra([60, 40, 60]); avisar("Morte súbita: agora quem sai não volta!", 2800, "ruim"); }
     else if (e.t === "anel") { barulho("anel", 0.8); if (cena) cena.treme = Math.max(cena.treme, 0.06); }
-    else if (e.t === "venceu") { const l = lugares(w), q = w.j.flatMap((o, i) => (o.vivo === GIRANDO && !l[i] ? [i] : [])); api.som("fim", 0.7); if (q.length) avisar(q.includes(eu) ? "Você venceu a rodada!" : `${gente[q[0]].nome} venceu a rodada!`, 2400, "bom"); for (const i of q) { cena?.estoura(w.j[i].x, w.j[i].z, { r: 1, g: 0.8, b: 0.1 }, 34, 7, 1.4); cena?.onda(w.j[i].x, w.j[i].z, 7, cena.gente[i].cor, 0.8); } if (q.includes(eu)) vibra([40, 40, 40, 40, 120]); }
+    else if (e.t === "venceu") { const l = lugares(w), q = w.j.flatMap((o, i) => (noJogo(o) && !l[i] ? [i] : [])); api.som("fim", 0.7); if (q.length) avisar(q.includes(eu) ? "Você venceu!" : `${gente[q[0]].nome} venceu!`, 2400, "bom"); for (const i of q) { cena?.estoura(w.j[i].x, w.j[i].z, { r: 1, g: 0.8, b: 0.1 }, 34, 7, 1.4); cena?.onda(w.j[i].x, w.j[i].z, 7, cena.gente[i].cor, 0.8); } if (q.includes(eu)) vibra([40, 40, 40, 40, 120]); }
   }
 
   // ---------- as fases ----------
@@ -67,9 +68,9 @@ export function montar(el, dados, api) {
       cena?.arena(cliente.visto); avisar(ARENAS[dados.arena].regra, Math.max(1500, dados.t0 - api.agora() + 1200), "regra");
     } else if (cliente && correndo) cliente.t0 = dados.t0;
     if (dados.fase === "pausa") { if (controles) { controles.soltar(); controles = null; } cliente = null; aviso.hidden = true; mostrarPausa(); } else pausa.hidden = true;
-    raiz.dataset.fase = dados.fase; fecha.hidden = !dados.chefe || dados.fase !== "corrida"; if (fecha.hidden) menu.hidden = true; rodada.textContent = `${dados.r}/${dados.total}`; ladoEra = ""; placa.hidden = true; if (!correndo) giro.hidden = dedo.hidden = true;
+    raiz.dataset.fase = dados.fase; fecha.hidden = !dados.chefe || dados.fase !== "corrida"; if (fecha.hidden) menu.hidden = true; rodada.textContent = unica ? "" : `${dados.r} de ${dados.total}`; rodada.hidden = unica && !jogo && !dados.familia; ladoEra = ""; placa.hidden = true; if (!correndo) giro.hidden = dedo.hidden = true;
   }
-  const cartao = () => { const A = ARENAS[dados.arena], e = h("div", { class: "pia-cartao" }, h("i", { "aria-hidden": "true" }, A.emoji), h("div", {}, h("small", {}, `Rodada ${dados.r} de ${dados.total}`), h("b", {}, A.nome), h("span", {}, A.regra))); e.style.setProperty("--a", A.ceu[0]); e.style.setProperty("--b", A.lado); return e; };
+  const cartao = () => { const A = ARENAS[dados.arena], e = h("div", { class: "pia-cartao" }, h("i", { "aria-hidden": "true" }, A.emoji), h("div", {}, h("small", {}, unica ? (dados.familia ? "Dois minutos: derrube mais e caia menos" : "Sete vidas. Derrubou alguém? Ganha uma de volta!") : `Partida ${dados.r} de ${dados.total}`), h("b", {}, A.nome), h("span", {}, A.regra))); e.style.setProperty("--a", A.ceu[0]); e.style.setProperty("--b", A.lado); return e; };
   function pegarRetratos() { // um retrato 3D de cada pião, na cor da pessoa
     if (!retratos) retratos = PIOES.map((p, k) => { const c = h("canvas", { width: 112, height: 112, "aria-hidden": "true" }); try { cena.retrato(k, cores[Math.max(0, eu)], c); return c; } catch { return h("i", {}, p.emoji); } }); return retratos;
   }
@@ -97,11 +98,11 @@ export function montar(el, dados, api) {
   // ---------- cada quadro ----------
   const poe = (e, t) => { if (e.textContent !== t) e.textContent = t; };
   function painel(w, em) {
-    const n = w.j.filter((j) => j.vivo === GIRANDO).length; poe(quantos, dados.familia ? "Família" : `🌀 ${n}`); quantos.setAttribute("aria-label", `${n} girando`); const falta = w.q.length && w.an < 4 ? w.q[w.an + 1] - w.passo : 1e9, cai = falta <= AVISO && falta > 0 && !w.fimEm; if (cai && placa.hidden) barulho("alerta", 0.8); placa.hidden = !cai;
+    const n = w.j.filter(noJogo).length; if (unica) { const r = Math.max(0, Math.ceil((FAMILIA_LONGA - Math.max(0, w.passo)) / 30)), v = jogo ? w.j[eu].vidas : 0; if (dados.familia) poe(rodada, `${Math.floor(r / 60)}:${String(r % 60).padStart(2, "0")}`); else if (jogo) { poe(rodada, v ? `❤️ ${v}` : "⚪"); rodada.setAttribute("aria-label", `${v} ${v === 1 ? "vida" : "vidas"}`); } } poe(quantos, dados.familia ? "Família" : `🌀 ${n}`); quantos.setAttribute("aria-label", `${n} girando`); const falta = w.q.length && w.an < 4 ? w.q[w.an + 1] - w.passo : 1e9, cai = falta <= AVISO && falta > 0 && !w.fimEm; if (cai && placa.hidden) barulho("alerta", 0.8); placa.hidden = !cai;
     if (jogo) {
       const j = w.j[eu], gira = j.vivo === GIRANDO && cliente.tempo > 0; giro.hidden = !gira; if (gira) { giroV.style.transform = `scaleX(${Math.max(0, j.g / 100)})`; const fraco = j.g < 28; giro.classList.toggle("fraco", fraco); poe(giroT, fraco ? "Pegue uma cordinha!" : "Giro"); if (fraco && !w.fimEm && em - fracoEm > 900) { fracoEm = em; barulho("fraco", 0.6); } }
       derrubou.hidden = !j.der; poe(derrubou, `💥 ${j.der}`); dedo.hidden = !(jogou < 1 && cliente.tempo > 0 && j.vivo === GIRANDO && !controles?.dedo && !w.fimEm);
-    } else { const ch = JSON.stringify([w.j.map((j) => [j.vivo, j.der, Math.round(j.g / 4)]), dados.r]); if (ch !== ladoEra) { ladoEra = ch; const fam = dados.familia, ordem = gente.map((_, i) => i).sort((a, b) => (fam ? w.j[b].der - w.j[b].quedas - w.j[a].der + w.j[a].quedas : (w.j[b].vivo === GIRANDO ? 1e6 : w.j[b].saiu) - (w.j[a].vivo === GIRANDO ? 1e6 : w.j[a].saiu)) || a - b); lado.replaceChildren(...ordem.map((i) => { const j = w.j[i], e = h("li", { class: j.vivo === GIRANDO ? "" : "saiu", cor: cores[i] }, carinha(gente[i].boneco), h("span", {}, gente[i].nome), h("b", {}, j.der ? `💥${j.der}` : "")); e.style.setProperty("--g", j.vivo === GIRANDO ? j.g / 100 : 0); return e; })); lado.style.setProperty("--n", gente.length); } }
+    } else { const ch = JSON.stringify([w.j.map((j) => [j.vivo, j.der, j.vidas, Math.round(j.g / 4)]), dados.r]); if (ch !== ladoEra) { ladoEra = ch; const fam = dados.familia, ordem = gente.map((_, i) => i).sort((a, b) => (fam ? w.j[b].der - w.j[b].quedas - w.j[a].der + w.j[a].quedas : (noJogo(w.j[b]) ? 1e6 + w.j[b].vidas : w.j[b].saiu) - (noJogo(w.j[a]) ? 1e6 + w.j[a].vidas : w.j[a].saiu)) || a - b); lado.replaceChildren(...ordem.map((i) => { const j = w.j[i], e = h("li", { class: noJogo(j) ? "" : "saiu", cor: cores[i] }, carinha(gente[i].boneco), h("span", {}, gente[i].nome), h("b", {}, (unica && !fam && j.vidas ? `❤️${j.vidas} ` : "") + (j.der ? `💥${j.der}` : ""))); e.style.setProperty("--g", j.vivo === GIRANDO ? j.g / 100 : 0); return e; })); lado.style.setProperty("--n", gente.length); } }
   }
   function nitidez(dt) { quadros.push(dt); if (quadros.length < 75) return; const m = [...quadros].sort((a, b) => a - b)[37]; quadros = []; if (m > 23 && document.visibilityState === "visible" && cena?.baixar()) nivelBom = cena.nivel; }
   function quadro(em) {
@@ -115,7 +116,7 @@ export function montar(el, dados, api) {
   const chegou = ({ detail }) => { if (cliente) cliente.chegou(detail); };
   addEventListener("bp-vivo", chegou); if (jogo) document.documentElement.classList.add("pia-cheia"); arrumar(); requestAnimationFrame(quadro);
   // Para as provas medirem de fora (testes e ferramentas): nada aqui muda o jogo.
-  raiz.prova = () => ({ fase: dados.fase, r: dados.r, arena: dados.arena, eu, passo: cliente?.certo?.passo, visto: cliente?.visto.passo, agora: cliente?.tempo, pos: cliente?.pos.map((p) => [p.x, p.y, p.z]), vivos: cliente?.visto.j.map((j) => j.vivo), giro: jogo ? cliente?.visto.j[eu].g : null, corrige: cliente?.corrige, diferentes: cliente?.diferentes, jogou, nivel: cena?.nivel, chamadas: cena?.r.info.render.calls, triangulos: cena?.r.info.render.triangles, geos: cena?.r.info.memory.geometries, ms: quadrosMs.reduce((a, b) => a + b, 0) / (quadrosMs.length || 1) });
+  raiz.prova = () => ({ fase: dados.fase, r: dados.r, arena: dados.arena, eu, passo: cliente?.certo?.passo, visto: cliente?.visto.passo, agora: cliente?.tempo, pos: cliente?.pos.map((p) => [p.x, p.y, p.z]), vivos: cliente?.visto.j.map((j) => j.vivo), vidas: cliente?.visto.j.map((j) => j.vidas), giro: jogo ? cliente?.visto.j[eu].g : null, corrige: cliente?.corrige, diferentes: cliente?.diferentes, jogou, nivel: cena?.nivel, chamadas: cena?.r.info.render.calls, triangulos: cena?.r.info.render.triangles, geos: cena?.r.info.memory.geometries, ms: quadrosMs.reduce((a, b) => a + b, 0) / (quadrosMs.length || 1) });
   raiz.mundo = () => cliente?.visto;
   return {
     atualizar(d) { const era = dados; dados = d; if (era.fase !== d.fase || era.r !== d.r || era.t0 !== d.t0) arrumar(); else if (d.fase === "pausa") mostrarPausa(); fecha.hidden = !d.chefe || d.fase !== "corrida"; },

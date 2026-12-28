@@ -1,6 +1,6 @@
 // As regras de uma rodada: quem chegou, quem caiu, quem pegou, quem levou o gol. Só a sala roda isto; os aparelhos recebem os acontecimentos.
 import { AGARRA, andar, CHEGOU, comando, corpoNovo, DEVAGAR, FORA, memoriaEm, mundoNovo, noPasso, NORMAL, progresso, PULA, rumoDe, SAIU } from "./motor.js";
-import { PERCURSOS } from "./percursos.js";
+import { percursoDe } from "./percursos.js";
 import { lugarDe, montar, renascer } from "./pista.js";
 import { pilotar } from "./robos.js";
 
@@ -10,15 +10,15 @@ export function sortearSegredos(P, s) {
 }
 // O percurso montado não vai no estado: sai igual do número. Guarda os últimos, para não montar de novo a cada chamada.
 const prontos = new Map();
-export function pistaDe(id) { let p = prontos.get(id); if (!p) { p = montar(PERCURSOS[id - 1]); prontos.set(id, p); if (prontos.size > 6) prontos.delete(prontos.keys().next().value); } return p; }
+export function pistaDe(id) { let p = prontos.get(id); if (!p) { p = montar(percursoDe(id)); prontos.set(id, p); if (prontos.size > 6) prontos.delete(prontos.keys().next().value); } return p; }
 export function ligar(M) { if (!M.pista) Object.defineProperty(M, "pista", { value: pistaDe(M.id), enumerable: false, configurable: true, writable: true }); return M; }
 
 const SEG = 30, DURA = { pontos: 50, zona: 50, rabo: 45, gol: 80, empurra: 80, pinta: 42, cesta: 60 }, METAS = { pontos: 15, zona: 40, rabo: 50, gol: 3, cesta: 8 };
-export const duracao = (d, P) => (d.regra === "chegar" ? Math.round(45 + P.comprimento * 0.5) : d.regra === "ficar" ? (d.tipo === "memoria" ? 100 : d.tipo === "final" ? 110 : 70) : DURA[d.regra]) * SEG;
+export const duracao = (d, P) => (d.comprido ? 200 : d.regra === "chegar" ? Math.round(45 + P.comprimento * 0.5) : d.regra === "ficar" ? (d.tipo === "memoria" ? 100 : d.tipo === "final" ? 110 : 70) : DURA[d.regra]) * SEG;
 
 /** vivos: índices de quem joga esta rodada. times[i]: 0 ou 1 (ou null, cada um por si). cota: quantos passam (0 = ninguém sai). */
 export function iniciarRodada({ id, n, vivos, faceis, times, cota, semTempo, s }) {
-  const P = pistaDe(id), d = PERCURSOS[id - 1], M = mundoNovo(null); delete M.pista; M.id = id; ligar(M); const ordem = s.embaralhar(vivos), porTime = [0, 0], tam = [0, 1].map((t) => (times ? ordem.filter((i) => times[i] === t).length : 0)), lugar = P.arena?.nasce?.(vivos.length);
+  const P = pistaDe(id), d = percursoDe(id), M = mundoNovo(null); delete M.pista; M.id = id; ligar(M); const ordem = s.embaralhar(vivos), porTime = [0, 0], tam = [0, 1].map((t) => (times ? ordem.filter((i) => times[i] === t).length : 0)), lugar = P.arena?.nasce?.(vivos.length);
   for (let i = 0; i < n; i++) { const c = corpoNovo(0, -50, 0, 0, faceis[i] ? 1 : 0); const q = ordem.indexOf(i); if (q < 0) { c.st = SAIU; } else { const l = !P.arena ? lugarDe(P, 0, q) : times && P.arena.nasceTime ? P.arena.nasceTime(porTime[times[i]]++, times[i], tam[times[i]]) : lugar(q); c.x = l.x; c.y = l.y; c.z = l.z; c.a = l.a; } M.c.push(c); }
   M.falsas = sortearSegredos(P, s); M.times = times; M.pts = Array(n).fill(0); M.chegou = []; M.fora = []; M.quedas = Array(n).fill(0); M.cota = cota; M.dura = semTempo ? 0 : duracao(d, P); M.meta = semTempo ? METAS[d.regra] ?? 0 : d.regra === "gol" ? 3 : 0; M.gols = [0, 0]; M.vivos = vivos; M.trotado = {};
   if (P.arena?.bolas) M.bolas = P.arena.bolas.map((q) => [...q]); if (d.regra === "pinta") M.dono = {}; if (d.regra === "cesta") M.leva = [];
@@ -36,7 +36,7 @@ function passarRabo(M, de, para) { M.rabos = M.rabos.filter((q) => q !== de); if
 
 /** Um passo da rodada. Devolve true quando ela acabou. */
 export function passoRodada(M, cmds, s) {
-  andar(M, cmds); const P = M.pista, d = PERCURSOS[M.id - 1], A = P.arena, t = M.p, ev = M.ev;
+  andar(M, cmds); const P = M.pista, d = percursoDe(M.id), A = P.arena, t = M.p, ev = M.ev;
   if (P.mem) { const q = memoriaEm(P.mem, t); if (q.fase === 1 && M.cham[q.k] === undefined) { const l = P.mem.rot[q.k]; M.cham[q.k] = s.um(l); ev.push(["h", q.k, M.cham[q.k]]); } }
   for (const e of ev) if (M.rabos && e[0] === "s" && M.rabos.includes(e[2]) && !M.rabos.includes(e[1]) && t - (M.rabEm[e[2]] ?? -99) > 36 && !(M.times && M.times[e[1]] === M.times[e[2]])) { passarRabo(M, e[2], e[1]); M.c[e[1]].seg = -1; M.c[e[1]].im = 20; break; }
   for (let i = 0; i < M.c.length; i++) {
@@ -58,7 +58,7 @@ function naRoda(M) { const Z = M.pista.arena.zonas, z = Z.qual(M.p), l = []; for
 const ehGente = (M) => M.gente ?? [];
 function acabou(M, d, P) {
   const jogam = M.vivos.length, pe = M.vivos.filter((i) => M.c[i].st < CHEGOU), gentePe = ehGente(M).filter((i) => M.vivos.includes(i) && M.c[i].st < CHEGOU), tinhaGente = ehGente(M).some((i) => M.vivos.includes(i));
-  if (M.dura && M.p >= M.dura) return true;
+  if (M.dura && M.p >= M.dura) return true; if (d.comprido && M.dura && !M.fecha && ehGente(M).some((i) => M.c[i].st === CHEGOU)) { M.fecha = 1; M.dura = Math.min(M.dura, M.p + 60 * SEG); } // chegou a primeira pessoa: as outras têm mais um minuto
   if (tinhaGente && !gentePe.length && d.regra !== "ficar" && (M.semGente ??= M.p) + 120 < M.p) return true; // todas as pessoas já chegaram: não se espera robô
   if (d.regra === "chegar") return M.cota ? M.chegou.length >= Math.min(M.cota, jogam) : !pe.length;
   if (d.regra === "ficar") { if (P.mem && memoriaEm(P.mem, M.p).fase === 3) return true; const min = M.cota || 1; return pe.length <= (jogam === 1 ? 0 : min) || (!M.cota && tinhaGente && !gentePe.length); }
@@ -67,10 +67,10 @@ function acabou(M, d, P) {
   return false;
 }
 /** O placar das equipes nesta rodada (0 e 1), quando a regra é de equipe. */
-export function daEquipe(M) { const d = PERCURSOS[M.id - 1]; if (!M.times) return null; if (d.regra === "empurra") return [0, 1].map((t) => Math.max(0, Math.min(100, Math.round((-M.bolas[t][2] * 100) / M.pista.arena.l)))); if (d.regra === "pinta") { const r = [0, 0]; for (const k in M.dono) r[M.dono[k]]++; return r; } if (d.regra === "gol" || d.regra === "cesta") return [...M.gols]; if (d.tipo === "equipe") { const r = [0, 0]; for (const i of M.vivos) r[M.times[i]] += M.pts[i]; return r; } return null; }
+export function daEquipe(M) { const d = percursoDe(M.id); if (!M.times) return null; if (d.regra === "empurra") return [0, 1].map((t) => Math.max(0, Math.min(100, Math.round((-M.bolas[t][2] * 100) / M.pista.arena.l)))); if (d.regra === "pinta") { const r = [0, 0]; for (const k in M.dono) r[M.dono[k]]++; return r; } if (d.regra === "gol" || d.regra === "cesta") return [...M.gols]; if (d.tipo === "equipe") { const r = [0, 0]; for (const i of M.vivos) r[M.times[i]] += M.pts[i]; return r; } return null; }
 /** Do melhor para o pior. */
 export function classificar(M) {
-  const d = PERCURSOS[M.id - 1], P = M.pista, l = [...M.vivos];
+  const d = percursoDe(M.id), P = M.pista, l = [...M.vivos];
   if (d.regra === "chegar") { const v = (i) => { const q = M.chegou.indexOf(i); return q >= 0 ? 1e6 - q : (P.rota[M.c[i].ri]?.s ?? 0) - 0.001 * i; }; return l.sort((a, b) => v(b) - v(a)); }
   if (d.regra === "ficar") { const v = (i) => { const q = M.fora.indexOf(i); return q < 0 ? (M.c[i].st === FORA ? 9e5 : 1e6) - M.quedas[i] : q; }; return l.sort((a, b) => v(b) - v(a) || a - b); }
   const e = daEquipe(M), v = (i) => (e ? (e[M.times[i]] - e[1 - M.times[i]] > 0 ? 1e6 : 0) : 0) + M.pts[i]; return l.sort((a, b) => v(b) - v(a) || a - b);

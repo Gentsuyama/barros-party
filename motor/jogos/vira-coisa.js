@@ -7,28 +7,31 @@ import { ACABOU, criar, desempacota, empacota, ESCONDER, fazer as botao, passo, 
 import { fazerLote, paraQuem } from "../../especiais/esconde/rede.js";
 import { pensar } from "../../especiais/esconde/robos.js";
 
-                                                                                                                                                    // lugar: -1 sorteado
+                                                                                                                                                         // lugar: -1 sorteado
                                                                                
                                                                                                                                                                                                                                                      
 
 export const TIMES = [EQUIPES[5], EQUIPES[2]]; // laranja e azul: as duas cores que mais gente distingue
 const ROBOS = ["Pipoca", "Bolota", "Farofa", "Jujuba", "Paçoca", "Biscoito", "Pudim", "Azeitona", "Quindim", "Tapioca", "Chuchu", "Rabanete", "Cocada", "Canjica", "Brigadeiro", "Beiju"];
-const PADRAO           = { lugar: -1, tempo: 1, rodadas: 2, robos: 6, equipes: false, ajuda: true, facil: false };
+const PADRAO           = { lugar: -1, tempo: 1, partidas: 1, robos: 6, equipes: false, ajuda: true, facil: false };
 const TEMPOS = [[20, 90], [30, 120], [45, 180]], roda =    (l              , v   )    => l[(l.indexOf(v) + 1) % l.length];
 
+/** O que veio guardado de outra noite: o número de "rodadas" de antes não vale mais, então volta para a partida única. */
+function escolhas(p         )           { const { rodadas: _velha, ...q } = { ...PADRAO, ...(p          ) }                                   ; if (![1, 2, 4].includes(q.partidas)) q.partidas = 1; return q; }
+
 const preparo                    = {
-  novo: (_n, _s, antes) => ({ ...PADRAO, ...antes }),
+  novo: (_n, _s, antes) => escolhas(antes),
   agir(p, a) {
     if (a.tipo === "lugar") p.lugar = p.lugar >= LUGARES.length - 1 ? -1 : p.lugar + 1;
     else if (a.tipo === "tempo") p.tempo = roda([0, 1, 2]         , p.tempo);
-    else if (a.tipo === "rodadas") p.rodadas = p.rodadas === 2 ? 4 : 2;
+    else if (a.tipo === "partidas") p.partidas = roda([1, 2, 4]         , p.partidas);
     else if (a.tipo === "robos") p.robos = roda([0, 4, 6, 8]         , p.robos);
     else if (a.tipo === "equipes") p.equipes = !p.equipes; else if (a.tipo === "ajuda") p.ajuda = !p.ajuda; else if (a.tipo === "facil") p.facil = !p.facil; else throw new Recusa("Escolha uma das opções.");
   },
   tela: (p) => ({ blocos: [
-    { t: "botao", id: "lugar", rotulo: p.lugar < 0 ? "🎲 Lugar sorteado" : `${LUGARES[p.lugar].emoji} ${LUGARES[p.lugar].nome}`, nota: p.lugar < 0 ? `Um dos ${LUGARES.length}, ao acaso.` : "A arrumação muda a cada rodada." },
+    { t: "botao", id: "lugar", rotulo: p.lugar < 0 ? "🎲 Lugar sorteado" : `${LUGARES[p.lugar].emoji} ${LUGARES[p.lugar].nome}`, nota: p.lugar < 0 ? `Um dos ${LUGARES.length}, ao acaso.` : "A arrumação muda a cada vez." },
     { t: "botao", id: "tempo", rotulo: ["⏱️ Rapidinho", "⏱️ Tempo normal", "⏱️ Sem pressa"][p.tempo], nota: `${TEMPOS[p.tempo][0]} segundos para esconder e uns ${TEMPOS[p.tempo][1]} para procurar (menos se a turma for grande).` },
-    { t: "botao", id: "rodadas", rotulo: `🔁 ${p.rodadas} rodadas`, nota: "Os lados trocam a cada rodada." },
+    { t: "botao", id: "partidas", rotulo: p.partidas === 1 ? "🏁 Partida única" : `🏆 Campeonato: ${p.partidas} partidas`, nota: p.partidas === 1 ? "Um lado se esconde, o outro procura." : "Os lados trocam a cada partida, e os pontos somam." },
     { t: "botao", id: "robos", rotulo: p.robos ? `🤖 Robôs até ${p.robos}` : "🤖 Sem robôs", nota: p.robos ? "Completam quem faltar." : "Só gente. Sozinho, sempre tem robô." },
     { t: "botao", id: "ajuda", rotulo: p.ajuda ? "🔎 Achado vira ajudante" : "👻 Achado vira fantasma", nota: p.ajuda ? "Quem é achado passa a procurar." : "Quem é achado assiste e faz barulhos falsos." },
     { t: "botao", id: "equipes", rotulo: p.equipes ? "🤝 Em equipes" : "🙋 Cada um por si", nota: p.equipes ? "Os pontos da equipe se somam." : "Os lados são sorteados." },
@@ -45,6 +48,7 @@ function acabar(e        ) {
   const w = e.w; if (w.fase === PROCURAR) revelar(w); const j = w.j, onde = LUGARES[w.l].nome, gente = e.gente.flatMap((g, i) => (g.id ? [i] : [])), destaques           = [];
   const topo = (k        ) => { const m = Math.max(...j.map((q     ) => q[k])); return m > 0 ? { m, q: lista(j.flatMap((q     , i        ) => (q[k] === m ? [e.gente[i].nome] : [])).slice(0, 3)) } : null; };
   const a = topo("ach"), t = topo("tempo"); if (a) destaques.push(`🔎 Achou mais coisas: ${a.q}, ${a.m}`); if (t) destaques.push(`🪑 Mais tempo sem ser achado: ${t.q}, ${Math.round(t.m * TIQUE / 1000)} segundos`);
+  if (w.cfg.nr === 1 && w.res.length) { const s = j.flatMap((q     , i        ) => (q.p === 0 ? [e.gente[i].nome] : [])); destaques.unshift(!s.length ? "🎉 Todo mundo foi achado!" : s.length > 3 ? `🙈 ${s.length} escaparam!` : `🙈 ${s.length > 1 ? "Escaparam" : "Escapou"}: ${lista(s)}`); }
   let vencedores          , texto        ;
   if (e.cfg.equipes) { const p = [daEquipe(e, 0), daEquipe(e, 1)], v = p[0] === p[1] ? -1 : p[0] > p[1] ? 0 : 1; vencedores = v < 0 ? [] : gente.filter((i) => e.gente[i].lado === v).map((i) => e.gente[i].id ); texto = v < 0 ? `Empate em ${p[0]} a ${p[1]}!` : `${TIMES[v].nome} venceu por ${p[v]} a ${p[1 - v]}!`; }
   else { // robô é companhia: com duas pessoas ou mais, vence a melhor delas
@@ -65,8 +69,8 @@ const tabela = (e        ) => ({ t: "lista"         , itens: e.gente.map((_, i) 
 
 function fazer(e        , id               )                {
   if (e.fase === "fim") return { agora: id ? "Veja como você foi." : "Veja como terminou.", porque: "Quem abriu a sala escolhe o próximo jogo." };
-  if (!id) return { agora: "Sigam quem procura.", porque: "Quem virou coisa só aparece aqui no fim da rodada." };
-  const j = e.w.j[quemE(e, id)]; if (e.w.fase === REVELAR) return { agora: "Veja quem era o quê.", porque: "Daqui a pouco os lados trocam." };
+  if (!id) return { agora: "Sigam quem procura.", porque: "Quem virou coisa só aparece aqui no fim." };
+  const j = e.w.j[quemE(e, id)]; if (e.w.fase === REVELAR) return { agora: "Veja quem era o quê.", porque: e.w.rod < e.w.cfg.nr ? "Daqui a pouco os lados trocam." : "Já já vem o resultado." };
   if (j.p === 3) return { agora: "Faça barulhos falsos.", porque: "Quem procura vai atrás da coisa errada." };
   if (j.p) return e.w.fase === ESCONDER ? { agora: "Espere: a turma está se escondendo.", porque: "Já já você procura." } : { agora: "Ache quem virou coisa.", porque: "Atire massinha. Errar cansa." };
   return e.w.fase === ESCONDER ? { agora: "Vire uma coisa e se esconda.", porque: "Toque em Pronto quando estiver bom." } : { agora: "Fique quieto e não seja achado.", porque: "Quem escapa ganha mais pontos." };
@@ -78,12 +82,13 @@ const base                 = {
   times: (_n, op) => ((op.preparo                        )?.equipes ? TIMES : null),
   timeDe: (e, id) => { const i = quemE(e, id); return i >= 0 && e.cfg.equipes ? e.gente[i].lado : null; },
   iniciar(js, op, s, agora) {
-    const cfg           = { ...PADRAO, ...(op.preparo                        ) }, t = repartir(cfg.equipes ? js : js.map(({ time: _t, ...j }) => j), 2, s);
+    const cfg = escolhas(op.preparo), t = repartir(cfg.equipes ? js : js.map(({ time: _t, ...j }) => j), 2, s);
     const gente          = js.map((j) => ({ id: j.id, nome: j.nome, boneco: j.boneco, lado: timeEm(t, j.id)  }));
     const nomes = s.embaralhar(ROBOS).filter((n) => js.every((j) => j.nome.toLowerCase() !== n.toLowerCase())), livres = s.embaralhar(Array.from({ length: 16 }, (_, i) => i).filter((b) => js.every((j) => j.boneco !== b)));
     const cheio = Math.max(cfg.robos, js.length === 1 ? 4 : 2) / 2; for (const q of [0, 1]) { const alvo = cfg.robos || js.length === 1 ? Math.max(cheio, t[1 - q].length) : 1; for (let n = t[q].length; n < Math.min(8, alvo); n++) gente.push({ id: null, nome: nomes.pop() ?? "Robô", boneco: livres.pop() ?? s.int(0, 15), lado: q }); }
     const l = cfg.lugar >= 0 && cfg.lugar < LUGARES.length ? cfg.lugar : s.int(0, LUGARES.length - 1), [esc, proc] = TEMPOS[cfg.tempo];
-    const w = criar({ l, esc, proc: Math.round(proc * LUGARES[l].k), nr: cfg.rodadas, ajuda: cfg.ajuda ? 1 : 0, facil: cfg.facil ? 1 : 0, semTempo: op.semTempo ? 1 : 0 }, gente.map((g) => ({ id: g.id, lado: g.lado })), s);
+    // sem troca de lados, achar vale mais: medido com robôs para os dois lados terem chance parecida (3 pontos davam 9 em 10 para quem se esconde)
+    const w = criar({ l, esc, proc: Math.round(proc * LUGARES[l].k), nr: cfg.partidas, ...(cfg.partidas === 1 ? { vale: !cfg.equipes ? 5 : gente.length > 8 ? 9 : gente.length > 6 ? 7 : 6 } : {}), ajuda: cfg.ajuda ? 1 : 0, facil: cfg.facil ? 1 : 0, semTempo: op.semTempo ? 1 : 0 }, gente.map((g) => ({ id: g.id, lado: g.lado })), s);
     return { js, gente, cfg, semTempo: !!op.semTempo, fase: "jogo", rodada: 4, t0: agora, w, chefe: js[0].id, fora: [], fim: null };
   },
   agir(e, id, a, s) {

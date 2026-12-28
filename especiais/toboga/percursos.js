@@ -11,12 +11,15 @@ export const JEITOS = [
   { regra: "Muitas curvas e retas rápidas. Pegue as setas amarelas!", dica: "Passar por dentro da curva é mais curto." },
   { regra: "Um pouco de tudo. Fique de olho na borda verde!", dica: "Puxe o dedo para baixo no ar para cair mais depressa." },
 ];
-export const PERCURSOS = [
+const CURTOS = [
   ["Cobra Coral", 0, 0, 101], ["Coco Rolante", 0, 1, 102], ["Onda Comprida", 0, 2, 103], ["Cipó Maluco", 0, 3, 104],
   ["Língua de Chiclete", 1, 0, 201], ["Rosca de Açúcar", 1, 1, 202], ["Calda Ligeira", 1, 2, 203], ["Escorrega Brigadeiro", 1, 3, 204],
   ["Picolé Torto", 2, 0, 301], ["Caracol Gelado", 2, 1, 302], ["Pinguim Apressado", 2, 2, 303], ["Degelo Geral", 2, 3, 304],
   ["Rabo de Cometa", 3, 0, 401], ["Volta na Lua", 3, 1, 402], ["Rio de Estrelas", 3, 2, 403], ["Sonho Molhado", 3, 3, 404],
-].map(([nome, tema, jeito, semente]) => ({ nome, tema, jeito, semente, ...JEITOS[jeito] }));
+].map(([nome, tema, jeito, semente]) => ({ nome, tema, jeito, semente, longo: false, ...JEITOS[jeito] }));
+/** Quantos são: de 0 a QUANTOS - 1 os curtos, do Campeonato; daí em diante os mesmos na versão comprida, da partida única. */
+export const QUANTOS = CURTOS.length;
+export const PERCURSOS = [...CURTOS, ...CURTOS.map((d) => ({ ...d, longo: true, semente: d.semente + 500 }))];
 
 const PESOS = [[6, 1, 1, 1], [1, 6, 1, 1], [1.5, 0.8, 5, 2], [3, 3, 2, 1]]; // cobra, caracol, esses, reta
 export const casa = (x, z) => Math.floor(x / 4) * 4096 + Math.floor(z / 4);
@@ -24,8 +27,8 @@ export const casa = (x, z) => Math.floor(x / 4) * 4096 + Math.floor(z / 4);
 export const altura = (kp, u) => 0.1 * u * u - 2.6 * kp * u;
 const ar = (v) => Math.round(v * 65536) / 65536;
 
-function pecas(sem, jeito) {
-  let n = 0; const q = () => acaso(sem, 77, n++), entre = (a, b) => a + (b - a) * q(), r = [[38, 0, 0.13]], alvo = entre(900, 1000) + (jeito === 2 ? 90 : 0), pi = 3.141592653589793;
+function pecas(sem, jeito, longo) {
+  let n = 0; const q = () => acaso(sem, 77, n++), entre = (a, b) => a + (b - a) * q(), r = [[38, 0, 0.13]], alvo = (longo ? entre(1850, 1950) : entre(900, 1000)) + (jeito === 2 ? 90 : 0), pi = 3.141592653589793;
   let x = 0, z = -38, a = 0, total = 38, era = -1, mx = 0, mz = -19 * 38;
   /** Um pedaço possível do tipo t: a lista de [metros, curva, descida]. */
   const bloco = (t, lado) => {
@@ -49,8 +52,8 @@ const alisa = (v, l) => { const n = v.length, r = new Float64Array(n); let s = 0
 const feitas = new Map();
 /** O percurso k pronto: x, y, z do meio, direção (tx, tz), curva (kp) e descida (inc) a cada metro; `casas` acha os pontos perto de um lugar. */
 export function planta(k) {
-  if (feitas.has(k)) return feitas.get(k); const D = PERCURSOS[k], ps = pecas(D.semente, D.jeito), kp0 = [], inc0 = []; for (const [l, c, i] of ps) for (let q = 0; q < l; q++) { kp0.push(c); inc0.push(i); }
-  const n = kp0.length, kp = alisa(alisa(kp0, 3), 3).map(ar), inc = alisa(alisa(inc0, 4), 4).map(ar), P = { k, tema: D.tema, n, L: n - 1, x: new Float64Array(n), y: new Float64Array(n), z: new Float64Array(n), tx: new Float64Array(n), tz: new Float64Array(n), kp, inc, casas: new Map() };
+  if (feitas.has(k)) return feitas.get(k); const D = PERCURSOS[k], ps = pecas(D.semente, D.jeito, D.longo), kp0 = [], inc0 = []; for (const [l, c, i] of ps) for (let q = 0; q < l; q++) { kp0.push(c); inc0.push(i); }
+  const n = kp0.length, kp = alisa(alisa(kp0, 3), 3).map(ar), inc = alisa(alisa(inc0, 4), 4).map(ar), P = { k, tema: D.tema, longo: D.longo, n, L: n - 1, x: new Float64Array(n), y: new Float64Array(n), z: new Float64Array(n), tx: new Float64Array(n), tz: new Float64Array(n), kp, inc, casas: new Map() };
   let x = 0, y = 0, z = 0, a = 0; for (let i = 0; i < n; i++) { P.x[i] = ar(x); P.y[i] = ar(y); P.z[i] = ar(z); P.tx[i] = ar(sen(a)); P.tz[i] = ar(-cos(a)); a += kp[i]; x += sen(a - kp[i] / 2); z -= cos(a - kp[i] / 2); y -= inc[i]; }
   // o centro da torre no meio do mundo, e a água da chegada em y = 0
   const meio = (v) => { let a = 1e9, b = -1e9; for (const q of v) { a = Math.min(a, q); b = Math.max(b, q); } return ar((a + b) / 2); }, cx = meio(P.x), cz = meio(P.z), y0 = P.y[n - 1] - 1.3; P.raio = 0;

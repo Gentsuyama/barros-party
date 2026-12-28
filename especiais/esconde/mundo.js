@@ -18,7 +18,7 @@ export function desempacota(v) {
 }
 export const corpoDe = (j) => (j.p === COISA ? [Math.max(.13, TAM[j.t][0] * .85), TAM[j.t][1]] : [.3, 1.6]);
 
-/** cfg: { l lugar, esc segundos de esconder, proc segundos de procurar (0 = sem tempo), nr rodadas, ajuda, facil }; gente: [{ id, lado }] */
+/** cfg: { l lugar, esc segundos de esconder, proc segundos de procurar (0 = sem tempo), nr rodadas, ajuda, facil, vale pontos de quem acha (3 se não vier) }; gente: [{ id, lado }] */
 export function criar(cfg, gente, s) {
   const w = { cfg, l: cfg.l, sm: 0, so: [0, 0], tk: 0, ini: 0, fase: ESCONDER, ate: 0, rod: 0, isc: [], res: [], pegos: 0,
     j: gente.map((g) => ({ id: g.id, lado: g.lado, p: 0, x: 1, y: 0, z: 1, vx: 0, vy: 0, vz: 0, ch: 1, pu: 0, yaw: 0, pit: 0, seq: 0, t: 0, tom: 0, rot: 0, tr: 0, ok: 0, tro: 0, isc: 0, fol: FOLEGO, sem: 0, tiro: 0, rad: 0, pro: 0, np: 0, ap: 0, pego: -1, olha: -1, fac: cfg.facil ? 1 : 0, pts: 0, gan: 0, ach: 0, tempo: 0 })) };
@@ -82,7 +82,7 @@ function atirar(w, x, i) {
   j.fol = Math.round((j.fol - [1, 2, 2][m.q] * (j.fac ? .5 : 1)) * 100) / 100; if (j.fol <= 0) { j.fol = 0; j.sem = w.tk + 5 * SEG; }
 }
 function achar(w, x, h, por1) {
-  const c = w.j[h], q = w.j[por1]; q.gan += q.p === AJUDANTE ? 2 : 3; q.ach++; c.gan += w.pegos; c.pego = por1; c.tempo += w.tk - w.ini; w.pegos++;
+  const c = w.j[h], q = w.j[por1]; q.gan += q.p === AJUDANTE ? 2 : w.cfg.vale ?? 3; q.ach++; c.gan += w.pegos; c.pego = por1; c.tempo += w.tk - w.ini; w.pegos++;
   x.ev.push({ k: "a", h, i: por1, t: c.t }); x.hb[h] = null; c.p = w.cfg.ajuda ? AJUDANTE : FANTASMA; c.fol = FOLEGO; c.sem = w.tk + 2 * SEG; c.rad = w.tk + 10 * SEG; c.y = 0; c.vx = c.vy = c.vz = 0; c.ch = 1; c.olha = por1; x.mentes[h] = null;
   const [a, b] = x.nav.meio(x.nav.perto(c.x, c.z)); if (c.p === AJUDANTE && !cabe(x.P.T, x.fixas, c.x, 0, c.z, .3, 1.6)) { c.x = a; c.z = b; }
 }

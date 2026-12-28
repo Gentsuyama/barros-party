@@ -20,13 +20,13 @@ const boas = new Map();
 /** Os metros em que cabe uma cama elástica: dali, quem não mexe o dedo cai de volta no toboágua. */
 function lugaresDeMola(P) {
   if (boas.has(P.k)) return boas.get(P.k); const r = [];
-  for (let s = 62; s < P.L - 90; s += 4) { let ok = true; for (const u of [-1.4, -0.7, 0, 0.7, 1.4]) for (const v of [9, 11, 13, 15, 17]) { if (!ok) break; const j = lugar(P, { s, u, v, g: 0, ar: 0 }), w = { P, passo: 0, j: [j] }; decola(w, 0, 0, SOBE); ok = mira(P, j, RETO).r !== 2; } if (ok) r.push(s); }
+  for (let s = 62; s < P.L - 90; s += 4) { let ok = true; for (const d of [0, 1, -0.6]) for (const u of [-1.4, -0.7, 0, 0.7, 1.4]) for (const v of [9, 11, 13, 15, 17]) { if (!ok) break; const j = lugar(P, { s: s + d, u, v, g: 0, ar: 0 }), w = { P, passo: 0, j: [j] }; decola(w, 0, 0, SOBE); ok = mira(P, j, RETO).r !== 2; } if (ok) r.push(s); }
   boas.set(P.k, r); return r;
 }
-/** As coisas desta corrida, com até duas camas elásticas. */
+/** As coisas desta corrida, com até duas camas elásticas (quatro na descida comprida). */
 function coisasDe(P, sem) {
-  let r = sortearCoisas(P, sem), era = -999; const l = lugaresDeMola(P);
-  for (let k = 0; k < 2 && l.length; k++) { const s = l[Math.floor(acaso(sem, 6, k) * l.length)]; if (Math.abs(s - era) < 100) continue; era = s; r = r.filter((o) => Math.abs(o[1] - s) > 9); r.push([MOLA, s, 0, 0]); }
+  let r = sortearCoisas(P, sem); const l = lugaresDeMola(P);
+  const foi = []; for (let k = 0; k < (P.longo ? 4 : 2) && l.length; k++) { const s = l[Math.floor(acaso(sem, 6, k) * l.length)]; if (foi.some((q) => Math.abs(s - q) < 100)) continue; foi.push(s); r = r.filter((o) => Math.abs(o[1] - s) > 9); r.push([MOLA, s, 0, 0]); }
   return r.sort((a, b) => a[1] - b[1]);
 }
 /** cfg: { percurso, semente, n, gente (é pessoa?), facil, calmo, lugar (vaga na largada) } */
@@ -136,12 +136,12 @@ export function andar(w, entradas) {
   }
   encostar(w); acabou(w); arredondar(w);
 }
-const ESPERA = seg(25), MAXIMO = seg(150);
+const espera = (w) => seg(w.P.longo ? 40 : 25), maximo = (w) => seg(w.P.longo ? 260 : 150);
 /** Quantos passos faltam para fechar a corrida para quem ainda desce (null = ninguém chegou, ou sem tempo). */
-export function faltaFechar(w) { if (w.cfg.calmo || w.fimEm) return null; let t = 1e9; for (const [i, j] of w.j.entries()) if (w.cfg.gente[i] && j.m === CHEGOU) t = Math.min(t, j.T); return t > 1e8 ? null : Math.max(0, Math.ceil(t) + ESPERA - w.passo); }
+export function faltaFechar(w) { if (w.cfg.calmo || w.fimEm) return null; let t = 1e9; for (const [i, j] of w.j.entries()) if (w.cfg.gente[i] && j.m === CHEGOU) t = Math.min(t, j.T); return t > 1e8 ? null : Math.max(0, Math.ceil(t) + espera(w) - w.passo); }
 function acabou(w) {
   if (w.fimEm) { if (w.passo >= w.fimEm) w.fim = 1; return; } const { gente, calmo } = w.cfg, tem = gente.some((g) => g);
-  if (w.j.every((j, i) => j.m === CHEGOU || tem && !gente[i]) || w.passo > (calmo ? 2 : 1) * MAXIMO || faltaFechar(w) === 0) { w.fimEm = w.passo + seg(2.4); avisa(w, "acabou", -1); }
+  if (w.j.every((j, i) => j.m === CHEGOU || tem && !gente[i]) || w.passo > (calmo ? 2 : 1) * maximo(w) || faltaFechar(w) === 0) { w.fimEm = w.passo + seg(2.4); avisa(w, "acabou", -1); }
 }
 
 // ---------- as janelas: os pedaços de borda de onde dá para pular e pousar mais adiante ----------

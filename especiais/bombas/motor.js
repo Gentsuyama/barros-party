@@ -6,6 +6,7 @@ export const PASSO = 50, U = 240, M = U / 2, PAVIO = 50, FOGO = 9, CODIGOS = 27,
 export const DX = [0, 0, 1, 0, -1], DY = [0, -1, 0, 1, 0], OPOSTO = [0, 3, 4, 1, 2];
 export const NATUREZA = 1 << 12; // fogo que não é de ninguém: meteoro, chefão
 export const CONFETE = 1 << 13; // de quem está na borda: só deixa tonto
+export const VOLTA = 60, RENASCE = 130; // na partida com vidas: passos fora até voltar, e de quanto em quanto nascem blocos novos
 export const AVISO = 24; // passos entre a sombra e a queda (aperto, neve, meteoro)
 /** Bônus: 1 bomba, 2 alcance, 3 velocidade, 4 chute, 5 luva (jogar), 6 fantasma (atravessar), 7 controle, 8 escudo, 9 azar, 10 pedra do tesouro. */
 export const BONUS = { 1: "Mais uma bomba", 2: "Mais alcance", 3: "Mais rápido", 4: "Chute", 5: "Luva: jogue a bomba", 6: "Atravessa blocos", 7: "Controle remoto", 8: "Escudo", 9: "Azar", 10: "Pedra preciosa" };
@@ -53,15 +54,15 @@ export function machuca(v, c, passo = v.passo) {
 
 // ---------- o estado ----------
 // b: 0 livre, 1 bloco, 2 parede do aperto, 3 buraco, 4 bloco duro. it: bônus à vista. fa/fq: fogo até que passo, e de quem (um bit por pessoa). g: rachado. bu: buraco até.
-const CP = ["x", "y", "d", "e", "olha", "and", "quando", "vivo", "bombas", "alc", "vel", "chute", "luva", "passa", "ctrl", "escudo", "azar", "azarAte", "prot", "voo", "gemas", "volta", "voltou", "r", "espera", "por", "abates", "quem", "caiu", "blocos", "tarde"];
-const novoP = (x, y) => ({ x, y, d: 0, e: 0, olha: 3, and: 0, quando: 0, vivo: 1, bombas: 1, alc: 2, vel: 0, chute: 0, luva: 0, passa: 0, ctrl: 0, escudo: 0, azar: 0, azarAte: 0, prot: 0, voo: null, gemas: 0, volta: 0, voltou: 0, r: 0, espera: 0, por: -1, abates: 0, quem: -1, caiu: 0, blocos: 0, tarde: 0 });
-/** c: { f, n, lados, vagas, modo, semente, facil, bonus, volta, limite, meta, chefe, av } */
+const CP = ["x", "y", "d", "e", "olha", "and", "quando", "vivo", "bombas", "alc", "vel", "chute", "luva", "passa", "ctrl", "escudo", "azar", "azarAte", "prot", "voo", "gemas", "volta", "voltou", "r", "espera", "por", "abates", "quem", "caiu", "blocos", "tarde", "vidas"];
+const novoP = (x, y) => ({ x, y, d: 0, e: 0, olha: 3, and: 0, quando: 0, vivo: 1, bombas: 1, alc: 2, vel: 0, chute: 0, luva: 0, passa: 0, ctrl: 0, escudo: 0, azar: 0, azarAte: 0, prot: 0, voo: null, gemas: 0, volta: 0, voltou: 0, r: 0, espera: 0, por: -1, abates: 0, quem: -1, caiu: 0, blocos: 0, tarde: 0, vidas: 1 });
+/** c: { f, n, lados, vagas, modo, semente, facil, bonus, volta, limite, meta, chefe, av, vidas (1 se faltar) } */
 export function criar(c) {
   const m = mapa(c), n = m.n, F = m.F, n2 = n * n, v = { c, m, passo: 0, b: Array(n2).fill(0), it: Array(n2).fill(0), fa: Array(n2).fill(0), fq: Array(n2).fill(0), g: Array(n2).fill(0), bu: Array(n2).fill(0), p: [], bo: [], mo: [], qu: [], nb: 0, aperto: 0, calmo: 0, quente: 0, acaba: 0, fim: null, cor: 0, ev: [] };
   const ocupa = new Set(); for (const i of c.vagas) { const [x, y] = m.saidas[i]; for (let d = 0; d < 5; d++) if (m.dentro(x + DX[d], y + DY[d])) ocupa.add((y + DY[d]) * n + x + DX[d]); }
   const cheio = c.modo === "aventura" ? (c.chefe ? 0.22 : 0.5) : 0.74;
   for (let k = 0; k < n2; k++) { const l = m.chao[k]; if (l === "=") { if (!ocupa.has(k)) v.b[k] = 4; } else if (!ocupa.has(k) && (l === "+" || (".~mwc".includes(l) && acaso(c.semente, m.base[k], 1) % 1000 < cheio * 1000))) v.b[k] = 1; }
-  for (const [i] of c.lados.entries()) { const [x, y] = m.saidas[c.vagas[i]], p = novoP(x * U + M, y * U + M); v.p.push(p); if (y > n / 2) p.olha = 1; if (c.facil[i]) p.escudo = 1; if (F.ini) Object.assign(p, F.ini); if (c.modo === "aventura") { p.bombas = 2; p.escudo = c.facil[i] ? 2 : 0; } }
+  for (const [i] of c.lados.entries()) { const [x, y] = m.saidas[c.vagas[i]], p = novoP(x * U + M, y * U + M); p.vidas = c.vidas ?? 1; v.p.push(p); if (y > n / 2) p.olha = 1; if (c.facil[i]) p.escudo = 1; if (F.ini) Object.assign(p, F.ini); if (c.modo === "aventura") { p.bombas = 2; p.escudo = c.facil[i] ? 2 : 0; } }
   if (c.modo === "aventura") {
     v.cor = 3 + c.lados.length; const livres = []; for (let k = 0; k < n2; k++) { const x = k % n, y = (k / n) | 0; if (".~_mcM".includes(m.chao[k]) && c.vagas.every((i) => Math.abs(m.saidas[i][0] - x) + Math.abs(m.saidas[i][1] - y) > 5)) livres.push(k); }
     const lista = AVENTURA[c.av].m, mais = c.chefe ? 0 : Math.max(0, c.lados.length - 2) >> 1;
@@ -171,6 +172,15 @@ function pego(v, i, quem, forca, so) {
   const extras = [...Array(p.bombas - 1).fill(1), ...Array(Math.max(0, p.alc - 2)).fill(2), ...Array(p.vel).fill(3), ...(p.chute ? [4] : []), ...(p.luva ? [5] : [])]; if (!forca) larga(v, c, extras.filter((_, k) => k % 2 === 0).slice(0, 4), 200 + i * 9);
   const x = c % v.m.n, y = (c / v.m.n) | 0, u = v.m.n - 1, perto = [[y, x], [u - x, v.m.n + y], [u - y, 3 * v.m.n - 1 - x], [x, 4 * v.m.n - 1 - y]].sort((a, b) => a[0] - b[0])[0][1]; // vai para a borda mais perto
   p.r = perto * U + M; p.espera = v.passo + 50; p.por = -1;
+  if (v.c.vidas > 1) { if (p.vidas > 0) p.vidas--; if (p.vidas > 0) { p.volta = v.passo + VOLTA; p.espera = p.volta + 1; p.bombas = 1 + ((p.bombas - 1) >> 1); p.alc = 2 + (Math.max(0, p.alc - 2) >> 1); p.vel >>= 1; } }
+}
+/** Ainda está na disputa: dentro do labirinto, ou voltando porque tem vida. */
+export const noJogo = (v, p) => !!p.vivo || (v.c.vidas > 1 && p.vidas > 0);
+/** Uma saída livre e sem bomba por perto; com as paredes fechando, a casa livre mais para o meio. */
+function renascer(v, i) {
+  const p = v.p[i], n = v.m.n, calma = (c) => !v.bo.some((b) => { const k = b.voo ? ((b.voo[3] / U) | 0) * n + ((b.voo[2] / U) | 0) : casa(v, b); return Math.abs((k % n) - (c % n)) + Math.abs(((k / n) | 0) - ((c / n) | 0)) < 4; }), boa = (c) => v.b[c] !== 2 && v.b[c] !== 3 && v.fa[c] <= v.passo && !temGente(v, c) && !bombaEm(v, c), de = v.c.vagas[i], l = v.m.saidas.map((_, k) => { const [x, y] = v.m.saidas[(de + k) % v.m.saidas.length]; return y * n + x; });
+  const c = v.aperto ? [...v.m.aperto].reverse().find((k) => boa(k) && livre(v, k, null) && !"JTPSc".includes(v.m.chao[k])) : l.find((k) => boa(k) && calma(k)) ?? l.find(boa); if (c === undefined) { if (v.aperto) p.vidas = 0; else p.volta = v.passo + 10; return; }
+  v.b[c] = 0; Object.assign(p, { x: (c % n) * U + M, y: ((c / n) | 0) * U + M, vivo: 1, prot: v.passo + 60, por: c, and: 0, d: 0, e: 0, voo: null }); v.ev.push({ t: "volta", i });
 }
 /** Onde fica, na borda, quem já saiu: [x, y] em casas, com o lado (0 cima, 1 direita, 2 baixo, 3 esquerda). */
 export function naBorda(n, r) { const s = Math.floor(r / (n * U)) % 4, k = (r % (n * U)) / U; return s === 0 ? [k, -0.35, 0] : s === 1 ? [n + 0.35, k, 1] : s === 2 ? [n - k, n + 0.35, 2] : [-0.35, n - k, 3]; }
@@ -262,7 +272,8 @@ function monstros(v, so) {
 function daFase(v, so) {
   const F = v.m.F, n = v.m.n, n2 = n * n, p = v.passo;
   if (v.m.tem.has("w") && mareAlta(p)) for (let k = v.bo.length - 1; k >= 0; k--) if (!v.bo[k].voo && v.m.chao[casa(v, v.bo[k])] === "w") { v.ev.push({ t: "apaga", c: casa(v, v.bo[k]) }); v.bo.splice(k, 1); }
-  if (F.neva && p % F.neva === F.neva - 1 && !v.aperto) { let k = 0; for (let q = 0; q < 24 && k < (n > 13 ? 7 : 4); q++) { const c = sorte(v, 100 + q) % n2; if (!v.b[c] && !v.it[c] && v.m.chao[c] === "." && !v.p.some((q) => q.vivo && Math.abs(q.x - (c % n) * U - M) + Math.abs(q.y - ((c / n) | 0) * U - M) < 3 * U) && !v.qu.some((x) => x[0] === c)) { v.qu.push([c, p + AVISO]); k++; } } }
+  const neva = F.neva ?? (v.c.vidas > 1 ? RENASCE : 0); // com vidas a partida é longa: os blocos (e os bônus) vão nascendo de novo
+  if (neva && p % neva === neva - 1 && !v.aperto) { let k = 0; for (let q = 0; q < 24 && k < (n > 13 ? 7 : 4); q++) { const c = sorte(v, 100 + q) % n2; if (!v.b[c] && !v.it[c] && v.m.chao[c] === "." && !v.p.some((q) => q.vivo && Math.abs(q.x - (c % n) * U - M) + Math.abs(q.y - ((c / n) | 0) * U - M) < 3 * U) && !v.qu.some((x) => x[0] === c)) { v.qu.push([c, p + AVISO]); k++; } } }
   if (v.qu.length) v.qu = v.qu.filter(([c, t]) => { if (t > p) return true; if (!v.b[c] && !v.it[c] && !temGente(v, c) && !bombaEm(v, c)) v.b[c] = 1; return false; });
   if (F.meteoro && p % F.meteoro === F.meteoro - 1) for (let q = 0; q < (n > 13 ? 4 : 2); q++) { const c = sorte(v, 130 + q) % n2; if (v.m.chao[c] !== "#" && v.b[c] < 2 && !bombaEm(v, c)) v.bo.push({ id: v.nb++, x: (c % n) * U + M, y: ((c / n) | 0) * U + M, d: 0, leva: 0, q: -1, a: 1, ate: p + 36, ctrl: 0, voo: [(c % n) * U + M, -3 * U, (c % n) * U + M, ((c / n) | 0) * U + M, p, p + 36], por: -1, conf: 0 }); }
   if (F.roda && p % F.roda === 0 && so < 0) { const l = v.p.filter((q) => q.vivo && !q.voo); if (l.length > 1) { const onde = l.map((q) => [q.x, q.y]); l.forEach((q, k) => { [q.x, q.y] = onde[(k + 1) % l.length]; q.prot = Math.max(q.prot, p + 30); q.and = 0; q.por = casa(v, q); }); v.ev.push({ t: "roda" }); } }
@@ -276,12 +287,13 @@ function apertar(v, so) {
   else if (!c.limite && !v.aperto && v.passo - v.calmo >= 500) { // jogo sem tempo: em vez de apertar, a festa esquenta. Todos ficam mais fortes até alguém cair
     v.calmo = v.passo - 200; for (const p of v.p) if (p.vivo) { p.alc = Math.min(9, p.alc + 1); p.bombas = Math.min(8, p.bombas + 1); } larga(v, (m.n * m.n - 1) / 2, [3, 8, 5, 4], 700); v.ev.push({ t: "esquenta" });
   }
+  if (v.passo === v.aperto && c.vidas > 1) { for (const p of v.p) if (p.vidas > 1) p.vidas = 1; v.ev.push({ t: "subita" }); }
   if (!v.aperto || v.passo < v.aperto) return; const t = v.passo - v.aperto; if (t % m.ritmo) return;
   const k = m.aperto[t / m.ritmo]; if (k === undefined) return; v.b[k] = 2; v.it[k] = 0; v.ev.push({ t: "parede", c: k });
   for (let q = v.bo.length - 1; q >= 0; q--) if (!v.bo[q].voo && casa(v, v.bo[q]) === k) v.bo.splice(q, 1);
   const nela = [...v.p.keys()].filter((i) => v.p[i].vivo && casa(v, v.p[i]) === k); if (!nela.length) return;
   // Todos os que restam na mesma última casa: fica quem mais acertou (depois, quem mais quebrou), para a rodada não acabar sem dono.
-  const foraDela = v.p.some((q, i) => q.vivo && !nela.includes(i)), nota = (i) => v.p[i].abates * 1000 + v.p[i].blocos + acaso(c.semente, i, 77) % 100 / 100; if (!foraDela) nela.sort((a, b) => nota(a) - nota(b)).pop();
+  const foraDela = v.p.some((q, i) => noJogo(v, q) && !nela.includes(i)), nota = (i) => v.p[i].abates * 1000 + v.p[i].blocos + acaso(c.semente, i, 77) % 100 / 100; if (!foraDela) nela.sort((a, b) => nota(a) - nota(b)).pop();
   for (const i of nela) { v.p[i].voo = null; pego(v, i, NATUREZA, true, so); }
 }
 /** As próximas casas a fechar, com o passo em que fecham. */
@@ -297,7 +309,7 @@ export function andar(v, cs = [], so = -1) {
     if (!p.vivo) {
       if (modo === "tesouro") { if (v.passo >= p.volta) { const [x, y] = v.m.saidas[v.c.vagas[i]]; p.x = x * U + M; p.y = y * U + M; v.b[casa(v, p)] = 0; p.vivo = 1; p.prot = v.passo + 50; v.ev.push({ t: "volta", i }); } }
       else if (modo === "aventura") { const amigo = v.passo - p.caiu > 16 && v.p.some((q) => q.vivo && !q.voo && Math.abs(q.x - p.x) + Math.abs(q.y - p.y) < U); if (amigo || (v.passo >= p.volta && v.cor > 0)) { if (!amigo) v.cor--; p.vivo = 1; p.prot = v.passo + 50; v.ev.push({ t: "volta", i, amigo }); } }
-      else borda(v, p, i, codigos[i]);
+      else { if (v.c.vidas > 1 && p.vidas > 0 && v.passo >= p.volta) renascer(v, i); if (!p.vivo) borda(v, p, i, codigos[i]); }
       continue;
     }
     if (p.voo) { const [a, b, x, y, t0, t1] = p.voo, f = Math.min(1, (v.passo - t0) / (t1 - t0)); p.x = Math.round(a + (x - a) * f); p.y = Math.round(b + (y - b) * f); if (f >= 1) { p.voo = null; p.por = casa(v, p); } continue; }
@@ -315,7 +327,7 @@ export function andar(v, cs = [], so = -1) {
     if (v.fa[c] > v.passo && v.fa[c] - v.passo > 1) { let q = v.fq[c]; for (let k = 0; k < v.p.length; k++) if (q & (1 << k)) { if (k !== i && lado(v, k) === lado(v, i)) q &= ~(1 << k); if (k === i && v.c.facil[i]) q &= ~(1 << k); if (modo === "aventura" && k !== i) q &= ~(1 << k); } if (q === CONFETE) { if (p.prot <= v.passo && p.azar !== 3) { p.azar = 3; p.azarAte = v.passo + 40; } } else if (q & ~CONFETE) pego(v, i, q, false, so); }
   }
   // quem estava na borda e acertou alguém volta para o jogo, uma vez
-  if (v.c.volta && so < 0) for (const e of v.ev) if (e.t === "caiu" && e.por >= 0 && e.por !== e.i) { const q = v.p[e.por]; if (!q.vivo && q.caiu < v.passo && !q.voltou && lado(v, e.por) !== lado(v, e.i)) { Object.assign(q, { vivo: 1, voltou: 1, x: (e.c % v.m.n) * U + M, y: ((e.c / v.m.n) | 0) * U + M, prot: v.passo + 60, bombas: 1, alc: 2, vel: 0, chute: 0, luva: 0, passa: 0, ctrl: 0, por: -1, and: 0, d: 0, e: 0 }); v.ev.push({ t: "volta", i: e.por, troca: 1 }); } }
+  if (v.c.volta && so < 0) for (const e of v.ev) if (e.t === "caiu" && e.por >= 0 && e.por !== e.i) { const q = v.p[e.por]; if (!noJogo(v, q) && q.caiu < v.passo && !q.voltou && lado(v, e.por) !== lado(v, e.i)) { Object.assign(q, { vivo: 1, voltou: 1, x: (e.c % v.m.n) * U + M, y: ((e.c / v.m.n) | 0) * U + M, prot: v.passo + 60, bombas: 1, alc: 2, vel: 0, chute: 0, luva: 0, passa: 0, ctrl: 0, por: -1, and: 0, d: 0, e: 0 }); v.ev.push({ t: "volta", i: e.por, troca: 1 }); } }
   if (so < 0) acabou(v);
 }
 function acabou(v) {
@@ -326,7 +338,7 @@ function acabou(v) {
     const somas = pedras(v); if (Math.max(...somas) >= v.c.meta || (v.c.limite && v.passo >= v.c.limite)) { const t = Math.max(...somas), l = somas.flatMap((x, i) => (x === t ? [i] : [])); v.fim = { l: l.length === 1 ? l[0] : -1, l2: l }; } return;
   }
   // Com as paredes fechando, o último de pé ganha na hora; senão, espera um instante, porque o mesmo bum pode pegar os dois.
-  const vivos = new Set(v.p.flatMap((p, i) => (p.vivo ? [lado(v, i)] : []))); if (vivos.size > 1) { v.acaba = 0; return; }
+  const vivos = new Set(v.p.flatMap((p, i) => (noJogo(v, p) ? [lado(v, i)] : []))); if (vivos.size > 1) { v.acaba = 0; return; }
   v.acaba ||= v.passo + (v.aperto && v.passo > v.aperto ? 1 : 16); if (v.passo >= v.acaba || !vivos.size) v.fim = { l: vivos.size ? [...vivos][0] : -1 };
 }
 /** Pedras de cada lado, no modo tesouro. */

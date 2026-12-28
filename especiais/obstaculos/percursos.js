@@ -119,7 +119,22 @@ C("Coroa nas Nuvens", "ceu", 3, [["pulapula", { n: 3 }], "canhaogente", E, ["cip
 A("Tempestade Final", "neve", "final", "ficar", 3, ["disco", { r: 8, m: { t: "inclina", A: 0.26, B: 0.2, T: 240, T2: 171, f: 0 } }], [["vento", { g: 28 }], ["pioes", { n: 2 }]]);
 
 export const PERCURSOS = L;
+
+// ---------- a partida única: um percurso comprido só, com quatro corridas emendadas ----------
+/** O número do percurso comprido que começa pela corrida k é COMPRIDO + k. Ele não está na lista: sai igual em todo aparelho, da mesma conta. */
+export const COMPRIDO = 1000, EMENDAS = 4;
+const nomesDe = (d) => d.seq.filter((q) => q !== D && q !== E).map((q) => (Array.isArray(q) ? q[0] : q)), feitos = new Map();
+/** As corridas que entram no comprido k, na ordem: a dele e mais três que não são difíceis, com o mínimo de obstáculo repetido. Começando por uma tranquila, é tudo tranquilo. */
+export function emendas(k) {
+  const r = [L[k - 1]], teto = Math.min(2, r[0].dif), l = L.filter((d) => d.tipo === "corrida" && d.dif <= teto && d.id !== k), usa = new Set(nomesDe(r[0]));
+  while (r.length < EMENDAS) { let m = null, nota = 1e9; for (const [i, d] of l.entries()) { if (r.includes(d)) continue; const v = nomesDe(d).filter((q) => usa.has(q)).length + ((i * 7 + k * 5 + r.length * 3) % l.length) / l.length; if (v < nota) { nota = v; m = d; } } r.push(m); for (const q of nomesDe(m)) usa.add(q); } return r;
+}
+/** O percurso de qualquer número. No comprido as curvas vão uma para cada lado: assim ele desce em escada e nunca passa por cima de si mesmo. */
+export function percursoDe(id) {
+  if (id <= COMPRIDO) return L[id - 1]; let d = feitos.get(id); if (d) return d; const ps = emendas(id - COMPRIDO); let lado = 0;
+  const seq = ps.flatMap((p, i) => (i ? [D, ...p.seq] : p.seq)).map((q) => (q === D || q === E ? (lado++ % 2 ? E : D) : q)); feitos.set(id, (d = { ...ps[0], id, comprido: true, seq })); return d;
+}
 export const TIPOS = { corrida: ["Corrida", "🏁"], sobreviver: ["Sobreviver", "🛟"], pontos: ["Pontos", "⭐"], equipe: ["Equipes", "🤝"], memoria: ["Memória", "🧠"], final: ["Final", "👑"] };
 /** O que fazer ali, numa frase curta. */
 export const OBJETIVO = { chegar: "Corra até o arco de chegada!", ficar: "Não caia! Fique até o fim.", pontos: "Pegue tudo que brilha!", zona: "Fique no meio da roda dourada!", rabo: "Fique com o rabo! Agarre quem tem um.", gol: "Empurrem a bola para o gol da sua cor!", empurra: "Empurrem a bola da equipe até o fim!", pinta: "Pisem no chão para pintar da sua cor!", cesta: "Peguem no meio e levem para o ninho!" };
-export const objetivoDe = (d) => d.arena?.piso[0] === "tabuleiro" ? { cores: d.arena.piso[1].nao ? "Fuja da cor que for chamada!" : "Corra para a cor chamada!", figuras: "Guarde onde está cada figura!", soma: "Corra para o resultado da conta!", conta: "Conte os bichos e pise no número!" }[d.arena.piso[1].tipo] : d.tipo === "final" && d.regra === "chegar" ? "Chegue primeiro e pegue a coroa!" : d.tipo === "final" ? "O último de pé leva a coroa!" : OBJETIVO[d.regra];
+export const objetivoDe = (d) => d.arena?.piso[0] === "tabuleiro" ? { cores: d.arena.piso[1].nao ? "Fuja da cor que for chamada!" : "Corra para a cor chamada!", figuras: "Guarde onde está cada figura!", soma: "Corra para o resultado da conta!", conta: "Conte os bichos e pise no número!" }[d.arena.piso[1].tipo] : d.comprido ? "Chegue primeiro no arco!" : d.tipo === "final" && d.regra === "chegar" ? "Chegue primeiro e pegue a coroa!" : d.tipo === "final" ? "O último de pé leva a coroa!" : OBJETIVO[d.regra];

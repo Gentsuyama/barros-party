@@ -1,0 +1,15 @@
+// Os dez monstrões: o jeito de cada um (o que muda na conta) e o sopro. Só dados: a sala, os robôs e a tela leem daqui.
+// jeito: vel, soco, ritmo (quanto espera entre socos), braco, casca (quanto do dano entra), folego (quanto enche), firme (quanto é empurrado), pisa (pisa em coisa maior), cresce.
+// sopro: longe (em corpos), abre (cosseno da metade do leque; -1 = em roda), dura (passos), forca, e o que faz com outro monstrão.
+export const MONSTROS = [
+  { nome: "Foguim", bicho: "🦖", cor: "#ff7a3d", cor2: "#ffd23d", jeito: { soco: 1.13 }, jeitoDiz: "Soco mais forte", sopro: { nome: "Fogo de papel", longe: 4.2, abre: 0.82, dura: 26, forca: 1, faz: "arde" }, soproDiz: "Continua esquentando depois do sopro" },
+  { nome: "Bolhudo", bicho: "🐙", cor: "#9a6bff", cor2: "#ffb3e6", jeito: { braco: 1.45 }, jeitoDiz: "Braços compridos", sopro: { nome: "Bolhas", longe: 4.4, abre: 0.76, dura: 26, forca: 0.85, faz: "bolha" }, soproDiz: "Prende o rival numa bolha" },
+  { nome: "Geladão", bicho: "🦣", cor: "#8fd8ff", cor2: "#ffffff", jeito: { casca: 0.82 }, jeitoDiz: "Casca grossa", sopro: { nome: "Vento gelado", longe: 3.9, abre: 0.78, dura: 26, forca: 0.9, faz: "gelo" }, soproDiz: "Congela o rival por um instante" },
+  { nome: "Iriscórnio", bicho: "🦄", cor: "#ff9ad5", cor2: "#fff3b0", jeito: { vel: 1.1 }, jeitoDiz: "Corre mais", sopro: { nome: "Arco-íris", longe: 6.4, abre: 0.93, dura: 26, forca: 1.1, faz: "cura" }, soproDiz: "Vai longe e devolve energia" },
+  { nome: "Bananão", bicho: "🦍", cor: "#8a5a3c", cor2: "#ffe14d", jeito: { ritmo: 0.74 }, jeitoDiz: "Bate mais rápido", sopro: { nome: "Chuva de cascas", longe: 4.4, abre: 0.8, dura: 26, forca: 0.95, faz: "escorrega" }, soproDiz: "O rival escorrega para longe" },
+  { nome: "Grudão", bicho: "🐌", cor: "#7ed957", cor2: "#d9ff8a", jeito: { firme: 0.35, casca: 0.88 }, jeitoDiz: "Ninguém empurra", sopro: { nome: "Gosma", longe: 4.1, abre: 0.76, dura: 26, forca: 0.95, faz: "lento" }, soproDiz: "Deixa o rival bem devagar" },
+  { nome: "Rugidão", bicho: "🦁", cor: "#ffb52e", cor2: "#c65a1e", jeito: { folego: 1.35 }, jeitoDiz: "Enche o fôlego antes", sopro: { nome: "Rugido em roda", longe: 3.3, abre: -1, dura: 24, forca: 0.95, faz: "empurra" }, soproDiz: "Pega todos os lados de uma vez" },
+  { nome: "Ventania", bicho: "🦉", cor: "#4fb8a8", cor2: "#f3ffd9", jeito: { vel: 1.08, folego: 1.2 }, jeitoDiz: "Leve e de bom fôlego", sopro: { nome: "Pé de vento", longe: 4.6, abre: 0.62, dura: 26, forca: 1, faz: "empurra" }, soproDiz: "Leque largo que empurra" },
+  { nome: "Regador", bicho: "🐘", cor: "#6f8dff", cor2: "#ffc9d6", jeito: { pisa: 1 }, jeitoDiz: "Pisa em coisa maior", sopro: { nome: "Jato de água", longe: 5, abre: 0.88, dura: 40, forca: 0.72, faz: "empurra" }, soproDiz: "Dura mais tempo" },
+  { nome: "Festão", bicho: "🎂", cor: "#ff5f8f", cor2: "#7fe8ff", jeito: { cresce: 1.15 }, jeitoDiz: "Cresce um pouco mais", sopro: { nome: "Confete", longe: 4.2, abre: 0.72, dura: 26, forca: 0.95, faz: "lento" }, soproDiz: "Atrapalha e faz festa" },
+];

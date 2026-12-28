@@ -18,7 +18,7 @@ const volta = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const relogioDe = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
 export function abrir(raiz, dados, api) {
-  const { gente } = dados, eu = dados.eu, jogo = eu >= 0, times = dados.times ? gente.map((g) => g.time) : null, bomba = dados.modo === 0, corrida = dados.modo === 3, treino = dados.modo === 4;
+  const { gente } = dados, eu = dados.eu, jogo = eu >= 0, times = dados.times ? gente.map((g) => g.time) : null, bomba = dados.modo === 0, unica = bomba && dados.partidas === 1, corrida = dados.modo === 3, treino = dados.modo === 4;
   const corTime = (i) => (dados.times ? dados.times[gente[i].time].cor : corDe(gente[i].boneco)), time = jogo ? gente[eu].time : 0;
   const bt = (classe, nome, f, ...filhos) => h("button", { type: "button", class: classe, "aria-label": nome, onclick: f }, filhos);
   // ---------- as peças do painel ----------
@@ -63,13 +63,13 @@ export function abrir(raiz, dados, api) {
   const figura = (it) => (it < 30 ? retrato(it) : h("span", { class: "esq-emoji" }, { 30: "🦺", 31: "⛑️", 32: "🧰" }[it]));
   const jaTem = (j, it) => (it === 30 ? j.col >= 100 : it === 31 ? j.col >= 100 && !!j.cap : it === 32 ? !!j.kit : it >= EXPLOSIVA ? j.gra[it - EXPLOSIVA] >= MAX_GRANADAS[it - EXPLOSIVA] : j.prim === it || j.pist === it);
   let pedidos = [], ultimaCompra = [];
-  const naHora = () => { const r = cliente.estado.r, j = cliente.j; return !!j?.vivo && j.b === eu && r[0] < 2 && (!bomba || r[0] === 0 || cliente.tk(agora()) < r[6] + 800); };
+  const naHora = () => { const r = cliente.estado.r, j = cliente.j; return !!j?.vivo && j.b === eu && r[0] < 2 && (!bomba || r[0] === 0 || (unica ? cliente.mapa.nasce[r[5] === time ? 0 : 1].some((p) => Math.abs(p[0] - j.x) < 6 && Math.abs(p[2] - j.z) < 6) : cliente.tk(agora()) < r[6] + 800)); };
   const compra = (it) => { if (!naHora() && bomba) { const k = pedidos.indexOf(it); if (k >= 0) pedidos.splice(k, 1); else if (pedidos.length < 7) pedidos.push(it); } else ultimaCompra = [...ultimaCompra.filter((x) => x !== it), it].slice(-8); api.enviar("compra", it); setTimeout(() => !P.loja.hidden && pintarLoja(), 160); };
   /** Um toque: colete, a melhor arma que o dinheiro paga e granadas. */
   function rapido() { const j = cliente.j; if (!j) return; let d = dados.livre ? 99999 : j.din; const pega = (it) => { const p = precoDe(it); if (d >= p && !jaTem(j, it)) { d -= p; compra(it); return true; } }; const ataca = cliente.estado.r?.[5] === time; if (!j.prim) { for (const it of [ataca ? 11 : 10, 9, 6, 5, 4]) if (d >= precoDe(it) + (it > 8 ? 650 : 0) && pega(it)) break; } if (!pega(31)) pega(30); if (bomba && !ataca && d >= 700) pega(32); for (const it of [15, 16, 17]) if (d >= 600) pega(it); setTimeout(() => ctl.prender(), 0); fecharFolhas(); }
   function pintarLoja() {
     const j = cliente.j; if (!j) return; const hora = naHora(), ataca = cliente.estado.r?.[5] === time, livre = dados.livre, aba = LOJA[lojaAba];
-    P.loja.replaceChildren(h("header", {}, h("b", {}, livre ? "🛒 Escolha à vontade" : `💰 ${j.din}`), h("small", {}, hora ? "" : bomba ? "Guardado para a próxima rodada" : "Escolha para já"), bt("esq-rapido", "Comprar rápido", rapido, "⚡ Rápido"), ...(ultimaCompra.length && hora ? [bt("esq-rapido", "Comprar a mesma lista", () => { for (const it of ultimaCompra) if (!jaTem(j, it)) compra(it); fecharFolhas(); ctl.prender(); }, "🔁 De novo")] : []), bt("esq-x", "Fechar", () => folha("loja"), "×")),
+    P.loja.replaceChildren(h("header", {}, h("b", {}, livre ? "🛒 Escolha à vontade" : `💰 ${j.din}`), h("small", {}, hora ? "" : unica ? "Guardado para quando você voltar" : bomba ? "Guardado para a próxima partida" : "Escolha para já"), bt("esq-rapido", "Comprar rápido", rapido, "⚡ Rápido"), ...(ultimaCompra.length && hora ? [bt("esq-rapido", "Comprar a mesma lista", () => { for (const it of ultimaCompra) if (!jaTem(j, it)) compra(it); fecharFolhas(); ctl.prender(); }, "🔁 De novo")] : []), bt("esq-x", "Fechar", () => folha("loja"), "×")),
       h("nav", {}, LOJA.map((g, i) => bt("esq-aba" + (i === lojaAba ? " ligado" : ""), g.nome, () => { lojaAba = i; pintarLoja(); }, g.emoji, h("span", {}, g.nome)))),
       h("div", { class: "esq-itens esq-rola" }, aba.itens.map((it) => { const p = it === 31 && j.col >= 100 ? 350 : precoDe(it), ja = jaTem(j, it), nao = it === 32 && (!bomba || ataca), marcado = pedidos.includes(it), b = bt("esq-item" + (marcado ? " marcado" : ja ? " tenho" : ""), nomeItem(it), () => compra(it), figura(it), h("b", {}, nomeItem(it)), h("small", {}, DIZ[it]), h("i", {}, ja ? "É seu" : marcado ? "Guardado" : livre ? "Pegar" : String(p))); b.disabled = nao || (hora && (ja || (!livre && j.din < p))); return b; })));
   }
@@ -103,7 +103,7 @@ export function abrir(raiz, dados, api) {
   function slot(n) { if (n === 4) return proximaGranada(); ctl.troca = n === 5 ? 8 : n; }
   function proximaGranada() { const j = cliente.j; if (!j) return; for (let k = 1; k <= 4; k++) { const s = GRANADA + (((j.mao >= GRANADA && j.mao < 7 ? j.mao - GRANADA : -1) + k + 4) % 4); if (j.gra[s - GRANADA] > 0) { ctl.troca = s + 1; return; } } }
   function vizinha(p) { const j = cliente.j; if (!j) return; const o = [PRINCIPAL, PISTOLA, FACA].filter((s) => tem(j, s)), k = o.indexOf(j.mao); ctl.troca = o[(k < 0 ? 0 : k + p + o.length) % o.length] + 1; }
-  function assumir(so) { const i = cliente.olha; if (!bomba || cliente.j?.vivo || i < 0 || gente[i].id || cliente.estado.p[i]?.[6] >= 0 || cliente.estado.r?.[0] !== 1) return false; if (so) api.enviar("assume"); return true; }
+  function assumir(so) { const i = cliente.olha; if (!bomba || unica || cliente.j?.vivo || i < 0 || gente[i].id || cliente.estado.p[i]?.[6] >= 0 || cliente.estado.r?.[0] !== 1) return false; if (so) api.enviar("assume"); return true; }
 
   // ---------- o que chega ----------
   const cm = (v, i) => [v[i] / 100, v[i + 1] / 100, v[i + 2] / 100];
@@ -133,11 +133,11 @@ export function abrir(raiz, dados, api) {
   function batida(q, eixo, de) { const d = [q[0] - de[0], q[1] - de[1], q[2] - de[2]]; if (eixo < 3) cena.marca(...q, eixo, ...d); else if (eixo === 3) cena.espalha(...q, "#ffb3c8", 6, 2, 0.045, 500); }
   function marcaDe(i) { const e = h("div", { class: "esq-marca", cor: corTime(i) }, "👀"); raiz.append(e); return e; }
   function rodada([, q, venceu, motivo]) {
-    const r = cliente.estado.r; if (q === 0) { pedidos = []; marcas.forEach((m) => m.el.remove()); marcas = []; const at = r[5]; if (jogo) avisar(r[2] === Math.floor([5, 7, 13][dados.dur] / 2) + 1 ? `Troca de lado! Agora você ${at === time ? "ataca" : "defende"}` : `Rodada ${r[2]}: você ${at === time ? "ataca. Plante em A ou B" : "defende A e B"}`, 3500); else avisar(`Rodada ${r[2]}`, 2500); SOM.avisa(true); }
-    else if (q === 1) { const bom = jogo ? venceu === time : true; avisar(`${jogo ? (bom ? "Sua equipe venceu a rodada!" : "A outra equipe venceu a rodada.") : dados.times[venceu].nome + " venceu a rodada!"} ${MOTIVO[motivo] ?? ""}`, 4500, jogo ? (bom ? "bom" : "ruim") : "bom"); SOM.avisa(bom); }
+    const r = cliente.estado.r; if (q === 0) { pedidos = []; marcas.forEach((m) => m.el.remove()); marcas = []; const at = r[5]; if (jogo) avisar(unica ? `Você ${at === time ? "ataca. Plante em A ou B" : "defende A e B"}` : r[2] === Math.floor(dados.partidas / 2) + 1 ? `Troca de lado! Agora você ${at === time ? "ataca" : "defende"}` : `Partida ${r[2]}: você ${at === time ? "ataca. Plante em A ou B" : "defende A e B"}`, 3500); else if (!unica) avisar(`Partida ${r[2]}`, 2500); SOM.avisa(true); }
+    else if (q === 1) { const bom = jogo ? venceu === time : true; avisar(`${jogo ? (bom ? "Sua equipe venceu!" : "A outra equipe venceu.") : dados.times[venceu].nome + " venceu!"} ${MOTIVO[motivo] ?? ""}`, 4500, jogo ? (bom ? "bom" : "ruim") : "bom"); SOM.avisa(bom); }
     else if (q === 2) avisar("Fim da partida!", 5000, "bom"); else if (q === 3) avisar(bomba ? "Valendo!" : "Já!", 1100, "bom");
   }
-  function avisoBomba([, q, x]) { if (q === 1) avisar("A bomba caiu! Alguém pega.", 2200, "ruim"); else if (q === 3) { avisar(`💣 Bomba plantada em ${x === 2 ? "B" : "A"}! ${jogo ? (cliente.estado.r[5] === time ? "Proteja." : "Desarme!") : ""}`, 3500, "ruim"); SOM.avisa(false); } else if (q === 4 && jogo) avisar("Alguém está desarmando!", 1500); else if (q === 6) avisar("A bomba está com a sua equipe.", 1500); else if (q === 2) SOM.bipe(null, true); }
+  function avisoBomba([, q, x]) { if (q === 1) avisar("A bomba caiu! Alguém pega.", 2200, "ruim"); else if (q === 3) { avisar(`💣 Bomba plantada em ${x === 2 ? "B" : "A"}! ${jogo ? (cliente.estado.r[5] === time ? "Proteja." : "Desarme!") : ""}`, 3500, "ruim"); SOM.avisa(false); } else if (q === 4 && jogo) avisar("Alguém está desarmando!", 1500); else if (q === 7) { avisar("Bomba desarmada! Tem outra na base de quem ataca.", 3200, "bom"); SOM.avisa(true); } else if (q === 6) avisar("A bomba está com a sua equipe.", 1500); else if (q === 2) SOM.bipe(null, true); }
   function avisar(t, ms = 1800, classe = "") { poe(P.aviso, t); P.aviso.className = "esq-aviso " + classe; some(P.aviso, false); avisoAte = agora() + ms; }
 
   // ---------- o meu tiro, desenhado na hora ----------
@@ -183,7 +183,7 @@ export function abrir(raiz, dados, api) {
   /** Para onde olhar ao nascer: o lado mais aberto, de preferência o do meio do mapa. */
   function saidaLivre(j) { const meio = Math.atan2(j.x - mapaL / 2, j.z - mapaF / 2); let melhor = -1, qual = meio; for (let i = 0; i < 24; i++) { const y = meio + (i * Math.PI) / 12, v = Math.min(18, cliente.T.raio(j.x, j.y + 1.2, j.z, -Math.sin(y), 0, -Math.cos(y), 18)) + 6 * Math.cos(y - meio); if (v > melhor) { melhor = v; qual = y; } } return qual; }
   /** Nasci, assumi um robô, ou começou outra rodada: a mira aponta para o meio do mapa (quem manda é o aparelho). */
-  function nasci(j) { const p = l.find((q) => q.i === j.b); cliente.corpoEra = j.b; cliente.rodadaEra = cliente.estado.r?.[2]; ctl.yaw = p ? p.yaw : saidaLivre(j); ctl.pit = 0; eraMao = -1; }
+  function nasci(j) { const p = l.find((q) => q.i === j.b); cliente.corpoEra = j.b; cliente.rodadaEra = cliente.estado.r?.[2]; ctl.yaw = p ? p.yaw : saidaLivre(j); ctl.pit = 0; eraMao = -1; if (unica) pedidos = []; }
 
   // ---------- a TV: segue quem está na ação, com 6 segundos de atraso ----------
   function assistir(dt, em) {
@@ -200,7 +200,7 @@ export function abrir(raiz, dados, api) {
   function painel(em, tk) {
     const e = cliente.estado, r = e.r, j = cliente.j, p = e.p; if (!r) return; if (em > avisoAte) some(P.aviso, true);
     const falta = r[1] ? Math.max(0, Math.ceil(((r[1] - tk) * TIQUE) / 1000)) : null; poe(P.relogio, e.b?.[0] === 2 && bomba ? "💣 " + Math.max(0, Math.ceil(((e.b[4] - tk) * TIQUE) / 1000)) : falta === null ? "sem tempo" : relogioDe(falta)); P.relogio.classList.toggle("acabando", falta !== null && falta <= 10 && r[0] === 1);
-    if (dados.times) { poe(P.pa, String(r[3])); poe(P.pb, String(r[4])); if (bomba) { const v = [0, 0]; p.forEach((q, i) => { if (q[4]) v[gente[i].time]++; }); poe(P.vivosA, "●".repeat(v[0])); poe(P.vivosB, "●".repeat(v[1])); poe(P.rodada, `Rodada ${r[2]} de ${[5, 7, 13][dados.dur]}${jogo ? " · " + PAPEL[r[5] === time ? 0 : 1] : ""}`); } else poe(P.rodada, "eliminações"); }
+    if (dados.times) { const el = [r[3], r[4]]; if (unica) { el.fill(0); p.forEach((q, i) => { el[gente[i].time] += q[0]; }); } poe(P.pa, String(el[0])); poe(P.pb, String(el[1])); if (bomba) { const v = [0, 0]; p.forEach((q, i) => { if (q[4]) v[gente[i].time]++; }); poe(P.vivosA, "●".repeat(v[0])); poe(P.vivosB, "●".repeat(v[1])); poe(P.rodada, [unica ? "" : `Partida ${r[2]} de ${dados.partidas}`, jogo ? PAPEL[r[5] === time ? 0 : 1] : unica ? "eliminações" : ""].filter(Boolean).join(" · ")); } else poe(P.rodada, "eliminações"); }
     else if (p.length) { const o = [...p.keys()].sort((a, b) => (corrida ? p[b][3] - p[a][3] : 0) || p[b][0] - p[a][0]), q = jogo ? eu : o[0]; poe(P.rodada, treino ? `${p[q][0]} acertos` : `${jogo ? o.indexOf(eu) + 1 + "º lugar" : "Na frente: " + nome(o[0])} · ${corrida ? `arma ${p[q][3] + 1} de ${corridaDe({ dur: dados.dur }).length}` : p[q][0] + " eliminações"}`); }
     if (!P.placar.hidden) { if (((em / 500) | 0) !== P.placar.q) { P.placar.q = (em / 500) | 0; pintarPlacar(); } } minimapa(em); if (!jogo) return tvPainel(r);
     const vive = !!j?.vivo; raiz.classList.toggle("fora", !vive); some(P.vida, !vive); some(P.balas, !vive); some(P.barra, !vive); if (!corrida) { const texto = dados.livre ? "🛒 Armas" : `💰 ${j?.din ?? 0}`; if (P.din.firstChild?.nodeType === 3) { if (P.din.firstChild.data !== texto) P.din.firstChild.data = texto; } else P.din.prepend(document.createTextNode(texto)); P.din.classList.toggle("hora", naHora() && bomba); }
@@ -214,7 +214,7 @@ export function abrir(raiz, dados, api) {
       some(P.assiste, true);
     } else {
       some(P.carga, true); some(P.dica, true); const i = cliente.olha, chave = JSON.stringify([i, assumir(false), bomba]); some(P.assiste, false);
-      if (P.assiste.dataset.q !== chave) { P.assiste.dataset.q = chave; P.assiste.replaceChildren(...(bomba ? (i >= 0 ? [h("span", {}, "Você assiste ", h("b", { cor: corTime(i) }, nome(i))), h("div", {}, bt("bt mini", "Anterior", () => api.enviar("olha", -1), "◀"), ...(assumir(false) ? [bt("bt mini forte", "Jogar com ele", () => assumir(true), "🤖 Jogar com ele")] : []), bt("bt mini", "Próximo", () => api.enviar("olha", 1), "▶"), bt("bt mini", "Marcar lugar para o time", marcar, "👀 Marcar"))] : [h("span", {}, "Sua equipe saiu inteira. Já vem outra rodada.")]) : [h("span", {}, "Você volta em instantes. Troque de arma se quiser.")])); }
+      if (P.assiste.dataset.q !== chave) { P.assiste.dataset.q = chave; P.assiste.replaceChildren(...(bomba ? (i >= 0 ? [h("span", {}, unica ? "Você já volta. Enquanto isso, veja " : "Você assiste ", h("b", { cor: corTime(i) }, nome(i))), h("div", {}, bt("bt mini", "Anterior", () => api.enviar("olha", -1), "◀"), ...(assumir(false) ? [bt("bt mini forte", "Jogar com ele", () => assumir(true), "🤖 Jogar com ele")] : []), bt("bt mini", "Próximo", () => api.enviar("olha", 1), "▶"), bt("bt mini", "Marcar lugar para o time", marcar, "👀 Marcar"))] : [h("span", {}, unica ? "Você volta em instantes." : "Sua equipe saiu inteira. Já vem outra partida.")]) : [h("span", {}, "Você volta em instantes. Troque de arma se quiser.")])); }
     }
   }
   function tvPainel(r) { void r; if (((era / 700) | 0) !== P.placar.q) { P.placar.q = (era / 700) | 0; some(P.placar, false); pintarPlacar(); } }

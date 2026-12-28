@@ -36,12 +36,12 @@ const doces = [
   { nome: "Bolo de Três Andares", regra: "Onde você pisa, some. Quem cai vai para o andar de baixo.", dica: "Não pare: ande devagar e gaste pouco piso.", ap: [46, 24], roda: 0.62, some: true,
     monta(M, p) { const a = 0.92; [3, 4, 5].forEach((r, i) => M.hexas(r + Math.min(2, p) + (p > 0) + (p > 2) * 2, a, -4.2 * i, { nv: i, e: 0.7 })); },
     pisou(w, i, k) { derruba(w, k, 27, true); } },
-  { nome: "Biscoito Mole", regra: "O biscoito quebra logo que alguém pisa. Depois ele volta.", dica: "O biscoito demora cada vez mais para voltar.", ap: [38, 28], some: true,
+  { nome: "Biscoito Mole", regra: "O biscoito quebra logo que alguém pisa. Depois ele volta.", dica: "O biscoito demora cada vez mais para voltar.", vidas: 6, ap: [38, 28], some: true,
     monta(M, p) { const n = 8 + p; M.grade(n, n, 1.6, 0.06, 0, { e: 0.5 }); },
-    volta: (w) => seg(2.6) + Math.floor(w.passo * 0.075), pisou(w, i, k) { derruba(w, k, 26); } },
+    volta: (w) => seg(2.6) + Math.floor((w.passo / w.lento) * 0.075), pisou(w, i, k) { derruba(w, k, 26); } },
   { nome: "Gelatina Subindo", regra: "A gelatina sobe! Encostar nela joga você para cima. Na terceira vez, afunda.", dica: "Suba os degraus antes dos outros.", ap: [56, 16], roda: 0.8, queda: 4,
     monta(M, p) { const r = p > 1 ? 6 : 5; M.hexas(r, 0.95, (x, z, g) => (r - g) * 0.78, { e: 3 }); },
-    gel: (w, p) => mistura(-1.4, w.P.alto + 0.5, suave(0) + Math.max(0, Math.min(1, (p - seg(5)) / seg(52)))) + sen(p * 0.05) * 0.08,
+    gel: (w, p) => mistura(-1.4, w.P.alto + 0.5, suave(0) + Math.max(0, Math.min(1, (p - seg(5)) / (seg(52) * w.lento)))) + sen(p * 0.05) * 0.08,
     toca(w, i) { const j = w.j[i], g = this.gel(w, w.passo); if (j.y > g - 0.05 || j.vy > 0) return false; if (j.prot) { j.vy = 9; j.k = -1; return false; } j.mo++; if (j.mo >= 3) { j.mo = 0; return true; } j.vy = 10.5; j.k = -1; j.ag = -1; j.cy = 0; w.ev.push({ t: "gelatina", i, n: 3 - j.mo }); return false; },
     ruim: (w, k) => w.P.y[k] < ARENAS[2].gel(w, w.passo) + 0.7, bom: (w, k) => w.P.y[k] * 0.9 - (w.P.y[k] < ARENAS[2].gel(w, w.passo + 60) + 0.3 ? 9 : 0), agua: (w, p) => ARENAS[2].gel(w, p) },
 ];
@@ -65,7 +65,7 @@ const praia = [
     monta(M, p) { const a = 0.82, R = 6 + (p > 1), gira = acaso(M.S, 51) * 6.28, rd = 3.9 + (p > 1) * 0.7; M.P.d = [0, 1, 2].map((i) => [sen(gira + i * 2.0944) * rd, cos(gira + i * 2.0944) * rd]); M.P.centro = M.P.d[2];
       M.hexas(R, a, (x, z) => { let y = 0; for (const [dx, dz] of M.P.d) { const e = Math.sqrt((x - dx) * (x - dx) + (z - dz) * (z - dz)); y = Math.max(y, 2.4 - Math.floor(e / 1.45 + 0.35) * 0.4); } return y; }, { e: 2.2 }); },
     // Uma maré a cada 10 s: enche em 3, fica 3, desce em 2. Cada uma chega mais alto.
-    agua(w, p) { const c = Math.floor(p / seg(10)), t = (p - c * seg(10)) / seg(1), alto = Math.min(2.15, 0.55 + c * 0.38), f = t < 2 ? 0 : t < 5 ? suave((t - 2) / 3) : t < 8 ? 1 : 1 - suave((t - 8) / 2); return mistura(-0.5, alto, f) + sen(p * 0.06) * 0.04; },
+    agua(w, p) { const c = Math.floor(p / seg(10)), t = (p - c * seg(10)) / seg(1), alto = Math.min(2.15, 0.55 + (c * 0.38) / w.lento), f = t < 2 ? 0 : t < 5 ? suave((t - 2) / 3) : t < 8 ? 1 : 1 - suave((t - 8) / 2); return mistura(-0.5, alto, f) + sen(p * 0.06) * 0.04; },
     passo(w) { const c = Math.floor(w.passo / seg(10)); if (w.passo % seg(10) === seg(8.4) && c < 2) { const [dx, dz] = w.P.d[c]; for (let k = 0; k < w.P.n; k++) { const e = (w.P.x[k] - dx) * (w.P.x[k] - dx) + (w.P.z[k] - dz) * (w.P.z[k] - dz); if (e < 7.5) derruba(w, k, seg(2) + S(w, 52, k) * 60, true); } } },
     freio(w, i) { return w.j[i].y < this.agua(w, w.passo) - 0.12 ? 0.6 : 1; },
     toca(w, i) { const j = w.j[i], f = this.agua(w, w.passo) - j.y; if (f > 0.22 && !j.prot) { j.mo += f > 0.9 ? 3 : 1; if (j.mo > seg(w.cfg.facil[i] ? 2.6 : 1.8)) { j.mo = 0; return true; } } else if (j.mo) j.mo--; return false; },
@@ -80,7 +80,7 @@ const praia = [
   { nome: "Areia Movediça", regra: "Quem fica parado afunda. Continue andando!", dica: "Cuidado com os castelos: não dá para passar por eles.", ap: [40, 26], ymax: 0.5, nada: true,
     monta(M, p) { const R = 4 + (p > 0) + (p > 2); M.hexas(R, 0.95, (x, z, g) => (g > 1 && g < R && acaso(M.S, 71, Math.round(x * 9), Math.round(z * 9)) < 0.13 ? 1.5 : 0), { e: 0.6 }); for (let k = 0; k < M.P.n; k++) if (M.P.y[k] > 1) M.P.e[k] = 2.1; },
     volta: () => seg(6), pisou(w, i, k) { const j = w.j[i], anda = j.vx * j.vx + j.vz * j.vz > 5; w.v[k] = anda ? Math.max(0, w.v[k] - 1) : w.v[k] + 2; if (w.P.y[k] > 1) w.v[k] += 1; if (w.v[k] > Math.max(26, 60 - w.passo / 45)) derruba(w, k, 16); },
-    passo(w) { if (w.passo % seg(2.4) === 0) caiAoAcaso(w, 72, 1 + Math.floor(w.passo / seg(16)), seg(1.5)); } },
+    passo(w) { if (w.passo % seg(2.4) === 0) caiAoAcaso(w, 72, 1 + Math.floor(w.passo / (seg(16) * w.lento)), seg(1.5)); } },
 ];
 const circo = [
   { nome: "Gangorra Gigante", regra: "O piso inclina para o lado que tem mais peso. Não escorregue!", dica: "Quando cair um saco pesado, corra para o outro lado.", ap: [34, 30], inclina: true, pega: 15, roda: 0.5, queda: 10,
@@ -93,7 +93,7 @@ const circo = [
   { nome: "Carrossel Maluco", regra: "Cada anel gira para um lado. Pedaços do carrossel caem e voltam.", dica: "O meio gira menos, mas todo mundo quer ficar lá.", ap: [36, 28], anda: true, roda: 0.62,
     monta(M, p) { M.poe(PRATO, 0, 0, 0, 1.55, 0, { g: 0, e: 0.6 }); [[1.65, 3.55, 6], [3.65, 5.55, 9], [5.65, 7.55, 13], ...(p > 1 ? [[7.65, 9.4, 16]] : [])].forEach(([a, b, n], g) => { for (let q = 0; q < n; q++) { const meia = 3.14159265 / n; M.poe(FATIA, 0, 0, 0, a, b, { ang: (q / n) * 6.283185307, h: sen(meia) / cos(meia), g: g + 1, t: (q + g) % 2, e: 0.6 }); } }); },
     gira: (w, g) => (g ? (g % 2 ? 1 : -1) * (0.0075 + 0.000006 * Math.min(w.passo, 1500)) * (g === 1 ? 1.5 : g === 2 ? 1.1 : 0.85) : 0),
-    passo(w) { for (let g = 1; g < 5; g++) { w.x[2 + g] = giroCerto(w.x[2 + g] + this.gira(w, g)); } w.rot = null; if (w.passo % seg(2.4) === 0) caiAoAcaso(w, 91, 1 + Math.floor(w.passo / seg(13)), seg(1.5)); },
+    passo(w) { for (let g = 1; g < 5; g++) { w.x[2 + g] = giroCerto(w.x[2 + g] + this.gira(w, g)); } w.rot = null; if (w.passo % seg(2.4) === 0) caiAoAcaso(w, 91, 1 + Math.floor(w.passo / (seg(13) * w.lento)), seg(1.5)); },
     volta: () => seg(4), lugar(w, k, p, o) { const g = w.P.g[k]; if (!g) return; const r = (w.rot ??= [[], []]), l = p === w.passo ? 0 : 1, t = (r[l][g] ??= angulo(w.x[2 + g] - l * this.gira(w, g))); const c = o.c; o.c = c * t[0] - o.s * t[1]; o.s = c * t[1] + o.s * t[0]; } },
   { nome: "Vassourão", regra: "A vassoura gira sem parar. Pule a baixa; na alta, fique no chão.", dica: "Perto do meio ela passa mais devagar.", ap: [44, 24], roda: 0.55, pulos: true,
     monta(M, p) { M.hexas(4 + (p > 0) + (p > 2), 0.95, 0, { e: 0.6 }); },
@@ -127,11 +127,11 @@ const brinquedos = [
     placa(w) { const f = w.x[1] + w.x[2] - seg(2.4); return w.passo < w.x[3] ? { v: "Decore as estrelas!", s: 0 } : w.passo < f ? { v: "Onde estavam?", tempo: Math.ceil((f - w.passo) / 30), alerta: true } : { v: "Quem lembrou?" }; } },
 ];
 const nuvens = [
-  { nome: "Balões Cansados", regra: "O balão desce com gente em cima e sobe quando fica vazio.", dica: "Pule antes de descer demais, senão não dá para voltar.", ap: [40, 26], sobe: true, anda: true, roda: 0.6, queda: 7, espalha: true,
+  { nome: "Balões Cansados", regra: "O balão desce com gente em cima e sobe quando fica vazio.", dica: "Pule antes de descer demais, senão não dá para voltar.", vidas: 5, ap: [40, 26], sobe: true, anda: true, roda: 0.6, queda: 7, espalha: true,
     monta(M, p) { const R = 2 + (p > 1); for (let b = -R; b <= R; b++) for (let q = Math.max(-R, -b - R); q <= Math.min(R, -b + R); q++) M.poe(PRATO, 3.3 * (q + b / 2), acaso(M.S, 141, M.P.n) * 0.3, 3.3 * b * R3, 1.42, 0, { e: 0.45, t: M.P.n % 5 }); },
     lugar() {}, volta: () => seg(5), passo(w) { for (let k = 0; k < w.P.n; k++) if (w.yy[k] < 0 && !w.q[k]) w.yy[k] = Math.min(0, w.yy[k] + 0.025); },
     pisou(w, i, k) { w.yy[k] -= 0.026 + Math.min(0.03, w.passo / 45000); if (w.yy[k] < -2.9) derruba(w, k, 18); }, bom: (w, k) => w.yy[k] * 3.5 },
-  { nome: "Pula-Nuvem", regra: "Aqui ninguém para de pular! Cada nuvem aguenta quatro pulos.", dica: "Escolha onde vai cair enquanto está no ar.", ap: [42, 24], quica: 9.6, ar: 24, roda: 0.6, queda: 5, racha: 4, espalha: true,
+  { nome: "Pula-Nuvem", regra: "Aqui ninguém para de pular! Cada nuvem aguenta quatro pulos.", dica: "Escolha onde vai cair enquanto está no ar.", vidas: 6, ap: [42, 24], quica: 9.6, ar: 24, roda: 0.6, queda: 5, racha: 4, espalha: true,
     monta(M, p) { const R = 2 + (p > 1); for (let b = -R; b <= R; b++) for (let q = Math.max(-R, -b - R); q <= Math.min(R, -b + R); q++) M.poe(PRATO, 3 * (q + b / 2), 0, 3 * b * R3, 1.4, 0, { e: 0.6, t: M.P.n % 3 }); },
     volta: () => seg(5.5), pisou(w, i, k) { if (w.q[k]) return; w.v[k]++; if (w.v[k] >= 4) derruba(w, k, 6); }, bom: (w, k) => -w.v[k] * 1.6 },
   { nome: "Sobe e Desce", regra: "As colunas mudam de altura. As que tremem afundam na neblina.", dica: "Fique numa do meio: dá para subir ou descer dela.", ap: [40, 26], anda: true, espera: 1, queda: 3, roda: 0.55,
@@ -171,7 +171,7 @@ const oficina = [
     passo(w) { if (volta(w, (c) => { w.x[4] = Math.min(6.4, 2.7 + c * 0.3); return seg(0.9) + Math.floor(((w.P.lz * 2 + 3) / w.x[4]) * 30); })) { const c = w.x[0], L2 = w.P.lx - 1.4; w.x[3] = S(w, 201, c) < 0.5 ? 1 : -1; w.x[5] = (S(w, 202, c) * 2 - 1) * L2; w.x[6] = (S(w, 203, c) * 2 - 1) * L2; } if (w.passo % seg(4) === 0) caiAoAcaso(w, 204, 1, seg(1.5), true); },
     coisas(w, p) { const m = Math.max(0.8, 1.45 - w.x[0] * 0.05), vaos = [[w.x[5], m]], g = w.x[3]; if (w.x[0] < 3 || w.cfg.n > 8) vaos.push([w.x[6], m]); return [{ t: "onda", parede: true, dx: 0, dz: g, s: -w.P.lz - 1.5 + ((p - w.x[1] - seg(0.6)) / 30) * w.x[4], e: 0.25, h: 2.3, v: w.x[4], forca: 0.8, sobe: 1.2, vaos: vaos.map(([a, b]) => [-a * g, b]), larg: w.P.lx }]; },
     placa: (w) => ({ v: "Ache a porta", seta: [0, w.x[3]] }) },
-  { nome: "Cabe Quantos?", regra: "O número diz quantos cabem. No apito, piso lotado demais cai.", dica: "Conte as pessoas e saia de fininho.", ap: [46, 20], roda: 0.5, conta: true,
+  { nome: "Cabe Quantos?", regra: "O número diz quantos cabem. No apito, piso lotado demais cai.", dica: "Conte as pessoas e saia de fininho.", vidas: 6, ap: [46, 20], roda: 0.5, conta: true,
     monta(M, p) { const nx = p > 0 ? 3 : 3, nz = p > 1 ? 4 : p > 0 ? 3 : 2; for (let b = 0; b < nz; b++) for (let c = 0; c < nx; c++) M.poe(CAIXA, (c - (nx - 1) / 2) * 4.3, 0, (b - (nz - 1) / 2) * 4.3, 1.6, 1.6, { e: 0.6, t: (b + c) % 2 }); },
     // w.v[k]: quantos cabem.
     passo(w) { const x = w.x; if (volta(w, (c) => seg(Math.max(4.6, 7 - c * 0.3)) + seg(2.6))) { const c = x[0], n = w.P.n; let cabe = Math.max(1, vivos(w) + (c ? c > 2 ? c > 5 ? -2 : -1 : 0 : 1)); w.v.fill(0); x[3] = w.passo + x[2] - seg(2.6); for (let t = 0; cabe > 0 && t < 90; t++) { const k = dado(w, n, 211, c, t); if (w.m[k] || w.v[k] >= 4) continue; const q = Math.min(cabe, 4 - w.v[k], 1 + dado(w, 2, 212, c, t)); w.v[k] += q; cabe -= q; } }

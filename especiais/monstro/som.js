@@ -1,0 +1,16 @@
+// Barulhinhos do monstrão, sintetizados na hora. Respeitam o botão de som do app.
+import { estaMudo } from "../../comum/som.js";
+let ctx = null, chiado = null; const ultimo = {};
+function toca(f0, f1, dura, tipo, vol, atraso = 0) { const t = ctx.currentTime + atraso + 0.005, o = ctx.createOscillator(), g = ctx.createGain(); o.type = tipo; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dura); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dura); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dura + 0.03); }
+function vento(f0, f1, dura, vol) { if (!chiado) { chiado = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = chiado.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } const t = ctx.currentTime, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = chiado; s.loop = true; f.type = "bandpass"; f.Q.value = 0.8; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dura); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + dura); s.connect(f).connect(g).connect(ctx.destination); s.start(t); s.stop(t + dura + 0.03); }
+const SONS = {
+  soco: (v) => toca(170 + Math.random() * 40, 70, 0.11, "triangle", 0.2 * v), andar: (v) => { toca(110, 50, 0.2, "sine", 0.24 * v); vento(900, 300, 0.18, 0.09 * v); }, caiu: (v) => { toca(90, 38, 0.4, "sine", 0.3 * v); vento(700, 150, 0.45, 0.16 * v); }, miudo: (v) => toca(420, 260, 0.07, "square", 0.05 * v),
+  boing: (v) => { toca(190, 420, 0.1, "sine", 0.12 * v); toca(420, 230, 0.14, "sine", 0.1 * v, 0.1); }, sopro: (v) => { vento(300, 2200, 1.1, 0.26 * v); toca(130, 260, 0.9, "sawtooth", 0.05 * v); }, cheio: (v) => [523, 784].forEach((f, i) => toca(f, f, 0.1, "triangle", 0.09 * v, i * 0.08)),
+  cresce: (v) => [392, 523, 659, 880].forEach((f, i) => toca(f, f * 1.02, 0.13, "triangle", 0.11 * v, i * 0.065)), bate: (v) => toca(230, 90, 0.16, "triangle", 0.2 * v), tromba: (v) => toca(130, 45, 0.25, "sine", 0.3 * v), ko: (v) => { toca(620, 120, 0.5, "sine", 0.14 * v); vento(1200, 200, 0.4, 0.12 * v); }, volta: (v) => { toca(392, 392, 0.1, "triangle", 0.09 * v); toca(587, 587, 0.16, "triangle", 0.09 * v, 0.1); },
+  mira: (v) => { toca(330, 330, 0.12, "square", 0.05 * v); toca(330, 330, 0.12, "square", 0.05 * v, 0.24); }, golpe: (v) => { toca(80, 32, 0.5, "sine", 0.36 * v); vento(500, 120, 0.4, 0.16 * v); }, lata: (v) => toca(520 + Math.random() * 120, 300, 0.09, "square", 0.05 * v), conta: (v) => toca(660, 660, 0.09, "triangle", 0.12 * v), vai: (v) => toca(990, 990, 0.3, "triangle", 0.14 * v),
+};
+export function barulho(nome, volume = 1) {
+  if (estaMudo() || volume < 0.08 || (navigator.userActivation && !navigator.userActivation.hasBeenActive)) return; const agora = performance.now(); if (agora - (ultimo[nome] ?? 0) < 60) return; ultimo[nome] = agora;
+  try { ctx ??= new AudioContext(); if (ctx.state === "suspended") ctx.resume().catch(() => {}); if (ctx.state === "running") SONS[nome]?.(Math.min(1, volume)); } catch { /* sem som */ }
+}
+export function calar() { ctx?.close().catch(() => {}); ctx = null; chiado = null; }
