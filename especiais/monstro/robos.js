@@ -1,5 +1,5 @@
 // A cabeça dos robôs (e de quem caiu da rede): escolhe um prédio que dá para derrubar, bate, sopra quando rende, briga se está forte e foge se está fraco.
-import { BRIGA, CHEFE_R, CHEIO, CORPO, DIRS, DX, DZ, porPerto, raioDe, raioGolpe, SOPRO, soproDe, TIPOS } from "./motor.js";
+import { BRIGA, brigaEm, CHEFE_R, CHEIO, CORPO, DIRS, DX, DZ, porPerto, raioDe, raioGolpe, SOPRO, soproDe, TIPOS } from "./motor.js";
 /** jeito: 0 (bobo) a 1 (esperto). */
 export const menteNova = (jeito = 0.5) => ({ jeito, alvo: -1, ate: 0, px: 0, pz: 0, travou: 0, desvia: 0, dd: 0, olhou: 0, folga: 0 });
 export const para = (dx, dz) => { let b = 1, m = -1e9; for (let k = 1; k <= DIRS; k++) { const e = dx * DX[k] + dz * DZ[k]; if (e > m) { m = e; b = k; } } return b; };
@@ -7,9 +7,10 @@ export function pensar(v, i, m, real) {
   const q = v.j[i], s = v.passo, M = v.mapa, r = raioDe(q); if (!q.vivo) return 0;
   const b = v.b && v.b.hp > 0 ? v.b : null; let rival = -1, dr = 1e9;
   if (b && b.em) { const dx = q.x - b.ax, dz = q.z - b.az, d = Math.sqrt(dx * dx + dz * dz); if (d < raioGolpe(b) + r + 1 && (b.ate + i * 7) % 10 < 3 + m.jeito * 6) return para(dx || 1, dz); } // saia do círculo
-  if (!v.cfg.juntos && q.nv >= BRIGA) for (let o = 0; o < v.j.length; o++) { const p = v.j[o]; if (o === i || !p.vivo || p.nv < BRIGA || s < p.prot) continue; const d = Math.sqrt((p.x - q.x) * (p.x - q.x) + (p.z - q.z) * (p.z - q.z)); if (d < dr) { dr = d; rival = o; } }
+  if (!v.cfg.juntos && q.nv >= brigaEm(v)) for (let o = 0; o < v.j.length; o++) { const p = v.j[o]; if (o === i || !p.vivo || p.nv < brigaEm(v) || s < p.prot) continue; const d = Math.sqrt((p.x - q.x) * (p.x - q.x) + (p.z - q.z) * (p.z - q.z)); if (d < dr) { dr = d; rival = o; } }
   const p = v.j[rival], S = soproDe(v, i), alc = r * (S.longe + CORPO);
-  if (p && dr < 9 + r * 3) {
+  const caca = v.cfg.renasce === false ? Math.max(0, s - 1700) * 0.08 : 0; // no fim do mata-mata, robô vai atrás de quem estiver longe
+  if (p && dr < 9 + r * 3 + caca) {
     const forte = q.vida * (1 + (q.nv - p.nv) * 0.2) - p.vida; if (q.vida < 45 && forte < 0 && real() < 0.55 + m.jeito * 0.4) return para(q.x - p.x, q.z - p.z);
     if (forte > 12 - m.jeito * 30 || dr < r * 2) { const c = para(p.x - q.x, p.z - q.z); return c | (q.folego >= CHEIO && dr < alc * 0.8 && real() < 0.2 + m.jeito * 0.6 ? SOPRO : 0); }
   }

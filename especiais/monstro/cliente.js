@@ -1,6 +1,6 @@
 // O lado do aparelho, sem tela: `certo` é a cidade até onde a sala confirmou; `visto` é uma cópia adiantada até AGORA, com os meus botões que ainda estão no caminho.
 // Por isso o monstrão obedece na hora mesmo com a rede lenta. Ponto, tombo e tamanho só valem quando vêm no `certo`. A ideia é a do Último de Pé (ultimo/cliente.js).
-import { andar, clonar, criar, daFoto, PASSO, resumo, SOPRO } from "./motor.js";
+import { andar, clonar, criar, daFoto, JOGA, PASSO, resumo, SOPRO } from "./motor.js";
 
 export class Cliente {
   /** agora(): o relógio da sala. enviar(tipo, v). aoCerto(e, w) e aoVisto(e, w): o que aconteceu. */
@@ -25,6 +25,8 @@ export class Cliente {
   /** Para onde o dedo aponta agora. Vai para a sala no máximo uma vez por passo. */
   virar(dir) { this.dir = dir; this.escoa(); }
   soprar() { this.sopro = true; this.escoa(); }
+  /** Quem saiu do mata-mata levanta o prédio caído `o`. */
+  jogar(o) { const p = Math.max(1, this.ultimoMeu + 1, Math.floor(this.tempo ?? this.passoAgora()) + 1); this.ultimoMeu = p; this.enviar("b", [this.r, p, JOGA + o]); }
   escoa() {
     const c = this.dir | (this.sopro ? SOPRO : 0), p = Math.max(1, Math.floor(this.tempo ?? this.passoAgora()) + 1); if (c === this.c || this.eu < 0 || p <= this.ultimoMeu) return;
     this.c = c; this.sopro = false; this.ultimoMeu = p; this.minhas.push({ p, c }); this.enviar("b", [this.r, p, c]); if (this.certo) this.refazer();

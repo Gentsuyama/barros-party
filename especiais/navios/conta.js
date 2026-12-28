@@ -17,5 +17,7 @@ for (let i = 0; i < DIRS; i++) { DX.push(Math.round(sen((i * V) / DIRS) * 1e6) /
 /** O que o aparelho manda: direção mais FOGO; ou uma escolha de uma vez só: MELHORA + 0, 1, 2 (velas, canhões, casco) e FACIL + 0, 1. */
 export const FOGO = 64, MELHORA = 128, FACIL = 136;
 export const codigoBom = (c) => Number.isInteger(c) && c >= 0 && ((c < MELHORA && (c & 63) <= DIRS && c <= FOGO + DIRS) || (c >= MELHORA && c < MELHORA + 3) || c === FACIL || c === FACIL + 1);
+/** Quem saiu do mata-mata joga um baú: o mar vira uma grade de 64 por 64, e o código diz a casa. */
+export const JOGA = 1024, GRADE = 64;
 /** Tudo fica em pedacinhos de 1/4096: a foto vai em números inteiros e volta igualzinha. */
 export const Q = 4096, q = (v) => Math.round(v * Q) / Q;

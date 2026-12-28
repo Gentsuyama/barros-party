@@ -1,7 +1,7 @@
 // O palco em 3D da Guerra de Piões. Só desenha: recebe a arena do motor e mostra. Uma malha por tipo de pião, repetida quantas vezes for preciso.
 import * as T from "../../comum/tres/three.min.js";
 import { enfeites, formaDaFieira, formaDaGude, formaDaMola, formaDoPiao } from "./modelos.js";
-import { ANEIS, AVISO, CAINDO, FORA, GIRANDO, GUDE, longe, pinos, raio, RP, TOMBADO } from "./motor.js";
+import { ANEIS, AVISO, CAINDO, FORA, GIRANDO, GUDE, longe, pinos, raio, RP, TOMBADO, UMA } from "./motor.js";
 import { PIOES } from "./pioes.js";
 
 /** Do bom para o fraco: nitidez, enfeites em volta, quantas faíscas. */
@@ -134,7 +134,7 @@ export class Cena {
       }
       if (i === eu && !caindo && !mostrando && j.vivo !== TOMBADO) {
         this.marca.visible = true; this.marca.position.set(q.x, y + g.esc * (bola ? 2 : 2.2) + 0.55 + Math.sin(tempo * 5) * 0.1, q.z); this.marca.quaternion.copy(this.cam.quaternion);
-        if (mira) { const P0 = PIOES[j.k], A = w.A, V = (bola ? 9 : P0.forca * (1 - 0.035 * j.n)) * A.impulso * (0.3 + 0.7 * mira.f), c = Math.min(6.5, Math.max(1.5, (V / (A.at * (bola ? 1.1 : P0.ader))) * 0.62)), dx = Math.cos(mira.a), dz = Math.sin(mira.a), pronto = w.passo >= j.rec; this.figura(SETA, c, q.x + dx * (g.esc + c / 2), q.z + dz * (g.esc + c / 2), c, 1, pronto ? tom(mira.f > 0.8 ? "#ff4b4b" : mira.f > 0.45 ? "#ff9f1c" : "#2fc46a") : tom("#8a86a0"), dx, dz); }
+        if (mira) { const P0 = PIOES[j.k], A = w.A, V = (bola ? 9 : P0.forca * (1 - 0.035 * j.n)) * A.impulso * (0.3 + 0.7 * mira.f), c = Math.min(6.5, Math.max(1.5, (V / (A.at * (w.cfg.mata ? UMA.ader : 1) * (bola ? 1.1 : P0.ader))) * 0.62)), dx = Math.cos(mira.a), dz = Math.sin(mira.a), pronto = w.passo >= j.rec; this.figura(SETA, c, q.x + dx * (g.esc + c / 2), q.z + dz * (g.esc + c / 2), c, 1, pronto ? tom(mira.f > 0.8 ? "#ff4b4b" : mira.f > 0.45 ? "#ff9f1c" : "#2fc46a") : tom("#8a86a0"), dx, dz); }
       }
       if (g.nome && !mostrando && !caindo) { const e = this.dist * (this.palco ? 0.04 : 0.028); g.nome.visible = true; g.nome.position.set(q.x, y + g.esc * (bola ? 2 : 2.1) + 0.5, q.z); g.nome.scale.set(e * g.nome.razao, e, 1); g.nome.material.opacity = bola ? 0.6 : 1; }
     }

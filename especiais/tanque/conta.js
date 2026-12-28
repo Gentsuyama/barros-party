@@ -15,4 +15,6 @@ export const ar = (v) => Math.round(v * 64) / 64;
 // O que um aparelho manda: andar (0 parado, 1 a 32 direções) + 64 x mira (0 a 255) + 16384 se atira. De 32768 em diante: escolha de canhão (0 a 2) e Fácil (8, 9).
 export const ATIRA = 16384, ESCOLHE = 32768, FACIL = 32776;
 export const juntar = (mov, mira, atira) => mov + (mira & 255) * 64 + (atira ? ATIRA : 0);
+/** Quem saiu do mata-mata joga um bloco: a arena vira uma grade de 64 por 64, e o código diz a casa. */
+export const JOGA = 65536, GRADE = 64;
 export const vale = (c) => Number.isInteger(c) && c >= 0 && ((c < ESCOLHE && (c & 63) <= 32) || (c >= ESCOLHE && c < ESCOLHE + 3));

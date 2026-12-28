@@ -7,7 +7,7 @@ import { PLATAFORMAS } from "../../especiais/empurra/plataformas.js";
 import { menteNova, pensar } from "../../especiais/empurra/robos.js";
 import { DIRS, PASSO } from "../../especiais/ultimo/conta.js";
 
-                                                          
+                                                                             // renasce desligado: uma vida só
                                                                                 
                                                                                                                          
                                                                                                                                              
@@ -19,13 +19,14 @@ import { DIRS, PASSO } from "../../especiais/ultimo/conta.js";
   
 const ROBOS = ["Coquinho", "Marola", "Siri", "Canoa", "Pitanga", "Remo", "Concha", "Tatuí", "Boinha", "Farol", "Caju", "Areia", "Peteca", "Sardinha", "Bambu", "Ventinho"];
 const MESA = 8, ATRASO = [2, 9], ADIANTE = 3, FOTO = 150, PARADA = 45; // com pouca gente, robôs completam até 8. Os outros, em passos
-const PADRAO           = { robos: true, facil: false };
+const PADRAO           = { robos: true, facil: false, renasce: true };
 
 const preparo                    = {
-  novo: (_n, _s, antes) => ({ robos: antes?.robos ?? PADRAO.robos, facil: antes?.facil ?? PADRAO.facil }),
-  agir(p, a) { if (a.tipo === "robos" || a.tipo === "facil") p[a.tipo] = !p[a.tipo]; else throw new Recusa("Escolha uma das opções."); },
+  novo: (_n, _s, antes) => ({ robos: antes?.robos ?? PADRAO.robos, facil: antes?.facil ?? PADRAO.facil, renasce: antes?.renasce ?? PADRAO.renasce }),
+  agir(p, a) { if (a.tipo === "robos" || a.tipo === "facil" || a.tipo === "renasce") p[a.tipo] = !p[a.tipo]; else throw new Recusa("Escolha uma das opções."); },
   tela: (p) => ({ blocos: [
     { t: "botao", id: "facil", rotulo: p.facil ? "🐢 Fácil para todos" : "🏃 Normal", nota: p.facil ? "Mira ajudada, empurrão fraco e a primeira queda não vale." : "Cada um pode ligar o Fácil para si durante o jogo." },
+    { t: "botao", id: "renasce", rotulo: p.renasce ? "🔁 Renascer: sim" : "💥 Renascer: não", nota: p.renasce ? "São 3 vidas: quem cai volta enquanto tiver." : "Uma vida só: caiu, saiu." },
     { t: "botao", id: "robos", rotulo: p.robos ? "🤖 Com robôs" : "Sem robôs", nota: p.robos ? "Completam até 8. Sozinho, sempre tem." : "Só gente. Sozinho, sempre tem." },
   ] }),
   papeis: () => [],
@@ -81,7 +82,7 @@ const base                 = {
     const faltam = js.length === 1 || c.robos ? Math.max(0, MESA - js.length) : 0, nomes = s.embaralhar(ROBOS).filter((x) => js.every((j) => j.nome.toLowerCase() !== x.toLowerCase())), bonecos = s.embaralhar(Array.from({ length: 16 }, (_, i) => i).filter((b) => js.every((j) => j.boneco !== b)));
     for (let i = 0; i < faltam; i++) gente.push({ id: null, nome: nomes[i], boneco: bonecos[i], jeito: Math.round((c.facil ? s.real() * 0.25 : 0.15 + s.real() * 0.45) * 100) / 100 });
     const todas = PLATAFORMAS.map((_         , i        ) => i)            , velhas = [...new Set((op.jaUsadas ?? []).map((t) => Number(t.replace("plataforma ", ""))).filter((a) => todas.includes(a)))].slice(-todas.length + 1), n = gente.length; // não repete plataforma até passar pelas oito
-    const cfg      = { arena: s.um(todas.filter((a) => !velhas.includes(a))), semente: s.int(0, 2 ** 31 - 1), n, gente: gente.map((g) => !!g.id), facil: gente.map((g) => !!g.id && c.facil), calmo: !!op.semTempo, lugar: s.embaralhar(gente.map((_, i) => i)), vidas: VIDAS }, prazo = agora + seg(6);
+    const cfg      = { arena: s.um(todas.filter((a) => !velhas.includes(a))), semente: s.int(0, 2 ** 31 - 1), n, gente: gente.map((g) => !!g.id), facil: gente.map((g) => !!g.id && c.facil), calmo: !!op.semTempo, lugar: s.embaralhar(gente.map((_, i) => i)), vidas: c.renasce === false ? 1 : VIDAS }, prazo = agora + seg(6);
     return { js, gente, c, semTempo: !!op.semTempo, velhas, fase: "contagem", prazo, serie: s.int(1, 999_999), cfg, t0: prazo, passo: 0, foto: tirarFoto(criar(cfg)), feitas: [], fila: [], sai: [], vez: gente.map(() => 0), seq: 0, mandado: 0, conferido: 0, atraso: ATRASO[0], fora: [], chefe: js[0].id, fim: null };
   },
   agir(e, id, a) {

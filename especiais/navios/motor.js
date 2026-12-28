@@ -1,8 +1,8 @@
 // O motor dos Piratas da Banheira: uma conta que dá o mesmo resultado na sala e em todo aparelho. Entra o que cada um apertou; sai o mar no passo seguinte.
-import { acaso, cos, DIRS, DT, DX, DZ, FACIL, FOGO, MELHORA, Q, q, SEG, sen } from "./conta.js";
+import { acaso, cos, DIRS, DT, DX, DZ, FACIL, FOGO, GRADE, JOGA, MELHORA, Q, q, SEG, sen } from "./conta.js";
 import { MARES } from "./mares.js";
 
-export const R = 1.15, RPORTO = 6, ALCANCE = 9.6, BALA = 15, VIDA = 10, RECARGA = 50, CAVA = 30, BAU = 5, PREMIO = 10, VOLTA = 3 * SEG, PROTEGE = 3 * SEG;
+export const R = 1.15, RPORTO = 6, ALCANCE = 9.6, BALA = 15, VIDA = 10, RECARGA = 50, CAVA = 30, BAU = 5, PREMIO = 10, VOLTA = 3 * SEG, PROTEGE = 3 * SEG, PRESENTE = 8 * SEG, ABRIGO = 5 * SEG, FECHA = 80 * SEG;
 const TTL = Math.round((ALCANCE / BALA) * SEG), CANTO = 8, MAXIT = 120, RCUBO = 1.5;
 /** Quanto guardar, ao todo, para ganhar cada melhoria. */
 export const LIMITES = [6, 15, 28, 45, 66, 92, 122, 156, 195], NIVEL = 3;
@@ -43,11 +43,16 @@ export const TENTACULOS = 6, RCABECA = 3.3;
 export const tentaculo = (k, p) => { const a = (k * 6.283185) / TENTACULOS + p / 500, r = 8 + 0.8 * sen(p / 90 + k * 2); return { x: r * cos(a), z: r * sen(a), r: 1 }; };
 export const naFaixa = (M, x, z) => { for (const f of M.faixas) { const dx = f.bx - f.ax, dz = f.bz - f.az, t = Math.max(0, Math.min(1, ((x - f.ax) * dx + (z - f.az) * dz) / (dx * dx + dz * dz))), a = x - f.ax - dx * t, b = z - f.az - dz * t; if (a * a + b * b < 5.3) return true; } return false; };
 export const noPorto = (w, i, x = w.j[i].x, z = w.j[i].z) => { for (const [k, o] of w.M.portos.entries()) { if (o.lado >= 0 && o.lado !== w.cfg.lados[i]) continue; const dx = x - o.x, dz = z - o.z; if (dx * dx + dz * dz < RPORTO * RPORTO) return k; } return -1; };
+/** No porto a espuma não pega. No mata-mata o abrigo dura 5 segundos (fora do porto ele se refaz), e depois de 80 segundos os portos fecham: não protegem nem consertam. Ninguém ganha escondido. */
+export const fechou = (w) => w.cfg.renasce === false && w.passo >= FECHA;
+export const abrigado = (w, i) => noPorto(w, i) >= 0 && w.j[i].abr <= ABRIGO && !fechou(w);
+/** No mata-mata, sobrou um lado só: a partida está ganha, e espuma perdida não afunda mais ninguém. */
+export const sobrou = (w) => w.cfg.renasce === false && new Set(w.cfg.lados.filter((_, i) => w.j[i].vivo)).size < 2;
 
 // ---------- começar ----------
 export function criar(cfg) {
   const M = lugares(cfg), w = { cfg, M, passo: 0, j: [], it: [], b: [], il: M.ilhas.map(() => 0), gelo: M.cubos.map(() => 3), p: null, fim: 0, ev: [] };
-  for (let i = 0; i < cfg.n; i++) { w.j.push({ x: 0, z: 0, hx: 1, hz: 0, v: 0, px: 0, pz: 0, c: 0, solto: 999, hp: VIDA, rec: 0, pede: 0, vivo: 1, volta: 0, prot: PROTEGE, carga: 0, banco: 0, nv: [0, 0, 0], dano: -999, por: -1, cav: 0, facil: cfg.facil[i] ? 1 : 0, af: 0, caiu: 0, maior: 0, tiros: 0, certo: 0 }); atracar(w, i, i); }
+  for (let i = 0; i < cfg.n; i++) { w.j.push({ x: 0, z: 0, hx: 1, hz: 0, v: 0, px: 0, pz: 0, c: 0, solto: 999, hp: VIDA, rec: 0, pede: 0, vivo: 1, volta: 0, prot: PROTEGE, carga: 0, banco: 0, nv: [0, 0, 0], dano: -999, por: -1, cav: 0, facil: cfg.facil[i] ? 1 : 0, af: 0, caiu: 0, maior: 0, tiros: 0, certo: 0, saiu: 0, abr: 0 }); atracar(w, i, i); }
   if (cfg.modo === POLVO) { const m = Math.round(58 * cfg.n + 30); w.p = { hp: m, max: m, aberta: 0, ate: 0, volta: 0, t: Array(TENTACULOS).fill(forcaT(cfg.n)), cor: 4 + cfg.n, al: [], prox: 6 * SEG }; }
   for (let k = 0; k < M.quer * 0.8; k++) brota(w, k + 5000, true); w.ev = []; return w;
 }
@@ -68,6 +73,9 @@ function brota(w, k, inicio) {
     if (livre(w, x, z, 1.4)) { w.it.push({ x: q(x), z: q(z), v, p: w.passo, d: 0 }); return; }
   }
 }
+/** O baú que quem saiu joga: `c` é a casa da grade. */
+export function lugarDoBau(w, c) { const x = q(((c % GRADE + 0.5) / GRADE * 2 - 1) * w.M.W), z = q(((Math.floor(c / GRADE) + 0.5) / GRADE * 2 - 1) * w.M.H); return w.it.length < MAXIT && livre(w, x, z, 1.4) ? { x, z } : null; }
+function jogarBau(w, i, c) { const j = w.j[i], o = j.saiu && w.passo >= j.volta ? lugarDoBau(w, c) : null; if (!o) return; j.volta = w.passo + PRESENTE; w.it.push({ ...o, v: 6, p: w.passo, d: 1 }); w.ev.push({ t: "joga", i, ...o }); }
 /** Espalha `total` em volta de um lugar, em até 7 pedaços. */
 function espalhar(w, x, z, total, k) {
   const n = Math.min(7, total, Math.max(1, MAXIT - w.it.length)); let resta = total;
@@ -79,7 +87,7 @@ function espalhar(w, x, z, total, k) {
 export function naMira(w, i, folga = 0) {
   const j = w.j[i], nx = -j.hz, nz = j.hx; let bom = null, perto = 1e9;
   const olha = (x, z, vx, vz, larg) => { const dx = x - j.x, dz = z - j.z, d0 = dx * nx + dz * nz, d = d0 < 0 ? -d0 : d0; if (d > ALCANCE + 0.5 || d < 0.3) return; const t = Math.max(0, d - 0.7) / BALA, a = (dx + vx * t) * j.hx + (dz + vz * t) * j.hz - j.v * 0.4 * t; if ((a < 0 ? -a : a) < larg + folga && d < perto) { perto = d; bom = [d0 < 0 ? -1 : 1, a, d]; } };
-  for (const [k, o] of w.j.entries()) if (o.vivo && !amigos(w, i, k) && o.prot <= w.passo && noPorto(w, k) < 0) olha(o.x, o.z, o.hx * o.v, o.hz * o.v, 1.2);
+  for (const [k, o] of w.j.entries()) if (o.vivo && !amigos(w, i, k) && o.prot <= w.passo && !abrigado(w, k)) olha(o.x, o.z, o.hx * o.v, o.hz * o.v, 1.2);
   if (w.p) { if (w.p.aberta) olha(0, 0, 0, 0, RCABECA); else for (let k = 0; k < TENTACULOS; k++) if (w.p.t[k] > 0) { const t = tentaculo(k, w.passo); olha(t.x, t.z, 0, 0, 1); } }
   for (let k = 0; k < w.gelo.length; k++) if (w.gelo[k] > 0 && !bom) { const c = cubo(w, k); olha(c.x, c.z, 0, 0, 1.2); }
   return bom;
@@ -92,21 +100,22 @@ function atirar(w, i, mira) {
   w.ev.push({ t: "tiro", i });
 }
 function afundar(w, i, por) {
-  const j = w.j[i], perde = Math.ceil(j.carga * (j.facil ? 0.35 : 0.7)); j.vivo = 0; j.volta = w.passo + VOLTA; j.caiu++; j.hp = 0; j.cav = 0; j.v = 0; j.pede = 0;
+  const j = w.j[i], mata = w.cfg.renasce === false, perde = mata ? j.carga : Math.ceil(j.carga * (j.facil ? 0.35 : 0.7)); j.vivo = 0; j.volta = w.passo + (mata ? 2 * SEG : VOLTA); if (mata) j.saiu = w.passo; // no mata-mata não volta: `volta` passa a ser quando ele pode jogar o próximo baú
+  j.caiu++; j.hp = 0; j.cav = 0; j.v = 0; j.pede = 0;
   if (por >= 0) { const g = w.j[por]; g.af++; if (g.vivo) g.hp = Math.min(vidaDe(g), g.hp + 4); } w.ev.push({ t: "afundou", i, por, n: perde, x: j.x, z: j.z }); j.carga -= perde; espalhar(w, j.x, j.z, perde + PREMIO, i); // mesmo de porão vazio, o naufrágio deixa um prêmio boiando
   if (w.p && --w.p.cor <= 0) { w.p.cor = 0; w.fim = 4; }
 }
 /** Cada bola que acerta também leva até três moedas do porão para o de quem atirou. */
-function ferir(w, i, d, por) { const j = w.j[i]; if (por >= 0 && j.carga > 0) { const r = Math.min(3, j.carga); j.carga -= r; w.j[por].carga += r; } j.hp -= j.facil ? d / 2 : d; j.dano = w.passo; if (por >= 0) j.por = por; if (j.hp <= 0) afundar(w, i, por); }
+function ferir(w, i, d, por) { const j = w.j[i]; if (sobrou(w)) return; if (por >= 0 && j.carga > 0) { const r = Math.min(3, j.carga); j.carga -= r; w.j[por].carga += r; } j.hp -= j.facil ? d / 2 : d; j.dano = w.passo; if (por >= 0) j.por = por; if (j.hp <= 0) afundar(w, i, por); }
 
 // ---------- um passo ----------
 export function andar(w, entradas) {
   w.ev = []; if (w.fim) return; const { M, cfg, j: js } = w, p = ++w.passo, n = js.length;
-  if (entradas) for (const [i, c] of entradas) { const j = js[i]; if (!j) continue; if (c >= FACIL) j.facil = c - FACIL; else if (c >= MELHORA) { const k = c - MELHORA; if (j.nv[k] < NIVEL && pendentes(j) > 0) { j.nv[k]++; if (k === 2 && j.vivo) j.hp += 3; w.ev.push({ t: "melhora", i, k }); } } else { if (c & FOGO && !(j.c & FOGO)) j.pede = 12; j.c = c; } }
+  if (entradas) for (const [i, c] of entradas) { const j = js[i]; if (!j) continue; if (c >= JOGA) jogarBau(w, i, c - JOGA); else if (c >= FACIL) j.facil = c - FACIL; else if (c >= MELHORA) { const k = c - MELHORA; if (j.nv[k] < NIVEL && pendentes(j) > 0) { j.nv[k]++; if (k === 2 && j.vivo) j.hp += 3; w.ev.push({ t: "melhora", i, k }); } } else { if (c & FOGO && !(j.c & FOGO)) j.pede = 12; j.c = c; } }
   const [vx, vz] = vento(w), bicho = cfg.mar === 0 && !w.p ? pato(w) : null, luz = M.mar.farol !== undefined;
   for (let i = 0; i < n; i++) {
     const j = js[i];
-    if (!j.vivo) { if (p >= j.volta) { j.vivo = 1; j.hp = vidaDe(j); j.prot = p + PROTEGE; j.solto = 999; atracar(w, i, i + j.caiu); w.ev.push({ t: "volta", i }); } else continue; }
+    if (!j.vivo) { if (!j.saiu && p >= j.volta) { j.vivo = 1; j.hp = vidaDe(j); j.prot = p + PROTEGE; j.solto = 999; atracar(w, i, i + j.caiu); w.ev.push({ t: "volta", i }); } else continue; }
     const d = j.c & 63; let alvo = 0;
     if (d) { // vira o leme aos poucos
       j.solto = 0; const tx = DX[d], tz = DZ[d], cr = j.hx * tz - j.hz * tx, dt = j.hx * tx + j.hz * tz, g = 0.074 * (1 + 0.1 * j.nv[0]);
@@ -131,26 +140,26 @@ export function andar(w, entradas) {
   }
   // pegar, cavar, guardar, consertar e atirar (a vez de começar roda: ninguém leva vantagem na lista)
   for (let v = 0; v < n; v++) {
-    const i = (v + p) % n, j = js[i]; if (!j.vivo) continue; const porto = noPorto(w, i);
+    const i = (v + p) % n, j = js[i]; if (!j.vivo) continue; const porto = noPorto(w, i); if (cfg.renasce === false) j.abr = porto >= 0 ? j.abr + 1 : Math.max(0, j.abr - 1);
     for (let k = 0; k < w.it.length; k++) { const o = w.it[k], dx = o.x - j.x, dz = o.z - j.z; if (dx * dx + dz * dz < 3.6 && p - o.p > (o.d ? 14 : 0)) { const dobro = luz && naLuz(w, o.x, o.z), val = o.v * (dobro ? 2 : 1); j.carga += val; w.ev.push({ t: "pega", i, v: val, dobro, x: o.x, z: o.z }); w.it[k] = w.it[w.it.length - 1]; w.it.pop(); k--; } }
     let cava = -1; for (let k = 0; k < M.ilhas.length; k++) if (w.il[k] <= p) { const o = M.ilhas[k], dx = o.x - j.x, dz = o.z - j.z, m = o.r + 3; if (dx * dx + dz * dz < m * m) cava = k; }
     if (cava < 0) j.cav = 0; else if (++j.cav >= CAVA) { const val = BAU * (luz && naLuz(w, j.x, j.z) ? 2 : 1); j.carga += val; j.cav = 0; w.il[cava] = p + 26 * SEG; w.ev.push({ t: "cavou", i, k: cava, v: val }); }
     if (porto >= 0 && j.carga > 0) { const c = j.carga; j.banco += c; j.carga = 0; if (c > j.maior) j.maior = c; w.ev.push({ t: "guarda", i, n: c, k: porto }); }
-    const cheio = vidaDe(j); if (j.hp < cheio && (porto >= 0 ? p % 8 === 0 : p - j.dano > 6 * SEG && p % 40 === 0)) j.hp = Math.min(cheio, j.hp + 1);
+    const cheio = vidaDe(j); if (j.hp < cheio && !fechou(w) && (porto >= 0 && j.abr <= ABRIGO ? p % 8 === 0 : p - j.dano > 6 * SEG && p % 40 === 0)) j.hp = Math.min(cheio, j.hp + 1);
     if (j.pede > 0) j.pede--; if (p >= j.rec && porto < 0) { if (j.facil) { const m = naMira(w, i, 0.7); if (m || j.c & FOGO || j.pede > 0) atirar(w, i, m); } else if (j.c & FOGO || j.pede > 0) atirar(w, i, null); }
   }
   // as bolas de espuma
   for (let k = 0; k < w.b.length; k++) {
     const b = w.b[k]; b.x = q(b.x + b.vx * DT); b.z = q(b.z + b.vz * DT); let some = --b.t <= 0; const perto = (o, r) => { const dx = b.x - o.x, dz = b.z - o.z; return dx * dx + dz * dz < r * r; };
     if (!some) for (const o of M.ilhas) if (perto(o, o.r * 0.9)) some = true;
-    if (!some) for (let i = 0; i < n; i++) { const j = js[i]; if (!j.vivo || amigos(w, b.i, i)) continue; const dx = b.x - j.x, dz = b.z - j.z, a = dx * j.hx + dz * j.hz, l = dx * j.hz - dz * j.hx; if (a * a > 2.9 || l * l > 0.8) continue; some = true; if (j.prot > p || noPorto(w, i) >= 0) break; js[b.i].certo++; w.ev.push({ t: "acerto", i, por: b.i, x: b.x, z: b.z }); ferir(w, i, 1, b.i); break; }
+    if (!some) for (let i = 0; i < n; i++) { const j = js[i]; if (!j.vivo || amigos(w, b.i, i)) continue; const dx = b.x - j.x, dz = b.z - j.z, a = dx * j.hx + dz * j.hz, l = dx * j.hz - dz * j.hx; if (a * a > 2.9 || l * l > 0.8) continue; some = true; if (j.prot > p || abrigado(w, i)) break; js[b.i].certo++; w.ev.push({ t: "acerto", i, por: b.i, x: b.x, z: b.z }); ferir(w, i, 1, b.i); break; }
     if (!some) for (let g = 0; g < w.gelo.length; g++) if (w.gelo[g] > 0) { const c = cubo(w, g); if (!perto(c, 1.7)) continue; some = true; w.gelo[g]--; w.ev.push({ t: "gelo", x: c.x, z: c.z, i: b.i, n: w.gelo[g] }); if (w.gelo[g] === 0) { w.gelo[g] = -(20 * SEG); espalhar(w, c.x, c.z, 8, g + 20); } break; }
     if (!some && w.p) some = bolaNoPolvo(w, b, perto);
     if (some) { w.b[k] = w.b[w.b.length - 1]; w.b.pop(); k--; }
   }
   for (let g = 0; g < w.gelo.length; g++) if (w.gelo[g] < 0 && ++w.gelo[g] === 0) w.gelo[g] = 3;
   if (w.p && !w.fim) polvo(w); if (p % M.ritmo === 0 && w.it.length < M.quer) brota(w, p, false);
-  if (cfg.dura && p >= cfg.dura && !w.fim) w.fim = 1; if (cfg.meta && !w.fim && cfg.modo !== POLVO) { if (cfg.modo === FROTAS ? somas(w).some((s) => s >= cfg.meta) : js.some((j) => j.banco >= cfg.meta)) w.fim = 2; }
+  if (cfg.dura && p >= cfg.dura && !w.fim) w.fim = 1; if (cfg.meta && !w.fim && cfg.renasce !== false && cfg.modo !== POLVO) { if (cfg.modo === FROTAS ? somas(w).some((s) => s >= cfg.meta) : js.some((j) => j.banco >= cfg.meta)) w.fim = 2; }
   if (w.fim) w.ev.push({ t: "fim" });
 }
 export const somas = (w) => [0, 1].map((t) => w.j.reduce((s, j, i) => s + (w.cfg.lados[i] === t ? j.banco : 0), 0));
@@ -174,11 +183,12 @@ function polvo(w) {
 const NAV = ["x", "z", "hx", "hz", "v", "px", "pz"], INT = ["c", "solto", "hp", "rec", "pede", "vivo", "volta", "prot", "carga", "banco", "dano", "por", "cav", "facil", "af", "caiu", "maior", "tiros", "certo"], I = (v) => Math.round(v * Q);
 export const clonar = (w) => ({ ...w, j: w.j.map((j) => ({ ...j, nv: [...j.nv] })), it: w.it.map((o) => ({ ...o })), b: w.b.map((o) => ({ ...o })), il: [...w.il], gelo: [...w.gelo], p: w.p && { ...w.p, t: [...w.p.t], al: w.p.al.map((a) => ({ ...a })) }, ev: [] });
 export function tirarFoto(w) {
-  return JSON.stringify([w.passo, w.fim, w.j.map((j) => [...NAV.map((k) => I(j[k])), ...INT.map((k) => j[k]), ...j.nv]), w.it.flatMap((o) => [I(o.x), I(o.z), o.v, o.p, o.d]), w.b.flatMap((b) => [I(b.x), I(b.z), I(b.vx), I(b.vz), b.t, b.i]), w.il, w.gelo, w.p && [w.p.hp, w.p.max, w.p.aberta, w.p.ate, w.p.volta, w.p.cor, w.p.prox, w.p.t, w.p.al.flatMap((a) => [I(a.x), I(a.z), I(a.r), a.t])]]);
+  return JSON.stringify([w.passo, w.fim, w.j.map((j) => [...NAV.map((k) => I(j[k])), ...INT.map((k) => j[k]), ...j.nv, j.saiu, j.abr]), w.it.flatMap((o) => [I(o.x), I(o.z), o.v, o.p, o.d]), w.b.flatMap((b) => [I(b.x), I(b.z), I(b.vx), I(b.vz), b.t, b.i]), w.il, w.gelo, w.p && [w.p.hp, w.p.max, w.p.aberta, w.p.ate, w.p.volta, w.p.cor, w.p.prox, w.p.t, w.p.al.flatMap((a) => [I(a.x), I(a.z), I(a.r), a.t])]]);
 }
 export function daFoto(cfg, foto) {
   const [passo, fim, js, it, b, il, gelo, o] = JSON.parse(foto), w = { cfg, M: lugares(cfg), passo, j: [], it: [], b: [], il, gelo, p: null, fim, ev: [] };
-  for (const l of js) { const j = {}; NAV.forEach((k, i) => { j[k] = l[i] / Q; }); INT.forEach((k, i) => { j[k] = l[NAV.length + i]; }); j.nv = l.slice(NAV.length + INT.length); w.j.push(j); }
+  for (const l of js) { // foto de antes do mata-mata não tinha os dois últimos (saiu, abr)
+    const j = {}; NAV.forEach((k, i) => { j[k] = l[i] / Q; }); INT.forEach((k, i) => { j[k] = l[NAV.length + i]; }); const a = NAV.length + INT.length; j.nv = l.slice(a, a + 3); j.saiu = l[a + 3] ?? 0; j.abr = l[a + 4] ?? 0; w.j.push(j); }
   for (let i = 0; i < it.length; i += 5) w.it.push({ x: it[i] / Q, z: it[i + 1] / Q, v: it[i + 2], p: it[i + 3], d: it[i + 4] });
   for (let i = 0; i < b.length; i += 6) w.b.push({ x: b[i] / Q, z: b[i + 1] / Q, vx: b[i + 2] / Q, vz: b[i + 3] / Q, t: b[i + 4], i: b[i + 5] });
   if (o) { w.p = { hp: o[0], max: o[1], aberta: o[2], ate: o[3], volta: o[4], cor: o[5], prox: o[6], t: o[7], al: [] }; for (let i = 0; i < o[8].length; i += 4) w.p.al.push({ x: o[8][i] / Q, z: o[8][i + 1] / Q, r: o[8][i + 2] / Q, t: o[8][i + 3] }); }

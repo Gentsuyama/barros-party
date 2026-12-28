@@ -86,6 +86,7 @@ export class Cena {
       for (let k = 0; k < 3; k++) this.solta1("bola", x + acaso(-1, 1) * P.w * 0.5, 0.4, z + acaso(-1, 1) * P.w * 0.5, acaso(-3, 3), acaso(0.5, 2), acaso(-3, 3), 0.7, 0.7 + P.w * 0.16, cor("#fff6ea"), 1, { cresce: 1.4, chao: false });
       if (t && Math.random() < 0.55) { const g = Math.random() < 0.5; this.solta1(g ? "guarda" : "balao", x + acaso(-1, 1) * P.w * 0.5, e.resta * P.h * 0.5 + 1.2, z + P.w * 0.4, acaso(-1.5, 1.5), g ? 5 : 2.4, acaso(0.5, 2), g ? 4.5 : 5, acaso(1.1, 1.4), ARCO[(Math.random() * 6) | 0], g ? -1.9 : 0.8, { vale: true, chao: false }); }
       if (e.i === eu && !this.tv) this.treme = Math.min(0.5, this.treme + 0.08 * P.n * 0.4);
+    } else if (e.t === "ergueu") { const x = m.x[e.o], z = m.z[e.o]; this.ondas.push({ x, z, r: 0.5, ate: TIPOS[m.t[e.o]].w * 1.6 + 2, c: ARCO[2] }); this.blocos(x, 0.5, z, TIPOS[m.t[e.o]].w * 0.5, this.corDoPredio(e.o), 8, -1, 0.8);
     } else if (e.t === "nasce") { this.nasceu[e.o] = 0; this.queda[e.o] = 0; }
     else if (e.t === "cresce" && b) { b.pula = 1; const p = pos[e.i]; if (perto(p.x, p.z)) for (let k = 0; k < 14; k++) { const a = k * 0.449; this.solta1("ponta", p.x, 1, p.z, Math.cos(a) * 8, 5, Math.sin(a) * 8, 0.7, 0.5, ARCO[k % 6], -6); } }
     else if (e.t === "ko" && b) { const p = pos[e.i], r = raioDe(w.j[e.i]); this.blocos(p.x, r, p.z, r * 0.7, b.cor, 22, e.de, 1.1); this.ondas.push({ x: p.x, z: p.z, r: 1, ate: r * 5, c: b.cor }); if (e.i === eu) this.treme = 0.8; }
@@ -177,6 +178,8 @@ export class Cena {
     if (enche && Math.random() < 0.7) this.solta1("bola", R.x + acaso(-3, 3), acaso(3, 8), R.z + acaso(-3, 3), acaso(-2, 2), 3, acaso(-2, 2), 0.5, 1, BR, 2, { cresce: 1.2, chao: false });
   }
   /** Onde um ponto do mundo aparece na tela, em fração. Para as setas de aviso. */
+  /** O ponto do chão embaixo do dedo. */
+  noChao(px, py) { const v = new T.Vector3((px / this.w) * 2 - 1, 1 - (py / this.h) * 2, 0.5).unproject(this.cam).sub(this.cam.position), k = -this.cam.position.y / v.y; return [this.cam.position.x + v.x * k, this.cam.position.z + v.z * k]; }
   naTela(x, z) { const v = new T.Vector3(x, 2, z).project(this.cam); return v.z > 1 ? [-v.x, 1] : [v.x, -v.y]; }
   soltar() {
     this.limparCidade(); for (const b of this.bandos) { b.m.material.map?.dispose(); if (b.m.material !== this.mat) b.m.material.dispose(); b.soltar(); } for (const b of this.bichos) { b.malha.geometry.dispose(); b.placa.t.dispose(); b.placa.s.material.dispose(); } this.coroa.geometry.dispose(); if (this.leque) { this.leque.geometry.dispose(); this.leque.material.dispose(); } if (this.rob) for (const m of [this.rob.corpo, this.rob.br[0], this.rob.pe[0]]) m.geometry.dispose();

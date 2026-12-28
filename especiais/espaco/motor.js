@@ -50,7 +50,7 @@ export function cometa(w, k) {
 
 export function criar(cfg) {
   const w = { cfg, M: mapa(cfg), passo: 0, j: [], t: [], ck: Array(CORACOES).fill(0), cv: Array(CORACOES).fill(0), q: [], fimEm: 0, fim: 0, ev: [] };
-  for (let i = 0; i < cfg.n; i++) { const j = Object.fromEntries(CAMPOS.map((c) => [c, 0])); Object.assign(j, { c: MEIO, vivo: 1, vidas: VIDAS, gas: 1, alvo: -1, ult: -1, hp: DOBRAS[0].hp, v: DOBRAS[0].vel, prot: seg(4), facil: cfg.facil[i] ? 1 : 0 }); w.j.push(j); }
+  for (let i = 0; i < cfg.n; i++) { const j = Object.fromEntries(CAMPOS.map((c) => [c, 0])); Object.assign(j, { c: MEIO, vivo: 1, vidas: cfg.vidas ?? VIDAS, gas: 1, alvo: -1, ult: -1, hp: DOBRAS[0].hp, v: DOBRAS[0].vel, prot: seg(4), facil: cfg.facil[i] ? 1 : 0 }); w.j.push(j); }
   if (cfg.modo === "arcos") for (const [i, j] of w.j.entries()) { const l = cfg.lugar[i], o = w.M.arcos[POR_VOLTA - 1], a = w.M.arcos[0]; const dx = a.x - o.x, dz = a.z - o.z, d = Math.sqrt(dx * dx + dz * dz), ux = dx / d, uz = dz / d, lado = ((l % 4) - 1.5) * 3, tras = 6 + Math.floor(l / 4) * 4; Object.assign(j, { x: a.x - ux * tras - uz * lado, y: a.y, z: a.z - uz * tras + ux * lado, prot: seg(6) }); j.a = virado(ux, uz); }
   else for (const [i, j] of w.j.entries()) { const t = (cfg.lugar[i] * V) / cfg.n, R = cfg.raio * 0.72; Object.assign(j, { x: sen(t) * R, y: ((cfg.lugar[i] % 3) - 1) * 4, z: cos(t) * R, a: t + V / 2 }); }
   return w;
@@ -125,7 +125,7 @@ function tiros(w) {
     for (let k = 0; !foi && k < w.j.length; k++) {
       const o = w.j[k]; if (o.vivo !== 1 || amigos(w, t[6], k)) continue; const dx = t[0] - o.x, dy = t[1] - o.y, dz = t[2] - o.z; if (dx * dx + dy * dy + dz * dz > RAIO * RAIO) continue; foi = true; if (o.prot > p) break;
       if (t[9]) { o.lento = p + seg(1); w.ev.push({ t: "confete", i: t[6], k, x: t[0], y: t[1], z: t[2] }); break; }
-      dono.acertos++; w.ev.push({ t: "acerta", i: t[6], k, x: t[0], y: t[1], z: t[2] }); ferir(w, k, t[6], o.facil ? 1 : 2);
+      dono.acertos++; w.ev.push({ t: "acerta", i: t[6], k, x: t[0], y: t[1], z: t[2] }); ferir(w, k, t[6], o.facil ? 1 : w.cfg.vidas === 1 ? 1.5 : 2);
     }
     if (!foi) resta.push(t);
   }

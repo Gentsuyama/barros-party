@@ -8,7 +8,7 @@ import { andar, clonar, CODIGOS, criar, daFoto, noJogo, PASSO, pedras, resumo, t
 import { AVENTURA, FASES, tamanho, TEMAS } from "../../especiais/bombas/fases.js";
 
 const MODOS = ["todos", "duplas", "tesouro", "aventura"]         ;
-                                                                                                                                                                                                         
+                                                                                                                                                                                                                            // renasce desligado: uma vida só na partida única, e ninguém volta da borda
                                                                  
                                                                                
                       
@@ -23,7 +23,7 @@ const NIVEIS = ["Sem robôs", "Robôs calminhos", "Robôs espertos", "Robôs fer
 const MESA = 4, META = 12, TENTATIVAS = 3, ATRASO = [2, 8], ADIANTE = 3, FOTO = 160, PARADA = 30;
 
 const QUANTAS = [3, 5], VIDAS = 3; // na partida única cada um tem três vidas; no Campeonato, uma por partida
-const PADRAO           = { modo: "todos", partidas: 1, capitulo: 1, tema: -1, fase: -1, robos: 2, volta: true, bonus: true, facil: false };
+const PADRAO           = { modo: "todos", partidas: 1, capitulo: 1, tema: -1, fase: -1, robos: 2, volta: true, bonus: true, facil: false, renasce: true };
 const roda =     (o              , v   ) => o[(o.indexOf(v) + 1) % o.length];
 const doTema = (t        ) => FASES.flatMap((f, i) => (t < 0 || f.tema === t ? [i] : []));
 const limpas = (antes         ) => { const p = guardadas(PADRAO, antes, QUANTAS); if (!MODOS.includes(p.modo)) p.modo = "todos"; return p; };
@@ -36,17 +36,18 @@ const preparo                    = {
     else if (a.tipo === "tema") { p.tema = p.tema + 1 >= TEMAS.length ? -1 : p.tema + 1; p.fase = -1; }
     else if (a.tipo === "planta") p.fase = roda([-1, ...doTema(p.tema)], p.fase);
     else if (a.tipo === "robos") p.robos = roda([0, 1, 2, 3, 4]         , p.robos);
-    else if (a.tipo === "volta" || a.tipo === "bonus" || a.tipo === "facil") p[a.tipo] = !p[a.tipo]; else throw new Recusa("Escolha uma das opções.");
+    else if (a.tipo === "volta" || a.tipo === "bonus" || a.tipo === "facil" || a.tipo === "renasce") p[a.tipo] = !p[a.tipo]; else throw new Recusa("Escolha uma das opções.");
   },
   tela: (p) => ({ blocos: [
     { t: "botao", id: "modo", rotulo: { todos: "👤 Cada um por si", duplas: "👥 Em duplas", tesouro: "💎 Caça ao tesouro", aventura: "🗺️ Aventura juntos" }[p.modo], nota: { todos: "Quem fica por último vence.", duplas: "A bomba do parceiro não pega você.", tesouro: `Junte ${META} pedras. Quem cai volta logo.`, aventura: "Todos contra os monstrinhos." }[p.modo] },
     ...(p.modo === "aventura" ? [{ t: "botao"         , id: "capitulo", rotulo: p.capitulo ? `📖 Capítulo ${p.capitulo}` : "📖 As 15 fases", nota: p.capitulo ? `Fases ${p.capitulo * 5 - 4} a ${p.capitulo * 5}, com um chefão no fim.` : "Três capítulos e três chefões." }]
-      : [...(p.modo === "tesouro" ? [] : botoesPartida(p, "Três vidas, sem parar até o fim. Perto de 2 minutos e meio.", `Uma vida em cada partida. Vence quem fizer ${(p.partidas + 1) / 2} estrelas.`)),
+      : [...(p.modo === "tesouro" ? [] : botoesPartida(p, p.renasce ? "Três vidas, sem parar até o fim. Perto de 2 minutos e meio." : "Uma vida só, sem parar até o fim. Perto de 2 minutos.", `Uma vida em cada partida. Vence quem fizer ${(p.partidas + 1) / 2} estrelas.`)),
         { t: "botao"         , id: "tema", rotulo: p.tema < 0 ? "🎲 Todos os lugares" : TEMAS[p.tema][1], nota: "Onde fica o labirinto." },
         { t: "botao"         , id: "planta", rotulo: p.fase < 0 ? "🎲 Fase sorteada" : `🧱 ${FASES[p.fase].nome}`, nota: p.fase < 0 ? "Cada labirinto tem uma regra." : FASES[p.fase].dica }]),
     { t: "botao", id: "robos", rotulo: "🤖 " + NIVEIS[p.robos], nota: p.robos ? "Completam a mesa." : "Sozinho, sempre tem." },
     { t: "botao", id: "facil", rotulo: p.facil ? "🐣 Ajuda para todos" : "🐣 Ajuda só para quem pedir", nota: "Com ajuda: escudo, e a própria bomba não pega." },
-    ...(p.modo === "todos" || p.modo === "duplas" ? [{ t: "botao"         , id: "volta", rotulo: p.volta ? "🎈 Dá para voltar" : "🎈 Quem sai não volta", nota: p.volta ? "Sem vidas? Da borda, acerte alguém e volte uma vez." : "Da borda, o confete só deixa tonto." }] : []),
+    ...((p.modo === "todos" || p.modo === "duplas") && p.partidas === 1 ? [{ t: "botao"         , id: "renasce", rotulo: p.renasce ? "🔁 Renascer: sim" : "💥 Renascer: não", nota: p.renasce ? "São 3 vidas. Quem cai volta enquanto tiver." : "Uma vida só: caiu, saiu." }] : []),
+    ...((p.modo === "todos" || p.modo === "duplas") && (p.renasce || p.partidas > 1) ? [{ t: "botao"         , id: "volta", rotulo: p.volta ? "🎈 Dá para voltar" : "🎈 Quem sai não volta", nota: p.volta ? "Sem vidas? Da borda, acerte alguém e volte uma vez." : "Da borda, o confete só deixa tonto." }] : []),
     { t: "botao", id: "bonus", rotulo: p.bonus ? "🎁 Com bônus e azares" : "🎁 Sem bônus", nota: p.bonus ? "Estão escondidos nos blocos." : "Só bomba e esperteza." },
   ] }),
   papeis: () => [],
@@ -66,12 +67,12 @@ function marcar(e        , i        , k        , passo        ) { const p = Math
 const emDupla = (n        , c          ) => { const total = Math.max(n, c.robos || n === 1 ? MESA : n); return Math.max(2, Math.ceil(total / 2)); };
 const nomeLado = (e        , l        ) => (e.esc.modo === "duplas" ? EQUIPES[l].nome : e.gente[l].nome);
 const deGente = (e        , i        ) => !!e.gente[i].id;
-const unica = (e        ) => e.esc.partidas === 1 && briga(e), briga = (e        ) => e.esc.modo === "todos" || e.esc.modo === "duplas";
+const unica = (e        ) => e.esc.partidas === 1 && briga(e), briga = (e        ) => e.esc.modo === "todos" || e.esc.modo === "duplas", mata = (e        ) => unica(e) && e.esc.renasce === false;
 const aventura = (e                   ) => e.esc.modo === "aventura";
 
 function novaRodada(e        , s         , agora        ) {
   const n = tamanho(e.gente.length), modo = e.esc.modo, av = e.fases[Math.min(e.rodada, e.fases.length - 1)], A = AVENTURA[av]                                  ;
-  const semente = s.int(1, 2 ** 30), base = { n, lados: e.lados, semente, modo, facil: [...e.facil], bonus: e.esc.bonus, volta: e.esc.volta && (modo === "todos" || modo === "duplas"), meta: META, limite: e.semTempo ? 0 : modo === "aventura" || modo === "tesouro" ? 3600 : unica(e) ? 2700 : n > 13 ? 1400 : 1200, vidas: unica(e) ? VIDAS : 1 };
+  const semente = s.int(1, 2 ** 30), base = { n, lados: e.lados, semente, modo, facil: [...e.facil], bonus: e.esc.bonus, volta: e.esc.volta && !mata(e) && (modo === "todos" || modo === "duplas"), meta: META, limite: e.semTempo ? 0 : modo === "aventura" || modo === "tesouro" ? 3600 : unica(e) ? 2700 : n > 13 ? 1400 : 1200, vidas: unica(e) && !mata(e) ? VIDAS : 1, ...(mata(e) ? { mata: true } : {}) };
   // Cada um sai de um canto sorteado. Na dupla, os parceiros saem longe um do outro.
   e.cfg = { ...base, f: modo === "aventura" ? A.f : av, vagas: s.embaralhar(e.gente.map((_, i) => i)), ...(modo === "aventura" ? { av, ...(A.chefe ? { chefe: true } : {}) } : {}) };
   recriar(e); e.fase = "contagem"; e.prazo = e.t0 = agora + seg(e.rodada ? 3 : 4); e.ult = null;

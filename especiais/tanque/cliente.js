@@ -1,6 +1,6 @@
 // O lado do aparelho, sem tela: `certo` é a arena até onde a sala confirmou; `visto` é uma cópia adiantada até AGORA, com os meus dedos que ainda estão no caminho.
 // Por isso o tanque obedece na hora mesmo com a rede lenta. Queda, nível e canhão só valem quando vêm no `certo`. A ideia é a do Último de Pé (ultimo/cliente.js).
-import { ESCOLHE, PASSO } from "./conta.js";
+import { ESCOLHE, JOGA, PASSO } from "./conta.js";
 import { andar, clonar, criar, daFoto, resumo } from "./motor.js";
 
 export class Cliente {
@@ -25,6 +25,8 @@ export class Cliente {
   /** Chamado a cada quadro com o que os dedos fazem agora. Cada passo leva uma mudança só. */
   apertar(c) { if (c === this.c || this.eu < 0) return; const p = Math.max(1, Math.floor(this.tempo ?? this.passoAgora()) + 1); if (p <= this.ultimoMeu) return; this.c = c; this.mandar(p, c); }
   escolher(k) { const p = Math.max(1, Math.floor(this.tempo ?? this.passoAgora()) + 1); this.mandar(p, ESCOLHE + k); }
+  /** Já saí do mata-mata: jogo um bloco na casa `c` da grade. */
+  jogar(c) { this.mandar(Math.max(1, Math.floor(this.tempo ?? this.passoAgora()) + 1), JOGA + c); }
   /** Perto do fim nada mais é mandado: chegaria com o jogo acabado, e a sala responderia com um aviso em cima dos botões. */
   mandar(p, c) { if (p > this.paraEm || this.visto.fim) return; this.ultimoMeu = p; this.minhas.push({ p, c }); this.enviar("d", [p, c]); if (this.certo) this.refazer(); }
   /** Refaz o adiantado a partir do confirmado. O que mudou de lugar escorrega em vez de pular. */

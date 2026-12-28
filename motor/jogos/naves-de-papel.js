@@ -7,9 +7,9 @@ import { CEUS } from "../../especiais/espaco/dobras.js";
 import { andar, ceuDe, criar, daFoto, lugares, POR_VOLTA, resumo, tirarFoto } from "../../especiais/espaco/motor.js";
 import { menteNova, pensar } from "../../especiais/espaco/robos.js";
 
-                                                                                                             
+                                                                                                                                // renasce desligado: uma vida só (os arcos não usam)
                                                                                 
-                                                                                                                                                                                                                        
+                                                                                                                                                                                                                                         // vidas: 3 se faltar
                                                                                                                           
                
                                                                                                                                        
@@ -18,20 +18,21 @@ import { menteNova, pensar } from "../../especiais/espaco/robos.js";
   
 const ROBOS = ["Origami", "Guardanapo", "Confete", "Recorte", "Purpurina", "Barbante", "Caderno", "Papelão", "Grampo", "Tesourinha", "Cartolina", "Celofane", "Giz", "Carimbo", "Lacinho", "Apontador"];
 const MESA = 10, ATRASO = [2, 9], ADIANTE = 3, FOTO = 150, PARADA = 45, VOLTAS = { 2: 3, 3: 5, 4: 7 }; // mesa: com pouca gente, robôs completam até 10. O resto em passos; voltas do percurso de arcos
-const PADRAO           = { modo: "ar", minutos: 3, robos: true, facil: false };
+const PADRAO           = { modo: "ar", minutos: 3, robos: true, facil: false, renasce: true };
 
 const preparo                    = {
   novo: (_n, _s, antes) => ({ ...PADRAO, ...antes }),
   agir(p, a) {
     if (a.tipo === "minutos") p.minutos = p.minutos === 2 ? 3 : p.minutos === 3 ? 4 : 2;
-    else if (a.tipo === "robos" || a.tipo === "facil") p[a.tipo] = !p[a.tipo];
+    else if (a.tipo === "robos" || a.tipo === "facil" || a.tipo === "renasce") p[a.tipo] = !p[a.tipo];
     else if (a.tipo === "modo" && (a.v === "ar" || a.v === "time" || a.v === "arcos")) p.modo = a.v;
     else throw new Recusa("Escolha uma das opções.");
   },
   tela: (p) => ({ blocos: [
-    { t: "escolha", id: "modo", colunas: 1, marcada: p.modo, opcoes: [{ v: "ar", emoji: "✈️", rotulo: "Último no ar", nota: "Cada um com 3 vidas. O céu vai encolhendo." }, { v: "time", emoji: "👥", rotulo: "Duas equipes", nota: "Vence a equipe que sobrar no ar." }, { v: "arcos", emoji: "🎯", rotulo: "Corrida de arcos", nota: "Passe por todos os arcos antes dos outros." }] },
-    { t: "botao", id: "minutos", rotulo: p.modo === "arcos" ? `🎯 ${VOLTAS[p.minutos] * POR_VOLTA} arcos` : `⏱️ Até uns ${p.minutos} minutos`, nota: p.modo === "arcos" ? `Perto de ${p.minutos} minutos.` : "Depois disso, quem cair não volta." },
+    { t: "escolha", id: "modo", colunas: 1, marcada: p.modo, opcoes: [{ v: "ar", emoji: "✈️", rotulo: "Último no ar", nota: `Cada um com ${p.renasce ? "3 vidas" : "uma vida só"}. O céu vai encolhendo.` }, { v: "time", emoji: "👥", rotulo: "Duas equipes", nota: "Vence a equipe que sobrar no ar." }, { v: "arcos", emoji: "🎯", rotulo: "Corrida de arcos", nota: "Passe por todos os arcos antes dos outros." }] },
+    { t: "botao", id: "minutos", rotulo: p.modo === "arcos" ? `🎯 ${VOLTAS[p.minutos] * POR_VOLTA} arcos` : `⏱️ Até uns ${p.minutos} minutos`, nota: p.modo === "arcos" ? `Perto de ${p.minutos} minutos.` : p.renasce ? "Depois disso, quem cair não volta." : "Depois disso, já vai acabar." },
     { t: "botao", id: "facil", rotulo: p.facil ? "🐢 Fácil para todos" : "🏃 Normal", nota: p.facil ? "Mira maior e nave mais forte." : "Cada um pode ligar o Fácil para si." },
+    ...(p.modo === "arcos" ? [] : [{ t: "botao"         , id: "renasce", rotulo: p.renasce ? "🔁 Renascer: sim" : "💥 Renascer: não", nota: p.renasce ? "São 3 vidas. Quem cai volta enquanto tiver." : "Uma vida só: caiu, saiu." }]),
     { t: "botao", id: "robos", rotulo: p.robos ? "🤖 Com robôs" : "Sem robôs", nota: p.robos ? "Completam até 10 naves." : "Só gente. Sozinho, sempre tem." },
   ] }),
   papeis: () => [],
@@ -57,7 +58,7 @@ function acabar(e        ) {
   const pessoas = ordem.filter((i) => e.gente[i].id), nome = (i        ) => e.gente[i].nome; let vencedores          , texto        ;
   if (equipes) {
     const nota = [0, 1].map((t) => w.j.reduce((q        , j     , i        ) => (e.cfg.lados[i] === t ? q + j.vidas : q), 0)), der = [0, 1].map((t) => w.j.reduce((q        , j     , i        ) => (e.cfg.lados[i] === t ? q + j.der : q), 0)), v = nota[0] !== nota[1] ? +(nota[1] > nota[0]) : der[0] !== der[1] ? +(der[1] > der[0]) : -1;
-    vencedores = v < 0 ? [] : e.gente.flatMap((g, i) => (g.id && e.cfg.lados[i] === v ? [g.id] : [])); texto = v < 0 ? "Empate! As duas equipes ficaram iguais." : `${DOIS_TIMES[v].nome} venceu, com ${vezes(nota[v], "vida sobrando", "vidas sobrando")}!`; ordem.sort((a, b) => (v < 0 ? 0 : +(e.cfg.lados[a] !== v) - +(e.cfg.lados[b] !== v)) || w.j[b].der - w.j[a].der || a - b);
+    vencedores = v < 0 ? [] : e.gente.flatMap((g, i) => (g.id && e.cfg.lados[i] === v ? [g.id] : [])); texto = v < 0 ? "Empate! As duas equipes ficaram iguais." : `${DOIS_TIMES[v].nome} venceu, com ${e.cfg.vidas === 1 ? vezes(nota[v], "nave no ar", "naves no ar") : vezes(nota[v], "vida sobrando", "vidas sobrando")}!`; ordem.sort((a, b) => (v < 0 ? 0 : +(e.cfg.lados[a] !== v) - +(e.cfg.lados[b] !== v)) || w.j[b].der - w.j[a].der || a - b);
   } else { // robô é só companhia: com duas pessoas ou mais, vence a melhor delas. Sozinho, é preciso passar os robôs.
     const contra = pessoas.length > 1 ? pessoas : ordem, topoDe = contra.filter((i) => lugar[i] === lugar[contra[0]]); vencedores = topoDe.flatMap((i) => e.gente[i].id ?? []); const abaixo = vencedores.length > 0 && lugar[topoDe[0]] > 0, chegou = w.j[topoDe[0]].chegou;
     texto = `${abaixo ? "Entre as pessoas: " : ""}${topoDe.length > 4 ? topoDe.length + " pessoas" : lista(topoDe.map(nome))} ${topoDe.length > 1 ? "empataram na frente!" : corrida ? (chegou ? "passou por todos os arcos primeiro!" : "foi mais longe nos arcos!") : abaixo ? "ficou mais tempo no ar!" : "é o último no ar!"}`; if (!vencedores.length) texto += ` Você ficou em ${lugar[pessoas[0]] + 1}º de ${e.gente.length}.`;
@@ -83,7 +84,7 @@ const tabela = (e        ) => ({ t: "lista"         , itens: e.fim .ordem.map((i
 function fazer(e        , id               )                {
   if (e.fase === "fim") return { agora: "Veja quem voou melhor.", porque: "Quem abriu a sala escolhe o próximo jogo." };
   if (!id) return { agora: "Sigam o céu inteiro por aqui.", porque: "Cada um joga olhando o próprio aparelho." };
-  return e.c.modo === "arcos" ? { agora: "Siga a seta e passe por dentro dos arcos.", porque: "Quem passar por todos primeiro vence." } : { agora: "Aponte para um rival: a nave atira sozinha.", porque: e.c.modo === "time" ? "Vence a equipe que sobrar no ar." : "São 3 vidas. O último no ar vence." };
+  return e.c.modo === "arcos" ? { agora: "Siga a seta e passe por dentro dos arcos.", porque: "Quem passar por todos primeiro vence." } : { agora: "Aponte para um rival: a nave atira sozinha.", porque: e.c.modo === "time" ? "Vence a equipe que sobrar no ar." : e.cfg.vidas === 1 ? "É uma vida só. O último no ar vence." : "São 3 vidas. O último no ar vence." };
 }
 
 const base                 = {
@@ -99,7 +100,7 @@ const base                 = {
     const n = gente.length, equipes = c.modo === "time" && n > 1, times = equipes ? repartir(js, 2, s) : null, lados = gente.map((g, i) => (times ? (g.id ? timeEm(times, g.id)  : -1) : i));
     if (times) lados.forEach((l, i) => { if (l < 0) lados[i] = lados.filter((q) => q === 0).length <= lados.filter((q) => q === 1).length ? 0 : 1; });
     const velhos = (op.jaUsadas ?? []).map((t) => Number(t.replace("céu ", ""))).filter((m) => Number.isInteger(m) && m >= 0 && m < CEUS.length); let livres = CEUS.map((_         , i        ) => i).filter((m        ) => !velhos.includes(m))            ; if (!livres.length) livres = [0, 1, 2].filter((m) => m !== velhos.at(-1));
-    const cfg      = { modo: c.modo, equipes, ceu: s.um(livres), semente: s.int(0, 2 ** 31 - 1), n, gente: gente.map((g) => !!g.id), facil: gente.map((g) => !!g.id && c.facil), erro: gente.map((g) => (g.id ? 0 : Math.round((1 - g.jeito) * 100) / 100)), lados, lugar: s.embaralhar(gente.map((_, i) => i)), raio: ceuDe(n, c.modo), dura: op.semTempo ? 0 : Math.round((c.minutos * 60_000) / PASSO), arcos: VOLTAS[c.minutos] * POR_VOLTA };
+    const cfg      = { modo: c.modo, equipes, ceu: s.um(livres), semente: s.int(0, 2 ** 31 - 1), n, gente: gente.map((g) => !!g.id), facil: gente.map((g) => !!g.id && c.facil), erro: gente.map((g) => (g.id ? 0 : Math.round((1 - g.jeito) * 100) / 100)), lados, lugar: s.embaralhar(gente.map((_, i) => i)), raio: ceuDe(n, c.modo), dura: op.semTempo ? 0 : Math.round((c.minutos * 60_000) / PASSO), arcos: VOLTAS[c.minutos] * POR_VOLTA, ...(c.renasce === false && c.modo !== "arcos" ? { vidas: 1 } : {}) };
     return {
       js, gente, c, cfg, fase: "contagem", prazo: agora + seg(5), t0: agora + seg(5), passo: 0, foto: tirarFoto(criar(cfg)), feitas: [], fila: [], sai: [], vez: gente.map(() => 0),
       seq: 0, mandado: 0, conferido: 0, atraso: ATRASO[0], fora: [], chefe: js[0].id, facil: [...cfg.facil], velhos: velhos.length >= CEUS.length ? velhos.slice(-1) : velhos, fim: null,

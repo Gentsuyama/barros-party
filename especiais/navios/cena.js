@@ -2,7 +2,7 @@
 import * as T from "../../comum/tres/three.min.js";
 import { bau, bola, braco, cabeca, enfeites, gelo, ilha, moeda, navio, pata, porto, saco } from "./formas.js";
 import { Massa } from "./massa.js";
-import { canhoes, chuva, cubo, farol, pato, RPORTO, TENTACULOS, tentaculo, vento, vidaDe } from "./motor.js";
+import { fechou, canhoes, chuva, cubo, farol, pato, RPORTO, TENTACULOS, tentaculo, vento, vidaDe } from "./motor.js";
 
 /** Do bom para o fraco: nitidez, espuma no ar e onda na água. */
 export const NIVEIS = [{ dpr: 2, po: 150 }, { dpr: 1.5, po: 110 }, { dpr: 1.1, po: 70 }, { dpr: 0.85, po: 40 }, { dpr: 0.65, po: 20 }];
@@ -61,7 +61,7 @@ export class Cena {
   tiro(p, n, meu) { for (const s of [-1, 1]) for (let k = 0; k < n; k++) { const a = (k - (n - 1) / 2) * 0.5; this.estoura(p.x + p.hx * a - p.hz * s * 1.1, 0.6, p.z + p.hz * a + p.hx * s * 1.1, FUMO, 2, 1.4, 0.24); } if (meu) this.treme = Math.max(this.treme, 0.16); }
 
   /** Desenha um quadro. pos: onde cada navio está agora, já suavizado. */
-  quadro({ w, pos, frac, dt, tempo, mira }) {
+  quadro({ w, pos, frac, dt, tempo, mira, olho }) { // olho: quem saiu do mata-mata vê a partida de outro navio
     const { M, eu } = this, meu = eu >= 0 ? pos[eu] : null, fp = w.passo - 1 + frac; this.cont++; this.matAgua.uniforms.t.value = tempo; const v = vento(w); this.matAgua.uniforms.vento.value.set(v[0], v[1]);
     for (const [i, s] of this.navios.entries()) {
       const j = w.j[i], p = pos[i], nv = j.nv.join(); if (nv !== s.nv) { s.nv = nv; s.m.geometry.dispose(); s.m.geometry = navio(this.gente[i].cor, j.nv, this.gente[i].boneco); }
@@ -77,7 +77,7 @@ export class Cena {
     for (const o of w.it) { const y = Math.sin(tempo * 2.4 + o.x * 3) * 0.08, novo = Math.min(1, (fp - o.p) / 9 + 0.05), e = novo * (this.tv ? 2.1 : 1.45), a = tempo * 1.6 + o.z * 2, pulo = o.d ? Math.sin(Math.PI * novo) * 1.6 : 0; (o.v < 3 ? this.moedas : o.v < 6 ? this.sacos : this.baus).poe(o.x, 0.28 + y + pulo, o.z, Math.cos(0.6 * Math.sin(a)), Math.sin(0.6 * Math.sin(a)), e, e, e); }
     M.ilhas.forEach((o, k) => { const luzes = M.mar.farol === k; if (w.il[k] <= w.passo) { const e = 1.25 + Math.sin(tempo * 3 + k) * 0.06, y = luzes ? 0.5 : 1, x = o.x + (luzes ? 1.9 : 0), z = o.z + (luzes ? 1.7 : 0.35); this.baus.poe(x, y, z, 1, 0, e, e, e); const j = eu >= 0 ? w.j[eu] : null; this.aneis.poe(o.x, 0.05, o.z, 1, 0, o.r + 3, 1, o.r + 3, AMAR, j && j.cav ? 1 : 0.8); } });
     if (eu >= 0 && w.j[eu].cav > 0) { const f = w.j[eu].cav / 30; this.barras.poe(meu.x, 4.5, meu.z, 1, 0, 2.06, 0.36, 1, ESC); this.barras.poe(meu.x - (1.9 * (1 - f)) / 2, 4.5, meu.z + 0.02, 1, 0, 1.9 * f, 0.22, 1, OURO); }
-    for (const o of M.portos) { const k = o.lado >= 0 ? this.corDoLado[o.lado] : BRANCO; this.discos.poe(o.x, 0.02, o.z, 1, 0, RPORTO, 1, RPORTO, k); this.aneis.poe(o.x, 0.05, o.z, 1, 0, RPORTO + Math.sin(tempo * 3) * 0.12, 1, RPORTO + Math.sin(tempo * 3) * 0.12, k); }
+    for (const o of M.portos) { const k = fechou(w) ? CINZA : o.lado >= 0 ? this.corDoLado[o.lado] : BRANCO; this.discos.poe(o.x, 0.02, o.z, 1, 0, RPORTO, 1, RPORTO, k); this.aneis.poe(o.x, 0.05, o.z, 1, 0, RPORTO + Math.sin(tempo * 3) * 0.12, 1, RPORTO + Math.sin(tempo * 3) * 0.12, k); }
     for (const b of w.b) { const q = (frac - 1) / 30, r = this.tv ? 0.5 : 0.31, y = 0.35 + Math.sin(Math.min(1, b.t / 19) * 3.1) * 0.55; this.bolas.poe(b.x + b.vx * q, y, b.z + b.vz * q, 1, 0, r, r, r); }
     if (this.pata) { const a = pato(w, fp), b = pato(w, fp + 3); this.pata.position.set(a.x, 0.1 + Math.sin(tempo * 1.8) * 0.08, a.z); this.pata.rotation.set(0, Math.atan2(-(b.z - a.z), b.x - a.x), Math.sin(tempo * 1.5) * 0.05); if (this.cont % 8 === 0) this.rastros.push({ x: a.x, z: a.z, t: 0, r: 1.2 }); }
     if (this.gelos) w.gelo.forEach((g, k) => { if (g > 0) { const c = cubo(w, k, fp), e = 0.82 + g * 0.06; this.gelos.poe(c.x, 0.1 + Math.sin(tempo * 1.3 + k) * 0.1, c.z, Math.cos(k + tempo * 0.2), Math.sin(k + tempo * 0.2), e, e, e); } });
@@ -91,14 +91,16 @@ export class Cena {
     if (this.mira) { const j = w.j[eu], pode = w.passo >= j.rec; this.mira.forEach((q, k) => { const s = k ? -1 : 1, acha = mira && mira[0] === s; q.visible = j.vivo === 1; q.position.set(meu.x, 0.045, meu.z); q.rotation.y = Math.atan2(-meu.hz, meu.hx) + (s < 0 ? Math.PI : 0); q.scale.set(1 + canhoes(j) * 0.55, 1, 9.8); q.material.color.set(acha ? 0xffd23d : 0xffffff); q.material.opacity = (acha ? 1.5 : 0.62) * (pode ? 1 : 0.45); }); }
     for (let k = this.rastros.length; k--;) { const o = this.rastros[k]; o.t += dt; if (o.t > 1.6) { this.rastros[k] = this.rastros.at(-1); this.rastros.pop(); continue; } const e = o.r * (1 + o.t * 0.9) * (o.t > 1 ? (1.6 - o.t) / 0.6 : 1); this.espuma.poe(o.x, 0.012 + k * 0.00002, o.z, 1, 0, e, 1, e); }
     for (let k = this.po.length; k--;) { const o = this.po[k]; o.t += dt; if (o.t > o.d) { this.po[k] = this.po.at(-1); this.po.pop(); continue; } o.x += o.vx * dt; o.z += o.vz * dt; o.vy -= 14 * dt; o.y = Math.max(0.05, o.y + o.vy * dt); const e = o.r * (1 - o.t / o.d * 0.7); this.bolas.poe(o.x, o.y, o.z, 1, 0, e, e, e, o.k); }
-    for (const b of [this.moedas, this.sacos, this.baus, this.bolas, this.ouro, this.espuma, this.discos, this.aneis, this.barras, this.gelos, this.pingos, this.bracos]) b?.manda(); this.filmar(meu, dt); this.r.render(this.cena, this.cam);
+    for (const b of [this.moedas, this.sacos, this.baus, this.bolas, this.ouro, this.espuma, this.discos, this.aneis, this.barras, this.gelos, this.pingos, this.bracos]) b?.manda(); this.filmar(olho === undefined ? meu : pos[olho], dt, olho === undefined ? 1 : 1.35); this.r.render(this.cena, this.cam);
   }
-  filmar(meu, dt) {
+  filmar(meu, dt, longe = 1) {
     const { cam, alvo, M } = this, tan = Math.tan((cam.fov * Math.PI) / 360), inc = this.tv ? 1.12 : 0.98, c = Math.cos(inc), s = Math.sin(inc); let d, x, z;
-    if (!meu) { d = Math.max((M.W + 3) / (tan * cam.aspect * (1 - this.lado)), ((M.H + 3) * s) / tan) * 1.06 + 4; x = 0; z = 1.5; } else { d = Math.max(10.4 / (tan * cam.aspect), 9.6 / tan); x = meu.x + meu.hx * 2; z = meu.z + meu.hz * 2 + (cam.aspect < 1 ? 1.2 : 0); const lx = Math.max(0, M.W + 4 - 10), lz = Math.max(0, M.H + 4 - Math.max(9, d * tan * 0.55)); x = Math.max(-lx, Math.min(lx, x)); z = Math.max(-lz, Math.min(lz, z)); }
+    if (!meu) { d = Math.max((M.W + 3) / (tan * cam.aspect * (1 - this.lado)), ((M.H + 3) * s) / tan) * 1.06 + 4; x = 0; z = 1.5; } else { d = Math.max(10.4 / (tan * cam.aspect), 9.6 / tan) * longe; x = meu.x + meu.hx * 2; z = meu.z + meu.hz * 2 + (cam.aspect < 1 ? 1.2 : 0); const lx = Math.max(0, M.W + 4 - 10), lz = Math.max(0, M.H + 4 - Math.max(9, d * tan * 0.55)); x = Math.max(-lx, Math.min(lx, x)); z = Math.max(-lz, Math.min(lz, z)); }
     const f = this.pulou ? 1 : 1 - Math.exp(-dt * 4.5); this.pulou = false; alvo.x += (x - alvo.x) * f; alvo.z += (z - alvo.z) * f; this.treme = Math.max(0, this.treme - dt * 1.2); const t = this.treme, a = t ? (Math.random() - 0.5) * t : 0, b = t ? (Math.random() - 0.5) * t : 0;
     cam.position.set(alvo.x + a, d * s, alvo.z + d * c + b); cam.lookAt(alvo.x + a, 0, alvo.z + b);
   }
+  /** O ponto do mar debaixo do dedo, em pixels da tela do jogo. */
+  noMar(px, py) { const v = new T.Vector3((px / this.larg) * 2 - 1, 1 - (py / this.alto) * 2, 0.5).unproject(this.cam).sub(this.cam.position), k = -this.cam.position.y / v.y; return [this.cam.position.x + v.x * k, this.cam.position.z + v.z * k]; }
   /** Onde um ponto do mar aparece na tela, em pixels. */
   naTela(x, y, z) { const v = (this.v ??= new T.Vector3()).set(x, y, z).project(this.cam); return [(v.x + 1) * 0.5 * this.larg, (1 - v.y) * 0.5 * this.alto]; }
   soltar() { for (const s of this.navios) s.m.geometry.dispose(); for (const x of this.lixo) x.dispose?.(); this.cena.clear(); this.r.renderLists?.dispose?.(); this.r.dispose(); this.r.forceContextLoss(); }

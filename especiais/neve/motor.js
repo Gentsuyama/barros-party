@@ -11,9 +11,11 @@ export const velTiro = (b) => 13.5 - 4.5 * b, velAndar = (b) => 5.5 * (1 - 0.4 *
 const MINIMA = 0.05, raiz = Math.sqrt;
 export const escala = (n) => (n <= 4 ? 0.84 : n <= 8 ? 1 : n <= 12 ? 1.15 : 1.28);
 
+/** A partida longa: com vidas, ou de uma vida só sem ser no Campeonato (mata). */
+const longa = (cfg) => cfg.vidas > 1 || !!cfg.mata;
 const plantas = new WeakMap(); // a planta não muda durante a rodada: fica fora do estado
 export function planta(cfg) {
-  let P = plantas.get(cfg); if (P) return P; const A = ARENAS[cfg.arena], sorte = (k) => acaso(cfg.semente, k, 7), ft = (cfg.calmo ? (cfg.vidas > 1 ? 1.2 : 1.45) : 1) * (cfg.vidas > 1 ? LONGA : 1), m = new Monta(escala(cfg.n), sorte, ft); A.monta(m); const { p, e } = m;
+  let P = plantas.get(cfg); if (P) return P; const A = ARENAS[cfg.arena], sorte = (k) => acaso(cfg.semente, k, 7), ft = (cfg.calmo ? (longa(cfg) ? 1.2 : 1.45) : 1) * (longa(cfg) ? LONGA : 1), m = new Monta(escala(cfg.n), sorte, ft); A.monta(m); const { p, e } = m;
   P = { A, e, ft, sorte, n: p.length, p, raio: 0, nasce: m.nasce * e, postes: [], gira: p.some((q) => q.w), fim: Math.max(...p.map((q) => q.cai)) };
   for (const q of p) { q.c = cos(q.ang); q.s = sen(q.ang); if (q.f === FATIA) { const r = (q.a + q.b) / 2; q.mx = r; } else q.mx = 0; P.raio = Math.max(P.raio, (q.f === FATIA ? q.b : raiz(q.x * q.x + q.z * q.z) + q.a)); } if (m.raio) P.raio = m.raio * e;
   for (const [x, z, r] of m.postes) P.postes.push({ x: x * e, z: z * e, r, k: acha(P, x * e, z * e, 0, 0.1) });
@@ -60,7 +62,7 @@ export const noJogo = (j) => j.vivo === 1 || j.vidas > 0;
 export const subita = (w) => w.cfg.vidas > 1 && w.t >= w.P.fim - SUBITA;
 /** O empurrão: tira o controle por um tempinho e derruba parte da neve que a pessoa levava. */
 function empurra(w, i, ux, uz, J, por) {
-  const j = w.j[i]; if (j.vivo !== 1 || j.prot > 0 || J < 0.3) return false; J *= liso(w); if (w.cfg.vidas > 1) J *= 0.75; /* com vidas, menos tranco: a partida dura perto de 3 minutos */ if (w.j.length <= 4) J *= 0.8; /* mesa pequena: a rodada não pode acabar em 10 s */ if (w.cfg.facil[i]) J *= 0.9;
+  const j = w.j[i]; if (j.vivo !== 1 || j.prot > 0 || J < 0.3) return false; J *= liso(w); if (longa(w.cfg)) J *= w.cfg.mata ? 0.5 : 0.75; /* com vidas, menos tranco: a partida dura perto de 3 minutos */ if (w.j.length <= 4) J *= 0.8; /* mesa pequena: a rodada não pode acabar em 10 s */ if (w.cfg.facil[i]) J *= 0.9;
   const v = j.vx * ux + j.vz * uz; j.vx = (j.vx - v * ux) * 0.4 + ux * (J + Math.max(0, v) * 0.3); j.vz = (j.vz - v * uz) * 0.4 + uz * (J + Math.max(0, v) * 0.3); j.to = Math.max(j.to, Math.round(4 + J * 1.15)); j.b *= Math.max(0, 1 - J / 12); if (j.b < MINIMA) j.b = 0;
   if (por >= 0 && por !== i) { j.por = por; j.ate = w.passo + 150; } w.ev.push({ t: "bate", i, por, J, x: j.x, z: j.z }); return true;
 }

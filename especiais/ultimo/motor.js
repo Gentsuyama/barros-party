@@ -12,8 +12,9 @@ const CAMPOS = [...NUMEROS, "c", "era", "k", "uk", "ag", "at", "sg", "sb", "lx",
 
 /** cfg: { arena, semente, n, lados, gente (é pessoa?), facil, familia, poderes, calmo, lugar, vidas (1 se faltar) } — tudo por boneco, na mesma ordem. */
 export function criar(cfg) {
+  const longa = cfg.vidas > 1 || !!cfg.mata; // com vidas, ou de uma vida só sem ser no Campeonato
   const P = planta(cfg), A = ARENAS[cfg.arena];
-  const w = { cfg, P, A, passo: 0, q: new Int32Array(P.n), m: new Uint8Array(P.n), v: new Int16Array(P.n), yy: new Float64Array(A.sobe ? P.n : 0), x: Array(10).fill(0), b: [], pt: Array.from({ length: PONTES }, () => [0, 0, 0, 0]), it: [-1, 0, -1, 0], ai: 0, af: 0, lento: cfg.vidas > 1 ? LENTO : 1, ap: cfg.vidas > 1 ? [A.ap[0] + 75, 34] : A.ap, ap0: seg((cfg.vidas > 1 ? A.ap[0] + 75 : A.ap[0]) * (cfg.calmo ? 1.3 : 1)), pressa: 0, fimEm: 0, fim: 0, j: [], ev: [] };
+  const w = { cfg, P, A, passo: 0, q: new Int32Array(P.n), m: new Uint8Array(P.n), v: new Int16Array(P.n), yy: new Float64Array(A.sobe ? P.n : 0), x: Array(10).fill(0), b: [], pt: Array.from({ length: PONTES }, () => [0, 0, 0, 0]), it: [-1, 0, -1, 0], ai: 0, af: 0, lento: longa ? LENTO : 1, ap: longa ? [A.ap[0] + 75, 34] : A.ap, ap0: seg((longa ? A.ap[0] + 75 : A.ap[0]) * (cfg.calmo ? 1.3 : 1)), pressa: 0, fimEm: 0, fim: 0, j: [], ev: [] };
   for (let i = 0; i < cfg.n; i++) {
     const [x, y, z] = inicio(w, cfg.lugar[i], cfg.n), d = Math.sqrt(x * x + z * z) || 1;
     w.j.push({ x, y, z, vx: 0, vy: 0, vz: 0, fx: -x / d, fz: -z / d, c: 0, era: 0, k: -1, uk: -1, ag: -1, at: 0, sg: 0, sb: 0, lx: 0, lz: 0, bp: 0, cy: 0, em: 0, to: 0, bt: 0, vivo: 1, saiu: 0, quedas: 0, volta: 0, prot: seg(1.5), pq: 0, mo: 0, pd: 0, pa: 0, aj: 0, por: -1, pe: 0, nEmp: 0, nDer: 0, nPul: 0, vidas: cfg.vidas ?? 1 });
@@ -79,7 +80,7 @@ export function andar(w, entradas) {
   w.ev = []; if (w.fim) return; if (entradas) for (const [i, c] of entradas) w.j[i].c = c;
   w.passo++; const { A, P } = w, n = P.n, volta = A.volta ? A.volta(w) : 0;
   A.passo?.(w);
-  if (w.passo === w.ap0 && w.lento > 1 && !w.cfg.familia) { for (const j of w.j) if (j.vidas > 1) j.vidas = 1; avisa(w, "subita", -1); }
+  if (w.passo === w.ap0 && w.lento > 1 && !w.cfg.familia && !w.cfg.mata) { for (const j of w.j) if (j.vidas > 1) j.vidas = 1; avisa(w, "subita", -1); }
   // O aperto do fim: o piso vai embora de vez, de fora para dentro. É ele que garante que toda rodada acaba.
   if (w.passo >= w.ap0 && w.ai < n) { w.af += (n / (seg(w.ap[1]) * (w.cfg.calmo ? 1.3 : 1))) * (w.pressa ? 4 : 1); while (w.ai < n && w.ai < w.af) derruba(w, P.ordem[w.ai++], seg(1.5), true); }
   for (let k = 0; k < n; k++) if (w.q[k] && w.passo >= w.q[k]) { if (w.passo === w.q[k]) avisa(w, "foi", -1, { k }); if (volta && !w.m[k] && w.passo >= w.q[k] + volta) { w.q[k] = 0; w.v[k] = 0; if (w.yy.length) w.yy[k] = 0; } else if (w.lento > 1 && w.m[k] && w.passo < w.ap0 && w.passo >= w.q[k] + REFAZ) { w.q[k] = w.m[k] = w.v[k] = 0; if (w.yy.length) w.yy[k] = 0; } }

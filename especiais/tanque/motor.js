@@ -1,9 +1,9 @@
 // O motor dos Tanques de Massinha: passos fixos e só contas iguais em todo aparelho. A sala e cada celular rodam ESTE arquivo, então pela rede só passam os dedos.
 // Sem relógio, sem Math.random, sem tela.
 import { AJUDA, ALCANCE, BOLA, BOLHA, CACO, CANHOES, filhos, GRUDE, QUICA } from "./canhoes.js";
-import { ar, CX, ESCOLHE, FACIL, rumo, SEG, SY } from "./conta.js";
+import { ar, CX, ESCOLHE, FACIL, GRADE, JOGA, rumo, SEG, SY } from "./conta.js";
 
-export const LIVRE = 0, TIMES = 1, MEIO = 2, CHEFAO = 3, MAX = 20, VOLTA = 2 * SEG, PROTEGE = 2.5 * SEG, RAIO_MEIO = 230;
+export const LIVRE = 0, TIMES = 1, MEIO = 2, CHEFAO = 3, MAX = 20, VOLTA = 2 * SEG, PROTEGE = 2.5 * SEG, RAIO_MEIO = 230, PRESENTE = 8 * SEG;
 /** Quanta experiência cada nível pede. */
 export const XP = [0, 0]; for (let n = 2; n <= MAX; n++) XP.push(XP[n - 1] + 20 + 12 * (n - 1));
 // Blocos: vida, quanto vale, raio.
@@ -15,12 +15,12 @@ export const ladoDaArena = (n) => Math.round((750 + 720 * Math.sqrt(n)) / 20) * 
 function sorte(w) { w.rng = (w.rng + 0x6d2b79f5) >>> 0; let t = w.rng; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
 const entre = (w, a, b) => Math.floor(a + sorte(w) * (b - a));
 
-/** cfg: { semente, n, modo, lados[], gente (quantas pessoas), facil[], dura, manso, giga }. */
+/** cfg: { semente, n, modo, lados[], gente (quantas pessoas), facil[], dura, manso, giga, renasce }. `renasce: false` é o mata-mata: derreteu, saiu. */
 export function criar(cfg) {
   const L = ladoDaArena(cfg.n), w = { cfg, L, passo: 0, rng: cfg.semente >>> 0, j: [], b: [], t: [], m: [], ev: [], dono: -1, cora: cfg.modo === CHEFAO ? 4 + Math.round(cfg.n * 0.7) : 0, raiva: 0, golpe: 60, fim: false, pontos: [0, 0] };
   // Os montes redondos: a mesma arena para a mesma semente, igual dos dois lados.
   const quer = Math.round((L * L) / 700000) * 2; for (let v = 0; w.m.length < quer && v < 200; v++) { const r = entre(w, 46, 88), x = entre(w, 200, L / 2 - 60), y = entre(w, 200, L - 200), dx = x - L / 2, dy = y - L / 2; if (dx * dx + dy * dy < 390 * 390 || w.m.some((o) => (o.x - x) ** 2 + (o.y - y) ** 2 < (o.r + r + 130) ** 2)) continue; w.m.push({ x, y, r }, { x: L - x, y: L - y, r }); }
-  for (let i = 0; i < cfg.n; i++) { const g = i === cfg.giga; w.j.push({ x: 0, y: 0, vx: 0, vy: 0, mov: 0, mira: 0, at: 0, hp: 60, xp: 0, nv: 1, cl: g ? -1 : 0, pts: 0, vivo: 1, volta: 0, prot: PROTEGE, rec: 0, salva: 0, dano: -999, por: -1, abates: 0, caiu: 0, facil: cfg.facil[i] ? 1 : 0, meio: 0, quebrou: 0, topo: 1 }); nascer(w, i); }
+  for (let i = 0; i < cfg.n; i++) { const g = i === cfg.giga; w.j.push({ x: 0, y: 0, vx: 0, vy: 0, mov: 0, mira: 0, at: 0, hp: 60, xp: 0, nv: 1, cl: g ? -1 : 0, pts: 0, vivo: 1, volta: 0, prot: PROTEGE, rec: 0, salva: 0, dano: -999, por: -1, abates: 0, caiu: 0, facil: cfg.facil[i] ? 1 : 0, meio: 0, quebrou: 0, topo: 1, saiu: 0 }); nascer(w, i); }
   if (cfg.giga >= 0) { const g = w.j[cfg.giga]; Object.assign(g, { x: L / 2, y: L / 2, nv: 12, hp: vidaDoChefe(cfg), prot: 0 }); }
   const k = quantos(w); while (w.t.length < k) bloco(w); w.ev = []; return w;
 }
@@ -55,9 +55,14 @@ function ganhar(w, i, v) {
   j.xp += Math.round(v * (1 + Math.min(0.9, 0.09 * (topo - j.nv)))); // quem está atrás cresce mais depressa
   while (j.nv < MAX && j.xp >= XP[j.nv + 1]) { const f = j.hp / vidaDe(j); j.nv++; j.hp = Math.min(vidaDe(j), f * vidaDe(j) + 14); if (j.nv > j.topo) j.topo = j.nv; w.ev.push({ t: "nivel", i, n: j.nv }); }
 }
+/** No mata-mata, sobrou um lado só: a partida está ganha, e tiro perdido não derruba mais ninguém. */
+export const sobrou = (w) => w.cfg.renasce === false && new Set(w.cfg.lados.filter((_, i) => w.j[i].vivo)).size < 2;
+/** O bloco grande que quem saiu joga: `c` é a casa da grade. Longe dos montes e de quem está andando. */
+export function lugarDoBloco(w, c) { const k = w.L / GRADE, x = Math.round(((c % GRADE) + 0.5) * k), y = Math.round((Math.floor(c / GRADE) + 0.5) * k), r = BLOCOS[2].r; return x > r && y > r && x < w.L - r && y < w.L - r && w.m.every((m) => (m.x - x) ** 2 + (m.y - y) ** 2 > (m.r + r) ** 2) && w.j.every((j) => !j.vivo || (j.x - x) ** 2 + (j.y - y) ** 2 > 85 * 85) ? { x, y } : null; }
+function jogarBloco(w, i, c) { const j = w.j[i], o = j.saiu && w.passo >= j.volta ? lugarDoBloco(w, c) : null; if (!o) return; j.volta = w.passo + PRESENTE; w.t.push({ ...o, k: 2, hp: BLOCOS[2].hp }); w.ev.push({ t: "joga", i, ...o }); }
 function largarAjudas(w, i) { for (const b of w.b) if (b.o === i && (b.t === AJUDA || b.t === GRUDE)) b.fim = Math.min(b.fim, w.passo + 1); }
 function ferir(w, i, d, por) {
-  const j = w.j[i]; if (!j.vivo || j.prot > w.passo || w.fim) return; const giga = i === w.cfg.giga;
+  const j = w.j[i]; if (!j.vivo || j.prot > w.passo || w.fim || sobrou(w)) return; const giga = i === w.cfg.giga;
   if (j.facil) d *= 0.55; if (w.cfg.manso && por >= w.cfg.gente && i < w.cfg.gente) d *= 0.65; else if (por >= w.cfg.gente && i < w.cfg.gente && por !== w.cfg.giga) d *= 0.8; // robô machuca gente um pouco menos; no Fácil de todos, bem menos
   j.hp -= d; j.dano = w.passo; if (por >= 0) j.por = por; if (giga && por >= 0) ganhar(w, por, Math.max(1, Math.round(d * 0.16)));
   if (j.hp > 0) return;
@@ -65,6 +70,7 @@ function ferir(w, i, d, por) {
   if (giga) { w.fim = true; return; }
   j.caiu++; j.volta = w.passo + VOLTA; largarAjudas(w, i); if (w.cfg.modo === CHEFAO) { w.cora--; if (w.cora <= 0) w.fim = true; }
   if (q >= 0 && q !== i) { w.j[q].abates++; ganhar(w, q, 30 + 9 * j.nv); }
+  if (w.cfg.renasce === false) { j.saiu = w.passo; j.volta = w.passo + 2 * SEG; return; } // não volta; `volta` passa a ser quando ele pode jogar o próximo bloco
   j.nv = Math.max(1, Math.floor(j.nv * 0.7)); j.xp = XP[j.nv]; while (CANHOES[j.cl].nivel > j.nv) j.cl = CANHOES[j.cl].pai; // volta com parte do nível; se o canhão pedia mais, volta um passo na árvore
 }
 
@@ -103,17 +109,17 @@ function atirar(w, i) {
 }
 
 function tanques(w) {
-  const { L, cfg, passo: p } = w;
+  const { L, cfg, passo: p } = w, sara = cfg.renasce === false ? Math.max(0, Math.min(1, (120 * SEG - p) / (60 * SEG))) : 1; // no mata-mata, depois do primeiro minuto a massa vai parando de se refazer: a briga sempre se decide
   for (let i = 0; i < w.j.length; i++) {
     const j = w.j[i]; if (i === cfg.giga) { chefe(w, i); continue; }
-    if (!j.vivo) { if (p >= j.volta) { nascer(w, i); w.ev.push({ t: "volta", i }); } continue; }
+    if (!j.vivo) { if (!j.saiu && p >= j.volta) { nascer(w, i); w.ev.push({ t: "volta", i }); } continue; }
     const C = CANHOES[j.cl], R = raioDe(j.nv); if (j.facil && (p + i) % 3 === 0) mirarSozinho(w, i);
     const v = (12.6 - j.nv * 0.09) * C.vel, m = j.mov ? (j.mov - 1) * 8 : 0; j.vx += ((j.mov ? CX[m] * v : 0) - j.vx) * 0.3; j.vy += ((j.mov ? SY[m] * v : 0) - j.vy) * 0.3; j.x += j.vx; j.y += j.vy;
     for (const o of w.m) { const dx = j.x - o.x, dy = j.y - o.y, q = R + o.r, d2 = dx * dx + dy * dy; if (d2 < q * q) { const d = Math.sqrt(d2) || 1; j.x = o.x + (dx * q) / d; j.y = o.y + (dy * q) / d; } }
     const k = blocoEm(w, j.x, j.y, R); if (k >= 0) { const t = w.t[k], q = R + BLOCOS[t.k].r, dx = j.x - t.x, dy = j.y - t.y, d = Math.sqrt(dx * dx + dy * dy) || 1; baterNoBloco(w, k, 1.6 * C.corpo * forca(j.nv), i); if (C.corpo < 2) ferir(w, i, 0.45, -1); const e = t.hp > 0 ? (C.corpo < 2 ? 0.7 : 0.35) : 0; j.x += ((dx * (q - d)) / d) * e; j.y += ((dy * (q - d)) / d) * e; }
     j.x = ar(Math.max(R, Math.min(L - R, j.x))); j.y = ar(Math.max(R, Math.min(L - R, j.y))); j.vx = ar(j.vx); j.vy = ar(j.vy);
     if (j.at && p >= j.rec && C.canos.length) { atirar(w, i); if (!j.facil && j.prot > p + 10) j.prot = p + 10; } // quem volta atirando perde a proteção logo
-    const cheio = vidaDe(j); if (j.hp > 0 && j.hp < cheio) j.hp = Math.min(cheio, j.hp + cheio * (p - j.dano > 4 * SEG ? 0.012 : 0.0012)); j.hp = ar(j.hp);
+    const cheio = vidaDe(j); if (j.hp > 0 && j.hp < cheio) j.hp = Math.min(cheio, j.hp + cheio * sara * (p - j.dano > 4 * SEG ? 0.012 : 0.0012)); j.hp = ar(j.hp);
   }
   for (let a = 0; a < w.j.length; a++) for (let b = a + 1; b < w.j.length; b++) {
     const A = w.j[a], B = w.j[b]; if (!A.vivo || !B.vivo) continue; const dx = B.x - A.x, dy = B.y - A.y, q = raio(w, a) + raio(w, b), d2 = dx * dx + dy * dy; if (d2 >= q * q) continue;
@@ -170,14 +176,15 @@ function meio(w) { // quem chegou primeiro ao meio é o dono, até sair ou virar
 /** Um passo. vs: [[quem, código], ...] do passo. */
 export function andar(w, vs) {
   w.ev = []; w.passo++; if (w.fim) return;
-  if (vs) for (const [i, c] of vs) { const j = w.j[i]; if (c < ESCOLHE) { j.mov = c & 63; if (!j.facil) { j.mira = (c >> 6) & 255; j.at = c >> 14; } } else if (c >= FACIL) { j.facil = c - FACIL; if (!j.facil) j.at = 0; } else { const o = opcoes(j)[c - ESCOLHE]; if (o !== undefined && j.vivo) { largarAjudas(w, i); const f = j.hp / vidaDe(j); j.cl = o; j.hp = f * vidaDe(j); j.rec = w.passo + 4; w.ev.push({ t: "canhao", i, c: o }); } } }
+  if (vs) for (const [i, c] of vs) { const j = w.j[i]; if (c >= JOGA) jogarBloco(w, i, c - JOGA); else if (c < ESCOLHE) { j.mov = c & 63; if (!j.facil) { j.mira = (c >> 6) & 255; j.at = c >> 14; } } else if (c >= FACIL) { j.facil = c - FACIL; if (!j.facil) j.at = 0; } else { const o = opcoes(j)[c - ESCOLHE]; if (o !== undefined && j.vivo) { largarAjudas(w, i); const f = j.hp / vidaDe(j); j.cl = o; j.hp = f * vidaDe(j); j.rec = w.passo + 4; w.ev.push({ t: "canhao", i, c: o }); } } }
   arrumarGrade(w); tanques(w); if (!w.fim) tiros(w); if (w.passo % 3 === 0 && w.t.length < quantos(w)) bloco(w); if (w.cfg.modo === MEIO) meio(w);
 }
 
 // ---------- foto, cópia e conferência ----------
-const SOLTOS = ["passo", "rng", "dono", "cora", "raiva", "golpe", "fim", "pontos"], CJ = Object.keys({ x: 0, y: 0, vx: 0, vy: 0, mov: 0, mira: 0, at: 0, hp: 0, xp: 0, nv: 0, cl: 0, pts: 0, vivo: 0, volta: 0, prot: 0, rec: 0, salva: 0, dano: 0, por: 0, abates: 0, caiu: 0, facil: 0, meio: 0, quebrou: 0, topo: 0 }), CB = ["x", "y", "vx", "vy", "t", "d", "h", "r", "fim", "o", "q", "u", "up", "c"], CT = ["x", "y", "k", "hp"];
+const SOLTOS = ["passo", "rng", "dono", "cora", "raiva", "golpe", "fim", "pontos"], CJ = Object.keys({ x: 0, y: 0, vx: 0, vy: 0, mov: 0, mira: 0, at: 0, hp: 0, xp: 0, nv: 0, cl: 0, pts: 0, vivo: 0, volta: 0, prot: 0, rec: 0, salva: 0, dano: 0, por: 0, abates: 0, caiu: 0, facil: 0, meio: 0, quebrou: 0, topo: 0, saiu: 0 }), CB = ["x", "y", "vx", "vy", "t", "d", "h", "r", "fim", "o", "q", "u", "up", "c"], CT = ["x", "y", "k", "hp"];
 const chato = (l, c) => l.flatMap((o) => c.map((k) => o[k])), alto = (l, c) => { const r = []; for (let i = 0; i < l.length; i += c.length) { const o = {}; for (let k = 0; k < c.length; k++) o[c[k]] = l[i + k]; r.push(o); } return r; };
 export const tirarFoto = (w) => JSON.stringify([SOLTOS.map((k) => w[k]), chato(w.j, CJ), chato(w.b, CB), chato(w.t, CT)]);
-export function daFoto(cfg, foto) { const w = criar(cfg), [s, j, b, t] = JSON.parse(foto); SOLTOS.forEach((k, i) => { w[k] = s[i]; }); w.j = alto(j, CJ); w.b = alto(b, CB); w.t = alto(t, CT); return w; }
+export function daFoto(cfg, foto) { const w = criar(cfg), [s, j, b, t] = JSON.parse(foto); SOLTOS.forEach((k, i) => { w[k] = s[i]; }); w.j = alto(j, CJ.slice(0, j.length / cfg.n)); for (const o of w.j) o.saiu ??= 0; // foto de antes do mata-mata não tinha o `saiu`
+  w.b = alto(b, CB); w.t = alto(t, CT); return w; }
 export const clonar = (w) => ({ ...w, pontos: [...w.pontos], ev: [], j: w.j.map((o) => ({ ...o })), b: w.b.map((o) => ({ ...o })), t: w.t.map((o) => ({ ...o })) });
 export function resumo(w) { let h = w.passo; const mais = (x) => { h = Math.imul(h ^ (x | 0), 0x01000193); h ^= h >>> 13; }; mais(w.rng); mais(w.b.length); mais(w.t.length); for (const j of w.j) { mais(j.x * 64); mais(j.y * 64); mais(j.hp * 64); mais(j.pts); mais(j.cl); mais(j.nv); } for (const b of w.b) { mais(b.x * 64); mais(b.y * 64); } return h >>> 0; }

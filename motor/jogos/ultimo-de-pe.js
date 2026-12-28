@@ -8,11 +8,11 @@ import { PASSO } from "../../especiais/ultimo/conta.js";
 import { andar, criar, daFoto, lugares, noJogo, resumo, tirarFoto } from "../../especiais/ultimo/motor.js";
 import { menteNova, pensar } from "../../especiais/ultimo/robos.js";
 
-                                                                                                                                                                        
+                                                                                                                                                                                           // renasce desligado: uma vida só na partida única
                                                                                 
                                                                                     
                                                                                          
-                                                                                                                                                                                                  
+                                                                                                                                                                                                                   // mata: uma vida só, no ritmo da partida longa
                
                                                                                                                                              
                                                                                                                                                                                                        
@@ -24,7 +24,7 @@ const ROBOS = ["Pipoca", "Bolota", "Farofa", "Jujuba", "Paçoca", "Biscoito", "P
 const MESA = 8, PONTOS = [5, 4, 3, 2]; // com pouca gente, robôs completam até 8; do quinto lugar em diante, 1 ponto
 const ATRASO = [2, 9], ADIANTE = 3, FOTO = 150, PARADA = 45; // passos
 const QUANTAS = [3, 5, 7, 10], VIDAS = 3; // na partida única cada um tem três vidas (mais nas arenas de queda fácil); no Campeonato, uma por partida
-const PADRAO           = { partidas: 1, escolha: "sorteio", familia: false, equipes: false, poderes: true, robos: true, facil: false };
+const PADRAO           = { partidas: 1, escolha: "sorteio", familia: false, equipes: false, poderes: true, robos: true, facil: false, renasce: true };
 const roda =     (o              , v   ) => o[(o.indexOf(v) + 1) % o.length];
 
 const limpas = (antes         ) => { const p = guardadas(PADRAO, antes, QUANTAS); if (!["sorteio", "voto", "dono"].includes(p.escolha)) p.escolha = "sorteio"; return p; };
@@ -34,15 +34,16 @@ const preparo                    = {
   agir(p, a) {
     if (tocouPartida(p, a, QUANTAS, 5)) return;
     if (a.tipo === "escolha") p.escolha = roda(["sorteio", "voto", "dono"]         , p.escolha);
-    else if (["familia", "equipes", "poderes", "robos", "facil"].includes(a.tipo)) { const k = a.tipo             ; p[k] = !p[k]; } else throw new Recusa("Escolha uma das opções.");
+    else if (["familia", "equipes", "poderes", "robos", "facil", "renasce"].includes(a.tipo)) { const k = a.tipo             ; p[k] = !p[k]; } else throw new Recusa("Escolha uma das opções.");
   },
   tela: (p) => ({ blocos: [
     { t: "botao", id: "familia", rotulo: p.familia ? "💛 Família" : "🧍 Último de pé", nota: p.familia ? "Todos voltam sempre. Ganha quem cair menos." : "Quem sai de vez vira nuvem: ajuda ou atrapalha." },
-    ...botoesPartida(p, p.familia ? "Uma arena só, perto de 2 minutos e meio." : "Vidas para voltar, numa arena só. Perto de 2 minutos e meio.", "Partidas curtas de uma vida só, cada uma numa arena. Soma pontos."),
+    ...botoesPartida(p, p.familia ? "Uma arena só, perto de 2 minutos e meio." : p.renasce ? "Vidas para voltar, numa arena só. Perto de 2 minutos e meio." : "Uma vida só, numa arena só. Perto de 2 minutos.", "Partidas curtas de uma vida só, cada uma numa arena. Soma pontos."),
     { t: "botao", id: "escolha", rotulo: { sorteio: "🎲 Arena sorteada", voto: "🗳️ Arena votada", dono: "👉 O anfitrião escolhe" }[p.escolha], nota: { sorteio: "Sem repetir na noite.", voto: "Três opções para a turma.", dono: "Você escolhe a arena." }[p.escolha] },
     { t: "botao", id: "equipes", rotulo: p.equipes ? "👥 Duas equipes" : "👤 Cada um por si", nota: p.equipes ? "Vence a equipe que sobrar." : "Vence quem sobrar." },
     { t: "botao", id: "poderes", rotulo: p.poderes ? "⚡ Com poderes" : "Sem poderes", nota: p.poderes ? "Pulo alto, pé firme, balão e corrida." : "Só andar, pular e empurrar." },
     { t: "botao", id: "facil", rotulo: p.facil ? "🐢 Fácil para todos" : "🏃 Normal", nota: p.facil ? "A primeira queda não vale." : "Cada um pode ligar o Fácil para si." },
+    ...(p.partidas > 1 || p.familia ? [] : [{ t: "botao"         , id: "renasce", rotulo: p.renasce ? "🔁 Renascer: sim" : "💥 Renascer: não", nota: p.renasce ? "São 3 vidas ou mais, conforme a arena." : "Uma vida só: caiu, saiu." }]),
     { t: "botao", id: "robos", rotulo: p.robos ? "🤖 Com robôs" : "Sem robôs", nota: p.robos ? "Completam até 8. Sozinho, sempre tem." : "Só gente. Sozinho, sempre tem." },
   ] }),
   papeis: () => [],
@@ -61,7 +62,7 @@ export function viva(e        )       {
 function marcar(e        , i        , c        , passo        ) { const p = Math.max(passo, e.passo + 1, e.vez[i] + 1); e.vez[i] = p; e.fila.push(p, i, c); e.sai.push(p, i, c); }
 
 // ---------- as partidas ----------
-const unica = (e        ) => e.c.partidas === 1;
+const unica = (e        ) => e.c.partidas === 1, mata = (e        ) => unica(e) && !e.c.familia && e.c.renasce === false;
 const livres = (e        ) => { const todas = ARENAS.map((_         , i        ) => i)            , novas = todas.filter((a) => !e.vistas.includes(a) && !e.velhas.includes(a)); return novas.length >= 3 ? novas : [...novas, ...e.velhas.filter((a) => !e.vistas.includes(a)), ...e.vistas].filter((a, i, l) => l.indexOf(a) === i).slice(0, 3); };
 function abrirPausa(e        , s         , agora        ) {
   const l = s.embaralhar(livres(e)); // três opções, de preferência de temas diferentes
@@ -72,7 +73,7 @@ function comecarRodada(e        , s         , agora        ) {
   const votos = Object.values(e.votos); let a = e.arena;
   if (e.c.escolha === "voto" && votos.length) { const conta = e.opcoes.map((o) => votos.filter((v) => v === o).length), m = Math.max(...conta); a = s.um(e.opcoes.filter((_, i) => conta[i] === m)); } else if (e.c.escolha === "dono" && votos.length) a = votos[0];
   e.arena = a; if (!e.vistas.includes(a)) e.vistas.push(a);
-  const n = e.gente.length; e.cfg = { arena: a, semente: s.int(0, 2 ** 31 - 1), n, lados: e.lados, gente: e.gente.map((g) => !!g.id && !e.fora.includes(g.id)), facil: e.gente.map((g) => !!g.id && (e.c.facil || e.quer.includes(g.id))), familia: e.c.familia, poderes: e.c.poderes, calmo: e.semTempo, lugar: s.embaralhar(e.gente.map((_, i) => i)), vidas: unica(e) ? ARENAS[a].vidas ?? VIDAS : 1 };
+  const n = e.gente.length; e.cfg = { arena: a, semente: s.int(0, 2 ** 31 - 1), n, lados: e.lados, gente: e.gente.map((g) => !!g.id && !e.fora.includes(g.id)), facil: e.gente.map((g) => !!g.id && (e.c.facil || e.quer.includes(g.id))), familia: e.c.familia, poderes: e.c.poderes, calmo: e.semTempo, lugar: s.embaralhar(e.gente.map((_, i) => i)), vidas: unica(e) && !mata(e) ? ARENAS[a].vidas ?? VIDAS : 1, ...(mata(e) ? { mata: true } : {}) };
   e.foto = tirarFoto(criar(e.cfg)); e.feitas = []; e.fila = []; e.sai = []; e.vez = e.gente.map(() => 0); e.passo = 0; e.seq = 0; e.mandado = 0; e.conferido = 0; e.fase = "contagem"; e.prazo = agora + seg(4); e.t0 = e.prazo;
 }
 const todosProntos = (e        ) => e.js.every((j) => e.prontos.includes(j.id) || e.fora.includes(j.id)) && e.prontos.length > 0;
@@ -121,7 +122,7 @@ function umPasso(e        , x      , s         ) {
 // ---------- as telas ----------
 const dados = (e        , eu        ) => ({
   fase: e.fase, eu, r: e.rodada, total: e.c.partidas, arena: e.arena, cfg: e.cfg, t0: e.t0, prazo: e.fase === "pausa" && !e.semTempo ? e.prazo : null, gente: e.gente.map((g) => ({ id: g.id, nome: g.nome, boneco: g.boneco })), lados: e.lados, equipes: e.c.equipes ? DOIS_TIMES : null, familia: e.c.familia,
-  chefe: eu >= 0 && e.gente[eu].id === e.chefe, modo: e.c.escolha, opcoes: e.opcoes, votos: e.votos, prontos: e.prontos, pontos: e.pontos, times: e.times, ganhou: e.ganhou, ult: e.ult, vistas: e.vistas, facil: eu >= 0 && (e.c.facil || e.quer.includes(e.gente[eu].id )), facilDeTodos: e.c.facil,
+  chefe: eu >= 0 && e.gente[eu].id === e.chefe, modo: e.c.escolha, opcoes: e.opcoes, votos: e.votos, prontos: e.prontos, pontos: e.pontos, times: e.times, ganhou: e.ganhou, ult: e.ult, vistas: e.vistas, facil: eu >= 0 && (e.c.facil || e.quer.includes(e.gente[eu].id )), facilDeTodos: e.c.facil, mata: mata(e),
 });
 const especial = (e        , eu        ) => ({ t: "especial"         , nome: "ultimo", dados: dados(e, eu) });
 const tabela = (e        ) => ({ t: "lista"         , itens: e.c.equipes ? [0, 1].sort((a, b) => e.times[b] - e.times[a]).map((t) => ({ texto: DOIS_TIMES[t].nome, extra: unica(e) ? (e.times[t] ? "🏆" : "") : String(e.times[t]), cor: DOIS_TIMES[t].cor })) : e.fim .ordem.map((i) => ({ texto: e.gente[i].nome + (e.gente[i].id ? "" : " 🤖"), extra: unica(e) ? (e.contas[i].quedas === 1 ? "1 queda" : `${e.contas[i].quedas} quedas`) : String(e.pontos[i]), ...(e.gente[i].id ? { jogador: e.gente[i].id  } : {}) })) });

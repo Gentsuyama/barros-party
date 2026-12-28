@@ -23,9 +23,15 @@ export const RP = 0.45;
 export const peso = (j) => (j.vivo === GUDE ? 0.3 : PIOES[j.k].peso * (1 + 0.2 * j.n));
 export const raio = (j) => (j.vivo === GUDE || j.era === GUDE ? 0.32 : PIOES[j.k].r * (1 + 0.12 * j.n));
 
+/** A partida longa: com vidas, ou de uma vida só sem ser no Campeonato (mata). */
+/** Uma vida só: até AQUECE ninguém sai de vez; e, para a partida durar, mesa maior, pião que escorrega menos, pancada e gasto de giro menores. */
+export const AQUECE = seg(20), UMA = { mesa: 1.5, ader: 1.6, batida: 0.5, voo: 0.2, gasto: 0.4 };
+/** Até este passo, quem cai é relançado sem perder nada. */
+const cedoDe = (w) => (w.cfg.mata ? AQUECE : CEDO);
+const longa = (cfg) => cfg.vidas > 1 || !!cfg.mata;
 /** cfg: { arena, semente, n, pioes[], gente[], facil[], familia, calmo, lugar[], vidas (1 se faltar) } */
 export function criar(cfg) {
-  const A = ARENAS[cfg.arena], R = ar((cfg.vidas > 1 ? 1.2 : 1) *raioDaArena(cfg.n) * (A.lados === 4 ? 0.9 : 1)), [a1, a2] = cfg.vidas > 1 ? (cfg.calmo ? LONGA_CALMO : LONGA) : cfg.calmo ? [65, 10] : [24, 7], t1 = seg(a1), t2 = seg(a2);
+  const A = ARENAS[cfg.arena], R = ar((cfg.mata ? UMA.mesa : longa(cfg) ? 1.2 : 1) *raioDaArena(cfg.n) * (A.lados === 4 ? 0.9 : 1)), [a1, a2] = longa(cfg) ? (cfg.calmo ? LONGA_CALMO : LONGA) : cfg.calmo ? [65, 10] : [24, 7], t1 = seg(a1), t2 = seg(a2);
   const w = { cfg, A, R, passo: 0, an: 0, q: cfg.familia ? [] : [0, t1, t1 + t2, t1 + 2 * t2, t1 + 3 * t2], ti: [0, 0], fi: [], pressa: 0, fimEm: 0, fim: 0, j: [], ev: [], pin: null };
   const vira = acaso(cfg.semente, 800, 0, 0) * 6.283185307179586; // a roda da largada cai cada vez num ângulo: nenhum lugar é melhor
   for (let i = 0; i < cfg.n; i++) { const a = (cfg.lugar[i] * 6.283185307179586) / cfg.n + vira, d = R * 0.7; w.j.push({ k: cfg.pioes[i], x: ar(cos(a) * d), z: ar(sen(a) * d), y: 0, vx: 0, vz: 0, vy: 0, g: 100, n: 0, vivo: GIRANDO, era: GIRANDO, rec: 0, fila: 0, por: -1, porEm: -9999, saiu: 0, ate: 0, der: 0, quedas: 0, tr: 0, prot: 0, sal: cfg.facil[i] ? 1 : 0, rev: 0, vidas: cfg.vidas ?? 1 }); }
@@ -63,6 +69,7 @@ export function andar(w, impulsos) {
   for (let i = 0; i < w.j.length; i++) mexer(w, i);
   trombar(w); if (A.pinos) molas(w);
   for (let i = 0; i < w.j.length; i++) chao(w, i);
+  if (cfg.mata && w.passo === AQUECE) { for (const j of w.j) if (j.vivo === GIRANDO) j.g = 100; avisa(w, "valendo", -1); }
   catar(w); aneis(w); acabou(w);
   for (const j of w.j) { j.x = ar(j.x); j.z = ar(j.z); j.y = ar(j.y); j.vx = ar(j.vx); j.vz = ar(j.vz); j.vy = ar(j.vy); j.g = ar(j.g); }
 }
@@ -70,10 +77,10 @@ function mexer(w, i) {
   const j = w.j[i], { A } = w;
   if (j.vivo === FORA) return; if (j.vivo === CAINDO) { j.vy -= 16 * DT; j.y += j.vy * DT; j.x += j.vx * DT; j.z += j.vz * DT; if (w.passo >= j.ate) voltar(w, i); return; }
   if (j.vivo === TOMBADO) { j.vx *= 0.9; j.vz *= 0.9; j.x += j.vx * DT; j.z += j.vz * DT; if (w.passo >= j.ate) voltar(w, i); return; }
-  const at = A.at * (j.vivo === GUDE ? 1.1 : PIOES[j.k].ader) * (w.fimEm ? 3 : 1); let ax = 0, az = 0, fx = 0, fz = 0;
+  const at = A.at * (j.vivo === GUDE ? 1.1 : PIOES[j.k].ader) * (w.fimEm ? 3 : 1) * (w.cfg.mata ? UMA.ader : 1); let ax = 0, az = 0, fx = 0, fz = 0;
   if (A.puxa) { ax = -A.puxa * j.x; az = -A.puxa * j.z; } if (A.inclina) { ax += w.ti[0] * 4.5; az += w.ti[1] * 4.5; } if (A.gira) { fx = -A.gira * j.z; fz = A.gira * j.x; } if (w.fimEm) ax = az = fx = fz = 0;
   j.vx += ((fx - j.vx) * at + ax) * DT; j.vz += ((fz - j.vz) * at + az) * DT; const v = Math.sqrt(j.vx * j.vx + j.vz * j.vz); if (v > 17) { j.vx *= 17 / v; j.vz *= 17 / v; }
-  if (j.vivo === GIRANDO && !w.fimEm) { const ult = w.q[4] ?? 1e9; j.g -= PIOES[j.k].gasto * (w.cfg.facil[i] ? 0.6 : 1) * (w.pressa ? 2 : 1) * (w.passo > ult ? 1 + (w.passo - ult) / 90 : 1) * DT; }
+  if (j.vivo === GIRANDO && !w.fimEm) { const ult = w.q[4] ?? 1e9; j.g -= PIOES[j.k].gasto * (w.cfg.mata ? UMA.gasto : 1) * (w.cfg.facil[i] ? 0.6 : 1) * (w.pressa ? 2 : 1) * (w.passo > ult ? 1 + (w.passo - ult) / 90 : 1) * DT; }
 }
 function trombar(w) {
   for (let s = 0; s < 2; s++) {
@@ -87,13 +94,13 @@ function trombar(w) {
   }
 }
 /** Nos primeiros segundos ninguém voa longe: dá tempo de achar o próprio pião. Na partida com vidas, as pancadas crescem até os 40 s. */
-const aquece = (w) => w.cfg.vidas > 1 ? Math.min(1, 0.15 + 0.85 * w.passo / seg(40)) : (w.passo >= seg(8) ? 1 : 0.15 + (0.85 * w.passo) / seg(8));
+const aquece = (w) => w.cfg.mata ? Math.max(0.15, Math.min(1, 0.15 + (0.85 * (w.passo - AQUECE)) / seg(40))) : longa(w.cfg) ? Math.min(1, 0.15 + 0.85 * w.passo / seg(40)) : (w.passo >= seg(8) ? 1 : 0.15 + (0.85 * w.passo) / seg(8));
 function pancada(w, i, k, nx, nz, va, vb, rel, ma, mb) {
-  const a = w.j[i], b = w.j[k], J = ((1.1 + 0.38 * aquece(w)) * rel) / (1 / ma + 1 / mb); a.vx -= (J / ma) * nx; a.vz -= (J / ma) * nz; b.vx += (J / mb) * nx; b.vz += (J / mb) * nz; if (rel < 2 || w.fimEm) return;
+  const a = w.j[i], b = w.j[k], J = ((1.1 + 0.38 * aquece(w)) * rel * (w.cfg.mata ? UMA.batida : 1)) / (1 / ma + 1 / mb); a.vx -= (J / ma) * nx; a.vz -= (J / ma) * nz; b.vx += (J / mb) * nx; b.vz += (J / mb) * nz; if (rel < 2 || w.fimEm) return;
   // Quem vinha mais depressa é quem bate: velocidade é força.
   const ai = va >= vb ? i : k, vi = va >= vb ? k : i, sinal = va >= vb ? 1 : -1, A = w.j[ai], V = w.j[vi], mA = va >= vb ? ma : mb, mV = va >= vb ? mb : ma, clara = Math.min(va, vb) < 0.55 * Math.max(va, vb), razao = Math.sqrt(mA / mV), forte = rel > 14 ? 14 : rel;
   // Quem está com pouco giro voa mais longe.
-  const q = (w.cfg.vidas > 1 ? 0.6 : 1) * aquece(w) * forte * razao * (V.vivo === GIRANDO ? 0.06 + 0.42 * (1 - V.g / 100) : 0.2) * (w.cfg.facil[vi] ? 0.6 : 1); V.vx += q * nx * sinal; V.vz += q * nz * sinal; A.vx -= q * 0.12 * nx * sinal; A.vz -= q * 0.12 * nz * sinal;
+  const q = (w.cfg.mata ? UMA.voo : longa(w.cfg) ? 0.6 : 1) * aquece(w) * forte * razao * (V.vivo === GIRANDO ? 0.06 + 0.42 * (1 - V.g / 100) : 0.2) * (w.cfg.facil[vi] ? 0.6 : 1); V.vx += q * nx * sinal; V.vz += q * nz * sinal; A.vx -= q * 0.12 * nx * sinal; A.vz -= q * 0.12 * nz * sinal;
   if (rel > 3) { V.por = ai; V.porEm = w.passo; } if (rel > 3 && !clara) { A.por = vi; A.porEm = w.passo; }
   if (A.vivo === GIRANDO && V.vivo === GIRANDO && rel > 3.5) { let d = (forte - 3.5) * 2.2; if (d > 20) d = 20; if (clara) { V.g -= d * razao * (w.cfg.facil[vi] ? 0.6 : 1); A.g += d * 0.75; if (A.g > 100) A.g = 100; A.tr++; } else { A.g -= d * 0.3; V.g -= d * 0.3; } }
   avisa(w, "bate", vi, { por: ai, f: ar(rel), x: ar(a.x + nx * raio(a)), z: ar(a.z + nz * raio(a)), clara: clara && rel > 3.5 && A.vivo === GIRANDO && V.vivo === GIRANDO });
@@ -111,12 +118,12 @@ function chao(w, i) {
 function sair(w, i, como) {
   const j = w.j[i], por = w.passo - j.porEm < CREDITO && j.por !== i ? j.por : -1; j.era = j.vivo; j.vivo = como; j.vy = 1.5; j.ate = w.passo + (como === CAINDO ? 26 : 36); j.fila = 0;
   if (j.era === GUDE) return avisa(w, "gudecaiu", i);
-  j.quedas++; j.saiu = w.passo; if (!w.cfg.familia && !j.sal && w.passo > CEDO && j.vidas > 0) j.vidas--; const m = por >= 0 ? w.j[por] : null; let vida = 0;
+  j.quedas++; j.saiu = w.passo; if (!w.cfg.familia && !j.sal && w.passo > cedoDe(w) && j.vidas > 0) j.vidas--; const m = por >= 0 ? w.j[por] : null; let vida = 0;
   if (m) { if (m.vivo === GIRANDO) { m.der++; if (m.n < MAX_NIVEL) m.n++; m.g = Math.min(100, m.g + 35); if (w.cfg.vidas > 1 && w.an < 4 && m.vidas < w.cfg.vidas) { m.vidas++; vida = 1; } avisa(w, "cresceu", por, { n: m.n }); } else if (m.rev < 2) { m.der++; m.rev++; } }
   avisa(w, como === CAINDO ? "caiu" : "parou", i, { por, vida, x: ar(j.x), z: ar(j.z) });
 }
 function voltar(w, i) {
-  const j = w.j[i], cedo = j.saiu <= CEDO, salvo = j.era === GIRANDO && (j.sal || cedo) && !w.cfg.familia, resta = j.era === GIRANDO && !w.cfg.familia && j.vidas > 0 && !salvo;
+  const j = w.j[i], cedo = j.saiu <= cedoDe(w), salvo = j.era === GIRANDO && (j.sal || cedo) && !w.cfg.familia, resta = j.era === GIRANDO && !w.cfg.familia && j.vidas > 0 && !salvo;
   if (j.era === GIRANDO && !salvo && !resta && !w.cfg.familia && !w.cfg.gente[i]) { j.vivo = FORA; return; }
   const p = lugarLivre(w, 700 + i, w.passo); j.x = p[0]; j.z = p[1]; j.y = 0; j.vx = j.vz = j.vy = 0; j.por = -1; j.porEm = -9999; j.prot = w.passo + seg(resta ? 2 : 1.5); j.rec = w.passo + 6;
   if (j.era === GIRANDO && (salvo || resta || w.cfg.familia)) { j.vivo = GIRANDO; j.g = Math.max(j.g, 70); j.n = Math.max(0, j.n - 1); if (salvo) { if (!cedo) j.sal = 0; j.saiu = 0; } avisa(w, "volta", i, { salvo: !!salvo }); } else { j.vivo = j.era = GUDE; avisa(w, "gude", i); }
@@ -132,7 +139,7 @@ function acabou(w) {
   if (w.fimEm) { if (w.passo >= w.fimEm) w.fim = 1; return; }
   if (w.cfg.familia) { if (w.passo >= (w.cfg.vidas > 1 ? FAMILIA_LONGA : seg(w.cfg.calmo ? 75 : 50))) { w.fimEm = w.passo + seg(2); avisa(w, "venceu", -1); } return; }
   let vivos = 0, gente = 0; w.j.forEach((j, i) => { const conta = j.vivo === GIRANDO || devolve(j); if (conta) { vivos++; if (w.cfg.gente[i]) gente++; } });
-  if (vivos <= 1 || (!w.cfg.calmo && w.passo >= (w.cfg.vidas > 1 ? w.q[4] + seg(26) : FIM_NORMAL - seg(2)))) { w.fimEm = w.passo + seg(2); avisa(w, "venceu", -1); }
+  if (vivos <= 1 || (!w.cfg.calmo && w.passo >= (longa(w.cfg) ? w.q[4] + seg(26) : FIM_NORMAL - seg(2)))) { w.fimEm = w.passo + seg(2); avisa(w, "venceu", -1); }
   else if (!gente && !w.pressa) { w.pressa = 1; let t = w.passo + seg(2); for (let k = w.an + 1; k < 5; k++) { w.q[k] = Math.min(w.q[k], t); t += seg(1.5); } } // só sobraram robôs: o chão corre
 }
 /** Caiu, mas volta (não valeu, ou ainda tem vida): continua na disputa. */

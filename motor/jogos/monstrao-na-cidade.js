@@ -4,13 +4,13 @@ import { PALCO, Recusa,                                                         
 import { explicar, lista, seg } from "./util.js";
 import { CIDADES } from "../../especiais/monstro/cidades.js";
 import { MONSTROS } from "../../especiais/monstro/monstros.js";
-import { andar, criar, daFoto, DIRS, PASSO, quadrasPara, resumo, SEG, SOPRO, tirarFoto } from "../../especiais/monstro/motor.js";
+import { andar, criar, daFoto, DIRS, JOGA, PASSO, quadrasPara, resumo, SEG, sobrou, SOPRO, tirarFoto } from "../../especiais/monstro/motor.js";
 import { menteNova, pensar } from "../../especiais/monstro/robos.js";
 
-                                                                                                                         // cidade -1: sorteada
+                                                                                                                                           // cidade -1: sorteada
                                                                                 
-                                                                                                                                                              
-                                                                                         
+                                                                                                                                                                                 
+                                                                                                          
                
                                                                                                                                                   
                                                                             
@@ -18,21 +18,22 @@ import { menteNova, pensar } from "../../especiais/monstro/robos.js";
                                                                                                                                     
   
 const ROBOS = ["Pipoca", "Bolota", "Farofa", "Jujuba", "Paçoca", "Biscoito", "Pudim", "Azeitona", "Quindim", "Tapioca", "Chuchu", "Rabanete", "Cocada", "Canjica"];
-const MESA = { todos: 7, juntos: 4 }, ATRASO = [1, 6], ADIANTE = 2, FOTO = 100, PARADA = 30; // passos
-const PADRAO           = { modo: "todos", cidade: -1, minutos: 3, facil: false, robos: true };
+const MESA = { todos: 7, juntos: 4 }, ATRASO = [1, 6], ADIANTE = 2, FOTO = 100, PARADA = 30, RESPIRO = 30; // passos
+const PADRAO           = { modo: "todos", cidade: -1, minutos: 3, facil: false, robos: true, renasce: true };
 const roda =     (o              , v   ) => o[(o.indexOf(v) + 1) % o.length];
 
 const preparo                    = {
   novo: (_n, _s, antes) => ({ ...PADRAO, ...antes }),
   agir(p, a) {
     if (a.tipo === "modo") p.modo = roda(["todos", "juntos"]         , p.modo); else if (a.tipo === "minutos") p.minutos = roda([2, 3, 4]         , p.minutos);
-    else if (a.tipo === "cidade") p.cidade = p.cidade + 1 >= CIDADES.length ? -1 : p.cidade + 1; else if (a.tipo === "facil" || a.tipo === "robos") p[a.tipo] = !p[a.tipo]; else throw new Recusa("Escolha uma das opções.");
+    else if (a.tipo === "cidade") p.cidade = p.cidade + 1 >= CIDADES.length ? -1 : p.cidade + 1; else if (a.tipo === "facil" || a.tipo === "robos" || a.tipo === "renasce") p[a.tipo] = !p[a.tipo]; else throw new Recusa("Escolha uma das opções.");
   },
   tela: (p) => ({ blocos: [
     { t: "botao", id: "modo", rotulo: p.modo === "juntos" ? "🤝 Todos contra o robozão" : "👤 Cada um por si", nota: p.modo === "juntos" ? "A turma cresce e derruba o robô gigante." : "Vence quem juntar mais blocos." },
     { t: "botao", id: "cidade", rotulo: p.cidade < 0 ? "🎲 Cidade sorteada" : `${CIDADES[p.cidade].emoji} ${CIDADES[p.cidade].nome}`, nota: p.cidade < 0 ? "Sem repetir na noite. Toque para escolher." : "Toque para ver a próxima." },
     { t: "botao", id: "minutos", rotulo: `⏱️ ${p.minutos} minutos`, nota: "Vale no jogo com tempo." },
     { t: "botao", id: "facil", rotulo: p.facil ? "🐢 Fácil para todos" : "🏃 Normal", nota: p.facil ? "Sopro sozinho, menos tombo." : "Cada um pode ligar o Fácil para si." },
+    ...(p.modo === "juntos" ? [] : [{ t: "botao"         , id: "renasce", rotulo: p.renasce !== false ? "🔁 Renascer: sim" : "💥 Renascer: não", nota: p.renasce !== false ? "Quem desmonta volta logo, um pouco menor." : "Mata-mata: quem desmonta sai. Vence quem ficar de pé." }]), // contra o robozão, todos voltam sempre
     { t: "botao", id: "robos", rotulo: p.robos ? "🤖 Com robôs" : "Sem robôs", nota: p.robos ? `Completam a turma até ${MESA[p.modo]}.` : "Só gente de verdade." },
   ] }),
   papeis: () => [],
@@ -52,23 +53,28 @@ function marcar(e        , i        , c        , passo        ) { const p = Math
 
 function largar(e        , s         , agora        ) {
   const n = e.gente.length;
-  e.cfg = { cidade: e.cidade, semente: e.serie, lado: quadrasPara(n), mons: [...e.mons], facil: e.gente.map((g) => !!g.id && (e.c.facil || e.quer.includes(g.id))), juntos: e.c.modo === "juntos", dura: e.semTempo ? 0 : e.c.minutos * 60 * SEG, forca: Math.round((e.semTempo ? 1 : e.c.minutos / 3) * (e.c.facil ? 0.6 : 1) * 100) / 100, lugar: s.embaralhar(e.gente.map((_, i) => i)) };
+  e.cfg = { cidade: e.cidade, semente: e.serie, lado: quadrasPara(n), mons: [...e.mons], facil: e.gente.map((g) => !!g.id && (e.c.facil || e.quer.includes(g.id))), juntos: e.c.modo === "juntos", dura: e.semTempo ? 0 : e.c.minutos * 60 * SEG, forca: Math.round((e.semTempo ? 1 : e.c.minutos / 3) * (e.c.facil ? 0.6 : 1) * 100) / 100, lugar: s.embaralhar(e.gente.map((_, i) => i)), renasce: e.c.modo === "juntos" || e.c.renasce !== false };
   Object.assign(e, { foto: tirarFoto(criar(e.cfg)), feitas: [], fila: [], sai: [], vez: e.gente.map(() => 0), passo: 0, seq: 0, mandado: 0, conferido: 0, fase: "contagem", prazo: agora + seg(4), t0: agora + seg(4) });
 }
 const todosProntos = (e        ) => e.prontos.length > 0 && e.js.every((j) => e.prontos.includes(j.id) || e.fora.includes(j.id));
 function apitar(e        , agora        ) { e.pontos = viva(e).w.j.map((q     ) => q.pontos); e.fase = "apito"; e.prazo = agora + seg(3); }
+const mata = (e        ) => e.cfg?.renasce === false;
+/** No mata-mata, quem está de pé fica na frente de quem saiu; entre os que saíram, vale quem durou mais. */
+const valor = (e        , w     , i        )         => (!mata(e) || w.j[i].vivo ? 1e7 + e.pontos[i] : w.j[i].saiu);
+/** Sobrou um, ou já não há gente de verdade jogando. Espera um instante para todos verem o último desmonte. */
+function decidido(e        , w     )          { if (!mata(e)) return false; const ultimo = Math.max(...w.j.map((j     ) => j.saiu)); return !!ultimo && e.passo - ultimo >= RESPIRO && (sobrou(w) || !e.gente.some((g, i) => g.id && w.j[i].vivo)); }
 function acabar(e        ) {
   const w = viva(e).w, j = w.j         , destaques           = [], nota = (i        ) => e.pontos[i]; e.pontos = j.map((q) => q.pontos);
-  const ordem = e.gente.map((_, i) => i).sort((a, b) => nota(b) - nota(a) || j[b].massa - j[a].massa || a - b);
+  const ordem = e.gente.map((_, i) => i).sort((a, b) => valor(e, w, b) - valor(e, w, a) || j[b].massa - j[a].massa || a - b), acabou = sobrou(w);
   const topo = (f                    , min        , diz                                  ) => { const m = Math.max(...j.map(f)); if (m >= min) destaques.push(diz(lista(e.gente.filter((_, i) => f(j[i]) === m).slice(0, 3).map((g) => g.nome)), m)); };
   topo((q) => q.nv, 2, (q, m) => `📏 Maior monstrão: ${q}, tamanho ${m}`); topo((q) => q.derr, 1, (q, m) => `🏢 Mais prédios no chão: ${q}, ${m}`); topo((q) => q.ko, 1, (q, m) => `💥 Mais monstrões desmontados: ${q}, ${m}`);
   let vencedores          , texto        ;
   if (e.c.modo === "juntos") { const ok = w.b.hp <= 0; vencedores = ok ? e.js.map((q) => q.id) : []; texto = ok ? "O robozão desmontou! A turma salvou a cidade!" : `O robozão ficou com ${Math.max(1, Math.round((w.b.hp * 100) / w.b.max))}% da lataria. Na próxima ele cai!`; }
   else { // Robô é só companhia: com duas pessoas ou mais, vence a melhor delas. Sozinho, é preciso passar os robôs.
-    const pessoas = ordem.filter((i) => e.gente[i].id), contra = pessoas.length > 1 ? pessoas : ordem, m = nota(contra[0]), quais = m ? contra.filter((i) => nota(i) === m) : []; vencedores = quais.flatMap((i) => e.gente[i].id ?? []);
-    texto = quais.length ? `${lista(quais.map((i) => e.gente[i].nome))} ${quais.length > 1 ? "juntaram" : "juntou"} ${m} blocos e ${quais.length > 1 ? "empataram na frente" : "venceu"}!` : "Ninguém derrubou nada desta vez."; if (quais.length && !vencedores.length) texto += ` Você juntou ${nota(pessoas[0])}.`; else if (quais.length && nota(ordem[0]) > m) texto += " Robô não conta.";
+    const pessoas = ordem.filter((i) => e.gente[i].id), contra = pessoas.length > 1 ? pessoas : ordem, m = nota(contra[0]), alto = valor(e, w, contra[0]), fora = alto < 1e7, quais = m || fora || acabou ? contra.filter((i) => valor(e, w, i) === alto) : []; vencedores = quais.flatMap((i) => e.gente[i].id ?? []);
+    texto = acabou && !fora ? `${e.gente[quais[0]].nome} ficou de pé até o fim e venceu!` : fora ? `${lista(quais.map((i) => e.gente[i].nome))} ${quais.length > 1 ? "duraram mais e empataram na frente" : "durou mais e venceu"}!` : quais.length ? `${lista(quais.map((i) => e.gente[i].nome))} ${quais.length > 1 ? "juntaram" : "juntou"} ${m} blocos e ${quais.length > 1 ? "empataram na frente" : "venceu"}!` : "Ninguém derrubou nada desta vez."; if (mata(e) && quais.length && !vencedores.length) texto += ` Você ficou em ${ordem.indexOf(pessoas[0]) + 1}º lugar.`; else if (quais.length && !vencedores.length) texto += ` Você juntou ${nota(pessoas[0])}.`; else if (!mata(e) && quais.length && nota(ordem[0]) > m) texto += " Robô não conta.";
   }
-  e.fim = { ordem, destaques, texto, vencedores }; e.fase = "fim"; e.foto = ""; e.feitas = []; e.fila = []; e.sai = [];
+  e.fim = { ordem, destaques, texto, vencedores, ...(mata(e) ? { saiu: j.map((q) => q.saiu) } : {}) }; e.fase = "fim"; e.foto = ""; e.feitas = []; e.fila = []; e.sai = [];
 }
 
 function umPasso(e        , x      , s         ) {
@@ -87,12 +93,14 @@ const especial = (e        , eu        ) => ({ t: "especial"         , nome: "mo
   cheia: true, fase: e.fase, eu, serie: e.serie, cidade: e.cidade, cfg: e.cfg, t0: e.t0, prazo: e.fase === "escolha" && !e.semTempo ? e.prazo : null, juntos: e.c.modo === "juntos", mons: e.mons, prontos: e.prontos, facilDeTodos: e.c.facil, facil: eu >= 0 && (e.c.facil || e.quer.includes(e.gente[eu].id )),
   gente: e.gente.map((g) => ({ id: g.id, nome: g.nome, boneco: g.boneco })), chefe: eu >= 0 && e.gente[eu].id === e.chefe,
 } });
-const tabela = (e        ) => ({ t: "lista"         , itens: e.fim .ordem.map((i) => ({ texto: `${MONSTROS[e.mons[i]].bicho} ${e.gente[i].nome}${e.gente[i].id ? "" : " 🤖"}`, extra: String(e.pontos[i]), ...(e.gente[i].id ? { jogador: e.gente[i].id  } : {}) })) });
+const relogio = (passos        ) => { const t = Math.floor(passos / SEG); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; };
+const tabela = (e        ) => ({ t: "lista"         , itens: e.fim .ordem.map((i) => ({ texto: `${MONSTROS[e.mons[i]].bicho} ${e.gente[i].nome}${e.gente[i].id ? "" : " 🤖"}`, extra: e.fim .saiu?.[i] ? `saiu com ${relogio(e.fim .saiu[i])}` : String(e.pontos[i]), ...(e.gente[i].id ? { jogador: e.gente[i].id  } : {}) })) });
 function fazer(e        , id               )                {
   const juntos = e.c.modo === "juntos";
-  if (e.fase === "fim") return { agora: juntos ? "Veja como a turma foi." : "Veja quem juntou mais blocos.", porque: "Quem abriu a sala escolhe o próximo jogo." };
+  if (e.fase === "fim") return { agora: juntos ? "Veja como a turma foi." : mata(e) ? "Veja quem ficou de pé." : "Veja quem juntou mais blocos.", porque: "Quem abriu a sala escolhe o próximo jogo." };
   if (e.fase === "escolha") return id ? { agora: "Escolha o seu monstrão.", porque: "Cada um tem um jeito e um sopro só dele." } : { agora: "Escolham os monstrões no aparelho.", porque: "Cada um tem um jeito e um sopro só dele." };
   if (!id) return { agora: "Sigam a cidade inteira por aqui.", porque: "Cada um joga olhando o próprio aparelho." };
+  if (mata(e)) return { agora: "Cresça e desmonte os outros.", porque: "Mata-mata: quem desmonta sai. Fique de pé até o fim." };
   return juntos ? { agora: "Cresça e derrube o robozão.", porque: "Saia do círculo vermelho: é ali que ele vai cair." } : { agora: "Encoste nos prédios para derrubar.", porque: "Quanto maior você fica, maior o prédio que cai." };
 }
 
@@ -127,7 +135,8 @@ const base                 = {
     }
     if (["pronto", "monstro", "facil"].includes(a.tipo)) return; // tocou no instante em que o jogo começou
     const v = a.v            ;
-    if (a.tipo !== "b" || !Array.isArray(v) || v.length !== 3 || !v.every(Number.isInteger) || v[0] !== e.serie || v[2] < 0 || v[2] >= SOPRO * 2 || (v[2] & (SOPRO - 1)) > DIRS) throw new Recusa("Agora não dá.");
+    if (a.tipo !== "b" || !Array.isArray(v) || v.length !== 3 || !v.every(Number.isInteger) || v[0] !== e.serie || v[2] < 0 || (mata(e) && v[2] >= JOGA ? v[2] >= JOGA + viva(e).w.mapa.n : v[2] >= SOPRO * 2 || (v[2] & (SOPRO - 1)) > DIRS)) throw new Recusa("Agora não dá.");
+    if (!!viva(e).w.j[i].saiu !== v[2] >= JOGA) return; // quem saiu do mata-mata só levanta prédios; quem está de pé só anda e sopra
     let meus = 0; for (let k = 1; k < e.fila.length; k += 3) if (e.fila[k] === i) meus++; if (meus > 8) return; // ninguém aperta tantas vezes assim
     // O botão vale no passo em que o dedo apertou. Se ele já passou na sala, vale agora; se isso é comum, a sala passa a esperar um pouco mais.
     const x = viva(e), tarde = e.fase === "corrida" && v[1] <= e.passo ? 1 : 0;
@@ -141,7 +150,7 @@ const base                 = {
     if (e.fase !== "corrida") return;
     let ate = Math.floor((agora - e.t0) / PASSO) - e.atraso;
     if (ate - e.passo > PARADA) { e.t0 += (ate - e.passo - PARADA) * PASSO; ate = e.passo + PARADA; } // a sala dormiu (recarregou, tela apagada): continua de onde parou, sem correr atrás
-    const x = viva(e); while (e.passo < ate) { umPasso(e, x, s); if (x.w.fim) return apitar(e, agora); }
+    const x = viva(e); while (e.passo < ate) { umPasso(e, x, s); if (x.w.fim) return apitar(e, agora); if (decidido(e, x.w)) return acabar(e); }
   },
   ritmo: (e) => (e.fase === "corrida" ? PASSO : 0),
   vivo(e, tudo) {

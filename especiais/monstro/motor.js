@@ -3,7 +3,7 @@
 import { CIDADES } from "./cidades.js";
 import { MONSTROS } from "./monstros.js";
 
-export const PASSO = 50, SEG = 20, DIRS = 32, SOPRO = 64; // ms por passo; passos por segundo; botões: 0 parado, 1 a 32 a direção (1 é para o fundo da tela, segue o relógio), + 64 o sopro
+export const PASSO = 50, SEG = 20, DIRS = 32, SOPRO = 64, JOGA = 1024; // JOGA + o número do prédio: quem saiu do mata-mata levanta um prédio caído; ms por passo; passos por segundo; botões: 0 parado, 1 a 32 a direção (1 é para o fundo da tela, segue o relógio), + 64 o sopro
 const arr = (x) => Math.round(x * 4096) / 4096;
 export const DX = [0], DZ = [0]; for (let i = 0; i < DIRS; i++) { DX.push(arr(Math.sin((i * 2 * Math.PI) / DIRS))); DZ.push(-arr(Math.cos((i * 2 * Math.PI) / DIRS))); }
 
@@ -15,6 +15,7 @@ export const TIPOS = [
   { w: 5, n: 5, h: 1.8, pede: 4, hp: 45, val: 8 }, { w: 6, n: 8, h: 1.9, pede: 6, hp: 70, val: 12 }, { w: 9, n: 9, h: 2.2, pede: 8, hp: 130, val: 25 },
 ];
 export const BRIGA = 4, VIDA = 100, CHEIO = 100, CAIDO = 70, PROTEGE = 50, CORPO = 0.72; // tamanho para brigar; energia; fôlego cheio; passos fora; passos protegido ao voltar; quanto do raio encosta
+export const PRESENTE = 8 * SEG, LIBERA = 55 * SEG; // de quanto em quanto tempo quem saiu levanta um prédio; quando, no mata-mata, a briga passa a valer em qualquer tamanho
 const BATE = 8, CELA = 10, RENASCE = 45 * SEG; // passos entre socos; quadrado do índice; prédio de volta
 /** Sem tempo, o jogo acaba quando a turma juntou estes blocos. Os prédios voltam, então sempre dá para chegar lá. */
 export const metaDe = (n) => 1500 + 1050 * n;
@@ -68,12 +69,23 @@ export function criar(cfg) {
   v.hp = m.t.map(cheioDe); v.volta = m.t.map(() => 0);
   for (let i = 0; i < n; i++) { // na rua de fora, em volta da cidade
     const k = (cfg.lugar[i] + 0.5) / n, L = m.meia - CIDADES[cfg.cidade].rua / 2, d = k * 8 * L, lado = Math.floor(d / (2 * L)), p = d - lado * 2 * L - L, [x, z] = [[p, -L], [L, p], [-p, L], [-L, -p]][lado];
-    v.j.push({ x: arr(x), z: arr(z), vx: 0, vz: 0, c: 0, dir: ((Math.floor(k * DIRS) + 12) % DIRS) + 1, massa: 0, nv: 1, pontos: 0, vida: VIDA, folego: 40, sopra: 0, soco: 0, vivo: 1, volta: 0, prot: 60, arde: 0, bolha: 0, gelo: 0, lento: 0, levou: -99, por: -1, tromba: 0, ko: 0, caiu: 0, derr: 0 });
+    v.j.push({ x: arr(x), z: arr(z), vx: 0, vz: 0, c: 0, dir: ((Math.floor(k * DIRS) + 12) % DIRS) + 1, massa: 0, nv: 1, pontos: 0, vida: VIDA, folego: 40, sopra: 0, soco: 0, vivo: 1, volta: 0, prot: 60, arde: 0, bolha: 0, gelo: 0, lento: 0, levou: -99, por: -1, tromba: 0, ko: 0, caiu: 0, derr: 0, saiu: 0 });
   }
   if (cfg.juntos) { const max = Math.round((cfg.forca ?? 1) * (3400 + 4700 * n)); v.b = { x: 0, z: arr(-(CIDADES[cfg.cidade].quadra + CIDADES[cfg.cidade].rua) / 2), dir: 17, hp: max, max, em: 0, ate: 8 * SEG, ax: 0, az: 0, alvo: -1 }; }
   return v;
 }
 const facil = (v, i) => !!v.cfg.facil[i];
+/** cfg.renasce false é o mata-mata: desmontou, saiu. Nele a briga começa no tamanho 4, como sempre, e depois de um tempo vale para todos: ninguém se salva ficando pequeno. */
+export const mataMata = (v) => v.cfg.renasce === false;
+export const brigaEm = (v) => (mataMata(v) && v.passo >= LIBERA ? 1 : BRIGA);
+/** Sobrou um só: a partida está ganha, e fogo perdido não desmonta mais ninguém. */
+export const sobrou = (v) => mataMata(v) && v.j.filter((q) => q.vivo).length < 2;
+/** Ninguém em cima do terreno deste prédio caído? */
+function terrenoLivre(v, o) { const m = v.mapa, h = TIPOS[m.t[o]].w / 2 + 1; for (const q of v.b ? [...v.j, v.b] : v.j) { if (q.saiu) continue; const R = h + (q.nv ? raioDe(q) : CHEFE_R); if (Math.abs(q.x - m.x[o]) < R && Math.abs(q.z - m.z[o]) < R) return false; } return true; }
+function erguer(v, o) { v.volta[o] = 0; v.hp[o] = cheioDe(v.mapa.t[o]); v.ev.push({ t: "nasce", o }); }
+/** O prédio caído mais perto de um ponto, até 9 de distância, ou -1. */
+export function caidoPerto(v, x, z) { const m = v.mapa; let bom = -1, d = 81; for (let o = 0; o < m.n; o++) if (v.hp[o] <= 0) { const q = (m.x[o] - x) * (m.x[o] - x) + (m.z[o] - z) * (m.z[o] - z); if (q < d && terrenoLivre(v, o)) { d = q; bom = o; } } return bom; }
+function levantar(v, i, o) { const q = v.j[i]; if (!q.saiu || v.passo < q.volta || !(v.hp[o] <= 0) || !terrenoLivre(v, o)) return; q.volta = v.passo + PRESENTE; erguer(v, o); v.ev.push({ t: "ergueu", i, o }); }
 const curar = (q, k) => { q.vida = Math.min(VIDA, q.vida + k); };
 /** Freio: quem está para trás cresce mais depressa. Os pontos não mudam. */
 function engordar(v, i, k) {
@@ -91,13 +103,13 @@ function machucar(v, o, dano, i) {
 function empurrar(v, i, dx, dz, k) { const q = v.j[i], d = Math.sqrt(dx * dx + dz * dz) || 1; k *= J[v.cfg.mons[i]].firme; q.vx += (dx / d) * k; q.vz += (dz / d) * k; }
 /** Dano num monstrão. `de` -1: o robozão. */
 function doer(v, i, dano, de) {
-  const q = v.j[i]; if (!q.vivo || v.passo < q.prot) return; q.vida = Math.round((q.vida - dano * J[v.cfg.mons[i]].casca * (facil(v, i) ? 0.55 : 1)) * 16) / 16; q.levou = v.passo; q.por = de;
+  const q = v.j[i]; if (!q.vivo || v.passo < q.prot || sobrou(v)) return; q.vida = Math.round((q.vida - dano * J[v.cfg.mons[i]].casca * (facil(v, i) ? 0.55 : 1)) * 16) / 16; q.levou = v.passo; q.por = de;
   if (q.vida > 0) return;
-  q.vivo = 0; q.volta = v.passo + CAIDO; q.caiu++; q.sopra = 0; q.arde = q.bolha = q.gelo = q.lento = 0; const era = q.massa;
-  q.massa = Math.round(q.massa * (facil(v, i) ? 0.88 : 0.75)); q.nv = nivelDe(q.massa);
+  q.vivo = 0; q.volta = v.passo + CAIDO; q.caiu++; q.sopra = 0; q.arde = q.bolha = q.gelo = q.lento = 0; const era = q.massa; if (mataMata(v)) { q.saiu = v.passo; q.volta = v.passo + 2 * SEG; } // não volta; `volta` passa a ser quando ele pode levantar o próximo prédio
+  else q.massa = Math.round(q.massa * (facil(v, i) ? 0.88 : 0.75)); q.nv = nivelDe(q.massa);
   let g = 0; if (de >= 0) { const o = v.j[de]; g = 12 + Math.floor(era * 0.08); o.ko++; o.pontos += g; curar(o, 30); engordar(v, de, g); } v.ev.push({ t: "ko", i, de, g });
 }
-const podeBrigar = (v, i, k) => i !== k && !v.cfg.juntos && v.j[k].vivo && v.j[i].nv >= BRIGA && v.j[k].nv >= BRIGA && v.passo >= v.j[k].prot;
+const podeBrigar = (v, i, k) => i !== k && !v.cfg.juntos && v.j[k].vivo && v.j[i].nv >= brigaEm(v) && v.j[k].nv >= brigaEm(v) && v.passo >= v.j[k].prot;
 const forcaEm = (a, b) => Math.max(0.6, Math.min(1.5, 1 + (a.nv - b.nv) * 0.12));
 
 function voltar(v, i) {
@@ -165,13 +177,13 @@ export const raioGolpe = (b) => (b.em === 2 ? 10.5 : 7);
 /** Um passo. `botoes`: [[quem, código], ...] que mudaram. */
 export function andar(v, botoes) {
   v.ev = []; if (v.fim) { v.passo++; return v; } const s = ++v.passo, n = v.j.length, m = v.mapa;
-  if (botoes) for (const [i, c] of botoes) if (v.j[i]) v.j[i].c = c;
+  if (botoes) for (const [i, c] of botoes) if (v.j[i]) { if (c >= JOGA) levantar(v, i, c - JOGA); else v.j[i].c = c; }
   for (let i = 0; i < n; i++) {
-    const q = v.j[i]; if (!q.vivo) { if (s >= q.volta) voltar(v, i); else continue; }
+    const q = v.j[i]; if (!q.vivo) { if (!q.saiu && s >= q.volta) voltar(v, i); else continue; }
     // no Fácil o sopro sai sozinho assim que enche e há em quem bater
     if ((q.c & SOPRO || (facil(v, i) && s < q.soco)) && q.folego >= CHEIO && s >= q.sopra && s >= q.gelo && s >= q.bolha) { q.folego = 0; q.sopra = s + soproDe(v, i).dura; v.ev.push({ t: "sopro", i }); }
     mover(v, i); if (s < q.arde && s % 10 === 0) { const de = v.j[q.por] ? q.por : -1; doer(v, i, 3, de); }
-    if (s - q.levou > 80 && s % 4 === 0) curar(q, 1); if (s % 5 === 0 && s >= q.sopra) q.folego = Math.min(CHEIO, q.folego + 0.5);
+    if (s - q.levou > 80 && s % (mataMata(v) && s > 110 * SEG ? 40 : 4) === 0) curar(q, 1); /* no fim do mata-mata a energia volta bem devagar: a briga sempre se decide */ if (s % 5 === 0 && s >= q.sopra) q.folego = Math.min(CHEIO, q.folego + 0.5);
   }
   for (let k = 0; k < n; k++) { const i = (k + s) % n, q = v.j[i]; if (!q.vivo) continue; if (s < q.sopra) soprar(v, i); else socar(v, i); } // dois no mesmo passo: a vez de bater roda
   for (let i = 0; i < n; i++) for (let k = i + 1; k < n; k++) {
@@ -182,10 +194,8 @@ export function andar(v, botoes) {
     if (podeBrigar(v, i, k) && s >= a.prot) { const A = 14 * ka, B = 14 * (1 - ka); doer(v, k, B, i); if (a.vivo) doer(v, i, A, k); }
   }
   if (v.b && v.b.hp > 0) chefe(v);
-  if (s % 10 === 0) for (let o = 0; o < m.n; o++) if (v.volta[o] && s >= v.volta[o]) { // o prédio volta quando não há ninguém em cima
-    const h = TIPOS[m.t[o]].w / 2 + 1; let livre = true; for (const q of v.b ? [...v.j, v.b] : v.j) { const R = h + (q.nv ? raioDe(q) : CHEFE_R); if (Math.abs(q.x - m.x[o]) < R && Math.abs(q.z - m.z[o]) < R) { livre = false; break; } } if (livre) { v.volta[o] = 0; v.hp[o] = cheioDe(m.t[o]); v.ev.push({ t: "nasce", o }); }
-  }
-  if (!v.fim && (v.cfg.dura ? s >= v.cfg.dura : !v.b && v.caido >= metaDe(n))) v.fim = s;
+  if (s % 10 === 0) for (let o = 0; o < m.n; o++) if (v.volta[o] && s >= v.volta[o] && terrenoLivre(v, o)) erguer(v, o); // o prédio volta quando não há ninguém em cima
+  if (!v.fim && (v.cfg.dura ? s >= v.cfg.dura : !v.b && !mataMata(v) && v.caido >= metaDe(n))) v.fim = s;
   if (v.fim) v.ev.push({ t: "fim" });
   return v;
 }
@@ -194,10 +204,10 @@ export const quanto = (v) => Math.min(100, Math.floor((v.caido * 100) / metaDe(v
 export const clonar = (v) => ({ ...v, hp: v.hp.slice(), volta: v.volta.slice(), ev: [], b: v.b && { ...v.b }, j: v.j.map((q) => ({ ...q })) });
 
 // ---------- a foto: o jogo num texto curto ----------
-const CAMPOS = ["x", "z", "vx", "vz", "c", "dir", "massa", "nv", "pontos", "vida", "folego", "sopra", "soco", "vivo", "volta", "prot", "arde", "bolha", "gelo", "lento", "levou", "por", "tromba", "ko", "caiu", "derr"], DO_B = ["x", "z", "dir", "hp", "max", "em", "ate", "ax", "az", "alvo"];
+const CAMPOS = ["x", "z", "vx", "vz", "c", "dir", "massa", "nv", "pontos", "vida", "folego", "sopra", "soco", "vivo", "volta", "prot", "arde", "bolha", "gelo", "lento", "levou", "por", "tromba", "ko", "caiu", "derr", "saiu"], DO_B = ["x", "z", "dir", "hp", "max", "em", "ate", "ax", "az", "alvo"];
 export function tirarFoto(v) { const p = []; let era = 0; for (let o = 0; o < v.mapa.n; o++) if (v.hp[o] !== cheioDe(v.mapa.t[o])) { p.push(o - era, v.hp[o], v.volta[o]); era = o; } return JSON.stringify([v.passo, v.rng, v.caido, v.fim, p, v.j.map((q) => CAMPOS.map((k) => q[k])), v.b && DO_B.map((k) => v.b[k])]); }
 export function daFoto(cfg, foto) {
-  const [passo, rng, caido, fim, p, js, b] = JSON.parse(foto), v = criar(cfg); Object.assign(v, { passo, rng, caido, fim, j: js.map((a) => Object.fromEntries(CAMPOS.map((k, i) => [k, a[i]]))), b: b && Object.fromEntries(DO_B.map((k, i) => [k, b[i]])) });
+  const [passo, rng, caido, fim, p, js, b] = JSON.parse(foto), v = criar(cfg); Object.assign(v, { passo, rng, caido, fim, j: js.map((a) => Object.fromEntries(CAMPOS.map((k, i) => [k, a[i] ?? 0]))), b: b && Object.fromEntries(DO_B.map((k, i) => [k, b[i]])) });
   let o = 0; for (let i = 0; i < p.length; i += 3) { o += p[i]; v.hp[o] = p[i + 1]; v.volta[o] = p[i + 2]; } return v;
 }
 /** Um número que resume tudo: se o do aparelho difere do da sala, ele pede a foto de novo. */
