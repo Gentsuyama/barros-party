@@ -204,7 +204,7 @@ export class Telao extends Pintor {
   proporcao() {
     const b = this.r.zonas.pri[0], im = this.zonas.pri.dentro.querySelector("img");
     if (b.t === "desenho") return 1; if (b.t === "imagem") return im?.naturalWidth ? im.naturalWidth / im.naturalHeight : 16 / 9; if (b.t === "regua") return 6;
-    if (b.nome === "corda") return 1000 / 430; if (b.nome === "teclas") return 3;
+    if (b.nome === "corda") return 1000 / 430; if (b.nome === "tripulacao") return 1.7; if (b.nome === "teclas") return 3;
     if (b.nome === "adivinha-musica") { const { clientWidth: w, clientHeight: a } = this.centro; return (w * 0.58) / a; } // o palco da música não tem forma própria: enche o lugar
     if (b.nome === "cartas") { const c = this.colunasDe(b); return (c * 0.89) / Math.ceil(b.dados.cartas.length / c) * 1.01; }
     if (b.nome === "cena") { const { itens, colunas, antes } = b.dados, um = colunas / Math.ceil(itens.length / colunas); return antes ? (this.forma() === "alto" ? um * 0.95 : um * 1.9) : um; }

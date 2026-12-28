@@ -1,0 +1,22 @@
+// A reunião: cada pessoa é um cartão. No próprio aparelho, tocar nele abre os sinais prontos; na hora do voto, é o voto. A tela grande mostra o mesmo, sem botões.
+import { h, boneco, corDe } from "../../comum/h.js";
+import { MAPAS } from "./mapas.js";
+const FRASE = { acusa: ["😠", "acusa"], defende: ["🛡️", "defende"], com: ["🤝", "estava com"], onde: ["📍", "estava:"], vi: ["👀", "viu"] };
+
+export function abrirReuniao(raiz, dados, api) {
+  const jogo = dados.eu >= 0; let d = dados, sel = -1, lugar = false; const grade = h("div", { class: "trip-gente" }), falas = h("ul", { class: "trip-falas" }), mando = h("div", { class: "trip-mando" }); raiz.replaceChildren(grade, mando, falas);
+  const nome = (i) => (i === d.eu ? "você" : d.gente[i].nome), salas = MAPAS[d.mapa].s.map((s) => s[0]), mandar = (t, v) => { api.som("tique"); api.enviar(t, v); sel = -1; lugar = false; pinta(); };
+  function pinta() {
+    const r = d.reu, voto = d.fase === "voto", fim = d.fase === "apurado", n = d.gente.length, votos = {}; if (fim) for (const [i, v] of Object.entries(r.votos)) (votos[v] ??= []).push(Number(i)); raiz.dataset.muitos = n > 9 ? "1" : "";
+    grade.style.setProperty("--n", n); grade.replaceChildren(...d.gente.map((g, i) => { const fora = d.sabidos.includes(i) && !(fim && r.saiu === i), ult = r.sinais.filter((s) => s[1] === "acusa" && s[2] === i).length, foi = voto ? r.votaram.includes(i) : r.prontos.includes(i), meu = d.meuVoto === i;
+      const b = h("button", { type: "button", class: "trip-pessoa" + (fora ? " fora" : "") + (i === d.eu ? " eu" : "") + (sel === i ? " sel" : "") + (meu ? " meu" : "") + (fim && r.saiu === i ? " saiu" : ""), cor: corDe(g.boneco), disabled: !jogo || fora || i === d.eu || fim, "aria-label": g.nome, onclick: () => { sel = sel === i ? -1 : i; lugar = false; pinta(); } }, boneco(g.boneco), h("b", {}, g.nome), fora && h("i", { class: "marca" }, r.novos.includes(i) ? "🧊" : "👻"), !fora && !fim && foi && h("i", { class: "marca" }, voto ? "🗳️" : "✅"), !fora && ult > 0 && h("i", { class: "acusado" }, "😠" + ult), r.quem === i && !fim && h("i", { class: "chamou" }, r.corpo >= 0 ? "📣" : "🔔"), fim && votos[i] && h("span", { class: "trip-votos" }, votos[i].map((v) => boneco(d.gente[v].boneco)))); return b; }));
+    falas.replaceChildren(...(fim ? [votos[-1] && h("li", {}, "⏭️ Pularam: " + votos[-1].map((i) => d.gente[i].nome).join(", "))].filter(Boolean) : r.sinais.slice(jogo ? -14 : -6).reverse().map(([a, t, b]) => h("li", { cor: corDe(d.gente[a].boneco) }, h("b", {}, a === d.eu ? "Você" : d.gente[a].nome), ` ${FRASE[t][0]} ${FRASE[t][1]} `, h("b", {}, t === "onde" ? salas[b] : nome(b))))));
+    if (!jogo || fim) return mando.replaceChildren(); const bt = (t, f, c = "", off = false) => h("button", { type: "button", class: "bt " + c, onclick: f, disabled: off }, t), p = sel >= 0 ? d.gente[sel].nome : "";
+    if (!d.fala) return mando.replaceChildren(sel >= 0 ? bt(`👻 Acho que é ${p}`, () => mandar("voto", sel), "forte") : h("p", {}, d.meuVoto !== null ? `Seu palpite: ${d.gente[d.meuVoto].nome}. Dá para trocar.` : "Você é fantasma. Toque em quem você acha que sabota."));
+    if (voto) return mando.replaceChildren(sel >= 0 ? bt(`🗳️ Votar em ${p}`, () => mandar("voto", sel), "forte") : h("p", {}, d.meuVoto === null ? "Toque em alguém para votar." : d.meuVoto < 0 ? "Você pulou. Dá para trocar." : `Seu voto: ${d.gente[d.meuVoto].nome}. Dá para trocar.`), bt("⏭️ Pular o voto", () => mandar("voto", -1), d.meuVoto === -1 ? "meu" : ""));
+    if (lugar) return mando.replaceChildren(h("div", { class: "trip-salas" }, salas.map((q, i) => bt(q, () => mandar("sinal", ["onde", i])))), bt("Voltar", () => { lugar = false; pinta(); }));
+    if (sel >= 0) return mando.replaceChildren(h("div", { class: "trip-sinais" }, bt(`😠 Foi ${p}!`, () => mandar("sinal", ["acusa", sel])), bt(`🛡️ ${p} não foi`, () => mandar("sinal", ["defende", sel])), bt(`🤝 Eu estava com ${p}`, () => mandar("sinal", ["com", sel])), bt(`👀 Eu vi ${p} por perto`, () => mandar("sinal", ["vi", sel]))));
+    const pronto = r.prontos.includes(d.eu); mando.replaceChildren(bt("📍 Onde eu estava", () => { lugar = true; pinta(); }), bt(pronto ? "Esperando os outros..." : "✅ Já falei, vamos votar", () => mandar("pronto"), "forte", pronto));
+  }
+  pinta(); return { atualizar(n) { if (n.fase !== d.fase) { sel = -1; lugar = false; } d = n; if (sel >= 0 && d.sabidos.includes(sel)) sel = -1; pinta(); }, desmontar() {} };
+}
