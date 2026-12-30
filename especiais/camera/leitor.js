@@ -1,7 +1,7 @@
 // Câmera -> pontos, tudo neste aparelho. Um pedido por vez, sempre com o quadro mais novo; GPU com volta para CPU;
 // Worker com volta para a página. `fechar` desliga a câmera de verdade, mesmo no meio da abertura.
-import { Movimento, canais, escuro, espelhar, medirCorpo, oQueFalta, P, sentar, Suave, temBusto, temTronco, tombaDe } from "./medidas.js?v=54c78d4f9d";
-import { MINI, semRepetidos, Trava } from "./rastreio.js?v=54c78d4f9d";
+import { Movimento, canais, escuro, espelhar, medirCorpo, oQueFalta, P, sentar, Suave, temBusto, temTronco, tombaDe } from "./medidas.js?v=4ee0696329";
+import { MINI, semRepetidos, Trava } from "./rastreio.js?v=4ee0696329";
 
 export class SemCamera extends Error { constructor(motivo) { super(motivo); this.motivo = motivo; } }
 const prazo = (promessa, ms, motivo) => { let r; return Promise.race([promessa, new Promise((_, erro) => { r = setTimeout(() => erro(new Error(motivo)), ms); })]).finally(() => clearTimeout(r)); };
@@ -11,13 +11,13 @@ function abrirCanal(separado) {
   const receber = (m) => { const e = esperando; esperando = null; if (e) (m.tipo === "erro" ? e.erro(new Error(m.mensagem)) : e.ok(m)); };
   let enviar, fechar;
   if (separado) {
-    const w = new Worker(new URL("./trabalhador.js?v=54c78d4f9d", import.meta.url));
+    const w = new Worker(new URL("./trabalhador.js?v=4ee0696329", import.meta.url));
     w.onmessage = (ev) => receber(ev.data);
     w.onerror = (ev) => { ev.preventDefault?.(); receber({ tipo: "erro", mensagem: ev.message || "o Worker parou" }); };
     enviar = (m, t) => w.postMessage(m, t);
     fechar = () => w.terminate();
   } else {
-    const motor = import("./motor.js?v=54c78d4f9d").then((m) => m.criarMotor(receber));
+    const motor = import("./motor.js?v=4ee0696329").then((m) => m.criarMotor(receber));
     enviar = (m) => { motor.then((tratar) => tratar(m), (e) => receber({ tipo: "erro", mensagem: String(e) })); };
     fechar = () => enviar({ tipo: "fechar" });
   }

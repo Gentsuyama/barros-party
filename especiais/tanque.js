@@ -1,7 +1,7 @@
 // Tanques de Massinha na tela: o aparelho é o jogo inteiro, seguindo o próprio tanque; a TV, se houver, só assiste.
-import { boneco as carinha, corDe, h } from "../comum/h.js?v=54c78d4f9d";
-import { seguidor } from "../comum/seguir.js?v=54c78d4f9d";
-import { trazer } from "../comum/trazer.js?v=54c78d4f9d";
+import { boneco as carinha, corDe, h } from "../comum/h.js?v=4ee0696329";
+import { seguidor } from "../comum/seguir.js?v=4ee0696329";
+import { trazer } from "../comum/trazer.js?v=4ee0696329";
 export const css = true;
 const GUARDA = "bp-tanque-facil", vibra = (v) => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(v); } catch { /* iPhone não vibra */ } };
 let nivelBom = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3 ? 1 : 0; // aparelho modesto já começa um degrau abaixo
@@ -14,7 +14,7 @@ export function montar(el, dados, api) {
   })();
   return { atualizar(d) { dados = d; peca?.atualizar(d); }, desmontar() { morto = true; peca?.desmontar(); document.documentElement.classList.remove("tq-cheia"); } };
 }
-const PARTES = { cena: () => import("./tanque/cena.js?v=54c78d4f9d"), cliente: () => import("./tanque/cliente.js?v=54c78d4f9d"), conta: () => import("./tanque/conta.js?v=54c78d4f9d"), controles: () => import("./tanque/controles.js?v=54c78d4f9d"), motor: () => import("./tanque/motor.js?v=54c78d4f9d"), som: () => import("./tanque/som.js?v=54c78d4f9d"), canhoes: () => import("./tanque/canhoes.js?v=54c78d4f9d") };
+const PARTES = { cena: () => import("./tanque/cena.js?v=4ee0696329"), cliente: () => import("./tanque/cliente.js?v=4ee0696329"), conta: () => import("./tanque/conta.js?v=4ee0696329"), controles: () => import("./tanque/controles.js?v=4ee0696329"), motor: () => import("./tanque/motor.js?v=4ee0696329"), som: () => import("./tanque/som.js?v=4ee0696329"), canhoes: () => import("./tanque/canhoes.js?v=4ee0696329") };
 
 function jogar(raiz, dados, api, { Cena, Cliente, Controles, criar, barulho, calar, CANHOES, filhos, opcoes, XP, MAX, PASSO, SEG, GRADE, MEIO, CHEFAO, vidaCheia, lugarDoBloco }) {
   const eu = dados.eu, jogo = eu >= 0, { gente } = dados, giga = dados.cfg.giga, modo = dados.cfg.modo, cores = gente.map((g, i) => (i === giga ? "#b04fe0" : dados.times ? dados.times[dados.cfg.lados[i]].cor : corDe(g.boneco)));

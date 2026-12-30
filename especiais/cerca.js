@@ -1,8 +1,8 @@
 // Cerca Tudo na tela: o celular é o jogo inteiro (tela cheia, em volta do próprio boneco); a TV, se houver, só assiste ao mapa todo.
 // Cada aparelho roda o mesmo motor da sala. `certo` é o jogo até onde a sala confirmou; `visto` é uma cópia adiantada até AGORA, com as minhas
 // viradas que ainda estão no caminho: por isso o boneco obedece na hora, mesmo com a rede lenta. Corte só vale quando vem no `certo`.
-import { andar, casa, clonar, daFoto, DIRS, ESPERA, PASSO, resumo, tirarFoto, U } from "./cerca-motor.js?v=54c78d4f9d";
-import { boneco as carinha, corDe, h } from "../comum/h.js?v=54c78d4f9d";
+import { andar, casa, clonar, daFoto, DIRS, ESPERA, PASSO, resumo, tirarFoto, U } from "./cerca-motor.js?v=4ee0696329";
+import { boneco as carinha, corDe, h } from "../comum/h.js?v=4ee0696329";
 
 export const css = true;
 const FUNDO = "#22305a", CHUNK = 16, FINO = 16, SOMBRA = 6; // casas por ladrilho; pontos por casa; altura da beirada de massinha

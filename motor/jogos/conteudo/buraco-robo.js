@@ -1,6 +1,6 @@
 // A cabeça dos robôs do Buraco Comilão. Só roda na sala: o que sai daqui é uma virada igual à de uma pessoa, e é ela que vai para os aparelhos.
                                               
-import { CABE, cela, DIRS, lugarDe, maior, PARADO, raioDe, valor } from "../../../especiais/buraco/motor.js?v=54c78d4f9d";
+import { CABE, cela, DIRS, lugarDe, maior, PARADO, raioDe, valor } from "../../../especiais/buraco/motor.js?v=4ee0696329";
 
                                                                                                        
 export const menteNova = ()        => ({ alvo: null, ate: 0, caca: null, mansa: 0 });

@@ -1,7 +1,7 @@
 // 21. Duas Verdades e uma Mentira: cada um escreve três histórias e os outros caçam a inventada.
-import { Recusa,                                                                } from "./contrato.js?v=54c78d4f9d";
-import { SUGESTOES } from "./conteudo/duas-verdades.js?v=54c78d4f9d";
-import { daIdade, estaoJuntos, lerEscolha, limparTexto, melhores, nomeDe, normal, placar, quemFalta, seg, pontosDe } from "./util.js?v=54c78d4f9d";
+import { Recusa,                                                                } from "./contrato.js?v=4ee0696329";
+import { SUGESTOES } from "./conteudo/duas-verdades.js?v=4ee0696329";
+import { daIdade, estaoJuntos, lerEscolha, limparTexto, melhores, nomeDe, normal, placar, quemFalta, seg, pontosDe } from "./util.js?v=4ee0696329";
 
                                                                         
                

@@ -9,7 +9,7 @@ export const VIDA = 100, BOLO = 1000, MAX_GENTE = 8, MAX_VIVOS = 84, MAX_OBRAS =
  */
 const A = (nome, emoji, diz, preco, onda, m) => ({ nome, emoji, diz, preco, onda, dano: 10, cad: 0.3, pente: 12, rec: 1.2, longe: 22, leque: 1, abre: 0.02, fura: 0, area: 0, lento: 0, gelo: 0, empurra: 0, cadeia: 0, auto: true, ...m });
 export const ARMAS = [
-  A("Estilingue de Jujuba", "🍬", "Sempre com você. Nunca acaba.", 0, 1, { dano: 13, cad: 0.34, pente: 14, rec: 0.9 }),
+  A("Pistola de Jujuba", "🍬", "Sempre com você. Nunca acaba.", 0, 1, { dano: 13, cad: 0.34, pente: 14, rec: 0.9 }),
   A("Esguicho de Suco", "🧃", "Jato rápido, de perto.", 1, 1, { dano: 7, cad: 0.1, pente: 40, rec: 1.5, longe: 13, abre: 0.06, lento: 0.5 }),
   A("Pipoqueira", "🍿", "Muitas pipocas de uma vez. Ótima de perto.", 1, 1, { dano: 9, cad: 0.75, pente: 7, rec: 1.7, longe: 12, leque: 7, abre: 0.16, empurra: 0.5 }),
   A("Bisnaga de Mostarda", "🌭", "Boa em tudo.", 1, 1, { dano: 12, cad: 0.16, pente: 28, rec: 1.5, longe: 22, abre: 0.035 }),
@@ -27,6 +27,8 @@ export const ARMAS = [
 /** O sopro da nuvenzinha: de quem caiu e espera a próxima onda. Não está na loja. */
 export const SOPRO = ARMAS.length;
 ARMAS.push(A("Sopro da Nuvem", "☁️", "Empurra e atrasa.", 0, 1, { dano: 4, cad: 0.35, pente: 0, rec: 0, longe: 9, leque: 3, abre: 0.2, fura: 2, lento: 0.6, empurra: 0.4 }));
+/** Acertar na cabeça machuca mais: quanto, e de que altura até que altura fica a cabeça (vezes o tamanho). */
+export const CABECA = 1.5, CAB = [1.5, 2.2], OLHO = 1.62;
 export const NIVEL_ARMA = [1, 1.45, 2], MAX_NIVEL = 3;
 export const danoDaArma = (a, nivel) => ARMAS[a].dano * NIVEL_ARMA[nivel - 1];
 export const precoMelhora = (a) => Math.max(1, ARMAS[a].preco);
@@ -67,31 +69,31 @@ export const OFICIOS = [
 /**
  * Os monstrinhos. vel em m/s; dano por mordida; cad segundos entre mordidas; r raio; vale moedas; onda em que aparece; custo no orçamento da onda.
  * Jeitos: pula (passa por cima das barricadas), voa, cospe (alcance), casca (tira isto de cada tiro), parte (quantos nascem), cura, roe (procura as montagens),
- * rouba, some (só aparece de perto), cava (vem por baixo), bomba, batuque (apressa os outros), escudo (protege os outros).
+ * doce e e: do que o corpo é feito e o tamanho dele (doces.js). rouba, some (só aparece de perto), cava (vem por baixo), bomba, batuque (apressa os outros), escudo (protege os outros).
  */
 const M = (nome, emoji, cor, hp, vel, dano, r, vale, onda, custo, diz, m = {}) => ({ nome, emoji, cor, hp, vel, dano, r, vale, onda, custo, diz, cad: 1, ...m });
 export const MONSTROS = [
-  M("Gosminha", "🟢", "#6fd36a", 40, 1.7, 8, 0.45, 4, 1, 1, "Vem andando, sem pressa."),
-  M("Corre-Corre", "🔶", "#ff9d3c", 24, 3.6, 6, 0.36, 4, 2, 1, "Pequeno e muito rápido."),
-  M("Bolotão", "🟣", "#9a6cf0", 210, 1.15, 22, 0.8, 12, 3, 4, "Lento, mas aguenta muito.", { cad: 1.4 }),
-  M("Saltitante", "🐸", "#3cc7b0", 48, 2.3, 9, 0.45, 6, 3, 2, "Pula por cima das barricadas.", { pula: 1 }),
-  M("Mosquitão", "🎈", "#ff6f91", 34, 2.2, 7, 0.42, 6, 4, 2, "Voa por cima de tudo.", { voa: 1 }),
-  M("Cuspidor", "🌵", "#a8c93a", 52, 1.6, 9, 0.48, 7, 4, 2, "Cospe de longe.", { cospe: 8, cad: 1.8 }),
-  M("Cascudo", "🐢", "#c58a4a", 90, 1.4, 12, 0.6, 9, 5, 3, "A casca segura tiro fraco. Use arma forte.", { casca: 6 }),
-  M("Geleia Dupla", "🍇", "#d65ad1", 80, 1.6, 10, 0.62, 6, 5, 3, "Vira três pequenas quando estoura.", { parte: 3 }),
-  M("Geleinha", "🫐", "#ee92ea", 18, 2.6, 5, 0.3, 1, 99, 0, "Pedaço da Geleia Dupla."),
-  M("Enfermeirinho", "💚", "#f5f7ff", 60, 1.6, 4, 0.45, 9, 6, 3, "Cura os outros. Acerte ele primeiro.", { cura: 9 }),
-  M("Roedor", "🦫", "#8f6b52", 70, 2, 26, 0.5, 8, 6, 3, "Corre para roer as torres.", { roe: 1 }),
-  M("Mão-Leve", "🦝", "#5a6a8c", 46, 3, 3, 0.42, 14, 7, 2, "Rouba moedas do time e foge.", { rouba: 12 }),
-  M("Lençolzinho", "👻", "#cfe6ff", 44, 2, 11, 0.45, 8, 7, 2, "Só aparece quando chega perto.", { some: 1 }),
-  M("Tatupeira", "🕳️", "#a4683f", 75, 2.2, 13, 0.5, 9, 8, 3, "Vem por baixo da terra.", { cava: 1 }),
-  M("Bombinha", "💥", "#ff5a4f", 40, 2.9, 60, 0.45, 7, 8, 2, "Corre e estoura em tinta.", { bomba: 2.6 }),
-  M("Batuqueiro", "🥁", "#ffd23d", 95, 1.6, 8, 0.5, 11, 9, 3, "O batuque deixa os outros rápidos.", { batuque: 1 }),
-  M("Guarda-Chuvinha", "☂️", "#4aa8ff", 120, 1.5, 8, 0.52, 11, 10, 4, "Protege quem está em volta.", { escudo: 1 }),
+  M("Biscoitinho", "🍪", "#b5672c", 40, 1.7, 8, 0.45, 4, 1, 1, "Vem andando, sem pressa.", { doce: "biscoito", e: 0.8 }),
+  M("Bala Veloz", "🍬", "#ff8a1f", 24, 3.6, 6, 0.36, 4, 2, 1, "Pequena e muito rápida.", { doce: "caramelo", e: 0.7 }),
+  M("Brigadeirão", "🟤", "#7a3a1c", 210, 1.15, 22, 0.8, 12, 3, 4, "Lento, mas aguenta muito.", { cad: 1.4, doce: "chocolate", e: 1.4 }),
+  M("Pula-Jujuba", "🐻", "#1fbf7a", 48, 2.3, 9, 0.45, 6, 3, 2, "Pula por cima das barricadas.", { pula: 1, doce: "jujuba", e: 0.75 }),
+  M("Algodão Voador", "🎈", "#ff8fc0", 34, 2.2, 7, 0.42, 6, 4, 2, "Voa por cima de tudo.", { voa: 1, doce: "marsh", e: 0.62 }),
+  M("Cospe-Calda", "🍯", "#e08a12", 52, 1.6, 9, 0.48, 7, 4, 2, "Cospe calda de longe.", { cospe: 8, cad: 1.8, doce: "caramelo", e: 0.85 }),
+  M("Casca de Chocolate", "🍫", "#8a4a22", 90, 1.4, 12, 0.6, 9, 5, 3, "A casca segura tiro fraco. Use arma forte.", { casca: 6, doce: "chocolate", e: 1 }),
+  M("Gelatina Tripla", "🍇", "#c22fd0", 80, 1.6, 10, 0.62, 6, 5, 3, "Vira três pequenas quando estoura.", { parte: 3, doce: "jujuba", e: 0.95 }),
+  M("Gelatininha", "🫐", "#e070ff", 18, 2.6, 5, 0.3, 1, 99, 0, "Pedaço da Gelatina Tripla.", { doce: "jujuba", e: 0.5 }),
+  M("Doutor Menta", "💚", "#26b36a", 60, 1.6, 4, 0.45, 9, 6, 3, "Cura os outros. Acerte ele primeiro.", { cura: 9, doce: "bengala", e: 0.82 }),
+  M("Rói-Biscoito", "🦫", "#8a4a20", 70, 2, 26, 0.5, 8, 6, 3, "Corre para roer as torres.", { roe: 1, doce: "biscoito", e: 0.85 }),
+  M("Caramelo Ladrão", "🦝", "#c9761a", 46, 3, 3, 0.42, 14, 7, 2, "Rouba moedas do time e foge.", { rouba: 12, doce: "caramelo", e: 0.75 }),
+  M("Suspiro", "👻", "#ffe3ee", 44, 2, 11, 0.45, 8, 7, 2, "Só aparece quando chega perto.", { some: 1, doce: "marsh", e: 0.8 }),
+  M("Trufa da Terra", "🕳️", "#84451f", 75, 2.2, 13, 0.5, 9, 8, 3, "Vem por baixo da neve.", { cava: 1, doce: "chocolate", e: 0.85 }),
+  M("Bombom", "💥", "#d9202e", 40, 2.9, 60, 0.45, 7, 8, 2, "Corre e estoura em calda.", { bomba: 2.6, doce: "jujuba", e: 0.75 }),
+  M("Batuque de Hortelã", "🥁", "#e2304a", 95, 1.6, 8, 0.5, 11, 9, 3, "O batuque deixa os outros rápidos.", { batuque: 1, doce: "bengala", e: 0.9 }),
+  M("Guarda-Chuva Doce", "☂️", "#2f8fe8", 120, 1.5, 8, 0.52, 11, 10, 4, "Protege quem está em volta.", { escudo: 1, doce: "bengala", e: 0.9 }),
   // os chefões
-  M("Rei Gosmão", "👑", "#4fbf5a", 1500, 1.05, 40, 1.5, 120, 5, 0, "Solta gosminhas pelo caminho.", { chefe: 1, cad: 1.6 }),
+  M("Rei Pudim", "👑", "#e0962a", 1500, 1.05, 40, 1.5, 120, 5, 0, "Solta biscoitinhos pelo caminho.", { chefe: 1, cad: 1.6 }),
   M("Dona Batedeira", "🌪️", "#ff8fb8", 1350, 1.5, 34, 1.3, 120, 5, 0, "Gira e atropela. Saia da frente.", { chefe: 2, cad: 0.9 }),
-  M("Dragão de Pelúcia", "🐉", "#e2574c", 1250, 1.5, 26, 1.4, 120, 5, 0, "Voa e cospe bolas de lã.", { chefe: 3, voa: 1, cospe: 10, cad: 1.7 }),
+  M("Dragão de Goma", "🐉", "#e2574c", 1250, 1.5, 26, 1.4, 120, 5, 0, "Voa e cospe balas de goma.", { chefe: 3, voa: 1, cospe: 10, cad: 1.7 }),
   M("Polvo Panqueca", "🐙", "#e8a13c", 1500, 1.1, 30, 1.5, 120, 5, 0, "Joga calda e desliga as torres.", { chefe: 4, cad: 1.4 }),
   M("Bolorento", "🧁", "#7f8c5a", 1800, 1, 46, 1.6, 150, 5, 0, "O bolo do contra. Chama ajuda e se cura.", { chefe: 5, cad: 1.5 }),
 ];

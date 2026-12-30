@@ -1,8 +1,8 @@
 // Salas: quem está dentro, qual jogo corre e o que cada tela vê. Sem rede e sem nada do Node: roda no servidor e no navegador de quem cria a sala.
-import { PALCO, Recusa, Sorteio,                                                                            } from "../jogos/contrato.js?v=54c78d4f9d";
-import { cabemNoTime, limparTexto } from "../jogos/util.js?v=54c78d4f9d";
+import { PALCO, Recusa, Sorteio,                                                                            } from "../jogos/contrato.js?v=4ee0696329";
+import { cabemNoTime, limparTexto } from "../jogos/util.js?v=4ee0696329";
                                           
-import { acertar, alvo, continuar, doAparelho, hora, naHoraDeVerdade, passo, quemFalta, relogioNovo,              } from "./relogio.js?v=54c78d4f9d";
+import { acertar, alvo, continuar, doAparelho, hora, naHoraDeVerdade, passo, quemFalta, relogioNovo,              } from "./relogio.js?v=4ee0696329";
 
 export const MAX_JOGADORES = 20;
 const LETRAS = "ABCDEFGHJKLMNPRSTUVXZ"; // sem I, O, Q, W e Y: confundem ao ler em voz alta

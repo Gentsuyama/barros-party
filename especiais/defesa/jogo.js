@@ -1,12 +1,12 @@
 // A partida na tela de cada um: junta o que chega da sala, os controles, o desenho em 3D, os sons e o painel. Na TV, só assiste.
-import { corDe, h } from "../../comum/h.js?v=54c78d4f9d";
-import { Cena, CONFETE } from "./cena.js?v=54c78d4f9d";
-import { Cliente } from "./cliente.js?v=54c78d4f9d";
-import { ajustes, Controles, guardar, temToque } from "./controles.js?v=54c78d4f9d";
-import { ARMAS, ATIRA, MAX_NIVEL, MONSTROS, OBRAS, OFICIOS, precoMelhora, precoObra, S, SINAIS, SOPRO, vidaObra } from "./dados.js?v=54c78d4f9d";
-import { casaDe, enxerga, lugar, meioX, meioZ, podeObra, raio } from "./mapas.js?v=54c78d4f9d";
-import { EV } from "./mundo.js?v=54c78d4f9d";
-import { abrirSom, fecharSom, ouvirDe, SOM } from "./som.js?v=54c78d4f9d";
+import { corDe, h } from "../../comum/h.js?v=4ee0696329";
+import { Cena, CONFETE } from "./cena.js?v=4ee0696329";
+import { Cliente } from "./cliente.js?v=4ee0696329";
+import { ajustes, Controles, guardar, temToque } from "./controles.js?v=4ee0696329";
+import { ARMAS, ATIRA, MAX_NIVEL, MONSTROS, OBRAS, OFICIOS, precoMelhora, precoObra, S, SINAIS, SOPRO, vidaObra } from "./dados.js?v=4ee0696329";
+import { casaDe, enxerga, lugar, meioX, meioZ, podeObra, raio } from "./mapas.js?v=4ee0696329";
+import { EV } from "./mundo.js?v=4ee0696329";
+import { abrirSom, fecharSom, ouvirDe, SOM } from "./som.js?v=4ee0696329";
 
 const TIRO = ["#ff5a8f", "#ffb347", "#fff3cf", "#ffd23d", "", "#c9f0ff", "#d99a55", "#ffffff", "#e8f7ff", "#8fe05a", "#d5f2ff", "#ff5a6a", "#a87bff", "#ff8a2c", "#ffffff"];
 const poe = (e, t) => { if (e.textContent !== t) e.textContent = t; }, some = (e, v) => { if (e.hidden !== v) e.hidden = v; }, volta = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -97,8 +97,8 @@ export function abrir(raiz, dados, api) {
   // ---------- o que chega ----------
   const quem = (i) => (i === eu ? "Você" : gente[i]?.nome ?? "Alguém");
   function evento(a) {
-    const [k, p, q, r, s, t] = a;
-    if (k === EV.sai) { const x = r / 10, z = s / 10; cena.estoura(q, x, z); SOM.ploc([x, z], !!MONSTROS[q].chefe); if (t === eu && joga) { contas.acertos++; H.mira.classList.remove("vai"); void H.mira.offsetWidth; H.mira.classList.add("vai"); } if (MONSTROS[q].chefe) avisar(`${MONSTROS[q].emoji} ${MONSTROS[q].nome} estourou!`, "bom", 3000); }
+    const [k, p, q, r, s, t, cab] = a;
+    if (k === EV.sai) { const x = r / 10, z = s / 10; cena.estoura(q, x, z, p, !!cab); SOM.ploc([x, z], !!MONSTROS[q].chefe); if (t === eu && joga) { contas.acertos++; if (cab) contas.cabecas = (contas.cabecas ?? 0) + 1; H.mira.classList.toggle("cabeca", !!cab); H.mira.classList.remove("vai"); void H.mira.offsetWidth; H.mira.classList.add("vai"); } if (MONSTROS[q].chefe) avisar(`${MONSTROS[q].emoji} ${MONSTROS[q].nome} estourou!`, "bom", 3000); }
     else if (k === EV.caiu) { avisar(p === eu ? "Você ficou tonto!" : `${quem(p)} caiu. Chegue perto para levantar!`, "ruim"); if (p === eu) vibra([80, 40, 80]); SOM.avisa(false); } else if (k === EV.levantou) { avisar(p === eu ? (q === eu ? "Você levantou!" : `${quem(q)} levantou você!`) : `${quem(q)} levantou ${quem(p) === "Você" ? "você" : quem(p)}!`, "bom"); SOM.avisa(true); } else if (k === EV.nuvem) { if (p === eu) avisar("Você virou nuvem! Sopre os monstrinhos até a próxima onda.", "", 4200); }
     else if (k === EV.onda) { avisar(`Onda ${p}!`, "ruim"); SOM.onda(); } else if (k === EV.venceu) { avisar(`Onda ${p} vencida! ${joga ? "Mais moedas e estrelas." : ""}`, "bom", 3500); SOM.avisa(true); cena.espalha(L.bx, 2.2, L.bz, CONFETE, 60, 6, 0.1, 1600); if (joga) vibra(40); } else if (k === EV.comido) { SOM.avisa(false); cena.tremor = 1; if (p >= 0) avisar(`Comeram o bolo! ${p ? `Ainda ${p === 1 ? "tem 1" : `têm ${p}`} de reserva.` : "Este é o último!"} A onda recomeça.`, "ruim", 5000); }
     else if (k === EV.estouro) { const x = p / 10, z = q / 10, R = r / 10; cena.roda(x, z, R, s === 92 ? "#e8a13c" : s === 90 ? "#ff5a4f" : s < 80 ? TIRO[s] || "#ffffff" : "#fff3cf", 380); cena.espalha(x, 0.4, z, s === 90 ? CONFETE : [s === 80 || s === 91 ? "#fff3cf" : TIRO[s] || "#e8a13c", "#ffffff"], s === 5 ? 6 : 12, 3.6, 0.1); if (s !== 5) SOM.estouro([x, z]); }
@@ -159,7 +159,7 @@ export function abrir(raiz, dados, api) {
     } else if (joga) cena.seguir(x, z + 3, 0, -0.2, false, dt); else { const a = em * 0.00004, e = cena.w / cena.a > 1.2 ? 1 : 1.35; cena.olhar(L.larg / 2 + Math.sin(a) * 5, 26 * e, L.fundo / 2 + 19 * e, L.larg / 2, 0, L.fundo / 2 + 1.5); ouvirDe(L.bx, L.bz, 0); }
     const turma = g.map((q) => { const t = p[q.i], sou = q.i === eu, j = sou ? cliente.j : q; return { i: q.i, x: sou ? x : q.x, z: sou ? z : q.z, yaw: sou ? ctl.yaw : q.ya, pit: sou ? ctl.pit : q.pi, est: j.est, arma: j.est === 2 ? 0 : Math.max(0, t[2][j.mao]), of: t[0], re: j.re, ol: j.ol, rola: j.ro > 0, rec: j.rec, atira: q.atira }; });
     cena.povoar(turma, dt, em, joga && ajustes.primeira); for (const q of turma) if (q.i !== eu && q.atira && q.est !== 1 && !q.rec && em >= prox[q.i]) { const a = q.est === 2 ? SOPRO : q.arma; prox[q.i] = em + ARMAS[a].cad * 1000; tiro(q, a, false); }
-    cena.monstros(joga ? l.filter((b) => !b.escondido) : l, em); torres(em, l, dt); cena.montagens(obras.values(), em); cena.boloEm(fase()[3] / 1000, dt); cena.setas(fase()[0] === 0 ? cliente.estado.q[1].map((k) => [meioX(L, L.entra[k]), meioZ(L, L.entra[k])]) : [], em);
+    cena.monstros(joga ? l.filter((b) => !b.escondido) : l, em, dt); torres(em, l, dt); cena.montagens(obras.values(), em); cena.boloEm(fase()[3] / 1000, dt); cena.setas(fase()[0] === 0 ? cliente.estado.q[1].map((k) => [meioX(L, L.entra[k]), meioZ(L, L.entra[k])]) : [], em);
     if (montando && cliente.j) { const d = Math.max(1.2, Math.min(7, 4.2 + (ctl.pit + 0.12) * 6)), c = casaDe(L, x - Math.sin(ctl.yaw) * d, z - Math.cos(ctl.yaw) * d), ha = cliente.estado.c.find((b) => b[0] === c), livre = podeObra(L, c); alvoObra = { c, livre }; cena.escolher({ x: meioX(L, c), z: meioZ(L, c), o: ha ? -1 : escolhida, pode: ha || (livre && fase()[5] >= precoAqui(escolhida, 1)) }); }
     cena.faiscas(dt); cena.medir(dt, em); cena.desenhar(); for (const [i, b] of baloes) { if (em > b.ate) { b.e.remove(); baloes.delete(i); continue; } const q = turma.find((o) => o.i === i), s = q && cena.naTela(q.x, 2.7, q.z); b.e.style.transform = s ? `translate(${Math.max(70, Math.min(cena.w - 70, s[0]))}px,${Math.max(110, Math.min(cena.a - 90, s[1]))}px)` : `translate(${cena.w / 2}px,${cena.a * 0.3}px)`; }
     if (em - painelEm > 110) { painelEm = em; painel(em, l, g); mapinha(l, g, em); }

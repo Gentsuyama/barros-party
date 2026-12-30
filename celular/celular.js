@@ -1,14 +1,14 @@
-import { aviso, boneco, calar, capa, comoJogar, confete, corDe, falar, h, manterAceso, plural, semCapa } from "../comum/h.js?v=54c78d4f9d";
-import { cabe, diverso, FILTROS, GRUPOS, ligados, passa } from "../comum/filtros.js?v=54c78d4f9d";
-import { BASE, gaveta, quemSimula } from "../comum/gaveta.js?v=54c78d4f9d";
-import { aoMudarCheia, emCheia, entrarCheia, iphone, podeCheia, sairCheia, temCheia } from "../comum/cheia.js?v=54c78d4f9d";
-import { Rede } from "../comum/rede.js?v=54c78d4f9d";
-import { qr } from "../comum/qr.js?v=54c78d4f9d";
-import { calarSom, estaMudo, som, somPreso } from "../comum/som.js?v=54c78d4f9d";
-import { Pintor } from "../comum/tela.js?v=54c78d4f9d";
-import { continuar, escolhaDeTempo, listaDoPlacar, tira } from "../comum/mesa.js?v=54c78d4f9d";
-import { Tv } from "../comum/tv.js?v=54c78d4f9d";
-import { atualizarElenco, elencoDeHoje, folhaDePapeis } from "../comum/papeis.js?v=54c78d4f9d";
+import { aviso, boneco, calar, capa, comoJogar, confete, corDe, falar, h, manterAceso, plural, semCapa } from "../comum/h.js?v=4ee0696329";
+import { cabe, diverso, FILTROS, GRUPOS, ligados, passa } from "../comum/filtros.js?v=4ee0696329";
+import { BASE, gaveta, quemSimula } from "../comum/gaveta.js?v=4ee0696329";
+import { aoMudarCheia, emCheia, entrarCheia, iphone, podeCheia, sairCheia, temCheia } from "../comum/cheia.js?v=4ee0696329";
+import { Rede } from "../comum/rede.js?v=4ee0696329";
+import { qr } from "../comum/qr.js?v=4ee0696329";
+import { calarSom, estaMudo, som, somPreso } from "../comum/som.js?v=4ee0696329";
+import { Pintor } from "../comum/tela.js?v=4ee0696329";
+import { continuar, escolhaDeTempo, listaDoPlacar, tira } from "../comum/mesa.js?v=4ee0696329";
+import { Tv } from "../comum/tv.js?v=4ee0696329";
+import { atualizarElenco, elencoDeHoje, folhaDePapeis } from "../comum/papeis.js?v=4ee0696329";
 
 const app = document.getElementById("app");
 const jogos = await fetch("api/jogos").then((r) => r.json()).catch(() => []);

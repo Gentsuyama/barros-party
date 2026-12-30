@@ -1,6 +1,6 @@
 // O lado do aparelho, sem tela e sem 3D (dá para testar fora do navegador). `certo` é a partida até onde a sala confirmou. `visto` é uma cópia adiantada
 // até AGORA, com os meus comandos que ainda estão no caminho: por isso o boneco e a tinta obedecem na hora. Quem vira poça só vira no `certo`.
-import { adiantar, andar, daFoto, escreve, le, resumo, TQ } from "./motor.js?v=54c78d4f9d";
+import { adiantar, andar, daFoto, escreve, le, resumo, TQ } from "./motor.js?v=4ee0696329";
 
 export class Cliente {
   /** ler(j, passo): o comando deste aparelho para o passo (número empacotado). aoEvento(ev, meu): o que aconteceu; `meu` = adiantado, só o que é meu. */

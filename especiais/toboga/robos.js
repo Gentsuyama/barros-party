@@ -1,6 +1,6 @@
 // Os robôs: veem o que uma pessoa vê e mexem o mesmo dedo. Sem empurrão escondido: a velocidade e o voo deles são os de todo mundo.
-import { AGUA, AR, daqui, DESCE, janelas, jatoLigado, melhorNoAr, mira, patoEm, RETO } from "./motor.js?v=54c78d4f9d";
-import { BOIA, JATO, MOLA, PAD, PATO } from "./percursos.js?v=54c78d4f9d";
+import { AGUA, AR, daqui, DESCE, janelas, jatoLigado, melhorNoAr, mira, patoEm, RETO } from "./motor.js?v=4ee0696329";
+import { BOIA, JATO, MOLA, PAD, PATO } from "./percursos.js?v=4ee0696329";
 
 /** `jeito`: de 0 (atrapalhado) a 1 (esperto). */
 export const menteNova = (jeito = 0.6) => ({ jeito, jan: -1, quer: false, no: RETO, olha: 0, desvio: 0 });

@@ -1,10 +1,10 @@
 // O toboágua em 3D. Só desenha o que o motor diz. As peças repetidas são cópias da mesma malha; o toboágua vai em pedaços, e só o que aparece é desenhado.
-import * as T from "../../comum/tres/three.min.js?v=54c78d4f9d";
-import { bolinha, corpo, crua, extra, membro, rosto } from "../ultimo/temas.js?v=54c78d4f9d";
-import { Massa } from "../ultimo/massa.js?v=54c78d4f9d";
-import { AGUA, AR, CHEGOU, daqui, feito, janelas, jatoLigado, mira, patoEm, VOLTANDO } from "./motor.js?v=54c78d4f9d";
-import { altura, BOIA, casa, JATO, PAD, PATO, R } from "./percursos.js?v=54c78d4f9d";
-import { boiaGeo, cenario, guardaSol, jatoGeo, molaGeo, padGeo, patoGeo, setaGeo, TEMAS } from "./enfeites.js?v=54c78d4f9d";
+import * as T from "../../comum/tres/three.min.js?v=4ee0696329";
+import { bolinha, corpo, crua, extra, membro, rosto } from "../ultimo/temas.js?v=4ee0696329";
+import { Massa } from "../ultimo/massa.js?v=4ee0696329";
+import { AGUA, AR, CHEGOU, daqui, feito, janelas, jatoLigado, mira, patoEm, VOLTANDO } from "./motor.js?v=4ee0696329";
+import { altura, BOIA, casa, JATO, PAD, PATO, R } from "./percursos.js?v=4ee0696329";
+import { boiaGeo, cenario, guardaSol, jatoGeo, molaGeo, padGeo, patoGeo, setaGeo, TEMAS } from "./enfeites.js?v=4ee0696329";
 
 /** Do bom para o fraco: nitidez, enfeites em volta, gotas no ar. */
 export const NIVEIS = [{ dpr: 2, volta: true, po: 120 }, { dpr: 1.5, volta: true, po: 80 }, { dpr: 1.1, volta: true, po: 50 }, { dpr: 0.85, volta: true, po: 24 }, { dpr: 0.65, volta: false, po: 0 }];

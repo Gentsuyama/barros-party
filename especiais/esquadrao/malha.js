@@ -1,5 +1,5 @@
 // A malha de caminhos dos robôs: um ponto a cada metro onde dá para ficar em pé, ligado aos vizinhos que se alcança andando, pulando ou descendo.
-import { ALTO, DEGRAU } from "./fisica.js?v=54c78d4f9d";
+import { ALTO, DEGRAU } from "./fisica.js?v=4ee0696329";
 
 const prontas = new Map();
 export function malhaDe(mapa) {

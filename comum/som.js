@@ -1,5 +1,5 @@
 // Sons e música sintetizados na hora: nada gravado, nada de terceiros.
-import { gaveta, quemSimula } from "./gaveta.js?v=54c78d4f9d";
+import { gaveta, quemSimula } from "./gaveta.js?v=4ee0696329";
 let ctx, geral;
 // No simulador só a TV faz som: dez telinhas tocando juntas ninguém aguenta. O botão de som de cada uma continua valendo.
 let mudo = (localStorage.getItem(gaveta("bp-mudo")) ?? (quemSimula && quemSimula !== "tv" ? "1" : "0")) === "1";

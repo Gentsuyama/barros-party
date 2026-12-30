@@ -1,7 +1,7 @@
 // O lado do aparelho, sem tela: `certo` é o lugar até onde a sala confirmou; `visto` é uma cópia adiantada até AGORA, com o que eu apertei e ainda está no caminho.
 // Por isso o meu bicho obedece na hora mesmo com a rede lenta. Mordida só vale quando vem no `certo`. A ideia é a do Último de Pé (ultimo/cliente.js).
-import { FACIL, PASSO } from "./conta.js?v=54c78d4f9d";
-import { andar, clonar, criar, daFoto, resumo } from "./motor.js?v=54c78d4f9d";
+import { FACIL, PASSO } from "./conta.js?v=4ee0696329";
+import { andar, clonar, criar, daFoto, resumo } from "./motor.js?v=4ee0696329";
 
 export class Cliente {
   /** agora(): o relógio da sala. enviar(tipo, v). aoCerto(e, w) e aoVisto(e, w): o que aconteceu. */

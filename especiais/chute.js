@@ -1,5 +1,5 @@
 // Goleiro, no celular de quem chuta: arraste para mirar no gol e deslize a bola para cima para chutar.
-import { boneco, bola, COR, texto } from "./camera/massinha.js?v=54c78d4f9d";
+import { boneco, bola, COR, texto } from "./camera/massinha.js?v=4ee0696329";
 
 export const css = true;
 

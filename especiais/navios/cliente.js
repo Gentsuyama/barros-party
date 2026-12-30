@@ -1,7 +1,7 @@
 // O lado do aparelho, sem tela: `certo` é o mar até onde a sala confirmou; `visto` é uma cópia adiantada até AGORA, com o que eu apertei e ainda está no caminho.
 // Por isso o navio obedece na hora mesmo com a rede lenta. Naufrágio e tesouro só valem quando vêm no `certo`. (O jeito é o do Último de Pé.)
-import { MELHORA, PASSO } from "./conta.js?v=54c78d4f9d";
-import { andar, clonar, criar, daFoto, resumo } from "./motor.js?v=54c78d4f9d";
+import { MELHORA, PASSO } from "./conta.js?v=4ee0696329";
+import { andar, clonar, criar, daFoto, resumo } from "./motor.js?v=4ee0696329";
 
 const lugar = (j) => ({ x: j.x, z: j.z, hx: j.hx, hz: j.hz });
 export class Cliente {

@@ -1,5 +1,5 @@
 // Barulhinhos da fazenda, sintetizados na hora. Respeitam o botão de som do app.
-import { estaMudo } from "../../comum/som.js?v=54c78d4f9d";
+import { estaMudo } from "../../comum/som.js?v=4ee0696329";
 let ctx = null; const ultimo = {};
 function toca(f0, f1, dura, tipo, vol, atraso = 0) { const t = ctx.currentTime + atraso + 0.005, o = ctx.createOscillator(), g = ctx.createGain(); o.type = tipo; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dura); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dura); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dura + 0.03); }
 const ESCALA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24], nota = (k) => 330 * 2 ** (ESCALA[Math.min(ESCALA.length - 1, k)] / 12);

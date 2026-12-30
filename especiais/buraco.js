@@ -1,11 +1,11 @@
 // Buraco Comilão na tela: o celular é o jogo inteiro (tela cheia, em volta do próprio buraco); a TV, se houver, só assiste: o mapa todo e, de vez em quando, quem está na frente.
 // Cada aparelho roda o mesmo motor da sala. `certo` é o jogo até onde a sala confirmou; `visto` é uma cópia adiantada até AGORA, com os meus toques que ainda
 // estão no caminho: por isso o buraco obedece na hora. Engolir rival, bônus e troca de cenário só valem quando vêm no `certo`.
-import { andar, clonar, daFoto, DIRS, ESPERA, GRADE, haTroca, limpo, maior, nivelDe, PARADO, PASSO, PRECISA, raioDe, resumo, tirarFoto } from "./buraco/motor.js?v=54c78d4f9d";
-import { BIOMAS } from "./buraco/biomas.js?v=54c78d4f9d";
-import { Cena, NIVEIS } from "./buraco/cena.js?v=54c78d4f9d";
-import { boneco as carinha, corDe, h } from "../comum/h.js?v=54c78d4f9d";
-import { deVerdade, seguidor } from "../comum/seguir.js?v=54c78d4f9d";
+import { andar, clonar, daFoto, DIRS, ESPERA, GRADE, haTroca, limpo, maior, nivelDe, PARADO, PASSO, PRECISA, raioDe, resumo, tirarFoto } from "./buraco/motor.js?v=4ee0696329";
+import { BIOMAS } from "./buraco/biomas.js?v=4ee0696329";
+import { Cena, NIVEIS } from "./buraco/cena.js?v=4ee0696329";
+import { boneco as carinha, corDe, h } from "../comum/h.js?v=4ee0696329";
+import { deVerdade, seguidor } from "../comum/seguir.js?v=4ee0696329";
 
 export const css = true;
 const vibra = (v) => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(v); } catch { /* iPhone não vibra */ } };

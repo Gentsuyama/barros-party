@@ -1,18 +1,18 @@
 // A tela da corrida: junta o mundo (mundo.js), a cena (cena.js, gente.js), os controles e o que aparece por cima.
-import { Vector3 } from "../../comum/tres/three.min.js?v=54c78d4f9d";
-import { boneco as carinha, corDe, h } from "../../comum/h.js?v=54c78d4f9d";
-import { projetar, seguidor } from "../../comum/seguir.js?v=54c78d4f9d";
-import { Cena, CORES4, FIGURAS } from "./cena.js?v=54c78d4f9d";
-import { Controles, temToque } from "./controles.js?v=54c78d4f9d";
-import { Gente } from "./gente.js?v=54c78d4f9d";
-import { CHEGOU, corpoNovo, FORA, memoriaEm, mundoNovo, progresso, TIQUE } from "./motor.js?v=54c78d4f9d";
-import { Mundo } from "./mundo.js?v=54c78d4f9d";
-import { COMPRIDO, objetivoDe, percursoDe, PERCURSOS, TIPOS } from "./percursos.js?v=54c78d4f9d";
-import { montar as montarPista } from "./pista.js?v=54c78d4f9d";
-import { pistaDe } from "./regras.js?v=54c78d4f9d";
-import { TEMAS } from "./temas.js?v=54c78d4f9d";
-import { toca } from "./sons.js?v=54c78d4f9d";
-import { mini } from "./mini.js?v=54c78d4f9d";
+import { Vector3 } from "../../comum/tres/three.min.js?v=4ee0696329";
+import { boneco as carinha, corDe, h } from "../../comum/h.js?v=4ee0696329";
+import { projetar, seguidor } from "../../comum/seguir.js?v=4ee0696329";
+import { Cena, CORES4, FIGURAS } from "./cena.js?v=4ee0696329";
+import { Controles, temToque } from "./controles.js?v=4ee0696329";
+import { Gente } from "./gente.js?v=4ee0696329";
+import { CHEGOU, corpoNovo, FORA, memoriaEm, mundoNovo, progresso, TIQUE } from "./motor.js?v=4ee0696329";
+import { Mundo } from "./mundo.js?v=4ee0696329";
+import { COMPRIDO, objetivoDe, percursoDe, PERCURSOS, TIPOS } from "./percursos.js?v=4ee0696329";
+import { montar as montarPista } from "./pista.js?v=4ee0696329";
+import { pistaDe } from "./regras.js?v=4ee0696329";
+import { TEMAS } from "./temas.js?v=4ee0696329";
+import { toca } from "./sons.js?v=4ee0696329";
+import { mini } from "./mini.js?v=4ee0696329";
 
 const SINAIS = ["👋", "😂", "😱", "💪", "👏", "❤️"], TROTES = [["🧼", "Sabão"], ["💨", "Vento"], ["🎈", "Balão"]], NOMECOR = ["VERMELHO", "AZUL", "AMARELO", "VERDE", "ROXO"];
 const vibra = (v) => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(v); } catch { /* iPhone não vibra */ } };

@@ -1,6 +1,6 @@
 // O lado do aparelho, sem tela: `certo` é a cidade até onde a sala confirmou; `visto` é uma cópia adiantada até AGORA, com os meus botões que ainda estão no caminho.
 // Por isso o monstrão obedece na hora mesmo com a rede lenta. Ponto, tombo e tamanho só valem quando vêm no `certo`. A ideia é a do Último de Pé (ultimo/cliente.js).
-import { andar, clonar, criar, daFoto, JOGA, PASSO, resumo, SOPRO } from "./motor.js?v=54c78d4f9d";
+import { andar, clonar, criar, daFoto, JOGA, PASSO, resumo, SOPRO } from "./motor.js?v=4ee0696329";
 
 export class Cliente {
   /** agora(): o relógio da sala. enviar(tipo, v). aoCerto(e, w) e aoVisto(e, w): o que aconteceu. */

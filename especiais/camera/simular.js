@@ -1,6 +1,6 @@
 // Gente de mentira para testar sem câmera (?simular=1). Sai no mesmo formato cru do MediaPipe, com tremor de leitura,
 // e passa pelo mesmo caminho da câmera de verdade.
-import { esqueleto } from "./medidas.js?v=54c78d4f9d";
+import { esqueleto } from "./medidas.js?v=4ee0696329";
 
 export const PARADO = [-10, -6, 10, 6, -3, -3, 3, 3];
 const sino = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(Math.random() * 6.2832);

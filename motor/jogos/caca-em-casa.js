@@ -1,7 +1,7 @@
 // 35. Caça em Casa: ache o objeto pedido, mostre e os outros aprovam. Os três primeiros pontuam.
-import { Recusa,                                                  } from "./contrato.js?v=54c78d4f9d";
-import { PEDIDOS } from "./conteudo/caca-em-casa.js?v=54c78d4f9d";
-import { daIdade, lerEscolha, melhores, nomeDe, placar, seg, pontosDe } from "./util.js?v=54c78d4f9d";
+import { Recusa,                                                  } from "./contrato.js?v=4ee0696329";
+import { PEDIDOS } from "./conteudo/caca-em-casa.js?v=4ee0696329";
+import { daIdade, lerEscolha, melhores, nomeDe, placar, seg, pontosDe } from "./util.js?v=4ee0696329";
 
                
                                                                                                                

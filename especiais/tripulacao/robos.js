@@ -1,6 +1,6 @@
 // Os robôs jogam os dois lados só com o que o boneco deles vê: andam até as tarefas, consertam, avisam, desconfiam, mentem e votam.
-import { rumo, salaEm } from "./mapas.js?v=54c78d4f9d";
-import { AVISO, corposVistos, eSab, SEG, sinal, vistos, vivo, cara } from "./partida.js?v=54c78d4f9d";
+import { rumo, salaEm } from "./mapas.js?v=4ee0696329";
+import { AVISO, corposVistos, eSab, SEG, sinal, vistos, vivo, cara } from "./partida.js?v=4ee0696329";
 
 export const mente = (n) => ({ a: null, ate: 0, vai: null, sus: Array(n).fill(0), viu: Array(n).fill(0), onde: Array(n).fill(-1), corpo: 0, sab: 0, fui: -1, fala: 0 });
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);

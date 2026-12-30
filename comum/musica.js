@@ -1,6 +1,6 @@
 // Sem servidor nosso no meio: o navegador busca os trechos direto na Apple, com as mesmas regras e filtros do servidor.
-import { criarMusica } from "../motor/servidor/musica.js?v=54c78d4f9d";
-import { faixas } from "../motor/faixas.js?v=54c78d4f9d";
+import { criarMusica } from "../motor/servidor/musica.js?v=4ee0696329";
+import { faixas } from "../motor/faixas.js?v=4ee0696329";
 
 const responder = criarMusica((url) => fetch(url, { signal: AbortSignal.timeout(9000), credentials: "omit", referrerPolicy: "no-referrer", redirect: "error" }), Date.now, faixas);
 const capas = new Map();

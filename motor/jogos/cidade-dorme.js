@@ -1,7 +1,7 @@
 // 1. Cidade Dorme, no jeito clássico: assassino ataca à noite, detetive investiga, anjo protege, e a cidade vota de dia.
-import { Recusa,                                                                            } from "./contrato.js?v=54c78d4f9d";
-import { FICHA, ORDEM, PISTAS,        } from "./conteudo/cidade-dorme.js?v=54c78d4f9d";
-import { explicar, contar, escolhaDeJogador, lerEscolha, nomeDe, quemFalta, seg } from "./util.js?v=54c78d4f9d";
+import { Recusa,                                                                            } from "./contrato.js?v=4ee0696329";
+import { FICHA, ORDEM, PISTAS,        } from "./conteudo/cidade-dorme.js?v=4ee0696329";
+import { explicar, contar, escolhaDeJogador, lerEscolha, nomeDe, quemFalta, seg } from "./util.js?v=4ee0696329";
 
                                                                               
                

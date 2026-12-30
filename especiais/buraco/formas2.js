@@ -1,5 +1,5 @@
 // Mais coisas de massinha: floresta, Rio, Paris, Egito, praia, polo, fazenda e espaço. As regras estão em formas1.js.
-import { ALEGRES, arvore, barco, barraca, bicho, boneconeve, carro, casa, guarda, olhos, onibus, palma, pinho, predio, rodas, vagao } from "./formas1.js?v=54c78d4f9d";
+import { ALEGRES, arvore, barco, barraca, bicho, boneconeve, carro, casa, guarda, olhos, onibus, palma, pinho, predio, rodas, vagao } from "./formas1.js?v=4ee0696329";
 const B = "#ffffff", CREME = "#fff3dc", CINZA = "#9aa0ae", ESCURO = "#3a3f4d", PRETO = "#2a2d38", MAD = "#a06a3c", MAD2 = "#7d4f2c", VERM = "#e8483f", AMAR = "#ffc93c", FOLHA = "#5cb84e", LARAN = "#ff9338", OURO = "#f5bf3a", GELO = "#cfeaff", VIDRO = "#8fd0f0", NEVE = "#fbfdff", PEDRA = "#a8a6a0", AREIA = "#e8c27a", AREIA2 = "#d4a55c";
 const T = { t: 1 }, L = { l: 1 }, DE = 1.5708;
 const cogu = (b, r = 0.6) => { b.to(0, 0, 0, [[0.24, 0], [0.17, 0.35], [0.2, 0.7]], CREME).do(0, 0.6, 0, r, B, { t: 1, sy: 0.85 }).ci(0, 0.57, 0, r * 0.96, 0.06, "#f2dcc0"); for (let i = 0; i < 5; i++) b.bo(Math.cos(i * 1.3) * r * 0.62, 0.6 + r * 0.55, Math.sin(i * 1.3) * r * 0.62, r * 0.17, B, { m: 3, n: 6 }); return b.bo(0, 0.6 + r * 0.82, 0, r * 0.2, B, { m: 3, n: 6 }); };

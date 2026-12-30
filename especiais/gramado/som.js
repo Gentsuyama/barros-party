@@ -1,5 +1,5 @@
 // Sons feitos na hora: chute, apito, trave, rede e a torcida, que é um ruído que cresce e baixa com o jogo. O jeito de ligar veio do ramo esquadrao.
-import { estaMudo } from "../../comum/som.js?v=54c78d4f9d";
+import { estaMudo } from "../../comum/som.js?v=4ee0696329";
 let cx = null, geral, ruido, torcida = null;
 export function abrirSom() {
   try { if (!cx) { cx = new AudioContext(); const p = cx.createDynamicsCompressor(); geral = cx.createGain(); geral.gain.value = 0.5; geral.connect(p).connect(cx.destination); ruido = cx.createBuffer(1, cx.sampleRate * 2, cx.sampleRate); const d = ruido.getChannelData(0); let a = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; a = a * 0.96 + w * 0.12; d[i] = a * 0.7 + w * 0.3; }

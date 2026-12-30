@@ -1,10 +1,10 @@
 // 80. Bingo: cada um com a sua cartela no celular; a TV canta a bola. Bateu, ainda dá tempo de quem completou junto dividir a vitória.
 // A bola só sai quando alguém toca em "Sortear bola", na TV ou no celular de quem abriu a sala (ou no automático, se ligarem).
 // Com cartelas de papel, o app é só o globo: quem comanda confere no quadro e diz se valeu.
-import { PALCO, Recusa,                                                                             } from "./contrato.js?v=54c78d4f9d";
-import { explicar, lista, nomeDe, seg } from "./util.js?v=54c78d4f9d";
+import { PALCO, Recusa,                                                                             } from "./contrato.js?v=4ee0696329";
+import { explicar, lista, nomeDe, seg } from "./util.js?v=4ee0696329";
 // @ts-ignore: JS puro, o mesmo arquivo da página
-import { colunaDe, erroNasFaixas, FIGURAS, letraDe, PRONTAS, quantas } from "../../especiais/bingo-figuras.js?v=54c78d4f9d";
+import { colunaDe, erroNasFaixas, FIGURAS, letraDe, PRONTAS, quantas } from "../../especiais/bingo-figuras.js?v=4ee0696329";
 
 /** papel: as cartelas são de papel. faixas: de quanto a quanto vai cada coluna. */
                                                                                                                                                                  

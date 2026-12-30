@@ -1,8 +1,8 @@
-import { aviso, h, manterAceso } from "../comum/h.js?v=54c78d4f9d";
-import { gaveta } from "../comum/gaveta.js?v=54c78d4f9d";
-import { aoMudarCheia, emCheia, entrarCheia, podeCheia } from "../comum/cheia.js?v=54c78d4f9d";
-import { Rede } from "../comum/rede.js?v=54c78d4f9d";
-import { fundo, Tv } from "../comum/tv.js?v=54c78d4f9d";
+import { aviso, h, manterAceso } from "../comum/h.js?v=4ee0696329";
+import { gaveta } from "../comum/gaveta.js?v=4ee0696329";
+import { aoMudarCheia, emCheia, entrarCheia, podeCheia } from "../comum/cheia.js?v=4ee0696329";
+import { Rede } from "../comum/rede.js?v=4ee0696329";
+import { fundo, Tv } from "../comum/tv.js?v=4ee0696329";
 
 const app = document.getElementById("app");
 const jogos = await fetch("api/jogos").then((r) => r.json()).catch(() => []);

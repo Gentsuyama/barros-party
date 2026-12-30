@@ -1,7 +1,7 @@
 // 31. Vendedor Maluco: desenhe uma invenção, venda e receba investimento.
-import { Recusa,                                                              } from "./contrato.js?v=54c78d4f9d";
-import { PROBLEMAS } from "./conteudo/vendedor-maluco.js?v=54c78d4f9d";
-import { daIdade, estaoJuntos, lerDesenho, lerEscolha, lerTexto, melhores, nomeDe, placar, quemFalta, seg, pontosDe } from "./util.js?v=54c78d4f9d";
+import { Recusa,                                                              } from "./contrato.js?v=4ee0696329";
+import { PROBLEMAS } from "./conteudo/vendedor-maluco.js?v=4ee0696329";
+import { daIdade, estaoJuntos, lerDesenho, lerEscolha, lerTexto, melhores, nomeDe, placar, quemFalta, seg, pontosDe } from "./util.js?v=4ee0696329";
 
                                                                                                           
                

@@ -1,11 +1,11 @@
 // 70. Tanques de Massinha: ande com um dedo, mire com o outro, quebre blocos, cresça e escolha canhões. Quem vira massinha volta logo, com parte do nível.
 // A partida é uma conta que dá sempre o mesmo resultado (web/especiais/tanque/motor.js): a sala manda só os dedos de cada um, e cada aparelho refaz a arena.
-import { PALCO, Recusa,                                                                              } from "./contrato.js?v=54c78d4f9d";
-import { DOIS_TIMES, explicar, lista, repartir, seg, timeEm } from "./util.js?v=54c78d4f9d";
-import { CANHOES } from "../../especiais/tanque/canhoes.js?v=54c78d4f9d";
-import { ESCOLHE, FACIL, GRADE, JOGA, PASSO, SEG, vale } from "../../especiais/tanque/conta.js?v=54c78d4f9d";
-import { andar, CHEFAO, criar, daFoto, LIVRE, MEIO, resumo, sobrou, TIMES, tirarFoto } from "../../especiais/tanque/motor.js?v=54c78d4f9d";
-import { menteNova, pensar } from "../../especiais/tanque/robos.js?v=54c78d4f9d";
+import { PALCO, Recusa,                                                                              } from "./contrato.js?v=4ee0696329";
+import { DOIS_TIMES, explicar, lista, repartir, seg, timeEm } from "./util.js?v=4ee0696329";
+import { CANHOES } from "../../especiais/tanque/canhoes.js?v=4ee0696329";
+import { ESCOLHE, FACIL, GRADE, JOGA, PASSO, SEG, vale } from "../../especiais/tanque/conta.js?v=4ee0696329";
+import { andar, CHEFAO, criar, daFoto, LIVRE, MEIO, resumo, sobrou, TIMES, tirarFoto } from "../../especiais/tanque/motor.js?v=4ee0696329";
+import { menteNova, pensar } from "../../especiais/tanque/robos.js?v=4ee0696329";
 
                                                                                                                                       // tema -1: sorteado
                                                                                 

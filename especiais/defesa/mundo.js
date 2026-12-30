@@ -1,7 +1,7 @@
 // A partida: ondas, monstrinhos, tiros, montagens e a turma. Uma conta só, que sempre dá o mesmo resultado, feita pela sala. O estado `w` é JSON puro;
 // o que se refaz sozinho (malhas de caminho, filas de comandos, avisos) fica fora dele, em `vida(w)`.
-import { ARMAS, ATIRA, BOLO, CHEFES, danoDaArma, devolve, FOTO, GELEINHA, HABIL, MAX_NIVEL, MAX_OBRAS, MAX_VIVOS, MONSTROS, NIVEIS, NIVEL_OBRA, OBRAS, OFICIOS, precoMelhora, precoObra, RECARREGA, S, SOPRO, TIQUE, VIDA, vidaObra } from "./dados.js?v=54c78d4f9d";
-import { campo, casaDe, desce, enxerga, lugar, meioX, meioZ, mover, podeObra, raio, soltar } from "./mapas.js?v=54c78d4f9d";
+import { ARMAS, ATIRA, BOLO, CAB, CABECA, CHEFES, danoDaArma, devolve, FOTO, GELEINHA, HABIL, MAX_NIVEL, MAX_OBRAS, MAX_VIVOS, MONSTROS, NIVEIS, NIVEL_OBRA, OBRAS, OFICIOS, OLHO, precoMelhora, precoObra, RECARREGA, S, SOPRO, TIQUE, VIDA, vidaObra } from "./dados.js?v=4ee0696329";
+import { campo, casaDe, desce, enxerga, lugar, meioX, meioZ, mover, podeObra, raio, soltar } from "./mapas.js?v=4ee0696329";
 
 export const EV = { sai: 1, caiu: 3, levantou: 4, nuvem: 5, onda: 6, venceu: 7, comido: 8, estouro: 9, habil: 10, sinal: 11, quebrou: 13, cuspe: 14, arma: 15, raio: 16, mordeu: 18, chefe: 19, roubou: 20, some: 21 };
 const DT = TIQUE / 1000, seg = (s) => Math.round(s * S), cem = (v) => Math.round(v * 100) / 100, dm = (v) => Math.round(v * 10);
@@ -98,7 +98,7 @@ function fere(w, x, m, dano, quem, e = null) {
   const tira = Math.min(m.h, dano); m.h = Math.round((m.h - dano) * 10) / 10; if (j) j.dm = Math.round(j.dm + tira); if (m.h <= 0) morre(w, x, m, quem);
 }
 function morre(w, x, m, quem) {
-  const T = MONSTROS[m.t]; m.h = 0; w.mortos++; if (quem >= 0) w.j[quem].k++; w.troco = (w.troco ?? 0) + (T.vale * 0.55 + (m.a === 1 && T.rouba ? T.rouba : 0)) * NIVEIS[w.nivel].moedas; const inteiro = Math.floor(w.troco); w.moedas += inteiro; w.troco = cem(w.troco - inteiro); x.ev.push([EV.sai, m.n, m.t, dm(m.x), dm(m.z), quem]);
+  const T = MONSTROS[m.t]; m.h = 0; w.mortos++; if (quem >= 0) w.j[quem].k++; w.troco = (w.troco ?? 0) + (T.vale * 0.55 + (m.a === 1 && T.rouba ? T.rouba : 0)) * NIVEIS[w.nivel].moedas; const inteiro = Math.floor(w.troco); w.moedas += inteiro; w.troco = cem(w.troco - inteiro); x.ev.push([EV.sai, m.n, m.t, dm(m.x), dm(m.z), quem, m.cab ? 1 : 0]);
   if (T.parte) for (let k = 0; k < T.parte; k++) nascer(w, x, GELEINHA, m.x + Math.cos(k * 2.1) * 0.5, m.z + Math.sin(k * 2.1) * 0.5);
   if (T.bomba && quem >= 0) for (const o of w.m) if (o !== m && o.h > 0 && Math.hypot(o.x - m.x, o.z - m.z) < T.bomba) fere(w, x, o, 45, quem); // estourada longe, pega os outros
 }
@@ -111,6 +111,8 @@ function fereBolo(w, x, dano) { w.bolo = Math.max(0, Math.round(w.bolo - dano * 
 
 // ---------- os tiros da turma ----------
 const visivel = (w, m, px, pz) => { const T = MONSTROS[m.t]; return m.h > 0 && !(T.cava && !m.a) && !(T.some && (m.x - px) ** 2 + (m.z - pz) ** 2 > 90); };
+/** O tiro de gente passa na altura da cabeça? Robô mira reto e não ganha isto. */
+function naCabeca(j, m, t) { const T = MONSTROS[m.t]; if (!j.h || T.chefe || !T.e || (T.cava && !m.a)) return false; const y = OLHO + Math.tan(j.pi) * Math.max(0.5, t) - (T.voa ? 0.75 : 0); return y > CAB[0] * T.e && y < CAB[1] * T.e; }
 function atirar(w, x, i, j) {
   const nuvem = j.est === 2, s = j.mao, a = nuvem ? SOPRO : j.a[s], A = ARMAS[a], forca = danoDaArma(a, nuvem ? 1 : j.nv[s]) * (j.ol > w.tk ? 2 : 1) * (j.of === 4 ? 1.12 : 1) * (j.facil ? 1.3 : 1);
   j.cd = w.tk + Math.max(1, Math.round(A.cad * S)); if (A.pente && !nuvem) { j.pe[s]--; if (j.pe[s] <= 0) j.rec = w.tk + seg(A.rec * (j.of === 3 ? 0.65 : 1)); }
@@ -121,7 +123,7 @@ function atirar(w, x, i, j) {
     const pega = []; for (const m of w.m) { if (!visivel(w, m, j.x, j.z)) continue; const ex = m.x - j.x, ez = m.z - j.z, t = ex * dx + ez * dz; if (t < -0.3 || t > ate + MONSTROS[m.t].r) continue; if (Math.abs(ex * dz - ez * dx) < MONSTROS[m.t].r + folga + t * giro) pega.push([t, m]); }
     pega.sort((q, r) => q[0] - r[0]); const ef = { lento: A.lento, gelo: A.gelo, empurra: A.empurra, dx, dz };
     if (A.area) { const t = pega.length ? Math.max(0, pega[0][0]) : ate; estoura(w, x, j.x + dx * t, j.z + dz * t, A.area, forca, i, ef, a); continue; }
-    for (const [, m] of pega.slice(0, A.fura + 1)) fere(w, x, m, forca, i, ef);
+    for (const [t, m] of pega.slice(0, A.fura + 1)) { const cab = A.leque === 1 && naCabeca(j, m, t); m.cab = cab ? 1 : 0; fere(w, x, m, cab ? forca * CABECA : forca, i, ef); }
     if (A.cadeia && pega.length) x.ev.push([EV.raio, dm(j.x), dm(j.z), ...pula(w, x, pega[0][1], A.cadeia, forca * 0.7, i, 5.5)]);
   }
 }

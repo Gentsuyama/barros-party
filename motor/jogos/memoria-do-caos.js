@@ -1,6 +1,6 @@
 // 34. Memória do Caos: olhe a cena, ela some e volta diferente. Marque o que mudou.
-import { Recusa,                                                    } from "./contrato.js?v=54c78d4f9d";
-import { melhores, nomeDe, placar, quemFalta, seg, pontosDe } from "./util.js?v=54c78d4f9d";
+import { Recusa,                                                    } from "./contrato.js?v=4ee0696329";
+import { melhores, nomeDe, placar, quemFalta, seg, pontosDe } from "./util.js?v=4ee0696329";
 
                
                                                                                                                       

@@ -2,7 +2,7 @@
 // Quem passa, quem está no sofá ou quem entra no quadro nunca toma a vaga: se o dono some, ela fica guardada até ele voltar.
 // O dono é reconhecido por onde deveria estar, pelo tamanho do corpo e pela cor da roupa. A cor é um punhado de números que só
 // existe na memória deste aparelho enquanto o jogo está aberto: não é gravada nem enviada.
-import { espacoDaMarca, faixasDaCamera, P } from "./medidas.js?v=54c78d4f9d";
+import { espacoDaMarca, faixasDaCamera, P } from "./medidas.js?v=4ee0696329";
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const limite = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));

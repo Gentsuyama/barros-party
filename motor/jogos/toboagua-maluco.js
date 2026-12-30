@@ -1,10 +1,10 @@
 // 68. Toboágua Maluco: descida de toboágua em que dá para pular a borda, planar e cair mais embaixo. Uma descida comprida; no Campeonato, várias curtas.
 // Como no Último de Pé (63), a corrida é uma conta que dá sempre o mesmo resultado (web/especiais/toboga/motor.js): a sala manda só os botões, e cada aparelho refaz a descida.
-import { PALCO, Recusa,                                                                              } from "./contrato.js?v=54c78d4f9d";
-import { explicar, lista, seg } from "./util.js?v=54c78d4f9d";
-import { andar, CHEGOU, criar, daFoto, DESCE, lugares, PASSO, resumo, RETO, tirarFoto } from "../../especiais/toboga/motor.js?v=54c78d4f9d";
-import { PERCURSOS, QUANTOS } from "../../especiais/toboga/percursos.js?v=54c78d4f9d";
-import { menteNova, pensar } from "../../especiais/toboga/robos.js?v=54c78d4f9d";
+import { PALCO, Recusa,                                                                              } from "./contrato.js?v=4ee0696329";
+import { explicar, lista, seg } from "./util.js?v=4ee0696329";
+import { andar, CHEGOU, criar, daFoto, DESCE, lugares, PASSO, resumo, RETO, tirarFoto } from "../../especiais/toboga/motor.js?v=4ee0696329";
+import { PERCURSOS, QUANTOS } from "../../especiais/toboga/percursos.js?v=4ee0696329";
+import { menteNova, pensar } from "../../especiais/toboga/robos.js?v=4ee0696329";
 
                                                                                                                         
                                                                                 

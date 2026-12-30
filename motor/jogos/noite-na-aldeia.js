@@ -1,7 +1,7 @@
 // 2. Noite na Aldeia: 21 papéis, cada um com um poder e um jeito de ganhar. Os textos deles estão em conteudo/noite-na-aldeia.ts.
-import { Recusa,                                                                                                      } from "./contrato.js?v=54c78d4f9d";
-import { BOBAS, FICHA, LADO, ORDEM, PALPITAR,        } from "./conteudo/noite-na-aldeia.js?v=54c78d4f9d";
-import { explicar, escolhaDeJogador, lerEscolha, lerEscolhas, nomeDe, quemFalta, seg } from "./util.js?v=54c78d4f9d";
+import { Recusa,                                                                                                      } from "./contrato.js?v=4ee0696329";
+import { BOBAS, FICHA, LADO, ORDEM, PALPITAR,        } from "./conteudo/noite-na-aldeia.js?v=4ee0696329";
+import { explicar, escolhaDeJogador, lerEscolha, lerEscolhas, nomeDe, quemFalta, seg } from "./util.js?v=4ee0696329";
 
                                                                                                                   
                                                                                            

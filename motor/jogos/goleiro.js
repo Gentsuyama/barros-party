@@ -1,7 +1,7 @@
 // 15. Goleiro: um defende com o corpo na tela grande, os outros chutam pelo celular. Troca a cada 5 chutes.
-import { PALCO, Recusa } from "./contrato.js?v=54c78d4f9d";
-import { abrirTurno, acabarPorPontos, calibrar, fabricar, mudar,           } from "./camera.js?v=54c78d4f9d";
-import { nomeDe } from "./util.js?v=54c78d4f9d";
+import { PALCO, Recusa } from "./contrato.js?v=4ee0696329";
+import { abrirTurno, acabarPorPontos, calibrar, fabricar, mudar,           } from "./camera.js?v=4ee0696329";
+import { nomeDe } from "./util.js?v=4ee0696329";
 
                                                                                                 
                                                                                                                                                                                                      

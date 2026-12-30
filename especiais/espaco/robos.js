@@ -1,7 +1,7 @@
 // A cabeça dos robôs. Roda só na sala (e nas provas): escolhe um rival, um coração ou o próximo arco, e mexe o mesmo manche que a gente mexe.
-import { CORRE, manche, MEIO, seg } from "./conta.js?v=54c78d4f9d";
-import { ALTO, amigos, coracao, CORACOES, cometa, POR_VOLTA, SUBIDA } from "./motor.js?v=54c78d4f9d";
-import { DOBRAS } from "./dobras.js?v=54c78d4f9d";
+import { CORRE, manche, MEIO, seg } from "./conta.js?v=4ee0696329";
+import { ALTO, amigos, coracao, CORACOES, cometa, POR_VOLTA, SUBIDA } from "./motor.js?v=4ee0696329";
+import { DOBRAS } from "./dobras.js?v=4ee0696329";
 
 /** esperto: de 0 (distraído) a 1 (piloto de verdade). */
 export const menteNova = (esperto = 0.5) => ({ esperto, alvo: -1, desde: 0, folga: 0, x: 0, y: 0 });

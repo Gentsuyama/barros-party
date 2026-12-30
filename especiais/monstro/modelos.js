@@ -1,8 +1,8 @@
 // As formas do Monstrão na Cidade, todas de massinha e feitas por código: os dez monstrões, o robozão, e as peças de prédio de cada cidade.
 // O que é branco puro numa peça de prédio pega a cor sorteada daquele prédio.
-import * as T from "../../comum/tres/three.min.js?v=54c78d4f9d";
-import { Massa } from "../ultimo/massa.js?v=54c78d4f9d";
-import { TIPOS } from "./motor.js?v=54c78d4f9d";
+import * as T from "../../comum/tres/three.min.js?v=4ee0696329";
+import { Massa } from "../ultimo/massa.js?v=4ee0696329";
+import { TIPOS } from "./motor.js?v=4ee0696329";
 
 /** A malha no tamanho em que foi feita (Massa.pronta muda a escala; aqui cada peça tem de encaixar na outra). */
 function vira(m) { const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(m.p, 3)); g.setAttribute("normal", new T.Float32BufferAttribute(m.n, 3)); g.setAttribute("color", new T.Float32BufferAttribute(m.c, 3)); g.setIndex(m.i); return g; }

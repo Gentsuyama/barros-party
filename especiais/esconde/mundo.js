@@ -1,7 +1,7 @@
 // A partida do Vira Coisa. Só a sala roda isto. O estado (`w`) é JSON pequeno: números das arrumações e as pessoas. O resto (`vida`) se refaz dele.
-import { NOMES, TAM } from "./coisas.js?v=54c78d4f9d";
-import { arrumar, erguer, grade, LUGARES, TIPOS, Visao } from "./lugares.js?v=54c78d4f9d";
-import { cabe, corpo, mover, PASSO, raio, rumo } from "./fisica.js?v=54c78d4f9d";
+import { NOMES, TAM } from "./coisas.js?v=4ee0696329";
+import { arrumar, erguer, grade, LUGARES, TIPOS, Visao } from "./lugares.js?v=4ee0696329";
+import { cabe, corpo, mover, PASSO, raio, rumo } from "./fisica.js?v=4ee0696329";
 
 export const TIQUE = PASSO, SEG = 1000 / TIQUE, LOTE = 2; // a sala anda 20 vezes por segundo e manda notícias 10 vezes
 export const ESCONDER = 0, PROCURAR = 1, REVELAR = 2, ACABOU = 3;
