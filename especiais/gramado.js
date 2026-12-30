@@ -1,8 +1,8 @@
 // Craque da Vez na tela. Este arquivo é leve: o vestiário abre na hora e o 3D só é buscado quando a bola vai rolar.
-import { boneco, corDe, h } from "../comum/h.js?v=f77ef1637f";
-import { trazer } from "../comum/trazer.js?v=f77ef1637f";
-import { escudo } from "./gramado/escudo.js?v=f77ef1637f";
-import { CAMPOS, ESQUEMAS, estrelas, TIMES } from "./gramado/times.js?v=f77ef1637f";
+import { boneco, corDe, h } from "../comum/h.js?v=33adc944dd";
+import { trazer } from "../comum/trazer.js?v=33adc944dd";
+import { escudo } from "./gramado/escudo.js?v=33adc944dd";
+import { CAMPOS, ESQUEMAS, estrelas, TIMES } from "./gramado/times.js?v=33adc944dd";
 
 export const css = true;
 export function montar(el, dados, api) {
@@ -11,7 +11,7 @@ export function montar(el, dados, api) {
     dados = d; const novo = chave(d); if (qual === novo) return parte?.atualizar(d); qual = novo; parte?.desmontar(); parte = null; el.replaceChildren(); document.documentElement.classList.remove("gr-cheia");
     if (d.fase === "vestiario") return void (parte = vestiario(el, d, api)); if (d.fase === "entre") return void (parte = entre(el, d, api)); if (d.fase === "fim") { el.append(d.tor ? quadroTorneio(d) : cartaz(d)); return void (parte = { atualizar() {}, desmontar() {} }); }
     const caixa = h("div", { class: "gr " + (d.eu >= 0 ? "gr-jogo" : "gr-tv") }, h("p", { class: "gr-carrega" }, "Cortando a grama...")); el.append(caixa); if (d.eu >= 0) document.documentElement.classList.add("gr-cheia");
-    try { const m = await trazer(() => import("./gramado/jogo.js?v=f77ef1637f")); await document.fonts?.ready; await new Promise((r) => setTimeout(r, 30)); if (morto || qual !== novo) return; caixa.replaceChildren(); parte = m.abrir(caixa, dados, api); }
+    try { const m = await trazer(() => import("./gramado/jogo.js?v=33adc944dd")); await document.fonts?.ready; await new Promise((r) => setTimeout(r, 30)); if (morto || qual !== novo) return; caixa.replaceChildren(); parte = m.abrir(caixa, dados, api); }
     catch (e) { console.error(e); if (!morto) caixa.replaceChildren(h("div", { class: "gr-erro", role: "alert" }, h("b", {}, "Este aparelho não conseguiu abrir o 3D."), h("p", {}, "Feche outras abas e tente de novo. Se não der, use outro aparelho: um robô segura o seu lugar."), h("button", { type: "button", class: "bt forte", onclick: () => { qual = null; trocar(dados); } }, "Tentar de novo"))); }
   };
   trocar(dados); return { atualizar: trocar, desmontar() { morto = true; parte?.desmontar(); document.documentElement.classList.remove("gr-cheia"); } };

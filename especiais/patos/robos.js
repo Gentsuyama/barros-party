@@ -1,7 +1,7 @@
 // A cabeça das patas de robô. Só roda na sala (e nas provas): o que sai daqui é uma direção igual à do dedo de alguém.
-import { DIRS, QUA } from "./conta.js?v=f77ef1637f";
-import { rumo } from "./lagos.js?v=f77ef1637f";
-import { casa, GAIVOTA, JACARE, REDEMOINHO, SOLTO } from "./motor.js?v=f77ef1637f";
+import { DIRS, QUA } from "./conta.js?v=33adc944dd";
+import { rumo } from "./lagos.js?v=33adc944dd";
+import { casa, GAIVOTA, JACARE, REDEMOINHO, SOLTO } from "./motor.js?v=33adc944dd";
 
 /** jeito de 0 a 1: quanto enxerga longe, desvia e aproveita a fila. */
 export const menteNova = (jeito) => ({ jeito, alvo: -1, ate: 0, volta: false, pausa: 0, erro: 0 });

@@ -1,6 +1,6 @@
 // Ajuste do Bingo: quantas bolas, quantas colunas e de quanto a quanto vai cada uma. Só manda para a sala quando está tudo certo.
-import { h } from "../comum/h.js?v=f77ef1637f";
-import { erroNasFaixas, letraDe, MAX_BOLAS, MAX_COLUNAS, PRONTAS, quantas, repartir } from "../especiais/bingo-figuras.js?v=f77ef1637f";
+import { h } from "../comum/h.js?v=33adc944dd";
+import { erroNasFaixas, letraDe, MAX_BOLAS, MAX_COLUNAS, PRONTAS, quantas, repartir } from "../especiais/bingo-figuras.js?v=33adc944dd";
 export const css = true;
 
 export function montar(el, dados, api) {

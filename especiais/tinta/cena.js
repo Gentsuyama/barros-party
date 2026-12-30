@@ -1,12 +1,12 @@
 // O desenho em 3D: o mapa numa malha só, com a tinta vinda de uma folha pequena (uma cor por canal) que o próprio desenho alisa e estampa;
 // bonecos, gotas e enfeites em peças repetidas. Pintar custa só mandar a folha de novo (uns 170 KB para a placa de vídeo, nada de refazer malha).
 // Partes da luz, da qualidade que se ajusta e das faíscas vieram de web/especiais/esquadrao/cena.js (ramo esquadrao).
-import * as T from "../../comum/tres/three.min.js?v=f77ef1637f";
-import { FERRAMENTAS, SUJINHOS } from "./ferramentas.js?v=f77ef1637f";
-import { C, MURO } from "./mapas.js?v=f77ef1637f";
-import { clarear, Massa, texturaMassa } from "./massa.js?v=f77ef1637f";
-import * as MD from "./modelos.js?v=f77ef1637f";
-import { altura, carroEm, YAW } from "./motor.js?v=f77ef1637f";
+import * as T from "../../comum/tres/three.min.js?v=33adc944dd";
+import { FERRAMENTAS, SUJINHOS } from "./ferramentas.js?v=33adc944dd";
+import { C, MURO } from "./mapas.js?v=33adc944dd";
+import { clarear, Massa, texturaMassa } from "./massa.js?v=33adc944dd";
+import * as MD from "./modelos.js?v=33adc944dd";
+import { altura, carroEm, YAW } from "./motor.js?v=33adc944dd";
 
 /** Cores claras e apagadas no cenário: quem brilha é a tinta. */
 const TEMAS = {

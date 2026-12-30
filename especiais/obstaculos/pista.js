@@ -1,7 +1,7 @@
 // Do desenho em dados ao percurso de verdade: a largada, os obstáculos na ordem, os descansos com checkpoint e a chegada.
-import { montarArena } from "./arenas.js?v=f77ef1637f";
-import { Obra, terminar } from "./obra.js?v=f77ef1637f";
-import { OBSTACULOS } from "./pecas.js?v=f77ef1637f";
+import { montarArena } from "./arenas.js?v=33adc944dd";
+import { Obra, terminar } from "./obra.js?v=33adc944dd";
+import { OBSTACULOS } from "./pecas.js?v=33adc944dd";
 
 /** def: { id, nome, tema, tipo, regra, seq: [["martelos", {...}], "dir", ...], semente } */
 export function montar(def) {

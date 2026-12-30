@@ -1,6 +1,6 @@
 // 17. Vampiro no Castelo: o primeiro vampiro converte um por noite. Prendam ele antes que o time vire maioria.
-import { Recusa,                                                                            } from "./contrato.js?v=f77ef1637f";
-import { contar, escolhaDeJogador, explicar, lerEscolha, nomeDe, quemFalta, seg } from "./util.js?v=f77ef1637f";
+import { Recusa,                                                                            } from "./contrato.js?v=33adc944dd";
+import { contar, escolhaDeJogador, explicar, lerEscolha, nomeDe, quemFalta, seg } from "./util.js?v=33adc944dd";
 
                                                                               
                

@@ -1,8 +1,8 @@
 // O palco em 3D da Turma da Geleca. Só desenha: recebe a cidade do motor e mostra. Cada pessoinha é uma malha repetida; a cidade inteira é uma malha só.
-import * as T from "../../comum/tres/three.min.js?v=f77ef1637f";
-import { bandeira, caixa, caraGelecao, chapeus, corpo, gelecao, gosminha, gota, pano, poca, presente, rosto, rua, S, telhado } from "./modelos.js?v=f77ef1637f";
-import { abrigo, FORCA, PUXAR, raioTurma, vidaCheia } from "./motor.js?v=f77ef1637f";
-import { GELECAO, GOSMINHA, LANCADOR } from "./tipos.js?v=f77ef1637f";
+import * as T from "../../comum/tres/three.min.js?v=33adc944dd";
+import { bandeira, caixa, caraGelecao, chapeus, corpo, gelecao, gosminha, gota, pano, poca, presente, rosto, rua, S, telhado } from "./modelos.js?v=33adc944dd";
+import { abrigo, FORCA, PUXAR, raioTurma, vidaCheia } from "./motor.js?v=33adc944dd";
+import { GELECAO, GOSMINHA, LANCADOR } from "./tipos.js?v=33adc944dd";
 
 /** Do bom para o fraco: nitidez, bolinhas no ar e manchas no chão. */
 export const NIVEIS = [{ dpr: 2, po: 90, man: 170 }, { dpr: 1.5, po: 60, man: 120 }, { dpr: 1.1, po: 36, man: 70 }, { dpr: 0.85, po: 18, man: 40 }, { dpr: 0.65, po: 0, man: 16 }];

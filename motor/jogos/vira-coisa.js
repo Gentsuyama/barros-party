@@ -1,11 +1,11 @@
 // 57. Vira-Coisa: esconde-esconde de objetos, em 3D. Metade vira coisa e se esconde; a outra metade procura com um lançador de massinha.
 // A partida mora em web/especiais/esconde/mundo.js, e o que cada aparelho pode saber em rede.js. Aqui ficam as escolhas, os botões e as telas de texto.
-import { PALCO, Recusa,                                                                              } from "./contrato.js?v=f77ef1637f";
-import { EQUIPES, explicar, lista, repartir, timeEm } from "./util.js?v=f77ef1637f";
-import { LUGARES } from "../../especiais/esconde/lugares.js?v=f77ef1637f";
-import { ACABOU, AJUDANTE, criar, desempacota, empacota, ESCONDER, fazer as botao, passo, PROCURA, procurar, PROCURAR, receber, revelar, REVELAR, rodada, TIQUE, vida } from "../../especiais/esconde/mundo.js?v=f77ef1637f";
-import { fazerLote, paraQuem } from "../../especiais/esconde/rede.js?v=f77ef1637f";
-import { pensar } from "../../especiais/esconde/robos.js?v=f77ef1637f";
+import { PALCO, Recusa,                                                                              } from "./contrato.js?v=33adc944dd";
+import { EQUIPES, explicar, lista, repartir, timeEm } from "./util.js?v=33adc944dd";
+import { LUGARES } from "../../especiais/esconde/lugares.js?v=33adc944dd";
+import { ACABOU, AJUDANTE, criar, desempacota, empacota, ESCONDER, fazer as botao, passo, PROCURA, procurar, PROCURAR, receber, revelar, REVELAR, rodada, TIQUE, vida } from "../../especiais/esconde/mundo.js?v=33adc944dd";
+import { fazerLote, paraQuem } from "../../especiais/esconde/rede.js?v=33adc944dd";
+import { pensar } from "../../especiais/esconde/robos.js?v=33adc944dd";
 
                                                                                                                                                          // lugar: -1 sorteado
                                                                                

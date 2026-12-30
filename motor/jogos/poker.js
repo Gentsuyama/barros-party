@@ -1,11 +1,11 @@
 // 66. Poker de Brinquedo: Texas Hold'em, Omaha, 5 cartas com troca e uma versão Família. As fichas são de brinquedo e só existem nesta partida.
 // A mesa (apostas, potes) mora em conteudo/poker-mesa.ts, os robôs em conteudo/poker-robo.ts e o valor das mãos em web/especiais/poker/cartas.js.
 // SEGREDO: as cartas de cada um saem só em `sec`, na visão do dono. Baralho, sorteio, trocas e jogadas adiantadas nunca saem daqui.
-import { Recusa,                                                                              } from "./contrato.js?v=f77ef1637f";
-import { explicar, lista, seg } from "./util.js?v=f77ef1637f";
-import { abrirMaos, criarMesa, FAM, ganhosDe, horaDaTroca, joga, jogar, maxTroca, misturar, naMao, noPote, novaMao, novaRua, pagarPotes, podeFazer, trocar, VARIANTES, vivos,                                                                } from "./conteudo/poker-mesa.js?v=f77ef1637f";
-import { ESTILOS, NIVEIS, pensar, pensarTroca, vistaDe } from "./conteudo/poker-robo.js?v=f77ef1637f";
-import { forca, nomeDaMao, potes } from "../../especiais/poker/cartas.js?v=f77ef1637f";
+import { Recusa,                                                                              } from "./contrato.js?v=33adc944dd";
+import { explicar, lista, seg } from "./util.js?v=33adc944dd";
+import { abrirMaos, criarMesa, FAM, ganhosDe, horaDaTroca, joga, jogar, maxTroca, misturar, naMao, noPote, novaMao, novaRua, pagarPotes, podeFazer, trocar, VARIANTES, vivos,                                                                } from "./conteudo/poker-mesa.js?v=33adc944dd";
+import { ESTILOS, NIVEIS, pensar, pensarTroca, vistaDe } from "./conteudo/poker-robo.js?v=33adc944dd";
+import { forca, nomeDaMao, potes } from "../../especiais/poker/cartas.js?v=33adc944dd";
 
                                                                                                                                                                                                                   
                                                                                                           

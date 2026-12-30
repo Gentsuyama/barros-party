@@ -1,5 +1,5 @@
 // Os sons, feitos na hora, com lado e distância. A saída e as duas vozes (chiado e tom) vieram de esquadrao/som.js (ramo esquadrao, 20baeb1).
-import { estaMudo } from "../../comum/som.js?v=f77ef1637f";
+import { estaMudo } from "../../comum/som.js?v=33adc944dd";
 
 let cx = null, mestre, branco, vivos = 0;
 export function abrirSom() { try { if (!cx) { cx = new AudioContext(); mestre = cx.createDynamicsCompressor(); const g = cx.createGain(); g.gain.value = 0.55; mestre.connect(g).connect(cx.destination); branco = cx.createBuffer(1, cx.sampleRate, cx.sampleRate); const d = branco.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } if (cx.state === "suspended") cx.resume().catch(() => {}); } catch { cx = null; } }

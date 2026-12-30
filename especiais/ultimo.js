@@ -1,13 +1,13 @@
 // Último de Pé na tela: o aparelho é o jogo inteiro (tela cheia, seguindo o próprio boneco); a TV, se houver, só assiste à arena toda.
-import { ARENAS, NOMES_TEMAS } from "./ultimo/arenas.js?v=f77ef1637f";
-import { Cena, NIVEIS, pintarSimbolo } from "./ultimo/cena.js?v=f77ef1637f";
-import { Cliente } from "./ultimo/cliente.js?v=f77ef1637f";
-import { PASSO } from "./ultimo/conta.js?v=f77ef1637f";
-import { Controles } from "./ultimo/controles.js?v=f77ef1637f";
-import { criar, lugares, noJogo } from "./ultimo/motor.js?v=f77ef1637f";
-import { barulho, calar } from "./ultimo/som.js?v=f77ef1637f";
-import { TEMAS } from "./ultimo/temas.js?v=f77ef1637f";
-import { boneco as carinha, corDe, h } from "../comum/h.js?v=f77ef1637f";
+import { ARENAS, NOMES_TEMAS } from "./ultimo/arenas.js?v=33adc944dd";
+import { Cena, NIVEIS, pintarSimbolo } from "./ultimo/cena.js?v=33adc944dd";
+import { Cliente } from "./ultimo/cliente.js?v=33adc944dd";
+import { PASSO } from "./ultimo/conta.js?v=33adc944dd";
+import { Controles } from "./ultimo/controles.js?v=33adc944dd";
+import { criar, lugares, noJogo } from "./ultimo/motor.js?v=33adc944dd";
+import { barulho, calar } from "./ultimo/som.js?v=33adc944dd";
+import { TEMAS } from "./ultimo/temas.js?v=33adc944dd";
+import { boneco as carinha, corDe, h } from "../comum/h.js?v=33adc944dd";
 
 export const css = true;
 const vibra = (v) => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(v); } catch { /* iPhone não vibra */ } };

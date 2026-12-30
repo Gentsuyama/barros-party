@@ -1,5 +1,5 @@
 // 14. Estoura Balão: cada um na sua faixa, encosta nos balões da sua cor e foge dos espinhos.
-import { acabarPorPontos, atrasada, encerrarGrupo, fabricar, lerMarcas, limite, mudar, ritmo,                           } from "./camera.js?v=f77ef1637f";
+import { acabarPorPontos, atrasada, encerrarGrupo, fabricar, lerMarcas, limite, mudar, ritmo,                           } from "./camera.js?v=33adc944dd";
 
                                                                                                   
                                                                                                                                                                         // meta = pontos que acabam o jogo quando se joga sem tempo

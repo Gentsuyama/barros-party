@@ -1,9 +1,9 @@
 // "Aperte PARAR e adivinhe" (50 e 51): algo se revela aos poucos na tela principal, alguém para, fala a resposta em voz alta, e o anfitrião revela.
 // É ferramenta de Diversos/Família: times, placar e quem tem o botão vêm de diversos.ts. Nenhuma etapa obriga a esperar: de qualquer fase dá para ir adiante.
 // O segredo é o nome. Até o "Ver resposta" ele não sai daqui, nem para o anfitrião, que também joga; só a tela principal recebe o número da música ou o código do vídeo, para tocar.
-import { PALCO, Recusa,                                                                                       } from "./contrato.js?v=f77ef1637f";
-import { comBotoes, faixaDePontos, joga, livres, nome, pessoas, pontuar, TEMPOS } from "./diversos.js?v=f77ef1637f";
-import { EQUIPES, lerEscolha, seg } from "./util.js?v=f77ef1637f";
+import { PALCO, Recusa,                                                                                       } from "./contrato.js?v=33adc944dd";
+import { comBotoes, faixaDePontos, joga, livres, nome, pessoas, pontuar, TEMPOS } from "./diversos.js?v=33adc944dd";
+import { EQUIPES, lerEscolha, seg } from "./util.js?v=33adc944dd";
 
                                                                                 // vídeo: o código no YouTube e o segundo em que ele começa
 /** carregando: a tela principal ainda não está tocando (abrindo, anúncio, falta o toque que liga o som), e o tempo não anda. */

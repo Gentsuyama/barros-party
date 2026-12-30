@@ -1,8 +1,8 @@
 // O motor da Turma da Geleca: passos fixos e só contas iguais em todo aparelho. A sala e cada celular rodam ESTE arquivo, então pela rede só passam os dedos.
 // Sem relógio, sem Math.random, sem tela. j: as turmas; u: cada pessoinha; b: a geleca no ar; q: os bônus no chão; cx: as caixas que quebram.
-import { ALTO, CASA, cidade } from "./cidade.js?v=f77ef1637f";
-import { ar, CASAS, CX, FACIL, JOGA, rumo, SEG, SY } from "./conta.js?v=f77ef1637f";
-import { BALDINHO, DOUTORA, ESCUDO, GELECAO, GOSMINHA, LANCADOR, LIGEIRO, TIPOS } from "./tipos.js?v=f77ef1637f";
+import { ALTO, CASA, cidade } from "./cidade.js?v=33adc944dd";
+import { ar, CASAS, CX, FACIL, JOGA, rumo, SEG, SY } from "./conta.js?v=33adc944dd";
+import { BALDINHO, DOUTORA, ESCUDO, GELECAO, GOSMINHA, LANCADOR, LIGEIRO, TIPOS } from "./tipos.js?v=33adc944dd";
 
 export const LIVRE = 0, TIMES = 1, CHEFAO = 2, MAX = 14, GRANDE = 7, VOLTA = 3 * SEG, PROTEGE = 3 * SEG, GRUDADO = 7 * SEG, PUXAR = 10, SALVAR = 24, CALMA = 3 * SEG, DOBRO = 30 * SEG, BONUS = 9 * SEG;
 export const CORRE = 0, FORCA = 1; // os bônus

@@ -1,7 +1,7 @@
 // 36. Batata Quente: um celular só passa de mão em mão. Quem estiver com ele no apito perde uma vida.
-import { Recusa,                                                  } from "./contrato.js?v=f77ef1637f";
-import { DESAFIOS } from "./conteudo/batata-quente.js?v=f77ef1637f";
-import { daIdade, lerEscolha, nomeDe, seg } from "./util.js?v=f77ef1637f";
+import { Recusa,                                                  } from "./contrato.js?v=33adc944dd";
+import { DESAFIOS } from "./conteudo/batata-quente.js?v=33adc944dd";
+import { daIdade, lerEscolha, nomeDe, seg } from "./util.js?v=33adc944dd";
 
                
                                                                                                           

@@ -1,6 +1,6 @@
 // Os seis lugares, desenhados em letras (cada letra é um quadrado de 2 metros), e as contas do chão: andar, enxergar e achar caminho.
 //   # parede alta   o móvel baixo (o tiro passa)   ~ água ou vazio (o tiro passa)   . chão de dentro   , chão de fora   1 a 6 entradas   B o bolo   J onde a turma começa
-import { ROLA } from "./dados.js?v=f77ef1637f";
+import { ROLA } from "./dados.js?v=33adc944dd";
 export const C = 2, RAIO = 0.4, VEL = 5.4;
 export const MAPAS = [
   { nome: "A Casa", emoji: "🏠", tema: "casa", diz: "Portas dos quatro lados", chao: [

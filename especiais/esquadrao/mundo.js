@@ -1,10 +1,10 @@
 // A partida de verdade: mora na sala. Decide movimento, tiro, dano, dinheiro e bomba. O aparelho manda só o que apertou.
 // `w` é o estado (JSON puro, vai na cópia da sala). `x` é o que se refaz: terreno, malha, posições de trás, avisos ainda não mandados e a cabeça dos robôs.
-import { A_BOMBA, ARMAS, ATIRA, BOMBA, CAPACETE, CLARAO, COLETE, CORRIDA, dano, EXPLOSIVA, FACA, FOGO, FUMACA, GRANADA, KIT, LARGA, MAX_GRANADAS, melhorSlot, MIRA, naMao, PASSO_G, PASSO_R, passoArma, PISTOLA, precoDe, PRINCIPAL, sacar, TETO, U, USA } from "./armas.js?v=f77ef1637f";
-import { acerta, alturaDe, mover, olhoDe, rumo } from "./fisica.js?v=f77ef1637f";
-import { malhaDe } from "./malha.js?v=f77ef1637f";
-import { montar } from "./mapas.js?v=f77ef1637f";
-import { novaMente, pensar } from "./robos.js?v=f77ef1637f";
+import { A_BOMBA, ARMAS, ATIRA, BOMBA, CAPACETE, CLARAO, COLETE, CORRIDA, dano, EXPLOSIVA, FACA, FOGO, FUMACA, GRANADA, KIT, LARGA, MAX_GRANADAS, melhorSlot, MIRA, naMao, PASSO_G, PASSO_R, passoArma, PISTOLA, precoDe, PRINCIPAL, sacar, TETO, U, USA } from "./armas.js?v=33adc944dd";
+import { acerta, alturaDe, mover, olhoDe, rumo } from "./fisica.js?v=33adc944dd";
+import { malhaDe } from "./malha.js?v=33adc944dd";
+import { montar } from "./mapas.js?v=33adc944dd";
+import { novaMente, pensar } from "./robos.js?v=33adc944dd";
 
 export const TIQUE = 25, FOTO = 2, HIST = 24; // ms por passo da sala; passos por foto mandada; fotos guardadas
 export const segs = (n) => Math.round((n * 1000) / TIQUE);

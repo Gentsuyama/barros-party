@@ -1,7 +1,7 @@
 // 8. Desenho sem Fio: frase vira desenho, que vira frase. No fim o palco mostra cada corrente e o grupo vota.
-import { Recusa,                                                                } from "./contrato.js?v=f77ef1637f";
-import { FRASES } from "./conteudo/desenho-sem-fio.js?v=f77ef1637f";
-import { contar, daIdade, lerDesenho, lerEscolha, lerTexto, nomeDe, quemFalta, seg } from "./util.js?v=f77ef1637f";
+import { Recusa,                                                                } from "./contrato.js?v=33adc944dd";
+import { FRASES } from "./conteudo/desenho-sem-fio.js?v=33adc944dd";
+import { contar, daIdade, lerDesenho, lerEscolha, lerTexto, nomeDe, quemFalta, seg } from "./util.js?v=33adc944dd";
 
                                                                       
                

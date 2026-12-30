@@ -1,4 +1,4 @@
-import { abrirLigacao } from "./ligacao.js?v=f77ef1637f";
+import { abrirLigacao } from "./ligacao.js?v=33adc944dd";
 
 // Conexão com a sala: religa sozinha e volta para o mesmo lugar com a chave guardada no aparelho.
 export class Rede {

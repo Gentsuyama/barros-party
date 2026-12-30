@@ -1,8 +1,8 @@
 // O motor do Futebol de Carros. A sala e todos os aparelhos rodam esta mesma conta, 60 passos por segundo, com as mesmas entradas:
 // por isso só passam pela rede os dedos de cada um, e a bola é a mesma em todo lugar. Nada de Math.sin, Math.pow e parentes: cada navegador
 // arredonda de um jeito. Depois de cada passo os números são cortados em frações de potência de 2, e a foto do jogo cabe em inteiros, exata.
-import { terreno } from "./campos.js?v=f77ef1637f";
-import { pensar } from "./robo.js?v=f77ef1637f";
+import { terreno } from "./campos.js?v=33adc944dd";
+import { pensar } from "./robo.js?v=33adc944dd";
 
 export const DT = 1 / 60, PASSO = 1000 / 60;
 export const PULA = 1, TURBO = 2, FREIO = 4, PODER = 8, RUMO = 16; // RUMO: x e z são a direção do campo para onde ir, e o carro se vira sozinho

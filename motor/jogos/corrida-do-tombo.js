@@ -1,12 +1,12 @@
 // 56. Corrida do Tombo: um percurso maluco e comprido, com gente caindo, se empurrando e levantando. No Campeonato, vários percursos curtos, um atrás do outro.
 // A sala anda o mesmo motor que os aparelhos (web/especiais/obstaculos/motor.js), uns passos atrás, para dar tempo de os comandos chegarem.
 // Quais portas e pisos são falsos (M.falsas) só a sala sabe: nunca vai em tela nem em recado.
-import { PALCO, Recusa,                                                                              } from "./contrato.js?v=f77ef1637f";
-import { DOIS_TIMES, explicar, lista, repartir, seg, timeEm } from "./util.js?v=f77ef1637f";
-import { CHEGOU, empacotar, progresso, SAIU, TIQUE } from "../../especiais/obstaculos/motor.js?v=f77ef1637f";
-import { COMPRIDO, objetivoDe, percursoDe, PERCURSOS, TIPOS } from "../../especiais/obstaculos/percursos.js?v=f77ef1637f";
-import { menteNova } from "../../especiais/obstaculos/robos.js?v=f77ef1637f";
-import { classificar, comandoDoRobo, daEquipe, iniciarRodada, ligar, passoRodada, trotar } from "../../especiais/obstaculos/regras.js?v=f77ef1637f";
+import { PALCO, Recusa,                                                                              } from "./contrato.js?v=33adc944dd";
+import { DOIS_TIMES, explicar, lista, repartir, seg, timeEm } from "./util.js?v=33adc944dd";
+import { CHEGOU, empacotar, progresso, SAIU, TIQUE } from "../../especiais/obstaculos/motor.js?v=33adc944dd";
+import { COMPRIDO, objetivoDe, percursoDe, PERCURSOS, TIPOS } from "../../especiais/obstaculos/percursos.js?v=33adc944dd";
+import { menteNova } from "../../especiais/obstaculos/robos.js?v=33adc944dd";
+import { classificar, comandoDoRobo, daEquipe, iniciarRodada, ligar, passoRodada, trotar } from "../../especiais/obstaculos/regras.js?v=33adc944dd";
 
                                                                                                                                                                                               
                                                                  

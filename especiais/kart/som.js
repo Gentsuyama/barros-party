@@ -1,5 +1,5 @@
 // Sons próprios do kart, sintetizados na hora: motor, derrapada, turbo, batida, caixa. Usa a mesma saída do app para respeitar o botão de som.
-import { estaMudo } from "../../comum/som.js?v=f77ef1637f";
+import { estaMudo } from "../../comum/som.js?v=33adc944dd";
 let ctx = null, geral = null, motor = null;
 const abrir = () => { if (!ctx) { ctx = new AudioContext(); geral = ctx.createGain(); geral.gain.value = 0.5; geral.connect(ctx.destination); } if (ctx.state === "suspended") ctx.resume().catch(() => {}); return ctx.state === "running"; };
 const nota = (f, ate, dura, tipo = "triangle", vol = 0.2, espera = 0) => { const t = ctx.currentTime + 0.005 + espera, o = ctx.createOscillator(), g = ctx.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(ate, t + dura); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dura); o.connect(g).connect(geral); o.start(t); o.stop(t + dura + 0.02); };

@@ -1,7 +1,7 @@
 // Dedo, mouse, teclado e controle viram sempre a mesma coisa: um número com a direção (0 a 24) e o botão da habilidade.
 // Com um dedo só: arraste para andar, toque rápido em qualquer lugar para usar a habilidade. O botão grande faz o mesmo com o outro polegar.
-import { h } from "../../comum/h.js?v=f77ef1637f";
-import { direcao, HAB } from "./conta.js?v=f77ef1637f";
+import { h } from "../../comum/h.js?v=33adc944dd";
+import { direcao, HAB } from "./conta.js?v=33adc944dd";
 
 export class Controles {
   /** mudou(c): o que mandar. ondeEstou(): o meio do meu bicho na página, para o mouse. */

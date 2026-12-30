@@ -1,8 +1,8 @@
 // O palco em 3D dos Piratas da Banheira. Só desenha: recebe o mar do motor e mostra.
-import * as T from "../../comum/tres/three.min.js?v=f77ef1637f";
-import { bau, bola, braco, cabeca, enfeites, gelo, ilha, moeda, navio, pata, porto, saco } from "./formas.js?v=f77ef1637f";
-import { Massa } from "./massa.js?v=f77ef1637f";
-import { fechou, canhoes, chuva, cubo, farol, pato, RPORTO, TENTACULOS, tentaculo, vento, vidaDe } from "./motor.js?v=f77ef1637f";
+import * as T from "../../comum/tres/three.min.js?v=33adc944dd";
+import { bau, bola, braco, cabeca, enfeites, gelo, ilha, moeda, navio, pata, porto, saco } from "./formas.js?v=33adc944dd";
+import { Massa } from "./massa.js?v=33adc944dd";
+import { fechou, canhoes, chuva, cubo, farol, pato, RPORTO, TENTACULOS, tentaculo, vento, vidaDe } from "./motor.js?v=33adc944dd";
 
 /** Do bom para o fraco: nitidez, espuma no ar e onda na água. */
 export const NIVEIS = [{ dpr: 2, po: 150 }, { dpr: 1.5, po: 110 }, { dpr: 1.1, po: 70 }, { dpr: 0.85, po: 40 }, { dpr: 0.65, po: 20 }];

@@ -1,7 +1,7 @@
 // Como a pessoa dirige: dedo que arrasta, botões de virar, aparelho inclinado, teclado ou controle de videogame. Sai sempre um número só, o comando do motor.
-import { gaveta } from "../../comum/gaveta.js?v=f77ef1637f";
-import { h } from "../../comum/h.js?v=f77ef1637f";
-import { B } from "./motor.js?v=f77ef1637f";
+import { gaveta } from "../../comum/gaveta.js?v=33adc944dd";
+import { h } from "../../comum/h.js?v=33adc944dd";
+import { B } from "./motor.js?v=33adc944dd";
 const lim = (v, a, b) => (v < a ? a : v > b ? b : v), GIRA = 27, CURSO = 74;
 export const JEITOS = [["dedo", "👆 Arrastar o dedo"], ["botoes", "◀ ▶ Botões de virar"], ["giro", "📱 Inclinar o aparelho"]];
 

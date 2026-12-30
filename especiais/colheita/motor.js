@@ -1,6 +1,6 @@
 // O motor do Trator Comilão: a mesma conta na sala e em todo aparelho. Lugares em milésimos de casa, sempre inteiros; tempo em passos de 50 ms.
-import { acaso, cos, sen } from "../ultimo/conta.js?v=f77ef1637f";
-import { FAZENDAS, mapa } from "./fazendas.js?v=f77ef1637f";
+import { acaso, cos, sen } from "../ultimo/conta.js?v=33adc944dd";
+import { FAZENDAS, mapa } from "./fazendas.js?v=33adc944dd";
 
 export const PASSO = 50, SEG = 20, U = 1000, DIRS = 32, FACIL = 64; // entrada: 0 parado, 1 a 32 a direção; 64 e 65 desligam e ligam o Fácil
 export const MAX = 20, ELO = 1300, CAPAC = 12, CAPAC_FACIL = 9; // carretinhas, a distância entre elas e quantos pés enchem uma

@@ -1,6 +1,6 @@
 // Dedo, mouse, teclado, controle e giroscópio viram sempre a mesma coisa: { b botões, d direção, s troca, yaw, pit }.
-import { h } from "../../comum/h.js?v=f77ef1637f";
-import { AGACHA, ATIRA, LARGA, MIRA, PULA, QUIETO, RECARREGA, USA } from "./armas.js?v=f77ef1637f";
+import { h } from "../../comum/h.js?v=33adc944dd";
+import { AGACHA, ATIRA, LARGA, MIRA, PULA, QUIETO, RECARREGA, USA } from "./armas.js?v=33adc944dd";
 
 const GAVETA = "bp-esquadrao", PADRAO = { sens: 1, rato: 1, ajuda: 2, auto: false, giro: false, mira: 0, corMira: 0, tamMira: 1, facil: false, tam: 1, botoes: {} };
 export const ajustes = (() => { try { return { ...PADRAO, ...JSON.parse(localStorage.getItem(GAVETA)) }; } catch { return { ...PADRAO }; } })();

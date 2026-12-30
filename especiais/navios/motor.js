@@ -1,6 +1,6 @@
 // O motor dos Piratas da Banheira: uma conta que dá o mesmo resultado na sala e em todo aparelho. Entra o que cada um apertou; sai o mar no passo seguinte.
-import { acaso, cos, DIRS, DT, DX, DZ, FACIL, FOGO, GRADE, JOGA, MELHORA, Q, q, SEG, sen } from "./conta.js?v=f77ef1637f";
-import { MARES } from "./mares.js?v=f77ef1637f";
+import { acaso, cos, DIRS, DT, DX, DZ, FACIL, FOGO, GRADE, JOGA, MELHORA, Q, q, SEG, sen } from "./conta.js?v=33adc944dd";
+import { MARES } from "./mares.js?v=33adc944dd";
 
 export const R = 1.15, RPORTO = 6, ALCANCE = 9.6, BALA = 15, VIDA = 10, RECARGA = 50, CAVA = 30, BAU = 5, PREMIO = 10, VOLTA = 3 * SEG, PROTEGE = 3 * SEG, PRESENTE = 8 * SEG, ABRIGO = 5 * SEG, FECHA = 80 * SEG;
 const TTL = Math.round((ALCANCE / BALA) * SEG), CANTO = 8, MAXIT = 120, RCUBO = 1.5;

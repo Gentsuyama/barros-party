@@ -1,7 +1,7 @@
 // O motor do Monstrão na Cidade: passos fixos, sem relógio, sem Math.random, sem tela. A sala e cada aparelho rodam ESTE arquivo e chegam ao mesmo jogo:
 // a cidade nasce de uma semente, e pela rede só passam os botões de cada um. Só soma, conta de vezes, divisão e raiz (o seno sai de uma tabela arredondada).
-import { CIDADES } from "./cidades.js?v=f77ef1637f";
-import { MONSTROS } from "./monstros.js?v=f77ef1637f";
+import { CIDADES } from "./cidades.js?v=33adc944dd";
+import { MONSTROS } from "./monstros.js?v=33adc944dd";
 
 export const PASSO = 50, SEG = 20, DIRS = 32, SOPRO = 64, JOGA = 1024; // JOGA + o número do prédio: quem saiu do mata-mata levanta um prédio caído; ms por passo; passos por segundo; botões: 0 parado, 1 a 32 a direção (1 é para o fundo da tela, segue o relógio), + 64 o sopro
 const arr = (x) => Math.round(x * 4096) / 4096;

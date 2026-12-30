@@ -1,5 +1,5 @@
 // Dedo, mouse, teclado e controle viram a mesma coisa: puxar numa direção, com uma força, e soltar.
-import { h } from "../../comum/h.js?v=f77ef1637f";
+import { h } from "../../comum/h.js?v=33adc944dd";
 const MORTO = 14, CHEIO = 110; // em pontos da tela
 
 export class Controles {

@@ -1,5 +1,5 @@
 // Barulhinhos de massinha, sintetizados na hora. Respeita o botão de som da página.
-import { estaMudo } from "../../comum/som.js?v=f77ef1637f";
+import { estaMudo } from "../../comum/som.js?v=33adc944dd";
 let ctx = null, saida = null, chiado = null, ultimo = {};
 const abrir = () => { if (!ctx) { ctx = new (window.AudioContext ?? window.webkitAudioContext)(); saida = ctx.createGain(); saida.gain.value = 0.42; saida.connect(ctx.destination); } if (ctx.state === "suspended") ctx.resume().catch(() => {}); return ctx; };
 function nota(f, ate, dura, vol, tipo = "sine", de = 0) { const t = ctx.currentTime + 0.005 + de, o = ctx.createOscillator(), g = ctx.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, ate), t + dura); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dura); o.connect(g).connect(saida); o.start(t); o.stop(t + dura + 0.03); }

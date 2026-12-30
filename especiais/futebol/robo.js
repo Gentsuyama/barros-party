@@ -1,6 +1,6 @@
 // Os robôs. Pensam dentro do motor, com a mesma conta em todo aparelho: nada deles passa pela rede, e a previsão também acerta o que eles vão fazer.
 // Cada time decide junto: um vai na bola, um acompanha para o rebote, um fica entre a bola e o próprio gol. Gente conta na divisão, e quem está perto da bola tem a vez.
-import { codigo, FREIO, JOGA, PODER, PULA, rolar, sorte, TURBO } from "./motor.js?v=f77ef1637f";
+import { codigo, FREIO, JOGA, PODER, PULA, rolar, sorte, TURBO } from "./motor.js?v=33adc944dd";
 
 /** Os quatro níveis: força do pé, erro da pontaria (m), se usa turbo, se pula, se dá cambalhota na bola, de quantas em quantas decisões pensa, quanto adivinha à frente. */
 const NIVEL = [null,

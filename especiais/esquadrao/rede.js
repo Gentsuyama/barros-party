@@ -1,7 +1,7 @@
 // Os pacotes: números viram letras (base 90), sem aspas nem barra, para caber dentro do texto da sala. E o que cada aparelho pode saber.
-import { naMao } from "./armas.js?v=f77ef1637f";
-import { olhoDe } from "./fisica.js?v=f77ef1637f";
-import { EV, FOTO, ladoDe, mata, PREP, proximoVivo, revelou, RODADA, tapa, TIQUE } from "./mundo.js?v=f77ef1637f";
+import { naMao } from "./armas.js?v=33adc944dd";
+import { olhoDe } from "./fisica.js?v=33adc944dd";
+import { EV, FOTO, ladoDe, mata, PREP, proximoVivo, revelou, RODADA, tapa, TIQUE } from "./mundo.js?v=33adc944dd";
 
 const LETRAS = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).filter((c) => !"\"\\<>&".includes(c)).join(""), B = 90, VALE = new Int16Array(128).fill(-1);
 for (let i = 0; i < B; i++) VALE[LETRAS.charCodeAt(i)] = i;

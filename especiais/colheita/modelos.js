@@ -1,9 +1,9 @@
 // As peças de massinha da fazenda: plantas, trator, carretinha, celeiro, trem e cercado. Tudo por código.
-import { Massa } from "../ultimo/massa.js?v=f77ef1637f";
-import { crua } from "../ultimo/temas.js?v=f77ef1637f";
-import { acaso } from "../ultimo/conta.js?v=f77ef1637f";
-import { AGUA, ARVORE, CERCA, PEDRA } from "./fazendas.js?v=f77ef1637f";
-export { corpo, extra, rosto } from "../ultimo/temas.js?v=f77ef1637f";
+import { Massa } from "../ultimo/massa.js?v=33adc944dd";
+import { crua } from "../ultimo/temas.js?v=33adc944dd";
+import { acaso } from "../ultimo/conta.js?v=33adc944dd";
+import { AGUA, ARVORE, CERCA, PEDRA } from "./fazendas.js?v=33adc944dd";
+export { corpo, extra, rosto } from "../ultimo/temas.js?v=33adc944dd";
 
 const V = "#4fae3a", VC = "#7ccb4a", N6 = { n: 6, m: 4 }, faz = (leve, f) => { const m = new Massa(leve); f(m); return crua(m); };
 const folhas = (m, k, y, r, c, sobe = 0.5, comp = 0.34) => { for (let i = 0; i < k; i++) { const a = (i / k) * 6.283 + 0.4; m.g(Math.sin(a) * r, y, Math.cos(a) * r, { ry: a }, (q) => q.co(0, 0, 0, 0.11, comp, c, { n: 4, sz: 0.45, rx: sobe })); } };

@@ -1,6 +1,6 @@
 // A cara dos quatro lugares e os enfeites de gelo em volta. Tudo por código, com a massinha do Último de Pé.
-import { Massa } from "../ultimo/massa.js?v=f77ef1637f";
-import { crua } from "../ultimo/temas.js?v=f77ef1637f";
+import { Massa } from "../ultimo/massa.js?v=33adc944dd";
+import { crua } from "../ultimo/temas.js?v=33adc944dd";
 
 /** piso: os dois tons do gelo; lado: a beirada; fundo: o pé da peça; ceu: [alto, horizonte]; mar; luz: [de cima, de baixo]; sol. */
 export const TEMAS = [

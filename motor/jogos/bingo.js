@@ -1,18 +1,19 @@
 // 80. Bingo: cada um com a sua cartela no celular; a TV canta a bola. Bateu, ainda dá tempo de quem completou junto dividir a vitória.
-// Com cartelas de papel, o app é só o globo: quem abriu a sala sorteia, confere no quadro e diz se valeu.
-import { Recusa,                                                                             } from "./contrato.js?v=f77ef1637f";
-import { explicar, lista, nomeDe, seg } from "./util.js?v=f77ef1637f";
+// A bola só sai quando alguém toca em "Sortear bola", na TV ou no celular de quem abriu a sala (ou no automático, se ligarem).
+// Com cartelas de papel, o app é só o globo: quem comanda confere no quadro e diz se valeu.
+import { PALCO, Recusa,                                                                             } from "./contrato.js?v=33adc944dd";
+import { explicar, lista, nomeDe, seg } from "./util.js?v=33adc944dd";
 // @ts-ignore: JS puro, o mesmo arquivo da página
-import { colunaDe, erroNasFaixas, FIGURAS, letraDe, PRONTAS, quantas } from "../../especiais/bingo-figuras.js?v=f77ef1637f";
+import { colunaDe, erroNasFaixas, FIGURAS, letraDe, PRONTAS, quantas } from "../../especiais/bingo-figuras.js?v=33adc944dd";
 
 /** papel: as cartelas são de papel. faixas: de quanto a quanto vai cada coluna. */
                                                                                                                                                                  
                
                                                                                                                                
-                                                                                                                                                                                                                                    
+                                                                                                                                                                                                                 
   
 const PADRAO           = { papel: false, faixas: PRONTAS[75], figuras: false, vence: "linha", sozinha: false, ritmo: 1 };
-const RITMO = [8, 5.5, 3.5], VENCE = ["linha", "cantos", "cheia"]         , JUNTO = seg(7), GIRO = seg(4), PAUSA = [9, 6, 3.5];
+const VENCE = ["linha", "cantos", "cheia"]         , JUNTO = seg(7), GIRO = seg(3), PAUSA = [7, 4, 1.5], ULTIMA = seg(20), ESQUECIDO = seg(300);
 const FALTA_O_QUE = { linha: "uma linha inteira", cantos: "os quatro cantos", cheia: "a cartela inteira" };
 
 const preparo                    = {
@@ -41,7 +42,7 @@ const preparo                    = {
       { v: "cheia", rotulo: "🟩 Cartela cheia", nota: "Tudo marcado. Uns 6 minutos." }] },
     { t: "botao"         , id: "figuras", rotulo: p.figuras ? "🐶 Figuras" : "🔢 Números", nota: p.figuras ? "Bom para quem ainda não lê." : `São ${quantas(p.faixas)} bolas.` },
     { t: "botao"         , id: "sozinha", rotulo: p.sozinha ? "✨ Marca sozinha" : "👆 Cada um marca", nota: p.sozinha ? "É só ficar de olho e gritar Bingo!" : "Se passou, ainda dá para marcar." }]),
-    { t: "botao", id: "ritmo", rotulo: ["🐢 Bolas devagar", "🏃 Bolas no ritmo normal", "⚡ Bolas rápidas"][p.ritmo], nota: p.papel ? "Vale quando o sorteio anda sozinho." : "Vale no jogo com tempo." },
+    { t: "botao", id: "ritmo", rotulo: ["🐢 Bolas devagar", "🏃 Bolas no ritmo normal", "⚡ Bolas rápidas"][p.ritmo], nota: "Vale quando o sorteio anda sozinho." },
   ] }),
   papeis: () => [],
 };
@@ -81,14 +82,15 @@ function quando(e        , id        )         {
 export const nomeDaBola = (c          , v        ) => (c.figuras ? FIGURAS[v - 1][1] : `${letraDe(c.faixas, colunaDe(c.faixas, v))} ${v}`.trim());
 
 const girar = (e        , agora        ) => { e.fase = "girando"; e.prazo = agora + GIRO; };
-/** Cartelas de papel: só quem abriu a sala mexe. */
+/** O sorteio e, com cartelas de papel, a conferência. */
 function comandar(e        , a      , agora        ) {
   const acabou = e.n >= e.ordem.length;
   if (a.tipo === "sortear") {
-    if (e.fase !== "sorteio") throw new Recusa(e.fase === "girando" ? "A bola já está saindo." : "Primeiro confira a cartela.");
+    if (e.fase !== "sorteio") throw new Recusa(e.fase === "girando" ? "A bola já está saindo." : e.fase === "bateu" ? "Alguém já bateu!" : "Primeiro confira a cartela.");
     if (acabou) throw new Recusa("Já saíram todas as bolas."); girar(e, agora);
   } else if (a.tipo === "auto") {
     if (e.fase === "conferindo") throw new Recusa("Primeiro confira a cartela.");
+    if (e.fase === "bateu") throw new Recusa("Alguém já bateu!");
     if (acabou) throw new Recusa("Já saíram todas as bolas.");
     e.auto = !e.auto; if (e.auto && e.fase === "sorteio") girar(e, agora);
   } else if (a.tipo === "conferir") {
@@ -122,14 +124,15 @@ const base                 = {
     return {
       js, cfg, cartas: Object.fromEntries(js.map((j) => [j.id, cfg.papel ? [] : cartela(cfg, s)])), marcas: Object.fromEntries(js.map((j) => [j.id, cfg.figuras ? [] : [12]])),
       ordem: s.embaralhar(bolas), n: 0, auto: false, premios: [],
-      fase: "sorteio", prazo: agora + seg(5), bateram: [], texto: "", longe: op.modo === "a-distancia", semTempo: !!op.semTempo, chefe: js[0].id, temTela: op.modo === "festa",
+      fase: "sorteio", prazo: agora + ESQUECIDO, bateram: [], texto: "", longe: op.modo === "a-distancia", chefe: js[0].id, temTela: op.modo === "festa",
     };
   },
   turma(e, t) { e.chefe = t.anfitriao; e.temTela = !!t.temTela; },
   agir(e, id, a, _s, agora) {
-    if (!e.cartas[id]) throw new Recusa("Você não está no jogo.");
+    if (!e.cartas[id] && id !== PALCO) throw new Recusa("Você não está no jogo.");
     if (e.fase === "fim") throw new Recusa("O bingo já acabou.");
-    if (e.cfg.papel) { if (id !== e.chefe) throw new Recusa("Quem abriu a sala é quem sorteia."); return comandar(e, a, agora); }
+    if (e.cfg.papel || a.tipo === "sortear" || a.tipo === "auto") { if (id !== e.chefe && id !== PALCO) throw new Recusa("Sorteia quem abriu a sala, ou a TV."); return comandar(e, a, agora); }
+    if (id === PALCO) throw new Recusa("Agora não dá.");
     if (a.tipo === "marca") {
       const c = e.cartas[id], i = a.v          ;
       if (!Number.isInteger(i) || i < 0 || i >= c.length) throw new Recusa("Escolha uma casa da cartela.");
@@ -140,18 +143,16 @@ const base                 = {
       if (!fechou(e, marcadas(e, id))) throw new Recusa(`Ainda não! Falta marcar ${FALTA_O_QUE[e.cfg.vence]}.`);
       e.bateram.push(id);
       if (e.bateram.length === e.js.length) return acabar(e);
-      if (e.fase === "sorteio") { e.fase = "bateu"; e.prazo = agora + JUNTO; }
+      if (e.fase !== "bateu") { e.fase = "bateu"; e.auto = false; e.prazo = agora + JUNTO; }
     } else throw new Recusa("Agora não dá.");
   },
   tempo(e, agora) {
     if (e.fase === "fim" || agora < e.prazo) return;
-    if (e.cfg.papel) {
-      if (e.fase === "girando") { e.n++; e.fase = "sorteio"; e.prazo = agora + seg(PAUSA[e.cfg.ritmo]); if (e.n >= e.ordem.length) e.auto = false; }
-      else if (e.auto && e.fase === "sorteio") girar(e, agora);
-      return;
-    }
     if (e.fase === "bateu") return acabar(e);
-    if (e.n < e.ordem.length) { e.n++; e.prazo = agora + seg(e.n === e.ordem.length ? 20 : RITMO[e.cfg.ritmo]); return; }
+    if (e.fase === "girando") { const ultima = ++e.n >= e.ordem.length; e.fase = "sorteio"; e.prazo = agora + (ultima ? ULTIMA : e.auto ? seg(PAUSA[e.cfg.ritmo]) : ESQUECIDO); if (ultima) e.auto = false; return; }
+    if (e.fase === "sorteio" && e.auto) return girar(e, agora);
+    if (e.cfg.papel) return; // espera alguém tocar em Sortear
+    if (e.n < e.ordem.length) { e.auto = true; return girar(e, agora); } // cinco minutos sem ninguém tocar: anda sozinho, para a sala não ficar presa
     // Saiu tudo e ninguém gritou: vale quem completou primeiro.
     const cedo = Math.min(...e.js.map((j) => quando(e, j.id)));
     e.bateram = e.js.filter((j) => quando(e, j.id) === cedo).map((j) => j.id); acabar(e);
@@ -166,22 +167,22 @@ const base                 = {
     return {
       semMesa: true, som: e.fase === "bateu" ? "aplauso:" + e.bateram.length : "tique:" + e.n,
       blocos: [{ t: "especial", nome: "bingo", dados: {
-        fase: e.fase, lado: lado(e.cfg), carta: e.cartas[id], marcadas: m, saiu: sairam(e), sozinha: e.cfg.sozinha, figuras: e.cfg.figuras, faixas: e.cfg.faixas, vence: e.cfg.vence, linha: fechou(e, m),
+        fase: e.fase, lado: lado(e.cfg), carta: e.cartas[id], marcadas: m, saiu: sairam(e), sozinha: e.cfg.sozinha, figuras: e.cfg.figuras, faixas: e.cfg.faixas, vence: e.cfg.vence, linha: fechou(e, m), chefe: id === e.chefe, auto: e.auto, total: e.ordem.length,
         bati: e.bateram.includes(id), bateram: e.bateram.map((i) => nomeDe(e.js, i)), canta: e.longe || (!e.temTela && id === e.chefe),
       } }],
     };
   },
   visaoDoPalco(e)       {
     if (e.fase === "fim") return { titulo: "BINGO!", som: "aplauso", fundo: "festa", blocos: [{ t: "texto", v: e.texto, tom: "grande" }] };
-    if (e.cfg.papel) return { som: e.som, confete: e.premios.length ? "p" + e.premios.length : undefined, blocos: [{ t: "especial", nome: "bingo", dados: { tv: true, cheia: true, canta: true, ...papel(e) } }] };
-    const perto = e.js.map((j) => ({ nome: j.nome, falta: falta(e, j.id) })).sort((a, b) => a.falta - b.falta);
+    if (e.cfg.papel) return { som: e.som, confete: e.premios.length ? "p" + e.premios.length : undefined, blocos: [{ t: "especial", nome: "bingo", dados: { tv: true, cheia: true, canta: true, ...papel(e), chefe: true, gente: e.js.map((j) => ({ id: j.id, nome: j.nome })) } }] };
     return { som: e.fase === "bateu" ? "aplauso:" + e.bateram.length : "tique:" + e.n, confete: e.fase === "bateu" ? "b" + e.bateram.length : undefined, fundo: e.fase === "bateu" ? "festa" : undefined, blocos: [
-      { t: "especial", nome: "bingo", dados: { tv: true, cheia: true, perto: perto.slice(0, 4), faixas: e.cfg.faixas, fase: e.fase, saiu: sairam(e), figuras: e.cfg.figuras, vence: e.cfg.vence, bateram: e.bateram.map((i) => nomeDe(e.js, i)), canta: true } },
+      { t: "especial", nome: "bingo", dados: { tv: true, cheia: true, chefe: true, auto: e.auto, total: e.ordem.length, faixas: e.cfg.faixas, fase: e.fase, saiu: sairam(e), figuras: e.cfg.figuras, vence: e.cfg.vence, bateram: e.bateram.map((i) => nomeDe(e.js, i)), canta: true } },
     ] };
   },
   resultado: (e) => (e.fase === "fim" ? { vencedores: e.bateram, texto: e.texto } : null),
-  espera: (e) => e.cfg.papel ? null : (e.fase === "sorteio" && !e.semTempo ? null : e.prazo), // com tempo, ninguém pula uma bola sem querer
-  relogioCorre: (e) => e.fase === "bateu" || e.cfg.papel, // sem tempo, os segundos para completar junto continuam contando
+  espera: (e) => (e.fase === "bateu" ? e.prazo : null), // ninguém pula uma bola sem querer
+  relogioCorre: () => true, // o giro e os segundos para completar junto
+  semContagem: true,
   faltam: () => [],
   segredos: () => [],
   bot(e, id, s) {
@@ -189,11 +190,12 @@ const base                 = {
     if (!e.cartas[id] || e.fase === "fim" || e.bateram.includes(id)) return null;
     if (fechou(e, marcadas(e, id))) return { tipo: "bingo" };
     const saiu = new Set(sairam(e)), livres = e.cartas[id].flatMap((v, i) => (saiu.has(v) && !e.marcas[id].includes(i) ? [i] : []));
-    return !e.cfg.sozinha && livres.length ? { tipo: "marca", v: s.um(livres) } : null;
+    if (!e.cfg.sozinha && livres.length) return { tipo: "marca", v: s.um(livres) };
+    return id === e.chefe && e.fase === "sorteio" && e.n < e.ordem.length ? { tipo: "sortear" } : null;
   },
 };
 export const jogo = explicar(base, (e, id) => e.fase === "fim" ? undefined : e.cfg.papel
-  ? { agora: id === e.chefe ? "Toque em Sortear. Alguém gritou? Toque em Alguém bateu." : "Marque a sua cartela de papel e grite Bingo!", porque: "Quem abriu a sala sorteia e confere." }
+  ? { agora: id === e.chefe ? "Toque em Sortear bola. Alguém gritou? Toque em Alguém bateu." : "Marque a sua cartela de papel e grite Bingo!", porque: "Dá para sortear pela TV ou pelo celular de quem abriu a sala." }
   : e.fase === "bateu"
   ? { agora: id ? "Completou também? Grite Bingo agora!" : "Alguém bateu! Mais alguém completou?", porque: "Quem completar junto divide a vitória." }
   : { agora: id ? (e.cfg.sozinha ? "Olhe a cartela e grite Bingo!" : "Toque no que sair e estiver na sua cartela.") : "Confira a sua cartela no celular.", porque: `Vence quem fechar ${FALTA_O_QUE[e.cfg.vence]}.` });

@@ -1,9 +1,9 @@
 // O desenho de cada coisa, em massinha. A frente olha para +z. t: 1 = pega a cor do exemplar (desenhe em branco); l = brilha sozinho.
 // As proporções daqui são aproximadas: `moldar` ajusta a malha ao tamanho escrito em coisas.js, o mesmo que a sala usa para bater e acertar.
-import { BufferAttribute, BufferGeometry } from "../../comum/tres/three.min.js?v=f77ef1637f";
-import { COISAS } from "./coisas.js?v=f77ef1637f";
-import { MOVEIS } from "./lugares.js?v=f77ef1637f";
-import { Massa } from "./massa.js?v=f77ef1637f";
+import { BufferAttribute, BufferGeometry } from "../../comum/tres/three.min.js?v=33adc944dd";
+import { COISAS } from "./coisas.js?v=33adc944dd";
+import { MOVEIS } from "./lugares.js?v=33adc944dd";
+import { Massa } from "./massa.js?v=33adc944dd";
 
 const B = "#ffffff", CREME = "#fff3dc", CINZA = "#9aa0ae", ACO = "#ccd3de", ESC = "#4a5063", PRETO = "#2f3340", MAD = "#b0743f", MAD2 = "#85532d", VERM = "#e8483f", AMAR = "#ffc93c", AZUL = "#3f8fe0", VERDE = "#4fb052", FOLHA = "#5cb84e", FOLHA2 = "#86d46e", LARAN = "#ff9338", ROSA = "#ff8fbf", OURO = "#f5bf3a", VIDRO = "#a8def5", PEDRA = "#a8a6a0", COURO = "#8a5a3a", BARRO = "#cf7f4f", ROXO = "#9a6be0", PAPEL = "#d9a566";
 /** As cores dos exemplares. */

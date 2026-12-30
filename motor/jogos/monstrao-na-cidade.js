@@ -1,11 +1,11 @@
 // 73. Monstrão na Cidade: derrube prédios, cresça, sopre e trombe com os outros monstrões. Ou todos juntos contra um robozão.
 // A partida é uma conta que dá sempre o mesmo resultado (web/especiais/monstro/motor.js): a sala manda só os botões de cada um, e cada aparelho refaz a cidade.
-import { PALCO, Recusa,                                                                              } from "./contrato.js?v=f77ef1637f";
-import { explicar, lista, seg } from "./util.js?v=f77ef1637f";
-import { CIDADES } from "../../especiais/monstro/cidades.js?v=f77ef1637f";
-import { MONSTROS } from "../../especiais/monstro/monstros.js?v=f77ef1637f";
-import { andar, criar, daFoto, DIRS, JOGA, PASSO, quadrasPara, resumo, SEG, sobrou, SOPRO, tirarFoto } from "../../especiais/monstro/motor.js?v=f77ef1637f";
-import { menteNova, pensar } from "../../especiais/monstro/robos.js?v=f77ef1637f";
+import { PALCO, Recusa,                                                                              } from "./contrato.js?v=33adc944dd";
+import { explicar, lista, seg } from "./util.js?v=33adc944dd";
+import { CIDADES } from "../../especiais/monstro/cidades.js?v=33adc944dd";
+import { MONSTROS } from "../../especiais/monstro/monstros.js?v=33adc944dd";
+import { andar, criar, daFoto, DIRS, JOGA, PASSO, quadrasPara, resumo, SEG, sobrou, SOPRO, tirarFoto } from "../../especiais/monstro/motor.js?v=33adc944dd";
+import { menteNova, pensar } from "../../especiais/monstro/robos.js?v=33adc944dd";
 
                                                                                                                                            // cidade -1: sorteada
                                                                                 

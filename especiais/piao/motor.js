@@ -1,7 +1,7 @@
 // A conta da Guerra de Piões. A mesma fita de impulsos dá sempre a mesma arena, em qualquer aparelho: só + - * / e raiz, tudo arredondado a cada passo.
-import { acaso, cos, DT, SEG, seg, sen } from "../ultimo/conta.js?v=f77ef1637f";
-import { ARENAS } from "./arenas.js?v=f77ef1637f";
-import { PIOES } from "./pioes.js?v=f77ef1637f";
+import { acaso, cos, DT, SEG, seg, sen } from "../ultimo/conta.js?v=33adc944dd";
+import { ARENAS } from "./arenas.js?v=33adc944dd";
+import { PIOES } from "./pioes.js?v=33adc944dd";
 
 export const VOLTAS = 128, FORCAS = 32; // o impulso é um número só: direção (0 a 127) vezes 32, mais a força (1 a 31)
 export const DX = [], DZ = []; for (let i = 0; i < VOLTAS; i++) { const a = (i * 6.283185307179586) / VOLTAS; DX.push(ar(cos(a))); DZ.push(ar(sen(a))); }

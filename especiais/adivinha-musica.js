@@ -1,10 +1,10 @@
 // O som do jogo 50, só no aparelho principal: a música inteira pelo player oficial do YouTube, o trecho da Apple ou um arquivo deste aparelho.
 // Regras do YouTube que valem aqui: o player fica inteiro na tela, com 200x200 no mínimo, sem nada por cima e sem recorte. Por isso a cortina fica AO LADO dele e atrás, nunca na frente.
 // O nome do vídeo aparece dentro do player nos primeiros segundos. Então ele começa mudo e pequeno, e a música só entra quando o nome já sumiu.
-import { h } from "../comum/h.js?v=f77ef1637f";
-import { pedirMusica } from "../comum/musica.js?v=f77ef1637f";
-import { estaMudo } from "../comum/som.js?v=f77ef1637f";
-import { nomeDoArquivo } from "./adivinha-nomes.js?v=f77ef1637f";
+import { h } from "../comum/h.js?v=33adc944dd";
+import { pedirMusica } from "../comum/musica.js?v=33adc944dd";
+import { estaMudo } from "../comum/som.js?v=33adc944dd";
+import { nomeDoArquivo } from "./adivinha-nomes.js?v=33adc944dd";
 export const css = true;
 
 const ANTES = 5, LIMPO = 4.6, FINAL = 25; // segundos: quanto o vídeo adianta mudo, quanto ele toca até o nome sumir, e quanto antes do fim ele sai (no fim o YouTube mostra outros vídeos)
@@ -153,7 +153,7 @@ export function montar(el, dados, api) {
     if (capa.dataset.id === id) return;
     capa.dataset.id = id; capa.replaceChildren();
     if (!id) return;
-    try { const { capaDaMusica } = await import("../comum/musica.js?v=f77ef1637f"), src = await capaDaMusica(id.slice(2)); if (capa.dataset.id === id) capa.replaceChildren(h("img", { src, alt: "Capa do disco" })); } catch { /* sem capa */ }
+    try { const { capaDaMusica } = await import("../comum/musica.js?v=33adc944dd"), src = await capaDaMusica(id.slice(2)); if (capa.dataset.id === id) capa.replaceChildren(h("img", { src, alt: "Capa do disco" })); } catch { /* sem capa */ }
   }
   function pintar() {
     el.dataset.fase = d.fase || "inicio"; el.classList.toggle("aberta", revelada());

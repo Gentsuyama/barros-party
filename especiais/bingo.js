@@ -1,8 +1,8 @@
 // Bingo. No celular: a bola da vez, a cartela e o botão (ou, com cartelas de papel, o comando do sorteio). Na TV: o globo girando e o quadro com tudo o que já saiu.
-import { h } from "../comum/h.js?v=f77ef1637f";
-import { estaMudo } from "../comum/som.js?v=f77ef1637f";
-import { colunaDe, FIGURAS, letraDe } from "../especiais/bingo-figuras.js?v=f77ef1637f";
-import { corDaColuna, globo } from "../especiais/bingo/globo.js?v=f77ef1637f";
+import { h } from "../comum/h.js?v=33adc944dd";
+import { estaMudo } from "../comum/som.js?v=33adc944dd";
+import { colunaDe, FIGURAS, letraDe } from "../especiais/bingo-figuras.js?v=33adc944dd";
+import { corDaColuna, globo } from "../especiais/bingo/globo.js?v=33adc944dd";
 export const css = true;
 
 const letra = (d, v) => letraDe(d.faixas, colunaDe(d.faixas, v));
@@ -31,11 +31,9 @@ export function montar(el, dados, api) {
   }
   /** O que já pode aparecer: com o globo na tela, o número só acende quando a bola chega à frente. */
   const vistas = () => (espera ? d.saiu.slice(0, -1) : d.saiu);
-  /** Com cartelas de papel, gira quando mandam; no jogo de sempre, uma volta a cada bola. */
-  function girar(nova = true) {
+  function girar() {
     if (!g) return;
-    if (d.papel) { if (d.fase === "girando") { g.girar(5000); if (!barulho && d.canta) barulho = setInterval(() => api.som("bolinhas", 0.7), 260); } else { g.parar(); clearInterval(barulho); barulho = 0; } }
-    else if (d.fase !== "sorteio") g.parar(); else if (nova) g.girar(1600);
+    if (d.fase === "girando") { g.girar(5000); if (!barulho && d.canta) barulho = setInterval(() => api.som("bolinhas", 0.7), 260); } else { g.parar(); clearInterval(barulho); barulho = 0; }
   }
 
   // ---------- o quadro: uma coluna para cada coluna da cartela ----------
@@ -64,6 +62,7 @@ export function montar(el, dados, api) {
 
   // ---------- cartelas de papel: o comando de quem abriu a sala ----------
   const bt = (t, tipo, classe = "bg-todas", off = false, v) => h("button", { type: "button", class: classe, disabled: off, onclick: () => api.enviar(tipo, v?.()) }, t);
+  const sortear = (classe) => bt(d.fase === "girando" ? "Girando..." : "Sortear bola", "sortear", classe + (d.fase === "sorteio" ? " firme" : d.fase === "bateu" ? " apagado" : ""), d.fase !== "sorteio" || d.saiu.length >= d.total), sozinho = () => bt(d.auto ? "⏸ Parar" : "▶ Sortear sozinho", "auto", "bg-todas", d.fase === "bateu" || d.saiu.length >= d.total);
   function comando() {
     const acabou = d.saiu.length >= d.total;
     if (!d.chefe) return [h("p", { class: "bg-dica" }, d.fase === "conferindo" ? "Conferindo a cartela..." : "Marque a sua cartela de papel. Completou? Grite Bingo!")];
@@ -73,23 +72,29 @@ export function montar(el, dados, api) {
         h("p", { class: "bg-dica leve" }, "Não está na lista? É só não marcar ninguém."),
         bt("✅ Valeu! Fim do bingo", "valeu", "bg-bingo firme longo", false, lista), h("div", { class: "bg-dois" }, !acabou && bt("Valeu, e continua", "valeuSegue", "bg-todas", false, lista), bt("Não valeu", "naoValeu"))];
     }
-    return [acabou ? bt("Encerrar", "acabar", "bg-bingo") : bt(d.fase === "girando" ? "Girando..." : "Sortear bola", "sortear", "bg-bingo" + (d.fase === "girando" ? "" : " firme"), d.fase === "girando"),
-      h("div", { class: "bg-dois" }, !acabou && bt(d.auto ? "⏸ Parar" : "▶ Sortear sozinho", "auto"), bt("🎉 Alguém bateu", "conferir", "bg-todas", !d.saiu.length))];
+    return [acabou ? bt("Encerrar", "acabar", "bg-bingo") : sortear("bg-bingo"),
+      h("div", { class: "bg-dois" }, !acabou && sozinho(), bt("🎉 Alguém bateu", "conferir", "bg-todas", !d.saiu.length))];
   }
 
+  /** Os botões são refeitos a cada bola: quem usa o controle remoto da TV ou o teclado não perde o lugar. */
   function desenhar() {
+    const foco = pe.contains(document.activeElement) ? [...pe.querySelectorAll("button")].indexOf(document.activeElement) : -1; refazer();
+    const b = foco < 0 ? null : pe.querySelectorAll("button")[foco]; if (b && !b.disabled) b.focus({ preventScroll: true }); else if (foco >= 0) { pe.tabIndex = -1; pe.focus({ preventScroll: true }); }
+  }
+  function refazer() {
     const ja = vistas(), ult = ja.at(-1), antes = ja.slice(0, -1).reverse().slice(0, d.tv ? 5 : 4), bateu = d.fase === "bateu", confere = d.fase === "conferindo", total = d.total ?? todasAsBolas(d).length;
     const aviso = bateu ? `BINGO! ${d.bateram.join(", ")}` : confere ? "BINGO! Conferindo a cartela" : ult === undefined ? "Preparem as cartelas!" : d.figuras ? nome(d, ult) : "";
     alto.replaceChildren(...[!temGlobo && bola(d, ult, "grande"), h("div", { class: "bg-lado" }, aviso && h("p", { class: "bg-aviso" + (bateu || confere ? " festa" : "") }, aviso),
       (d.tv || d.papel) && ult !== undefined && h("p", { class: "bg-conta" }, `Saíram ${ja.length} de ${total}`), h("div", { class: "bg-antes" }, antes.map((v) => bola(d, v))))].filter(Boolean));
     caixa.dataset.fase = d.fase;
     corpo.replaceChildren(d.tv || d.papel || todas ? quadro() : cartela()); encher();
-    if (d.tv) return pe.replaceChildren(...(d.perto ?? []).map((p) => h("span", { class: p.falta <= 1 ? "quase" : "" }, h("b", {}, p.nome), p.falta ? ` falta ${p.falta}` : " completou!")));
+    if (d.tv && !d.papel) return pe.replaceChildren(h("div", { class: "bg-dois" }, sortear("bg-bingo"), sozinho()));
     if (d.papel) return pe.replaceChildren(...comando());
     const m = new Set(d.marcadas), esquecidas = d.sozinha ? 0 : d.carta.filter((v, i) => d.saiu.includes(v) && !m.has(i)).length;
     pe.replaceChildren(
       h("button", { type: "button", class: "bg-bingo" + (d.linha && !d.bati ? " pode" : ""), disabled: d.bati, onclick: () => api.enviar("bingo") }, d.bati ? "Você bateu! 🎉" : "BINGO!"),
-      h("div", { class: "bg-fim-linha" }, h("p", { class: "bg-dica" }, d.bati ? "Esperando os outros." : esquecidas ? `👀 ${esquecidas} para marcar` : d.linha ? "Completou! Grite!" : d.saiu.length ? "Tudo marcado" : "Toque no que sair"),
+      d.chefe ? h("div", { class: "bg-fim-linha chefe" }, sortear("bg-todas"), h("button", { type: "button", class: "bg-todas", disabled: d.fase === "bateu" || d.saiu.length >= d.total, onclick: () => api.enviar("auto") }, d.auto ? "⏸ Parar" : "▶ Sozinho"), h("button", { type: "button", class: "bg-todas", onclick: () => { todas = !todas; desenhar(); } }, todas ? "Cartela" : esquecidas ? `Saiu (👀 ${esquecidas})` : "O que saiu"))
+      : h("div", { class: "bg-fim-linha" }, h("p", { class: "bg-dica" }, d.bati ? "Esperando os outros." : esquecidas ? `👀 ${esquecidas} para marcar` : d.linha ? "Completou! Grite!" : d.saiu.length ? "Tudo marcado" : "Toque no que sair"),
         h("button", { type: "button", class: "bg-todas", onclick: () => { todas = !todas; desenhar(); } }, todas ? "Voltar à cartela" : "Ver o que saiu")));
   }
   desenhar();
@@ -98,7 +103,7 @@ export function montar(el, dados, api) {
       if (n.fase === "conferindo" && d.fase !== "conferindo") quem = new Set();
       d = n; const nova = d.saiu.length > cantada, festa = d.fase === "bateu" || d.fase === "conferindo";
       if (nova && g) { clearTimeout(espera); g.tirar(d.saiu.at(-1), bola(d, d.saiu.at(-1))); espera = setTimeout(() => { espera = 0; desenhar(); }, 1050); }
-      girar(nova); desenhar();
+      girar(); desenhar();
       if (d.canta && nova) { clearTimeout(voz); voz = setTimeout(() => cantar(nome(d, d.saiu.at(-1))), g ? 900 : 0); } // a voz espera a bola chegar à frente
       if (d.canta && festa && !celebrou) { clearTimeout(voz); cantar("Bingo!"); }
       cantada = d.saiu.length; celebrou = festa;
