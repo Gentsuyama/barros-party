@@ -1,6 +1,6 @@
 // Um dedo: arrastar para os lados vira, puxar para baixo mergulha no ar. Setas, WASD e controle de videogame dão os mesmos botões.
-import { h } from "../../comum/h.js?v=33adc944dd";
-import { DESCE, RETO } from "./motor.js?v=33adc944dd";
+import { h } from "../../comum/h.js?v=54c78d4f9d";
+import { DESCE, RETO } from "./motor.js?v=54c78d4f9d";
 
 export class Controles {
   constructor(raiz, tela, mudou) {

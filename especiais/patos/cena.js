@@ -1,7 +1,7 @@
 // O palco em 3D da Mamãe Pata. Só desenha: recebe o lago do motor e mostra. A água, a areia e a grama são uma conta só na placa de vídeo; cada bicho é uma malha repetida.
-import * as T from "../../comum/tres/three.min.js?v=33adc944dd";
-import { asa, asona, bandeira, bola, carinhaPata, coroa, corpoPata, focinho, gaivota, jacare, laco, ninho, olhao, ovo, palpebra, pas, patinho, volta } from "./modelos.js?v=33adc944dd";
-import { casa, GAIVOTA, JACARE, NA_FILA, nivel, onda, OVO, raioNinho, REDEMOINHO, SOLTO, SUSTO, VAGO } from "./motor.js?v=33adc944dd";
+import * as T from "../../comum/tres/three.min.js?v=54c78d4f9d";
+import { asa, asona, bandeira, bola, carinhaPata, coroa, corpoPata, focinho, gaivota, jacare, laco, ninho, olhao, ovo, palpebra, pas, patinho, volta } from "./modelos.js?v=54c78d4f9d";
+import { casa, GAIVOTA, JACARE, NA_FILA, nivel, onda, OVO, raioNinho, REDEMOINHO, SOLTO, SUSTO, VAGO } from "./motor.js?v=54c78d4f9d";
 
 /** Do bom para o fraco: nitidez, bolinhas no ar, pingos de chuva e quantos patinhos aparecem em cada ninho. */
 export const NIVEIS = [{ dpr: 2, po: 90, chuva: 130, no: 15 }, { dpr: 1.5, po: 60, chuva: 90, no: 12 }, { dpr: 1.1, po: 36, chuva: 60, no: 9 }, { dpr: 0.85, po: 18, chuva: 30, no: 6 }, { dpr: 0.65, po: 0, chuva: 0, no: 5 }];

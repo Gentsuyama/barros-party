@@ -1,7 +1,7 @@
 // 23. Leilão dos Mentirosos: só o vendedor sabe o valor; os lances são secretos.
-import { Recusa,                                                                } from "./contrato.js?v=33adc944dd";
-import { OBJETOS,             } from "./conteudo/leilao-dos-mentirosos.js?v=33adc944dd";
-import { daIdade, explicar, lerEscolha, melhores, nomeDe, placar, quemFalta, seg } from "./util.js?v=33adc944dd";
+import { Recusa,                                                                } from "./contrato.js?v=54c78d4f9d";
+import { OBJETOS,             } from "./conteudo/leilao-dos-mentirosos.js?v=54c78d4f9d";
+import { daIdade, explicar, lerEscolha, melhores, nomeDe, placar, quemFalta, seg } from "./util.js?v=54c78d4f9d";
 
                
                                                                                        

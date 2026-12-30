@@ -1,8 +1,8 @@
 // Salas: quem está dentro, qual jogo corre e o que cada tela vê. Sem rede e sem nada do Node: roda no servidor e no navegador de quem cria a sala.
-import { PALCO, Recusa, Sorteio,                                                                            } from "../jogos/contrato.js?v=33adc944dd";
-import { cabemNoTime, limparTexto } from "../jogos/util.js?v=33adc944dd";
+import { PALCO, Recusa, Sorteio,                                                                            } from "../jogos/contrato.js?v=54c78d4f9d";
+import { cabemNoTime, limparTexto } from "../jogos/util.js?v=54c78d4f9d";
                                           
-import { acertar, alvo, continuar, doAparelho, hora, naHoraDeVerdade, passo, quemFalta, relogioNovo,              } from "./relogio.js?v=33adc944dd";
+import { acertar, alvo, continuar, doAparelho, hora, naHoraDeVerdade, passo, quemFalta, relogioNovo,              } from "./relogio.js?v=54c78d4f9d";
 
 export const MAX_JOGADORES = 20;
 const LETRAS = "ABCDEFGHJKLMNPRSTUVXZ"; // sem I, O, Q, W e Y: confundem ao ler em voz alta
@@ -144,7 +144,7 @@ export class Salas {
     const n = this.jogam(sala).length;
     if (!this.modulos.has(j.numero)) return "em construção";
     if (!j.modos.includes(sala.modo)) return sala.modo === "festa" ? "não é de festa" : sala.modo === "so-celulares" ? "precisa da tela grande" : "não dá à distância";
-    if (n < j.min && !this.modulos.get(j.numero) .ferramenta) return `faltam ${j.min - n}`;
+    if (n < j.min && !this.modulos.get(j.numero) .ferramenta && !this.modulos.get(j.numero) .telaLivre) return `faltam ${j.min - n}`;
     if (n > j.max && j.familia !== "camera") return `até ${j.max} pessoas`;
     return null;
   }
@@ -184,7 +184,7 @@ export class Salas {
   acertarTurma(sala      ) {
     const p = sala.partida, m = p && this.modulos.get(p.numero);
     if (sala.fase !== "jogo" || !p || !m?.turma) return;
-    if (m.ferramenta) p.ids = this.jogam(sala).map((x) => x.id); // na ferramenta, quem chega participa na hora
+    if (m.ferramenta || m.telaLivre) p.ids = this.jogam(sala).map((x) => x.id); // na ferramenta, quem chega participa na hora
     const jogam = sala.pessoas.filter((x) => p.ids.includes(x.id));
     // Nos jogos comuns quem escolhe precisa jogar: se o anfitrião é a TV, a vez é de quem estiver ligado.
     const chefe = m.ferramenta || p.ids.includes(sala.anfitriao) ? sala.anfitriao : (jogam.find((x) => x.saiu === null) ?? jogam[0])?.id ?? "";
@@ -197,7 +197,7 @@ export class Salas {
           comecar(sala      , agora        ) {
     const m = this.modulos.get(sala.numero ) ;
     const j = this.jogos.get(sala.numero ) ;
-    if (this.jogam(sala).length < j.min && !m.ferramenta) { sala.fase = "espera"; return; }
+    if (this.jogam(sala).length < j.min && !m.ferramenta && !m.telaLivre) { sala.fase = "espera"; return; }
     const s = new Sorteio(this.semente());
     const js = this.jogam(sala).map(({ id, nome, boneco, time }) => ({ id, nome, boneco, faixa: IDADE, ...(m.times && Number.isInteger(time) ? { time: time  } : {}) }));
     const opcoes         = { idade: IDADE, modo: sala.modo, camera: sala.camera, ...(this.semTempo(sala) ? { semTempo: true } : {}), ...(sala.jaUsadas?.[sala.numero ] ? { jaUsadas: sala.jaUsadas[sala.numero ] } : {}) };
@@ -341,7 +341,7 @@ export class Salas {
         sala.anfitriao = sala.dono = m.v          ; this.acertarTurma(sala); return; }
       case "principal": // quem passa a ser a TV da sala (null = ninguém): o anfitrião aponta qualquer um; os outros, só o próprio aparelho
         if (!eu) throw new Recusa("Agora não dá.");
-        if (!(sala.fase === "jogo" && this.modulos.get(sala.partida .numero)?.ferramenta)) naEspera();
+        { const m = sala.fase === "jogo" || sala.fase === "instrucao" ? this.modulos.get(sala.numero ) : undefined; if (!m?.telaLivre && !(sala.fase === "jogo" && m?.ferramenta)) naEspera(); }
         if (m.v === null) { if (!manda && sala.principal !== quem) throw new Recusa("Só o anfitrião pode fazer isso."); sala.principal = null; } else {
           const alvo = sala.pessoas.find((p) => p.id === m.v);
           if (!manda && m.v !== quem) throw new Recusa("Só o anfitrião escolhe o aparelho dos outros.");
@@ -349,7 +349,7 @@ export class Salas {
           sala.principal = alvo.id; alvo.time = null; alvo.pronto = false; // a TV não joga
           if (sala.modo === "so-celulares") { sala.modo = "festa"; this.enxugarFila(sala); } // agora há uma TV
         }
-        this.acertarTurma(sala); return;
+        this.conferirPreparo(sala); this.acertarTurma(sala); return;
       case "zerar": soAnfitriao(); naEspera(); sala.noite = {}; sala.jogados = []; return;
       case "mudar": {
         if (!eu) throw new Recusa("Agora não dá.");
@@ -424,7 +424,7 @@ export class Salas {
       pessoas: sala.pessoas.map((p) => ({ id: p.id, nome: p.nome, boneco: p.boneco, fora: p.saiu !== null, pronto: p.pronto, equipe: undefined                       })),
     };
     if (sala.fase === "espera") return comum;
-    if (sala.fase === "instrucao") return { ...comum, prazo: this.semTempo(sala) ? undefined : sala.prazo, tempo: this.tempoDe(sala.numero ), ...this.verPreparo(sala, quem), times: this.times(sala)?.map(({ nome, cor, ids, cheio }) => ({ nome, cor, ids, cheio })) };
+    if (sala.fase === "instrucao") return { ...comum, telaLivre: this.modulos.get(sala.numero ) .telaLivre, prazo: this.semTempo(sala) ? undefined : sala.prazo, tempo: this.tempoDe(sala.numero ), ...this.verPreparo(sala, quem), times: this.times(sala)?.map(({ nome, cor, ids, cheio }) => ({ nome, cor, ids, cheio })) };
     const p = sala.partida ;
     const m = this.modulos.get(p.numero) ;
     const participa = p.ids.includes(quem);
@@ -443,6 +443,6 @@ export class Salas {
     if (cores) { tela = { ...tela, equipe: equipeDe(quem) }; comum.pessoas = comum.pessoas.map((x) => ({ ...x, equipe: equipeDe(x.id)?.cor })); }
     const ate = tv || quem === sala.anfitriao ? this.pulavel(sala, agora) : null, fora = (id        ) => sala.pessoas.every((x) => x.id !== id || x.saiu !== null);
     const continuarAte = ate === null ? undefined : { passo: passo(ate), faltam: quemFalta(m, p.estado, p.ids, h)?.filter((id) => !fora(id)) ?? null };
-    return { ...comum, papeis: m.papeis?.(p.estado), ferramenta: m.ferramenta, painel: tv && m.ferramenta && quem === sala.anfitriao ? m.visaoDoJogador(p.estado, quem, h) : undefined, continuar: continuarAte, placar: m.ferramenta ? undefined : m.placar?.(p.estado)?.map((x) => ({ ...x, mais: p.placar?.mais[x.jogador ?? x.nome] })), camera: p.opcoes.camera, tela, mesa, ultimo: sala.fase === "fim" ? sala.ultimo : null };
+    return { ...comum, papeis: m.papeis?.(p.estado), ferramenta: m.ferramenta, telaLivre: m.telaLivre, painel: tv && m.ferramenta && quem === sala.anfitriao ? m.visaoDoJogador(p.estado, quem, h) : undefined, continuar: continuarAte, placar: m.ferramenta ? undefined : m.placar?.(p.estado)?.map((x) => ({ ...x, mais: p.placar?.mais[x.jogador ?? x.nome] })), camera: p.opcoes.camera, tela, mesa, ultimo: sala.fase === "fim" ? sala.ultimo : null };
   }
 }

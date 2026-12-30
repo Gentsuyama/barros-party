@@ -1,5 +1,5 @@
 // Um dedo só, em qualquer lugar da tela: arrastou, a turma vai; soltou, a turma para (e joga mais depressa). Mouse, teclado e controle viram a mesma coisa.
-import { h } from "../../comum/h.js?v=33adc944dd";
+import { h } from "../../comum/h.js?v=54c78d4f9d";
 
 export class Controles {
   constructor(raiz, tela, meio) {

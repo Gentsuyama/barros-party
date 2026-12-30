@@ -1,7 +1,7 @@
 // Os robôs do poker: quatro níveis e quatro jeitos. Cada um decide só com `Vista`: as próprias cartas e o que está na mesa para todos verem.
                                               
-import { FAM, maxTroca, noPote, podeFazer, vivos,                                                  } from "./poker-mesa.js?v=33adc944dd";
-import { forca, valor } from "../../../especiais/poker/cartas.js?v=33adc944dd";
+import { FAM, maxTroca, noPote, podeFazer, vivos,                                                  } from "./poker-mesa.js?v=54c78d4f9d";
+import { forca, valor } from "../../../especiais/poker/cartas.js?v=54c78d4f9d";
 
 /** O que uma pessoa naquela cadeira sabe. Nada de carta dos outros, baralho nem semente. */
                      

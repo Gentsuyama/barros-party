@@ -1,10 +1,10 @@
 // A plataforma em 3D. Só desenha: recebe o jogo do motor e mostra. Uma malha por pedaço do chão; bonecos, bumerangues, boias e marcas são cópias da mesma malha.
 // O jeito de desenhar (pedaços, cópias, figurinhas no chão, câmera) veio do Bola de Neve (neve/cena.js).
-import * as T from "../../comum/tres/three.min.js?v=33adc944dd";
-import { corpo, extra, membro, rosto } from "../ultimo/temas.js?v=33adc944dd";
-import { AGUA, AVISO, encolhe, falta, firme, meio, noAr, O, planta, pode, pose, previa, quantos, raioAgora } from "./motor.js?v=33adc944dd";
-import { PLATAFORMAS } from "./plataformas.js?v=33adc944dd";
-import { boia, bumerangue, enfeites, poste, TEMAS } from "./temas.js?v=33adc944dd";
+import * as T from "../../comum/tres/three.min.js?v=54c78d4f9d";
+import { corpo, extra, membro, rosto } from "../ultimo/temas.js?v=54c78d4f9d";
+import { AGUA, AVISO, encolhe, falta, firme, meio, noAr, O, planta, pode, pose, previa, quantos, raioAgora } from "./motor.js?v=54c78d4f9d";
+import { PLATAFORMAS } from "./plataformas.js?v=54c78d4f9d";
+import { boia, bumerangue, enfeites, poste, TEMAS } from "./temas.js?v=54c78d4f9d";
 
 /** Do bom para o fraco: nitidez, enfeites em volta, gotas e bolinhas no ar, rastro do bumerangue. */
 export const NIVEIS = [{ dpr: 2, volta: true, po: 90, rastro: true }, { dpr: 1.5, volta: true, po: 60, rastro: true }, { dpr: 1.1, volta: true, po: 36, rastro: true }, { dpr: 0.85, volta: false, po: 18, rastro: true }, { dpr: 0.65, volta: false, po: 0, rastro: false }];

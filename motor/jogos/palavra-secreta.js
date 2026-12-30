@@ -1,7 +1,7 @@
 // 3. Palavra Secreta: todos recebem a palavra, menos o impostor (dois a partir de 7 pessoas).
-import { Recusa,                                                              } from "./contrato.js?v=33adc944dd";
-import { PALAVRAS } from "./conteudo/palavras.js?v=33adc944dd";
-import { ACERTOU, conferido, contar, daIdade, escolhaDeJogador, estaoJuntos, explicar, FALEI, lerEscolha, lerTexto, nomeDe, normal, quemFalta, seg } from "./util.js?v=33adc944dd";
+import { Recusa,                                                              } from "./contrato.js?v=54c78d4f9d";
+import { PALAVRAS } from "./conteudo/palavras.js?v=54c78d4f9d";
+import { ACERTOU, conferido, contar, daIdade, escolhaDeJogador, estaoJuntos, explicar, FALEI, lerEscolha, lerTexto, nomeDe, normal, quemFalta, seg } from "./util.js?v=54c78d4f9d";
 
                
                                                                                                                                                       

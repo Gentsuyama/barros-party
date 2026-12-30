@@ -1,14 +1,14 @@
 // A corrida neste aparelho: a rede, a câmera e tudo que fica por cima do 3D.
 // Cada aparelho roda o mesmo motor da sala. `certo` é a corrida até onde a sala confirmou; `visto` é uma cópia adiantada até AGORA, com os meus
 // comandos que ainda estão no caminho: por isso o kart obedece na hora, mesmo com a rede lenta.
-import { gaveta } from "../../comum/gaveta.js?v=33adc944dd";
-import { corDe, h } from "../../comum/h.js?v=33adc944dd";
-import { projetar, seguidor } from "../../comum/seguir.js?v=33adc944dd";
-import { Cena, NIVEIS } from "./cena.js?v=33adc944dd";
-import { Controles, JEITOS } from "./controles.js?v=33adc944dd";
-import { andar, B, CARGA, clonar, daFoto, jeito, KARTS, LARGA, PASSO, PILOTOS, pista, PODERES, resumo } from "./motor.js?v=33adc944dd";
-import { TODAS } from "./pistas.js?v=33adc944dd";
-import { calar, roncar, tocar } from "./som.js?v=33adc944dd";
+import { gaveta } from "../../comum/gaveta.js?v=54c78d4f9d";
+import { corDe, h } from "../../comum/h.js?v=54c78d4f9d";
+import { projetar, seguidor } from "../../comum/seguir.js?v=54c78d4f9d";
+import { Cena, NIVEIS } from "./cena.js?v=54c78d4f9d";
+import { Controles, JEITOS } from "./controles.js?v=54c78d4f9d";
+import { andar, B, CARGA, clonar, daFoto, jeito, KARTS, LARGA, PASSO, PILOTOS, pista, PODERES, resumo } from "./motor.js?v=54c78d4f9d";
+import { TODAS } from "./pistas.js?v=54c78d4f9d";
+import { calar, roncar, tocar } from "./som.js?v=54c78d4f9d";
 
 export const SINAIS = ["👋 Oi!", "😂 Haha!", "👏 Boa!", "😱 Socorro!", "🔥 Estou chegando!", "🙏 Foi mal!"];
 const RAD = Math.PI / 32768, lim = (v, a, b) => (v < a ? a : v > b ? b : v), curto = (a) => ((a + 98304) & 65535) - 32768;

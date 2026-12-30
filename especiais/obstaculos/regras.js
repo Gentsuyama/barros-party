@@ -1,8 +1,8 @@
 // As regras de uma rodada: quem chegou, quem caiu, quem pegou, quem levou o gol. Só a sala roda isto; os aparelhos recebem os acontecimentos.
-import { AGARRA, andar, CHEGOU, comando, corpoNovo, DEVAGAR, FORA, memoriaEm, mundoNovo, noPasso, NORMAL, progresso, PULA, rumoDe, SAIU } from "./motor.js?v=33adc944dd";
-import { percursoDe } from "./percursos.js?v=33adc944dd";
-import { lugarDe, montar, renascer } from "./pista.js?v=33adc944dd";
-import { pilotar } from "./robos.js?v=33adc944dd";
+import { AGARRA, andar, CHEGOU, comando, corpoNovo, DEVAGAR, FORA, memoriaEm, mundoNovo, noPasso, NORMAL, progresso, PULA, rumoDe, SAIU } from "./motor.js?v=54c78d4f9d";
+import { percursoDe } from "./percursos.js?v=54c78d4f9d";
+import { lugarDe, montar, renascer } from "./pista.js?v=54c78d4f9d";
+import { pilotar } from "./robos.js?v=54c78d4f9d";
 
 /** Quais portas e pisos secretos são falsos nesta partida. Só a sala guarda. */
 export function sortearSegredos(P, s) {

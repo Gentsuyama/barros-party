@@ -1,6 +1,6 @@
 // O lugar de cada mundo: o fundo inteiro pintado uma vez, e as figurinhas de pedra, toca, moita e comida.
-import { acaso } from "./conta.js?v=33adc944dd";
-import { bola, claro, escuro, folha, forma, massa, mistura, rolo } from "./arte.js?v=33adc944dd";
+import { acaso } from "./conta.js?v=54c78d4f9d";
+import { bola, claro, escuro, folha, forma, massa, mistura, rolo } from "./arte.js?v=54c78d4f9d";
 
 const TAU = Math.PI * 2;
 export const BEIRA = 22; // o quanto o fundo passa da borda do mundo, em unidades

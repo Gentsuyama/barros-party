@@ -1,7 +1,7 @@
 // Os recados: números viram letras (base 90), sem aspas nem barra. Escreve e Le vieram de esquadrao/rede.js (ramo esquadrao, 7048029).
 // Todos defendem juntos e não há segredo: o mesmo recado serve a todos os aparelhos e à TV.
-import { FOTO, MONSTROS } from "./dados.js?v=33adc944dd";
-import { vida } from "./mundo.js?v=33adc944dd";
+import { FOTO, MONSTROS } from "./dados.js?v=54c78d4f9d";
+import { vida } from "./mundo.js?v=54c78d4f9d";
 
 const LETRAS = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).filter((c) => !"\"\\<>&".includes(c)).join(""), B = 90, VALE = new Int16Array(128).fill(-1);
 for (let i = 0; i < B; i++) VALE[LETRAS.charCodeAt(i)] = i;

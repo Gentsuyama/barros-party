@@ -1,7 +1,7 @@
 // 12. Estátua: dance enquanto toca, congele quando parar. A câmera não reconhece ninguém: só vê onde a imagem mexeu.
 // Na tela grande a turma toda joga junta e soma os mesmos pontos; com a câmera de cada aparelho, cada um tem a sua nota.
-import { acabar, acabarPorPontos, encerrarGrupo, fabricar, mudar,                           } from "./camera.js?v=33adc944dd";
-import { nomeDe } from "./util.js?v=33adc944dd";
+import { acabar, acabarPorPontos, encerrarGrupo, fabricar, mudar,                           } from "./camera.js?v=54c78d4f9d";
+import { nomeDe } from "./util.js?v=54c78d4f9d";
 
                                                       
                                                                                                                                                                                                                               

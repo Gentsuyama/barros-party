@@ -1,7 +1,7 @@
 // 30. Tribunal da Família: acusação absurda, defesa com prova maluca, júri no celular.
-import { Recusa,                                                  } from "./contrato.js?v=33adc944dd";
-import { ACUSACOES, PROVAS } from "./conteudo/tribunal-da-familia.js?v=33adc944dd";
-import { daIdade, lerEscolha, melhores, nomeDe, placar, seg, pontosDe } from "./util.js?v=33adc944dd";
+import { Recusa,                                                  } from "./contrato.js?v=54c78d4f9d";
+import { ACUSACOES, PROVAS } from "./conteudo/tribunal-da-familia.js?v=54c78d4f9d";
+import { daIdade, lerEscolha, melhores, nomeDe, placar, seg, pontosDe } from "./util.js?v=54c78d4f9d";
 
                
                                                                                                                               

@@ -1,12 +1,12 @@
 // 64. Defenda o Bolo: todos juntos contra ondas de monstrinhos de massinha que querem comer o bolo. Em 3D, cada um no próprio aparelho.
 // A partida mora em web/especiais/defesa/mundo.js. Aqui ficam as escolhas da sala, a conferência do que chega e o que cada tela recebe.
-import { PALCO, Recusa,                                                                              } from "./contrato.js?v=33adc944dd";
-import { explicar, lista } from "./util.js?v=33adc944dd";
-import { NIVEIS, SINAIS, SOPRO, TIQUE } from "../../especiais/defesa/dados.js?v=33adc944dd";
-import { MAPAS } from "../../especiais/defesa/mapas.js?v=33adc944dd";
-import { comecarOnda, comprarArma, criar, EV, faltaPronto, mexerObra, montarObra, passo, pronto, receber, trocarOficio, vida } from "../../especiais/defesa/mundo.js?v=33adc944dd";
-import { desempacota, empacota, recado } from "../../especiais/defesa/rede.js?v=33adc944dd";
-import { arrumar, pensar } from "../../especiais/defesa/robos.js?v=33adc944dd";
+import { PALCO, Recusa,                                                                              } from "./contrato.js?v=54c78d4f9d";
+import { explicar, lista } from "./util.js?v=54c78d4f9d";
+import { NIVEIS, SINAIS, SOPRO, TIQUE } from "../../especiais/defesa/dados.js?v=54c78d4f9d";
+import { MAPAS } from "../../especiais/defesa/mapas.js?v=54c78d4f9d";
+import { comecarOnda, comprarArma, criar, EV, faltaPronto, mexerObra, montarObra, passo, pronto, receber, trocarOficio, vida } from "../../especiais/defesa/mundo.js?v=54c78d4f9d";
+import { desempacota, empacota, recado } from "../../especiais/defesa/rede.js?v=54c78d4f9d";
+import { arrumar, pensar } from "../../especiais/defesa/robos.js?v=54c78d4f9d";
 
                                                                                                               // mapa -1: sorteado; robos: até quantos na turma
                                                                  

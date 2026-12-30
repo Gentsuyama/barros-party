@@ -1,6 +1,6 @@
 // A cabeça dos tratores-robô. Só olha a partida e devolve uma direção: não está na conta que todos repetem, então pode sortear à vontade.
-import { campo } from "./fazendas.js?v=33adc944dd";
-import { aberto, DIRS, DX, DZ, MAX, noFim, pedido, SEG, trem, U } from "./motor.js?v=33adc944dd";
+import { campo } from "./fazendas.js?v=54c78d4f9d";
+import { aberto, DIRS, DX, DZ, MAX, noFim, pedido, SEG, trem, U } from "./motor.js?v=54c78d4f9d";
 
 /** Do mais calmo ao mais danado: quantas carretinhas junta, quanto liga para o pedido, quanto caça e quanto erra. */
 export const NIVEIS = [{ nome: "Calmos", junta: [2, 5], pede: 0, caca: 0, foge: 0, erra: 0.35, lento: 0.65, para: 0.06 }, { nome: "Espertos", junta: [4, 7], pede: 0.7, caca: 0.25, foge: 0.5, erra: 0.3, lento: 0.5, para: 0.035 }, { nome: "Danados", junta: [9, 14], pede: 3, caca: 0.8, foge: 1, erra: 0.02, lento: 0 }];

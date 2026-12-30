@@ -8,7 +8,7 @@ export const GRUPOS = [
 /** Ferramentas para montar a brincadeira, e o Bingo: ficam na entrada "Diversos/Família", fora da lista comum e dos filtros. */
 export const diverso = (j) => j.familia === "diversos";
 /** Só o número de pessoas impede de verdade; na câmera, quem passa do máximo joga em grupos. */
-export const cabe = (j, n) => n >= j.min && (n <= j.max || j.familia === "camera");
+export const cabe = (j, n) => (n >= j.min || !!j.telaLivre) && (n <= j.max || j.familia === "camera");
 
 // [chave, pergunta, opções [valor, texto]]. Valor null = tanto faz. "aqui" = quem está na sala agora.
 export const FILTROS = [

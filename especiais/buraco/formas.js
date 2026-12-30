@@ -1,9 +1,9 @@
 // Todas as coisas de todos os cenários, prontas para virar malha uma vez só. `medir` diz quanto pesa: os testes cobram o limite.
-import { Massa } from "./massa.js?v=33adc944dd";
-import { BIOMAS } from "./biomas.js?v=33adc944dd";
-import { FORMAS1 } from "./formas1.js?v=33adc944dd";
-import { FORMAS2 } from "./formas2.js?v=33adc944dd";
-import { FORMAS3 } from "./formas3.js?v=33adc944dd";
+import { Massa } from "./massa.js?v=54c78d4f9d";
+import { BIOMAS } from "./biomas.js?v=54c78d4f9d";
+import { FORMAS1 } from "./formas1.js?v=54c78d4f9d";
+import { FORMAS2 } from "./formas2.js?v=54c78d4f9d";
+import { FORMAS3 } from "./formas3.js?v=54c78d4f9d";
 
 export const FORMAS = { ...FORMAS1, ...FORMAS2, ...FORMAS3 };
 /** A malha de uma coisa, já no tamanho que ela tem neste cenário. */

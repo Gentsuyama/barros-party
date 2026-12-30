@@ -1,6 +1,6 @@
 // A cabeça dos bichos do lugar. Roda só na sala (e nas provas): olha em volta, foge do maior, vai atrás do menor, senão come.
-import { DIRS, direcao, DX, DY, HAB, seg } from "./conta.js?v=33adc944dd";
-import { alcance, aperto, CABE, dentro, enxerga, RAIOS, seguro, tipoDe, usando, vale } from "./motor.js?v=33adc944dd";
+import { DIRS, direcao, DX, DY, HAB, seg } from "./conta.js?v=54c78d4f9d";
+import { alcance, aperto, CABE, dentro, enxerga, RAIOS, seguro, tipoDe, usando, vale } from "./motor.js?v=54c78d4f9d";
 
 /** esperto: de 0 (distraído) a 1 (não perde uma). */
 export const menteNova = (esperto = 0.5) => ({ esperto, d: 0, cansa: 0, alvo: -1, desde: 0, vira: 0, comida: -1 });

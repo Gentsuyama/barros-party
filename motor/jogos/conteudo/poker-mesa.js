@@ -1,8 +1,8 @@
 // A mesa de poker: posições, apostas, potes e quem ganha. Só regra, sem relógio nem tela. Fichas de brinquedo, que valem só nesta partida.
 // Regras de torneio (TDA): o maior blind sempre anda uma cadeira; tudo dentro que não chega ao aumento mínimo não reabre a aposta para quem já jogou;
 // a ficha que sobra vai para o primeiro ganhador à esquerda do botão; quem apostou por último mostra primeiro.
-import { Recusa,              } from "../contrato.js?v=33adc944dd";
-import { dividir, forca, potes } from "../../../especiais/poker/cartas.js?v=33adc944dd";
+import { Recusa,              } from "../contrato.js?v=54c78d4f9d";
+import { dividir, forca, potes } from "../../../especiais/poker/cartas.js?v=54c78d4f9d";
 
                                                                
 /** st: vivo = na mão; tudo = pôs tudo; saiu = desistiu; fora = não recebeu cartas nesta mão. agiu: a aposta da rodada quando a pessoa jogou pela última vez (-1 = ainda não jogou). */

@@ -1,7 +1,7 @@
 // Dedo, teclado e controle de videogame viram sempre a mesma coisa: { d: direção, c: correndo, a: pedido, p: força }.
-import { h } from "../../comum/h.js?v=33adc944dd";
-import { PEDE } from "./motor.js?v=33adc944dd";
-import { direcao } from "./rede.js?v=33adc944dd";
+import { h } from "../../comum/h.js?v=54c78d4f9d";
+import { PEDE } from "./motor.js?v=54c78d4f9d";
+import { direcao } from "./rede.js?v=54c78d4f9d";
 
 const GAVETA = "bp-craque", PADRAO = { facil: null, troca: 0, tam: 1, canhoto: false, vistos: 0 };
 export const ajustes = (() => { try { return { ...PADRAO, ...JSON.parse(localStorage.getItem(GAVETA)) }; } catch { return { ...PADRAO }; } })();

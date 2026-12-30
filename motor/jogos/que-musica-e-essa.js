@@ -1,8 +1,8 @@
 // 50. Que Música É Essa?: a música toca na tela principal, sem nome nem capa, até alguém apertar PARAR. Quem toca é web/especiais/adivinha-musica.js.
-import { adivinha } from "./adivinha.js?v=33adc944dd";
-import CLIPES from "./conteudo/clipes.js?v=33adc944dd";
-import MUSICAS from "./conteudo/musicas.js?v=33adc944dd";
-import VIDEOS from "./conteudo/videos.js?v=33adc944dd";
+import { adivinha } from "./adivinha.js?v=54c78d4f9d";
+import CLIPES from "./conteudo/clipes.js?v=54c78d4f9d";
+import MUSICAS from "./conteudo/musicas.js?v=54c78d4f9d";
+import VIDEOS from "./conteudo/videos.js?v=54c78d4f9d";
 
 // "a:<número>" é música da Apple (tem trecho e capa; `videos` diz qual é o clipe dela). "v:<código>" só existe em vídeo.
 const lista = MUSICAS                                                         , videos = VIDEOS                                               , clipes = CLIPES                                                                 ;

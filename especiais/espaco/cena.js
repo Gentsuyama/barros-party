@@ -1,9 +1,9 @@
 // O céu em 3D. Só desenha: recebe o céu do motor e mostra. Cópias da mesma malha para tudo o que se repete: umas 25 a 45 chamadas de desenho.
 // A câmera nunca inclina para os lados: o horizonte fica sempre deitado, e isso é o que mais evita o enjoo.
-import * as T from "../../comum/tres/three.min.js?v=33adc944dd";
-import { acaso } from "./conta.js?v=33adc944dd";
-import * as F from "./formas.js?v=33adc944dd";
-import { arcoEm, cometa, COMETAS, coracao, CORACOES, POR_VOLTA, raioDoCeu } from "./motor.js?v=33adc944dd";
+import * as T from "../../comum/tres/three.min.js?v=54c78d4f9d";
+import { acaso } from "./conta.js?v=54c78d4f9d";
+import * as F from "./formas.js?v=54c78d4f9d";
+import { arcoEm, cometa, COMETAS, coracao, CORACOES, POR_VOLTA, raioDoCeu } from "./motor.js?v=54c78d4f9d";
 
 /** Do bom para o fraco: nitidez, papelzinho no ar, nuvens soltas. */
 export const NIVEIS = [{ dpr: 2, po: 90, ar: 46, nuvens: 1 }, { dpr: 1.5, po: 60, ar: 34, nuvens: 1 }, { dpr: 1.1, po: 36, ar: 22, nuvens: 0.7 }, { dpr: 0.85, po: 20, ar: 12, nuvens: 0.45 }, { dpr: 0.65, po: 8, ar: 0, nuvens: 0.3 }];

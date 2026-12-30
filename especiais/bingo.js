@@ -1,8 +1,8 @@
 // Bingo. No celular: a bola da vez, a cartela e o botão (ou, com cartelas de papel, o comando do sorteio). Na TV: o globo girando e o quadro com tudo o que já saiu.
-import { h } from "../comum/h.js?v=33adc944dd";
-import { estaMudo } from "../comum/som.js?v=33adc944dd";
-import { colunaDe, FIGURAS, letraDe } from "../especiais/bingo-figuras.js?v=33adc944dd";
-import { corDaColuna, globo } from "../especiais/bingo/globo.js?v=33adc944dd";
+import { h } from "../comum/h.js?v=54c78d4f9d";
+import { estaMudo } from "../comum/som.js?v=54c78d4f9d";
+import { colunaDe, FIGURAS, letraDe } from "../especiais/bingo-figuras.js?v=54c78d4f9d";
+import { corDaColuna, globo } from "../especiais/bingo/globo.js?v=54c78d4f9d";
 export const css = true;
 
 const letra = (d, v) => letraDe(d.faixas, colunaDe(d.faixas, v));
@@ -65,15 +65,15 @@ export function montar(el, dados, api) {
   const sortear = (classe) => bt(d.fase === "girando" ? "Girando..." : "Sortear bola", "sortear", classe + (d.fase === "sorteio" ? " firme" : d.fase === "bateu" ? " apagado" : ""), d.fase !== "sorteio" || d.saiu.length >= d.total), sozinho = () => bt(d.auto ? "⏸ Parar" : "▶ Sortear sozinho", "auto", "bg-todas", d.fase === "bateu" || d.saiu.length >= d.total);
   function comando() {
     const acabou = d.saiu.length >= d.total;
-    if (!d.chefe) return [h("p", { class: "bg-dica" }, d.fase === "conferindo" ? "Conferindo a cartela..." : "Marque a sua cartela de papel. Completou? Grite Bingo!")];
+    if (!d.chefe) return [h("p", { class: "bg-dica" }, d.fase === "conferindo" ? "Conferindo a cartela..." : d.semCartela ? "Este bingo já começou. Você ganha uma cartela no próximo." : "Marque a sua cartela de papel. Completou? Grite Bingo!")];
     if (d.fase === "conferindo") {
       const lista = () => [...quem].filter((i) => d.gente.some((p) => p.id === i));
       return [h("p", { class: "bg-aviso" }, "Quem bateu?"), h("div", { class: "bg-gente" }, d.gente.map((p) => h("button", { type: "button", class: "bg-todas", "aria-pressed": quem.has(p.id) ? "true" : "false", onclick: () => { if (!quem.delete(p.id)) quem.add(p.id); desenhar(); } }, p.nome))),
         h("p", { class: "bg-dica leve" }, "Não está na lista? É só não marcar ninguém."),
         bt("✅ Valeu! Fim do bingo", "valeu", "bg-bingo firme longo", false, lista), h("div", { class: "bg-dois" }, !acabou && bt("Valeu, e continua", "valeuSegue", "bg-todas", false, lista), bt("Não valeu", "naoValeu"))];
     }
-    return [acabou ? bt("Encerrar", "acabar", "bg-bingo") : sortear("bg-bingo"),
-      h("div", { class: "bg-dois" }, !acabou && sozinho(), bt("🎉 Alguém bateu", "conferir", "bg-todas", !d.saiu.length))];
+    return [acabou && !d.semCartela ? bt("Encerrar", "acabar", "bg-bingo") : sortear("bg-bingo"),
+      h("div", { class: "bg-dois" }, !acabou && sozinho(), !d.semCartela && bt("🎉 Alguém bateu", "conferir", "bg-todas", !d.saiu.length))];
   }
 
   /** Os botões são refeitos a cada bola: quem usa o controle remoto da TV ou o teclado não perde o lugar. */

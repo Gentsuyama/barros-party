@@ -1,6 +1,6 @@
 // 18. Detetive da Piscada: na roda, o culpado pisca; quem leva a piscada sai. Uma partida só.
-import { Recusa,                                                                            } from "./contrato.js?v=33adc944dd";
-import { escolhaDeJogador, explicar, lerEscolha, melhores, nomeDe, placar, quemFalta, seg } from "./util.js?v=33adc944dd";
+import { Recusa,                                                                            } from "./contrato.js?v=54c78d4f9d";
+import { escolhaDeJogador, explicar, lerEscolha, melhores, nomeDe, placar, quemFalta, seg } from "./util.js?v=54c78d4f9d";
 
                
                                                                                                                       

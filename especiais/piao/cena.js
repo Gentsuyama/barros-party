@@ -1,8 +1,8 @@
 // O palco em 3D da Guerra de Piões. Só desenha: recebe a arena do motor e mostra. Uma malha por tipo de pião, repetida quantas vezes for preciso.
-import * as T from "../../comum/tres/three.min.js?v=33adc944dd";
-import { enfeites, formaDaFieira, formaDaGude, formaDaMola, formaDoPiao } from "./modelos.js?v=33adc944dd";
-import { ANEIS, AVISO, CAINDO, FORA, GIRANDO, GUDE, longe, pinos, raio, RP, TOMBADO, UMA } from "./motor.js?v=33adc944dd";
-import { PIOES } from "./pioes.js?v=33adc944dd";
+import * as T from "../../comum/tres/three.min.js?v=54c78d4f9d";
+import { enfeites, formaDaFieira, formaDaGude, formaDaMola, formaDoPiao } from "./modelos.js?v=54c78d4f9d";
+import { ANEIS, AVISO, CAINDO, FORA, GIRANDO, GUDE, longe, pinos, raio, RP, TOMBADO, UMA } from "./motor.js?v=54c78d4f9d";
+import { PIOES } from "./pioes.js?v=54c78d4f9d";
 
 /** Do bom para o fraco: nitidez, enfeites em volta, quantas faíscas. */
 export const NIVEIS = [{ dpr: 2, volta: true, po: 130 }, { dpr: 1.5, volta: true, po: 90 }, { dpr: 1.1, volta: true, po: 60 }, { dpr: 0.85, volta: false, po: 36 }, { dpr: 0.65, volta: false, po: 20 }];

@@ -1,8 +1,8 @@
 // O campo e tudo em volta: gramado pintado, gols com rede, arquibancada, céu, chuva e neve, e a câmera de transmissão.
-import * as T from "../../comum/tres/three.min.js?v=33adc944dd";
-import { bola, caixa, caps, cil, cone, junta, suave } from "./formas.js?v=33adc944dd";
-import { TAM } from "./motor.js?v=33adc944dd";
-import { CAMPOS } from "./times.js?v=33adc944dd";
+import * as T from "../../comum/tres/three.min.js?v=54c78d4f9d";
+import { bola, caixa, caps, cil, cone, junta, suave } from "./formas.js?v=54c78d4f9d";
+import { TAM } from "./motor.js?v=54c78d4f9d";
+import { CAMPOS } from "./times.js?v=54c78d4f9d";
 
 const lim = (v, a, b) => Math.max(a, Math.min(b, v));
 const FAIXAS = ["VIVA A VOVÓ", "PÃO QUENTINHO", "GOL É FESTA", "BEBA ÁGUA", "SUCO DE CAJU", "HOJE TEM BOLO", "TORCIDA DO SOFÁ", "PIPOCA NA HORA"];

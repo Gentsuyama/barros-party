@@ -1,5 +1,5 @@
 // Os sons da Guerra de Piões, sintetizados na hora. Respeitam o botão de som do app.
-import { estaMudo } from "../../comum/som.js?v=33adc944dd";
+import { estaMudo } from "../../comum/som.js?v=54c78d4f9d";
 let ctx = null, ruido = null; const ultimo = {};
 function toca(f0, f1, dura, tipo, vol, atraso = 0) { const t = ctx.currentTime + atraso + 0.005, o = ctx.createOscillator(), g = ctx.createGain(); o.type = tipo; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dura); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dura); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dura + 0.03); }
 function chia(dura, vol, corte, tipo = "bandpass") { if (!ruido) { ruido = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate); const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } const t = ctx.currentTime + 0.003, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = ruido; f.type = tipo; f.frequency.value = corte; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dura); s.connect(f).connect(g).connect(ctx.destination); s.start(t, Math.random() * 0.2); s.stop(t + dura); }

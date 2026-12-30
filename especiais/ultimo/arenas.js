@@ -1,7 +1,7 @@
 // As 24 arenas: três por tema, cada uma com a regra dela. Só contas que dão igual em todo aparelho (conta.js).
 // monta(M, porte, cfg): põe as peças. passo(w): o que muda a cada passo. pisou(w, i, k, novo): alguém está em cima. w.x: os números que a arena guarda.
-import { acaso, CAIXA, cos, FATIA, HEXA, mistura, PRATO, R3, seg, sen, suave } from "./conta.js?v=33adc944dd";
-import { bate, chaoEm, derruba } from "./motor.js?v=33adc944dd";
+import { acaso, CAIXA, cos, FATIA, HEXA, mistura, PRATO, R3, seg, sen, suave } from "./conta.js?v=54c78d4f9d";
+import { bate, chaoEm, derruba } from "./motor.js?v=54c78d4f9d";
 
 export const TEMAS = ["doces", "gelo", "praia", "circo", "brinquedos", "nuvens", "noite", "oficina"];
 export const NOMES_TEMAS = ["Confeitaria", "Terra do Sorvete", "Praia", "Circo", "Caixa de Brinquedos", "Nas Nuvens", "Noite Estrelada", "Oficina"];

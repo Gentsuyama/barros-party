@@ -1,7 +1,7 @@
 // Dedo, mouse, teclado e controle viram sempre a mesma coisa: um número com a direção (0 a 32) e o FOGO. O jeito do dedo é o do Último de Pé.
-import { h } from "../../comum/h.js?v=33adc944dd";
-import { FOGO } from "./conta.js?v=33adc944dd";
-import { direcao } from "./motor.js?v=33adc944dd";
+import { h } from "../../comum/h.js?v=54c78d4f9d";
+import { FOGO } from "./conta.js?v=54c78d4f9d";
+import { direcao } from "./motor.js?v=54c78d4f9d";
 
 export class Controles {
   /** meu(): onde o meu navio está na tela, em pixels. mudou(código). escolher(0 a 2): tecla de melhoria. */

@@ -1,7 +1,7 @@
 // 20. Amigo Ladrão: cada um blefa sobre o seu pacote e, na vez, fica com ele ou troca.
-import { Recusa,                                                  } from "./contrato.js?v=33adc944dd";
-import { PRESENTES,               } from "./conteudo/amigo-ladrao.js?v=33adc944dd";
-import { daIdade, explicar, lerEscolha, nomeDe, quemFalta, seg } from "./util.js?v=33adc944dd";
+import { Recusa,                                                  } from "./contrato.js?v=54c78d4f9d";
+import { PRESENTES,               } from "./conteudo/amigo-ladrao.js?v=54c78d4f9d";
+import { daIdade, explicar, lerEscolha, nomeDe, quemFalta, seg } from "./util.js?v=54c78d4f9d";
 
                
                                                                                                         

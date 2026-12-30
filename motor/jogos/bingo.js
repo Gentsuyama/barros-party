@@ -1,10 +1,10 @@
 // 80. Bingo: cada um com a sua cartela no celular; a TV canta a bola. Bateu, ainda dá tempo de quem completou junto dividir a vitória.
 // A bola só sai quando alguém toca em "Sortear bola", na TV ou no celular de quem abriu a sala (ou no automático, se ligarem).
 // Com cartelas de papel, o app é só o globo: quem comanda confere no quadro e diz se valeu.
-import { PALCO, Recusa,                                                                             } from "./contrato.js?v=33adc944dd";
-import { explicar, lista, nomeDe, seg } from "./util.js?v=33adc944dd";
+import { PALCO, Recusa,                                                                             } from "./contrato.js?v=54c78d4f9d";
+import { explicar, lista, nomeDe, seg } from "./util.js?v=54c78d4f9d";
 // @ts-ignore: JS puro, o mesmo arquivo da página
-import { colunaDe, erroNasFaixas, FIGURAS, letraDe, PRONTAS, quantas } from "../../especiais/bingo-figuras.js?v=33adc944dd";
+import { colunaDe, erroNasFaixas, FIGURAS, letraDe, PRONTAS, quantas } from "../../especiais/bingo-figuras.js?v=54c78d4f9d";
 
 /** papel: as cartelas são de papel. faixas: de quanto a quanto vai cada coluna. */
                                                                                                                                                                  
@@ -118,21 +118,25 @@ function acabar(e        ) {
 const papel = (e        ) => ({ papel: true, fase: e.fase, saiu: sairam(e), faixas: e.cfg.faixas, total: e.ordem.length, auto: e.auto, figuras: false });
 
 const base                 = {
-  numero: 80, preparo,
+  numero: 80, preparo, telaLivre: true,
   iniciar(js, op, s, agora) {
-    const cfg           = { ...PADRAO, ...(op.preparo                        ) }, bolas = cfg.figuras ? FIGURAS.map((_, i) => i + 1) : cfg.faixas.flatMap(([de, ate]) => Array.from({ length: ate - de + 1 }, (_, i) => de + i));
+    const cfg           = { ...PADRAO, ...(op.preparo                        ), ...(js.length ? {} : { papel: true, figuras: false }) }, bolas = cfg.figuras ? FIGURAS.map((_, i) => i + 1) : cfg.faixas.flatMap(([de, ate]) => Array.from({ length: ate - de + 1 }, (_, i) => de + i));
     return {
       js, cfg, cartas: Object.fromEntries(js.map((j) => [j.id, cfg.papel ? [] : cartela(cfg, s)])), marcas: Object.fromEntries(js.map((j) => [j.id, cfg.figuras ? [] : [12]])),
       ordem: s.embaralhar(bolas), n: 0, auto: false, premios: [],
-      fase: "sorteio", prazo: agora + ESQUECIDO, bateram: [], texto: "", longe: op.modo === "a-distancia", chefe: js[0].id, temTela: op.modo === "festa",
+      fase: "sorteio", prazo: agora + ESQUECIDO, bateram: [], texto: "", longe: op.modo === "a-distancia", chefe: js[0]?.id ?? "", temTela: op.modo === "festa",
     };
   },
-  turma(e, t) { e.chefe = t.anfitriao; e.temTela = !!t.temTela; },
+  turma(e, t) {
+    e.chefe = t.anfitriao; e.temTela = !!t.temTela; if (e.fase === "fim") return;
+    // Quem virou a tela principal para de jogar, e quem chegou no meio não tem cartela: só acompanha. Quem já bateu fica.
+    const agora = e.cfg.papel ? t.js : t.js.filter((j) => e.cartas[j.id]); e.js = [...agora, ...e.js.filter((j) => e.bateram.includes(j.id) && !agora.some((x) => x.id === j.id))];
+  },
   agir(e, id, a, _s, agora) {
-    if (!e.cartas[id] && id !== PALCO) throw new Recusa("Você não está no jogo.");
+    if (!e.cartas[id] && id !== PALCO && id !== e.chefe) throw new Recusa("Você não está no jogo.");
     if (e.fase === "fim") throw new Recusa("O bingo já acabou.");
     if (e.cfg.papel || a.tipo === "sortear" || a.tipo === "auto") { if (id !== e.chefe && id !== PALCO) throw new Recusa("Sorteia quem abriu a sala, ou a TV."); return comandar(e, a, agora); }
-    if (id === PALCO) throw new Recusa("Agora não dá.");
+    if (!e.js.some((j) => j.id === id) || !e.cartas[id]) throw new Recusa("Você joga no próximo.");
     if (a.tipo === "marca") {
       const c = e.cartas[id], i = a.v          ;
       if (!Number.isInteger(i) || i < 0 || i >= c.length) throw new Recusa("Escolha uma casa da cartela.");
@@ -142,7 +146,7 @@ const base                 = {
       if (e.bateram.includes(id)) throw new Recusa("Você já bateu!");
       if (!fechou(e, marcadas(e, id))) throw new Recusa(`Ainda não! Falta marcar ${FALTA_O_QUE[e.cfg.vence]}.`);
       e.bateram.push(id);
-      if (e.bateram.length === e.js.length) return acabar(e);
+      if (e.js.every((j) => e.bateram.includes(j.id))) return acabar(e);
       if (e.fase !== "bateu") { e.fase = "bateu"; e.auto = false; e.prazo = agora + JUNTO; }
     } else throw new Recusa("Agora não dá.");
   },
@@ -153,6 +157,7 @@ const base                 = {
     if (e.fase === "sorteio" && e.auto) return girar(e, agora);
     if (e.cfg.papel) return; // espera alguém tocar em Sortear
     if (e.n < e.ordem.length) { e.auto = true; return girar(e, agora); } // cinco minutos sem ninguém tocar: anda sozinho, para a sala não ficar presa
+    if (!e.js.length) { e.fase = "fim"; e.texto = `Saíram todas as ${e.n} bolas.`; return; }
     // Saiu tudo e ninguém gritou: vale quem completou primeiro.
     const cedo = Math.min(...e.js.map((j) => quando(e, j.id)));
     e.bateram = e.js.filter((j) => quando(e, j.id) === cedo).map((j) => j.id); acabar(e);
@@ -160,8 +165,8 @@ const base                 = {
   },
   visaoDoJogador(e, id)       {
     if (e.fase === "fim") return { titulo: e.bateram.includes(id) ? "BINGO!" : "Fim do bingo", blocos: [{ t: "texto", v: e.texto }] };
-    if (e.cfg.papel) return { semMesa: true, som: e.som, blocos: [{ t: "especial", nome: "bingo", dados: {
-      ...papel(e), chefe: id === e.chefe, canta: e.longe || (!e.temTela && id === e.chefe), globo: e.longe || !e.temTela, gente: id === e.chefe ? e.js.map((j) => ({ id: j.id, nome: j.nome })) : [],
+    if (e.cfg.papel || !e.cartas[id]) return { semMesa: true, som: e.som, blocos: [{ t: "especial", nome: "bingo", dados: {
+      ...papel(e), semCartela: !e.cfg.papel, figuras: e.cfg.figuras, chefe: id === e.chefe, canta: e.longe || (!e.temTela && id === e.chefe), globo: e.longe || !e.temTela, gente: id === e.chefe ? e.js.map((j) => ({ id: j.id, nome: j.nome })) : [],
     } }] };
     const m = marcadas(e, id);
     return {

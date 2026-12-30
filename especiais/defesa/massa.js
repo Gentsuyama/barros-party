@@ -1,5 +1,5 @@
 // Copiado de esquadrao/modelos.js (ramo esquadrao, 20baeb1): a massinha e a textura dela.
-import * as T from "../../comum/tres/three.min.js?v=33adc944dd";
+import * as T from "../../comum/tres/three.min.js?v=54c78d4f9d";
 
 const cor = new T.Color();
 export const clarear = (c, k) => { cor.set(c); const h = {}; cor.getHSL(h); return cor.setHSL(h.h, h.s, Math.max(0, Math.min(1, h.l * k))).getHex(); };

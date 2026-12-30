@@ -1,11 +1,11 @@
 // Labirinto Bum na tela: cada aparelho mostra o labirinto e joga; a TV, se houver, só assiste ao labirinto inteiro.
 // Como no Cerca Tudo, cada aparelho roda o mesmo motor da sala. `certo` é o jogo até onde a sala confirmou; `visto` é a cópia adiantada até agora,
 // com os meus comandos que ainda estão no caminho: o boneco obedece na hora. Quem cai, só a sala diz.
-import { alcance, andar, AZARES, casa, clonar, daFoto, destino, esteira, fechada, FOGO, jato, M, naBorda, noJogo, PASSO, pedras, proximas, resumo, tirarFoto, trem, U } from "./bombas/motor.js?v=33adc944dd";
-import { AVENTURA, FASES, MONSTROS } from "./bombas/fases.js?v=33adc944dd";
-import { bloco, bomba, bonus, chao, figura, folha, massa, moita, monstro, PALETA, parede, seta, tom } from "./bombas/desenho.js?v=33adc944dd";
-import { ajustes, controles, guardar } from "./bombas/controles.js?v=33adc944dd";
-import { boneco as carinha, corDe, h } from "../comum/h.js?v=33adc944dd";
+import { alcance, andar, AZARES, casa, clonar, daFoto, destino, esteira, fechada, FOGO, jato, M, naBorda, noJogo, PASSO, pedras, proximas, resumo, tirarFoto, trem, U } from "./bombas/motor.js?v=54c78d4f9d";
+import { AVENTURA, FASES, MONSTROS } from "./bombas/fases.js?v=54c78d4f9d";
+import { bloco, bomba, bonus, chao, figura, folha, massa, moita, monstro, PALETA, parede, seta, tom } from "./bombas/desenho.js?v=54c78d4f9d";
+import { ajustes, controles, guardar } from "./bombas/controles.js?v=54c78d4f9d";
+import { boneco as carinha, corDe, h } from "../comum/h.js?v=54c78d4f9d";
 
 export const css = true;
 const NIVEIS = [2, 1.5, 1, 0.75], LEGIVEL = 24, RITMO = 45; // nitidez que desce sozinha; menor casa legível no celular; menor espaço entre dois comandos, em ms

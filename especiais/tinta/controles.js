@@ -1,8 +1,8 @@
 // Dedo, mouse, teclado e controle viram sempre a mesma coisa: botões, para onde anda e para onde olha.
 // O jeito do dedo (direcional que nasce onde encosta, olhar arrastando, botão que também mira) veio de web/especiais/esquadrao/controles.js (ramo esquadrao).
-import { h } from "../../comum/h.js?v=33adc944dd";
-import { ATIRA, ESPECIAL, FERRAMENTAS, MERGULHA, PULA } from "./ferramentas.js?v=33adc944dd";
-import { altura, dono, juntar, PITS, YAW } from "./motor.js?v=33adc944dd";
+import { h } from "../../comum/h.js?v=54c78d4f9d";
+import { ATIRA, ESPECIAL, FERRAMENTAS, MERGULHA, PULA } from "./ferramentas.js?v=54c78d4f9d";
+import { altura, dono, juntar, PITS, YAW } from "./motor.js?v=54c78d4f9d";
 
 const GAVETA = "bp-tinta", PADRAO = { sens: 1, ajuda: 1, facil: false, tam: 1, canhoto: false };
 export const ajustes = (() => { try { return { ...PADRAO, ...JSON.parse(localStorage.getItem(GAVETA)) }; } catch { return { ...PADRAO }; } })();

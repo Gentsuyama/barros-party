@@ -1,5 +1,5 @@
 // Dedo, mouse, teclado e controle viram a mesma coisa: { d direção, pula, atira, yaw, pit }. O jeito vem de esquadrao/controles.js, bem mais curto.
-import { h } from "../../comum/h.js?v=33adc944dd";
+import { h } from "../../comum/h.js?v=54c78d4f9d";
 
 const GAVETA = "bp-vira-coisa", PADRAO = { sens: 1, rato: 1, tam: 1, facil: false };
 export const ajustes = (() => { try { return { ...PADRAO, ...JSON.parse(localStorage.getItem(GAVETA)) }; } catch { return { ...PADRAO }; } })();

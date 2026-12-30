@@ -1,7 +1,7 @@
 // A massinha das Cobrinhas: bolas, cabeças, chapéus e arenas, tudo desenhado aqui. O corpo é uma fila de bolas prontas (carimbos), que o celular pinta depressa.
-import { ENFEITES } from "./enfeites.js?v=33adc944dd";
-import { ARENAS } from "./arenas.js?v=33adc944dd";
-import { fechado, U } from "./motor.js?v=33adc944dd";
+import { ENFEITES } from "./enfeites.js?v=54c78d4f9d";
+import { ARENAS } from "./arenas.js?v=54c78d4f9d";
+import { fechado, U } from "./motor.js?v=54c78d4f9d";
 
 const TAU = Math.PI * 2, rgb = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
 export const mistura = (a, b, k) => { const p = rgb(a), q = rgb(b); return "#" + p.map((v, i) => Math.round(v + (q[i] - v) * k).toString(16).padStart(2, "0")).join(""); };

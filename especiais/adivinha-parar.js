@@ -1,5 +1,5 @@
 // O botão PARAR dos jogos 50 e 51. Vale no instante em que o dedo encosta; quem decide quem foi primeiro é o servidor.
-import { h } from "../comum/h.js?v=33adc944dd";
+import { h } from "../comum/h.js?v=54c78d4f9d";
 export const css = true;
 export function montar(el, dados, api) {
   el.className += " adv-parar";

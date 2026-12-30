@@ -1,6 +1,6 @@
 // Dedo, teclado e controle viram sempre a mesma coisa: um código de direção (principal + 5 x reserva), a bomba e o especial.
 // O direcional nasce onde o dedo encosta e vem atrás dele: para virar, basta um empurrãozinho. A diagonal manda as duas direções, e o motor usa a que der.
-import { BOMBA, ESPECIAL } from "./motor.js?v=33adc944dd";
+import { BOMBA, ESPECIAL } from "./motor.js?v=54c78d4f9d";
 const PARADO = 9, CORDA = 30, GAVETA = "bp-bombas";
 export const ajustes = (() => { try { return { canhoto: false, ...JSON.parse(localStorage.getItem(GAVETA)) }; } catch { return { canhoto: false }; } })();
 export const guardar = () => { try { localStorage.setItem(GAVETA, JSON.stringify(ajustes)); } catch { /* navegação privada */ } };

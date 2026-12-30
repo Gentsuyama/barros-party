@@ -1,7 +1,7 @@
 // 11. Mímica na Testa: duas equipes; o celular na testa mostra a palavra para os outros, que fazem mímica.
-import { Recusa,                                      } from "./contrato.js?v=33adc944dd";
-import { MIMICAS } from "./conteudo/mimica-na-testa.js?v=33adc944dd";
-import { daIdade, DOIS_TIMES, nomeDe, placarDosTimes, repartir, seg, timeEm, pontosDosTimes } from "./util.js?v=33adc944dd";
+import { Recusa,                                      } from "./contrato.js?v=54c78d4f9d";
+import { MIMICAS } from "./conteudo/mimica-na-testa.js?v=54c78d4f9d";
+import { daIdade, DOIS_TIMES, nomeDe, placarDosTimes, repartir, seg, timeEm, pontosDosTimes } from "./util.js?v=54c78d4f9d";
 
                                         
                

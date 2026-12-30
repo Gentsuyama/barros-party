@@ -1,7 +1,7 @@
 // 25. Dica Repetida: um adivinha; os outros dão dicas de uma palavra e as iguais somem. Jogo em grupo, 10 rodadas.
-import { Recusa,                                       } from "./contrato.js?v=33adc944dd";
-import { PALAVRAS } from "./conteudo/dica-repetida.js?v=33adc944dd";
-import { ACERTOU, conferido, daIdade, estaoJuntos, FALEI, lerEscolha, lerTexto, nomeDe, normal, quemFalta, seg } from "./util.js?v=33adc944dd";
+import { Recusa,                                       } from "./contrato.js?v=54c78d4f9d";
+import { PALAVRAS } from "./conteudo/dica-repetida.js?v=54c78d4f9d";
+import { ACERTOU, conferido, daIdade, estaoJuntos, FALEI, lerEscolha, lerTexto, nomeDe, normal, quemFalta, seg } from "./util.js?v=54c78d4f9d";
 
                
                                                                                                                                                                                                  

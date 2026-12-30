@@ -1,12 +1,12 @@
 // A partida na tela de cada um: junta o que chega da sala, os controles, o desenho em 3D, os sons e o painel. Na TV, só assiste.
-import { corDe, h } from "../../comum/h.js?v=33adc944dd";
-import { Cena, CONFETE } from "./cena.js?v=33adc944dd";
-import { Cliente } from "./cliente.js?v=33adc944dd";
-import { ajustes, Controles, guardar, temToque } from "./controles.js?v=33adc944dd";
-import { ARMAS, ATIRA, MAX_NIVEL, MONSTROS, OBRAS, OFICIOS, precoMelhora, precoObra, S, SINAIS, SOPRO, vidaObra } from "./dados.js?v=33adc944dd";
-import { casaDe, enxerga, lugar, meioX, meioZ, podeObra, raio } from "./mapas.js?v=33adc944dd";
-import { EV } from "./mundo.js?v=33adc944dd";
-import { abrirSom, fecharSom, ouvirDe, SOM } from "./som.js?v=33adc944dd";
+import { corDe, h } from "../../comum/h.js?v=54c78d4f9d";
+import { Cena, CONFETE } from "./cena.js?v=54c78d4f9d";
+import { Cliente } from "./cliente.js?v=54c78d4f9d";
+import { ajustes, Controles, guardar, temToque } from "./controles.js?v=54c78d4f9d";
+import { ARMAS, ATIRA, MAX_NIVEL, MONSTROS, OBRAS, OFICIOS, precoMelhora, precoObra, S, SINAIS, SOPRO, vidaObra } from "./dados.js?v=54c78d4f9d";
+import { casaDe, enxerga, lugar, meioX, meioZ, podeObra, raio } from "./mapas.js?v=54c78d4f9d";
+import { EV } from "./mundo.js?v=54c78d4f9d";
+import { abrirSom, fecharSom, ouvirDe, SOM } from "./som.js?v=54c78d4f9d";
 
 const TIRO = ["#ff5a8f", "#ffb347", "#fff3cf", "#ffd23d", "", "#c9f0ff", "#d99a55", "#ffffff", "#e8f7ff", "#8fe05a", "#d5f2ff", "#ff5a6a", "#a87bff", "#ff8a2c", "#ffffff"];
 const poe = (e, t) => { if (e.textContent !== t) e.textContent = t; }, some = (e, v) => { if (e.hidden !== v) e.hidden = v; }, volta = (a) => Math.atan2(Math.sin(a), Math.cos(a));

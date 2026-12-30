@@ -1,7 +1,7 @@
 // Os 22 jogadores: uma malha por pedaço do corpo, com todos os exemplares numa chamada só, e a pose de cada um feita em contas a cada quadro.
-import * as T from "../../comum/tres/three.min.js?v=33adc944dd";
-import { bola, caixa, caps, junta, suave, tecido } from "./formas.js?v=33adc944dd";
-import { AC } from "./motor.js?v=33adc944dd";
+import * as T from "../../comum/tres/three.min.js?v=54c78d4f9d";
+import { bola, caixa, caps, junta, suave, tecido } from "./formas.js?v=54c78d4f9d";
+import { AC } from "./motor.js?v=54c78d4f9d";
 
 const PELES = ["#f6cfae", "#e8b48c", "#c98a5e", "#9a6240", "#6f452d", "#efc3a0", "#b57750", "#84543a"], PELOS = ["#2a1c16", "#5a3620", "#1b1b22", "#a8652c", "#e0b050", "#7a3322"], LUVA = "#f4f7ff";
 const QUADRIL = 0.8, COXA = 0.38, TRONCO = 0.5, OMBRO = 0.43, BRACO = 0.27;

@@ -1,7 +1,7 @@
 // 26. Stop: letra sorteada, seis temas. Quem completa tudo dá STOP; o grupo recusa o que não vale.
-import { Recusa,                                                    } from "./contrato.js?v=33adc944dd";
-import { LETRAS, TEMAS } from "./conteudo/stop.js?v=33adc944dd";
-import { daIdade, lerEscolhas, limparTexto, melhores, nomeDe, normal, placar, quemFalta, seg, pontosDe } from "./util.js?v=33adc944dd";
+import { Recusa,                                                    } from "./contrato.js?v=54c78d4f9d";
+import { LETRAS, TEMAS } from "./conteudo/stop.js?v=54c78d4f9d";
+import { daIdade, lerEscolhas, limparTexto, melhores, nomeDe, normal, placar, quemFalta, seg, pontosDe } from "./util.js?v=54c78d4f9d";
 
                
                                                                                                                                  

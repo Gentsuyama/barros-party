@@ -1,6 +1,6 @@
 // Como cada peça da pista aparece: a mesma medida da física, com cara de massinha. Aqui só se desenha; nada muda a regra.
 // Desenho local: x = direita da peça, -z = para a frente, y = 0 no lado de cima do piso (ou no meio do que bate).
-import { NADA } from "./motor.js?v=33adc944dd";
+import { NADA } from "./motor.js?v=54c78d4f9d";
 
 const PI = Math.PI;
 const nums = new Map(); const rgb = (c) => { let r = nums.get(c); if (!r) { const k = parseInt(c.slice(1), 16); nums.set(c, (r = [(k >> 16) & 255, (k >> 8) & 255, k & 255])); } return r; };

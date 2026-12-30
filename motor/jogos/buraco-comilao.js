@@ -1,10 +1,10 @@
 // 53. Buraco Comilão: você é um buraco. Coma o que couber, cresça e engula o prédio, o navio, a pirâmide e quem for menor.
 // A partida é uma conta que dá sempre o mesmo resultado (web/especiais/buraco/motor.js): a sala manda só as viradas, e o mapa nasce de uma semente em cada aparelho.
-import { PALCO, Recusa,                                                                                          } from "./contrato.js?v=33adc944dd";
-import { DOIS_TIMES, explicar, lerEscolha, lista, quemFalta, repartir, seg, timeEm } from "./util.js?v=33adc944dd";
-import { menteNova, pensar,            } from "./conteudo/buraco-robo.js?v=33adc944dd";
-import { BIOMAS, doId } from "../../especiais/buraco/biomas.js?v=33adc944dd";
-import { andar, criar, daFoto, DIRS, GRADE, limpo, nivelDe, PARADO, PASSO, resumo, tirarFoto } from "../../especiais/buraco/motor.js?v=33adc944dd";
+import { PALCO, Recusa,                                                                                          } from "./contrato.js?v=54c78d4f9d";
+import { DOIS_TIMES, explicar, lerEscolha, lista, quemFalta, repartir, seg, timeEm } from "./util.js?v=54c78d4f9d";
+import { menteNova, pensar,            } from "./conteudo/buraco-robo.js?v=54c78d4f9d";
+import { BIOMAS, doId } from "../../especiais/buraco/biomas.js?v=54c78d4f9d";
+import { andar, criar, daFoto, DIRS, GRADE, limpo, nivelDe, PARADO, PASSO, resumo, tirarFoto } from "../../especiais/buraco/motor.js?v=54c78d4f9d";
 
                                                                                                                                                                                                                                                                           
                                                                  

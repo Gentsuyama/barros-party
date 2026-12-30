@@ -1,12 +1,12 @@
 // A TV da festa: espera com QR, instrução, partida e fim. Usada pela página /palco e pelo aparelho que vira dispositivo principal na sala.
-import { boneco, capa, comoJogar, confete, corDe, falar, h, plural, semCapa } from "../comum/h.js?v=33adc944dd";
-import { acertar, roda, Telao, zona } from "../comum/telao.js?v=33adc944dd";
-import { BASE } from "../comum/gaveta.js?v=33adc944dd";
-import { qr } from "../comum/qr.js?v=33adc944dd";
-import { som } from "../comum/som.js?v=33adc944dd";
-import { pedirCss } from "../comum/tela.js?v=33adc944dd";
-import { continuar, escolhaDeTempo } from "../comum/mesa.js?v=33adc944dd";
-import { atualizarElenco, elencoDeHoje } from "../comum/papeis.js?v=33adc944dd";
+import { boneco, capa, comoJogar, confete, corDe, falar, h, plural, semCapa } from "../comum/h.js?v=54c78d4f9d";
+import { acertar, roda, Telao, zona } from "../comum/telao.js?v=54c78d4f9d";
+import { BASE } from "../comum/gaveta.js?v=54c78d4f9d";
+import { qr } from "../comum/qr.js?v=54c78d4f9d";
+import { som } from "../comum/som.js?v=54c78d4f9d";
+import { pedirCss } from "../comum/tela.js?v=54c78d4f9d";
+import { continuar, escolhaDeTempo } from "../comum/mesa.js?v=54c78d4f9d";
+import { atualizarElenco, elencoDeHoje } from "../comum/papeis.js?v=54c78d4f9d";
 
 const { ip } = await fetch("api/endereco").then((r) => r.json()).catch(() => ({}));
 const daqui = ["127.0.0.1", "localhost"].includes(location.hostname);
@@ -48,7 +48,7 @@ export class Tv {
     const { times } = this.sala, gente = this.jogam(), foram = gente.filter((p) => p.pronto).length;
     const time = (nome, cor, ps, classe = "") => h("section", { class: "time " + classe, cor }, h("h2", {}, nome), h("div", {}, ps.map(ficha)));
     const soltos = times ? gente.filter((p) => !times.some((t) => t.ids.includes(p.id))) : [];
-    return [h("p", { class: "chamado" }, h("strong", {}, `${foram} de ${gente.length}`), ` ${foram === 1 ? "pronto" : "prontos"}. ` + (times ? "Escolham a equipe no celular e toquem em “Já sei jogar!”" : "Toquem em “Já sei jogar!” no celular")),
+    return [!gente.length ? h("p", { class: "chamado" }, "Para começar, abra o 👑 Painel e toque em “Começar já”.") : h("p", { class: "chamado" }, h("strong", {}, `${foram} de ${gente.length}`), ` ${foram === 1 ? "pronto" : "prontos"}. ` + (times ? "Escolham a equipe no celular e toquem em “Já sei jogar!”" : "Toquem em “Já sei jogar!” no celular")),
       zona("prontos", times ? h("div", { class: "times" }, times.map((t) => time(t.nome, t.cor, gente.filter((p) => t.ids.includes(p.id)))), soltos.length > 0 && time("Sem equipe", null, soltos, "soltos")) : h("div", { class: "fichas" }, gente.map(ficha)))];
   }
   novoPintor(el, seguir = null) { return new Telao(el, { enviar: (tipo, v) => this.rede.enviar({ t: "acao", acao: { tipo, v } }), agora: () => this.rede.agora(), pessoas: () => this.sala?.pessoas ?? [], jogam: () => this.jogam(), eu: null, palco: true, barra: this.barra, seguir, nome: this.porNumero.get(this.sala.numero)?.nome ?? "" }); }

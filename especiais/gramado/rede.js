@@ -1,6 +1,6 @@
 // Os pacotes: números viram letras (base 90), sem aspas nem barra. A ideia das letras veio de web/especiais/esquadrao/rede.js.
-import { DIRS, TAM } from "./motor.js?v=33adc944dd";
-import { lugares } from "./times.js?v=33adc944dd";
+import { DIRS, TAM } from "./motor.js?v=54c78d4f9d";
+import { lugares } from "./times.js?v=54c78d4f9d";
 
 const LETRAS = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).filter((c) => !"\"\\<>&".includes(c)).join(""), B = 90, VALE = new Int16Array(128).fill(-1), TETO = [1, B, B ** 2, B ** 3];
 for (let i = 0; i < B; i++) VALE[LETRAS.charCodeAt(i)] = i;

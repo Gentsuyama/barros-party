@@ -1,9 +1,9 @@
 // Os bonecos de massinha: corpo, dois braços, dois pés e o enfeite de cada um (os mesmos 16 do resto do jogo). Tudo em poucas malhas repetidas.
-import * as T from "../../comum/tres/three.min.js?v=33adc944dd";
-import { corDe } from "../../comum/h.js?v=33adc944dd";
-import { chaoEm } from "./cena.js?v=33adc944dd";
-import { CHEGOU, CIPO, FORA, MERGULHO, NORMAL, TOMBO } from "./motor.js?v=33adc944dd";
-import { COISAS, rgb } from "./formas.js?v=33adc944dd";
+import * as T from "../../comum/tres/three.min.js?v=54c78d4f9d";
+import { corDe } from "../../comum/h.js?v=54c78d4f9d";
+import { chaoEm } from "./cena.js?v=54c78d4f9d";
+import { CHEGOU, CIPO, FORA, MERGULHO, NORMAL, TOMBO } from "./motor.js?v=54c78d4f9d";
+import { COISAS, rgb } from "./formas.js?v=54c78d4f9d";
 
 const PI = Math.PI, m1 = new T.Matrix4(), m2 = new T.Matrix4(), m3 = new T.Matrix4(), E = new T.Euler(0, 0, 0, "YXZ"), Q = new T.Quaternion(), P = new T.Vector3(), S = new T.Vector3(), ZERO = new T.Matrix4().makeScale(0, 0, 0), b1 = { t: 1 };
 const W = "#ffffff";

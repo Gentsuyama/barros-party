@@ -1,6 +1,6 @@
 // A cabeça dos robôs das Cobrinhas (e da cobra gigante). Só roda na sala: o que sai daqui é uma virada igual à de uma pessoa.
                                               
-import { dirDe, DIRS, FUJONA, livre, mundoDe, podeCorrer, rabo, raioDe, solta, U } from "../../../especiais/cobrinhas/motor.js?v=33adc944dd";
+import { dirDe, DIRS, FUJONA, livre, mundoDe, podeCorrer, rabo, raioDe, solta, U } from "../../../especiais/cobrinhas/motor.js?v=54c78d4f9d";
 
                                                                                            
 export const menteNova = ()        => ({ d: -1, corre: false, vaga: 0, caca: -1, ate: 0 });

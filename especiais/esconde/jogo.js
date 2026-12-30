@@ -1,13 +1,13 @@
 // A partida na tela de cada um: junta o que chega da sala, os controles, o desenho em 3D, os sons e o painel. Na TV e para quem só assiste, segue quem procura.
-import { boneco as carinha, corDe, h } from "../../comum/h.js?v=33adc944dd";
-import { seguidor } from "../../comum/seguir.js?v=33adc944dd";
-import { Cena, retrato } from "./cena.js?v=33adc944dd";
-import { Cliente } from "./cliente.js?v=33adc944dd";
-import { NOMES, TAM, COISAS } from "./coisas.js?v=33adc944dd";
-import { ajustes, Controles, guardar } from "./controles.js?v=33adc944dd";
-import { LUGARES } from "./lugares.js?v=33adc944dd";
-import { AJUDANTE, COISA, ESCONDER, FANTASMA, FOLEGO, OLHO, PROCURA, PROCURAR, REVELAR } from "./mundo.js?v=33adc944dd";
-import { abrirSom, fecharSom, NOMES_SOM, SOM } from "./som.js?v=33adc944dd";
+import { boneco as carinha, corDe, h } from "../../comum/h.js?v=54c78d4f9d";
+import { seguidor } from "../../comum/seguir.js?v=54c78d4f9d";
+import { Cena, retrato } from "./cena.js?v=54c78d4f9d";
+import { Cliente } from "./cliente.js?v=54c78d4f9d";
+import { NOMES, TAM, COISAS } from "./coisas.js?v=54c78d4f9d";
+import { ajustes, Controles, guardar } from "./controles.js?v=54c78d4f9d";
+import { LUGARES } from "./lugares.js?v=54c78d4f9d";
+import { AJUDANTE, COISA, ESCONDER, FANTASMA, FOLEGO, OLHO, PROCURA, PROCURAR, REVELAR } from "./mundo.js?v=54c78d4f9d";
+import { abrirSom, fecharSom, NOMES_SOM, SOM } from "./som.js?v=54c78d4f9d";
 
 const poe = (e, t) => { if (e.textContent !== t) e.textContent = t; }, some = (e, v) => { if (e.hidden !== !!v) e.hidden = !!v; };
 const vibra = (v) => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(v); } catch { /* iPhone não vibra */ } };

@@ -1,5 +1,5 @@
 // 39. Orquestra Maluca: cada corpo é um instrumento; o maestro pede forte, fraco ou silêncio. O grupo ganha estrelas junto.
-import { acabar, encerrarGrupo, fabricar, mudar,                           } from "./camera.js?v=33adc944dd";
+import { acabar, encerrarGrupo, fabricar, mudar,                           } from "./camera.js?v=54c78d4f9d";
                                              
 
                                              

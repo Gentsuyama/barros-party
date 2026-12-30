@@ -34,7 +34,7 @@
 /* Diversos/Família */
 .diversos, .ferramenta { display: flex; align-items: center; gap: .8rem; width: 100%; padding: .8rem 1rem; border-radius: var(--r); text-align: left; box-shadow: var(--sombra); } .diversos { margin-bottom: 1rem; background: linear-gradient(120deg, var(--roxo), #6a3fd0); } .diversos .emoji { font-size: 2.2rem; line-height: 1; } .diversos b, .ferramenta b { display: block; font-size: 1.25rem; line-height: 1.15; } .diversos small, .ferramenta small { display: block; font-size: 1rem; line-height: 1.2; }
 .ferramenta { background: #0003; } .ferramenta img { width: 5.5rem; height: 5.5rem; flex: none; object-fit: cover; border-radius: 1rem; } .ferramenta small { margin-top: .2rem; color: var(--suave); }
-.pe-ferramenta { display: grid; gap: .5rem; padding-top: 1rem; border-top: 2px solid #fff2; text-align: center; color: var(--suave); }
+.pe-ferramenta.no-alto { padding: 0 0 .7rem; border: 0; } .pe-ferramenta { display: grid; gap: .5rem; padding-top: 1rem; border-top: 2px solid #fff2; text-align: center; color: var(--suave); }
 /* ---------- equipes ---------- */
 .escolha-time { display: grid; gap: .5rem; }
 .botao-time { width: 100%; justify-content: space-between; gap: .6rem; border: 3px solid #fff; line-height: 1.1; } .botao-time i { font-style: normal; font-size: 1.5em; line-height: 1; transition: transform .15s; } .botao-time[aria-expanded=true] i { transform: rotate(180deg); }
