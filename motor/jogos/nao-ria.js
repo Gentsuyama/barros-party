@@ -1,8 +1,8 @@
 // 38. Não Ria: um segura o riso na câmera, outro conta piadas e faz graça. Sorriu, acabou o tempo.
-import { Recusa,            } from "./contrato.js?v=4ee0696329";
-import { abrirTurno, acabarPorPontos, calibrar, fabricar, limite, mudar,           } from "./camera.js?v=4ee0696329";
-import { PIADAS } from "./conteudo/nao-ria.js?v=4ee0696329";
-import { daIdade, nomeDe } from "./util.js?v=4ee0696329";
+import { Recusa,            } from "./contrato.js?v=02de06fb7f";
+import { abrirTurno, acabarPorPontos, calibrar, fabricar, limite, mudar,           } from "./camera.js?v=02de06fb7f";
+import { PIADAS } from "./conteudo/nao-ria.js?v=02de06fb7f";
+import { daIdade, nomeDe } from "./util.js?v=02de06fb7f";
 
                                                                                                                                                        
 

@@ -1,12 +1,12 @@
 // A partida na tela: o aparelho é o jogo inteiro (tela cheia, seguindo o próprio trator); a TV, se houver, só assiste à fazenda toda.
-import { Cena, NIVEIS } from "./cena.js?v=4ee0696329";
-import { Cliente } from "./cliente.js?v=4ee0696329";
-import { Controles } from "./controles.js?v=4ee0696329";
-import { FAZENDAS, PLANTAS } from "./fazendas.js?v=4ee0696329";
-import { aberto, CAPAC, CAPAC_FACIL, criar, DOBRO, MAX, noFim, PASSO, PEDIDO, pedido, PODERES, pontosDe, premio, SEG, U, vale } from "./motor.js?v=4ee0696329";
-import { barulho, calar } from "./som.js?v=4ee0696329";
-import { Color } from "../ultimo/massa.js?v=4ee0696329";
-import { boneco as carinha, corDe, h } from "../../comum/h.js?v=4ee0696329";
+import { Cena, NIVEIS } from "./cena.js?v=02de06fb7f";
+import { Cliente } from "./cliente.js?v=02de06fb7f";
+import { Controles } from "./controles.js?v=02de06fb7f";
+import { FAZENDAS, PLANTAS } from "./fazendas.js?v=02de06fb7f";
+import { aberto, CAPAC, CAPAC_FACIL, criar, DOBRO, MAX, noFim, PASSO, PEDIDO, pedido, PODERES, pontosDe, premio, SEG, U, vale } from "./motor.js?v=02de06fb7f";
+import { barulho, calar } from "./som.js?v=02de06fb7f";
+import { Color } from "../ultimo/massa.js?v=02de06fb7f";
+import { boneco as carinha, corDe, h } from "../../comum/h.js?v=02de06fb7f";
 
 const vibra = (v) => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(v); } catch { /* iPhone não vibra */ } };
 let nivelBom = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3 ? 1 : 0; // aparelho modesto já começa um degrau abaixo

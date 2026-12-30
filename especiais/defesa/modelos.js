@@ -1,6 +1,6 @@
 // As formas feitas de peças: chefões, montagens, armas, a turma e o bolo. Os monstrinhos comuns ficam em doces.js. Tudo por código. Todos olham para -z, com os pés no zero.
-import { CHEFES, MONSTROS } from "./dados.js?v=4ee0696329";
-import { clarear, Massa } from "./massa.js?v=4ee0696329";
+import { CHEFES, MONSTROS } from "./dados.js?v=02de06fb7f";
+import { clarear, Massa } from "./massa.js?v=02de06fb7f";
 
 const P = "#20233a", B = "#ffffff", fina = { a: 8, b: 6 }, media = { a: 11, b: 8 };
 const olhos = (m, y, z, r, sep, n = 2) => { for (let k = 0; k < n; k++) { const x = n === 1 ? 0 : (k - (n - 1) / 2) * sep * 2; m.bola(x, y, z, r, B, { rz: r * 0.7, ...fina }).bola(x * 0.92, y, z - r * 0.62, r * 0.5, P, { rz: r * 0.25, a: 7, b: 5 }); } return m; };

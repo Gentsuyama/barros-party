@@ -1,6 +1,6 @@
 // 5. Expedição: o líder monta a equipe, todos aprovam, quem vai ajuda ou sabota em segredo.
-import { Recusa,                                                                            } from "./contrato.js?v=4ee0696329";
-import { escolhaDeJogador, explicar, lerEscolha, lerEscolhas, lista, nomeDe, quemFalta, seg } from "./util.js?v=4ee0696329";
+import { Recusa,                                                                            } from "./contrato.js?v=02de06fb7f";
+import { escolhaDeJogador, explicar, lerEscolha, lerEscolhas, lista, nomeDe, quemFalta, seg } from "./util.js?v=02de06fb7f";
 
                                                                                      
                

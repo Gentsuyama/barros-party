@@ -1,6 +1,6 @@
 // Cartas ilustradas na mesa ou na mão. Celular: toque para ver grande e confirmar. TV: as cartas enchem a tela.
 // dados: { cartas: [{ v, n, src, alt, cor, virada, nova, minha, dono, certa, votos }], acao, marcada, botao, chave, grande, colunas }. colunas: a mesma grade em todos os aparelhos
-import { boneco, h } from "../comum/h.js?v=4ee0696329";
+import { boneco, h } from "../comum/h.js?v=02de06fb7f";
 
 export const css = true;
 const SINAL = { a: "★", b: "♥", n: "○", x: "✖" };

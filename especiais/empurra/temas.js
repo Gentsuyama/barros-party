@@ -1,6 +1,6 @@
 // A cara dos quatro lugares, os enfeites na água, o bumerangue, a boia e o poste. Tudo por código, com a massinha do Último de Pé.
-import { Massa } from "../ultimo/massa.js?v=4ee0696329";
-import { crua } from "../ultimo/temas.js?v=4ee0696329";
+import { Massa } from "../ultimo/massa.js?v=02de06fb7f";
+import { crua } from "../ultimo/temas.js?v=02de06fb7f";
 
 /** piso: os dois tons do chão; lado: a beirada; fundo: o pé, já na água; ceu: [alto, horizonte]; mar; luz: [de cima, de baixo]; sol. */
 export const TEMAS = [

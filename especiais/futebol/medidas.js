@@ -1,2 +1,2 @@
 // Medidas que o desenho e a física dividem.
-export const ALTO_RODA = 0.26; export { FUNDO as FUNDO_GOL } from "./campos.js?v=4ee0696329";
+export const ALTO_RODA = 0.26; export { FUNDO as FUNDO_GOL } from "./campos.js?v=02de06fb7f";

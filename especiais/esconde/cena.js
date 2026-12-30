@@ -1,10 +1,10 @@
 // O palco em 3D do Vira-Coisa. Só desenha o que o aparelho já sabe. Uma malha por tipo de coisa, repetida; móveis e paredes numa malha só; sombra é uma mancha.
 // O jeito de acender a massinha e de repetir as malhas vem de buraco/cena.js (Buraco Comilão).
-import * as T from "../../comum/tres/three.min.js?v=4ee0696329";
-import { NOMES, TAM } from "./coisas.js?v=4ee0696329";
-import { moldar, MOLDES_MOVEIS, pronta, TONS } from "./formas.js?v=4ee0696329";
-import { ALTO_PAREDE, LUGARES } from "./lugares.js?v=4ee0696329";
-import { Massa } from "./massa.js?v=4ee0696329";
+import * as T from "../../comum/tres/three.min.js?v=02de06fb7f";
+import { NOMES, TAM } from "./coisas.js?v=02de06fb7f";
+import { moldar, MOLDES_MOVEIS, pronta, TONS } from "./formas.js?v=02de06fb7f";
+import { ALTO_PAREDE, LUGARES } from "./lugares.js?v=02de06fb7f";
+import { Massa } from "./massa.js?v=02de06fb7f";
 
 /** Do bom para o fraco: nitidez, malha leve, até onde a sombra aparece, bolinhas no ar. */
 export const NIVEIS = [{ dpr: 2, leve: false, sombra: 99, bolas: 70 }, { dpr: 1.5, leve: false, sombra: 99, bolas: 60 }, { dpr: 1.2, leve: false, sombra: 14, bolas: 40 }, { dpr: 1, leve: true, sombra: 9, bolas: 25 }, { dpr: .75, leve: true, sombra: 0, bolas: 14 }];

@@ -1,7 +1,7 @@
 // O lado do aparelho, sem tela: `certo` é a cidade até onde a sala confirmou; `visto` é uma cópia adiantada até AGORA, com o meu dedo que ainda está no caminho.
 // Por isso a turma obedece na hora mesmo com a rede lenta. Quem grudou, quem entrou e os pontos só valem quando vêm no `certo`. A ideia é a do Último de Pé (ultimo/cliente.js).
-import { PASSO } from "./conta.js?v=4ee0696329";
-import { andar, clonar, criar, daFoto, resumo } from "./motor.js?v=4ee0696329";
+import { PASSO } from "./conta.js?v=02de06fb7f";
+import { andar, clonar, criar, daFoto, resumo } from "./motor.js?v=02de06fb7f";
 
 export class Cliente {
   constructor({ cfg, serie, eu, t0, agora, enviar, aoCerto = () => {}, aoVisto = () => {}, clique = () => performance.now() }) {

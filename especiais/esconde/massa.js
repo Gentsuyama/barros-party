@@ -1,6 +1,6 @@
 // A massinha veio de buraco/massa.js (Buraco Comilão), sem mudança na conta.
 // A massinha: junta caixas, cilindros e bolas de cantos redondos numa malha só, com a cor em cada ponto. Tudo por código, sem arquivo de modelo.
-import { BufferAttribute, BufferGeometry, Color, Matrix3, Matrix4, Euler, Quaternion, Vector3 } from "../../comum/tres/three.min.js?v=4ee0696329";
+import { BufferAttribute, BufferGeometry, Color, Matrix3, Matrix4, Euler, Quaternion, Vector3 } from "../../comum/tres/three.min.js?v=02de06fb7f";
 
 const cores = new Map(), corDe = (c) => { let r = cores.get(c); if (!r) { const k = parseInt(c.slice(1), 16); cores.set(c, r = [(k >> 16 & 255) / 255, (k >> 8 & 255) / 255, (k & 255) / 255]); } return r; };
 const V = new Vector3(), NM = new Matrix3();

@@ -1,7 +1,7 @@
 // O motor do Kart de Massinha: passos fixos de 40 ms e contas que dão igual em todo aparelho (seno por tabela, tudo arredondado no fim do passo).
 // A sala e cada celular rodam ESTE arquivo: pela rede só passam os comandos ("no passo 812 a Ana virou para a direita"). Os robôs também são contas daqui.
 // Sem relógio, sem Math.random, sem tela.
-import { maisPerto, pista, rumo } from "./pistas.js?v=4ee0696329";
+import { maisPerto, pista, rumo } from "./pistas.js?v=02de06fb7f";
 export { pista };
 export const PASSO = 40, DT = 0.04, LARGA = 125, VOLTA = 65536; // ms por passo; a largada sai no passo 125 (5 s: passeio e contagem)
 const SEN = Array.from({ length: 4096 }, (_, i) => Math.round(Math.sin((i * Math.PI) / 2048) * 65536) / 65536);

@@ -1,6 +1,6 @@
 // Dedo, teclado e controle viram a mesma coisa: uma direção (0 a 32) e o toque de soprar. O jeito do dedo veio do Último de Pé.
-import { h } from "../../comum/h.js?v=4ee0696329";
-import { DIRS } from "./motor.js?v=4ee0696329";
+import { h } from "../../comum/h.js?v=02de06fb7f";
+import { DIRS } from "./motor.js?v=02de06fb7f";
 
 export class Controles {
   constructor(raiz, tela, virar, soprar) {

@@ -1,6 +1,6 @@
 // Atende as telas ligadas às salas e manda a cada uma só a visão dela. Não sabe por onde a mensagem anda:
 // no servidor é WebSocket (conexao.ts); na sala que mora no aparelho de quem criou, é o navegador (online/casa.ts).
-import { PALCO, Recusa } from "../jogos/contrato.js?v=4ee0696329";
+import { PALCO, Recusa } from "../jogos/contrato.js?v=02de06fb7f";
                                                                 
 
 export const MAX_MENSAGEM = 256 * 1024;

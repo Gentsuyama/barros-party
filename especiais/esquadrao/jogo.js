@@ -1,15 +1,15 @@
 // A partida na tela de cada um: junta o que chega da sala, os controles, o desenho em 3D, os sons e o painel. Na TV, só assiste.
-import { boneco as carinha, corDe, h } from "../../comum/h.js?v=4ee0696329";
-import { seguidor } from "../../comum/seguir.js?v=4ee0696329";
-import { ARMAS, ATIRA, DIZ, espalha, EXPLOSIVA, FACA, GRANADA, LOJA, MAX_GRANADAS, melhorSlot, MIRA, naMao, nomeItem, PISTOLA, precoDe, PRINCIPAL, tem, U } from "./armas.js?v=4ee0696329";
-import { Cena } from "./cena.js?v=4ee0696329";
-import { Cliente, MS_FOTO } from "./cliente.js?v=4ee0696329";
-import { ajustes, Controles, guardar } from "./controles.js?v=4ee0696329";
-import { olhoDe } from "./fisica.js?v=4ee0696329";
-import { C, MAPAS } from "./mapas.js?v=4ee0696329";
-import { corridaDe, EV, REVELA, TREGUA, T_BOMBA, T_DESARMA, T_PLANTA, TIQUE } from "./mundo.js?v=4ee0696329";
-import { planta } from "../esquadrao.js?v=4ee0696329";
-import { abrirSom, fecharSom, ouvirDe, SOM } from "./som.js?v=4ee0696329";
+import { boneco as carinha, corDe, h } from "../../comum/h.js?v=02de06fb7f";
+import { seguidor } from "../../comum/seguir.js?v=02de06fb7f";
+import { ARMAS, ATIRA, DIZ, espalha, EXPLOSIVA, FACA, GRANADA, LOJA, MAX_GRANADAS, melhorSlot, MIRA, naMao, nomeItem, PISTOLA, precoDe, PRINCIPAL, tem, U } from "./armas.js?v=02de06fb7f";
+import { Cena } from "./cena.js?v=02de06fb7f";
+import { Cliente, MS_FOTO } from "./cliente.js?v=02de06fb7f";
+import { ajustes, Controles, guardar } from "./controles.js?v=02de06fb7f";
+import { olhoDe } from "./fisica.js?v=02de06fb7f";
+import { C, MAPAS } from "./mapas.js?v=02de06fb7f";
+import { corridaDe, EV, REVELA, TREGUA, T_BOMBA, T_DESARMA, T_PLANTA, TIQUE } from "./mundo.js?v=02de06fb7f";
+import { planta } from "../esquadrao.js?v=02de06fb7f";
+import { abrirSom, fecharSom, ouvirDe, SOM } from "./som.js?v=02de06fb7f";
 
 const SINAIS = ["Vamos!", "Preciso de ajuda!", "Vou para A", "Vou para B", "Rival à vista!", "Cuidado!", "Boa!", "Obrigado!", "Olhem aqui"];
 const PAPEL = ["Ataca", "Defende"], CORES_MIRA = ["#ffffff", "#7dff9a", "#ffe14a", "#ff6ad5", "#4ad9ff"], MOTIVO = ["", "O tempo acabou", "A bomba estourou", "Bomba desarmada"];

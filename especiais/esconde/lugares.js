@@ -1,7 +1,7 @@
 // Os lugares: as salas, os móveis grandes (que todos veem) e as coisas soltas (em que dá para virar).
 // `erguer` faz paredes e móveis: é público e sai de um número que todos recebem. `arrumar` põe as coisas soltas: só a sala sabe o número dela.
-import { COISAS, numeroDe, TAM } from "./coisas.js?v=4ee0696329";
-import { Terreno } from "./fisica.js?v=4ee0696329";
+import { COISAS, numeroDe, TAM } from "./coisas.js?v=02de06fb7f";
+import { Terreno } from "./fisica.js?v=02de06fb7f";
 
 /** Móveis: [largura, altura, fundo, onde (p parede, m meio), tampo?]. Altura 2 ou mais tapa a visão. */
 export const MOVEIS = {

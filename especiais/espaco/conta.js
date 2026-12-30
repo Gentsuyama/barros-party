@@ -1,5 +1,5 @@
 // Contas do Naves de Papel que dão o MESMO resultado em todo aparelho: só + - * / e raiz (as de sen, cos e acaso vêm do Bicho Cresce, 69).
-export { acaso, cos, DT, PASSO, SEG, seg, sen } from "../evolui/conta.js?v=4ee0696329";
+export { acaso, cos, DT, PASSO, SEG, seg, sen } from "../evolui/conta.js?v=02de06fb7f";
 /** O dedo vira uma grade de 11 x 11: para os lados (vira) e para cima e para baixo (sobe, desce). 60 é o meio: segue reto e nivela. */
 export const MEIO = 60, CORRE = 128, FACIL = 256;
 export const valido = (c) => Number.isInteger(c) && (c === FACIL || c === FACIL + 1 || (c >= 0 && c < 256 && (c & 127) <= 120));

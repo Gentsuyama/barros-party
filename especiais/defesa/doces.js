@@ -1,8 +1,8 @@
 // Os monstrinhos de doce: corpo com ossos, que anda com o pé preso no chão. Os movimentos já vêm calculados em corpo.js; aqui se escolhe o quadro de cada um.
-import * as T from "../../comum/tres/three.min.js?v=4ee0696329";
-import { CLIPES, CORPO, LEVE, POSES, QUADROS } from "./corpo.js?v=4ee0696329";
-import { MONSTROS } from "./dados.js?v=4ee0696329";
-import { clarear, Massa } from "./massa.js?v=4ee0696329";
+import * as T from "../../comum/tres/three.min.js?v=02de06fb7f";
+import { CLIPES, CORPO, LEVE, POSES, QUADROS } from "./corpo.js?v=02de06fb7f";
+import { MONSTROS } from "./dados.js?v=02de06fb7f";
+import { clarear, Massa } from "./massa.js?v=02de06fb7f";
 
 const abre = (t, Tipo) => { const s = atob(t), b = new Uint8Array(s.length); for (let k = 0; k < s.length; k++) b[k] = s.charCodeAt(k); return new Tipo(b.buffer); };
 let poses = null; export const quadros = () => (poses ??= Float32Array.from(abre(POSES, Int16Array), (v) => v / 8192));

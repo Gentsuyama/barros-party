@@ -1,10 +1,10 @@
 // 59. Quem Sabotou?: todos andam pelo mapa fazendo tarefas curtas, e um sabota escondido. Cada um joga no próprio aparelho; a tela grande só mostra o que todos já sabem.
 // As regras moram em web/especiais/tripulacao/partida.js. Aqui ficam as escolhas, as fases e o que cada tela recebe.
-import { PALCO, Recusa,                                                                                          } from "./contrato.js?v=4ee0696329";
-import { explicar, lista, seg } from "./util.js?v=4ee0696329";
-import { MAPAS, mover } from "../../especiais/tripulacao/mapas.js?v=4ee0696329";
-import { acabar, agir as fazerNaPartida, apurar, barra, conversar, criar, eSab, PAPEIS, passo, recado, recadoTv, reunir, sabsPara, SEG, sinal, TIQUE, velDe, vida, vivo, voltar } from "../../especiais/tripulacao/partida.js?v=4ee0696329";
-import { pensar, votar } from "../../especiais/tripulacao/robos.js?v=4ee0696329";
+import { PALCO, Recusa,                                                                                          } from "./contrato.js?v=02de06fb7f";
+import { explicar, lista, seg } from "./util.js?v=02de06fb7f";
+import { MAPAS, mover } from "../../especiais/tripulacao/mapas.js?v=02de06fb7f";
+import { acabar, agir as fazerNaPartida, apurar, barra, conversar, criar, eSab, PAPEIS, passo, recado, recadoTv, reunir, sabsPara, SEG, sinal, TIQUE, velDe, vida, vivo, voltar } from "../../especiais/tripulacao/partida.js?v=02de06fb7f";
+import { pensar, votar } from "../../especiais/tripulacao/robos.js?v=02de06fb7f";
 
                                                                                                                                                                    
                                                                  

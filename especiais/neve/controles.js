@@ -1,8 +1,8 @@
 // Um dedo só, em qualquer lugar: arrastar anda, soltar atira. Teclado: setas ou WASD andam e largar tudo atira (Espaço atira sem parar de andar). Controle de videogame também serve.
 // Veio do Último de Pé (ultimo/controles.js), sem os botões.
-import { h } from "../../comum/h.js?v=4ee0696329";
-import { DIRS } from "../ultimo/conta.js?v=4ee0696329";
-import { ATIRA, DEVAGAR } from "./motor.js?v=4ee0696329";
+import { h } from "../../comum/h.js?v=02de06fb7f";
+import { DIRS } from "../ultimo/conta.js?v=02de06fb7f";
+import { ATIRA, DEVAGAR } from "./motor.js?v=02de06fb7f";
 
 const TECLA = { ArrowUp: "u", KeyW: "u", ArrowDown: "d", KeyS: "d", ArrowLeft: "l", KeyA: "l", ArrowRight: "r", KeyD: "r", Space: "p", Enter: "p" };
 export class Controles {

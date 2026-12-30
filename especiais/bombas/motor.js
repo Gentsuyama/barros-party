@@ -1,6 +1,6 @@
 // O motor do labirinto de bombas (jogo 62). Conta inteira, sem sorteio solto: a sala e todos os aparelhos fazem os mesmos passos e chegam ao mesmo jogo.
 // A sala manda só os comandos [passo, quem, código]. Código: 0 a 24 = direção principal + 5 x a reserva (0 parado, 1 cima, 2 direita, 3 baixo, 4 esquerda), 25 = bomba, 26 = especial.
-import { AVENTURA, FASES, planta, saidas } from "./fases.js?v=4ee0696329";
+import { AVENTURA, FASES, planta, saidas } from "./fases.js?v=02de06fb7f";
 
 export const PASSO = 50, U = 240, M = U / 2, PAVIO = 50, FOGO = 9, CODIGOS = 27, BOMBA = 25, ESPECIAL = 26;
 export const DX = [0, 0, 1, 0, -1], DY = [0, -1, 0, 1, 0], OPOSTO = [0, 3, 4, 1, 2];

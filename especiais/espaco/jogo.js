@@ -1,12 +1,12 @@
 // Naves de Papel na tela: o aparelho é o jogo inteiro (tela cheia, atrás da própria nave); a TV, se houver, só assiste ao céu todo.
-import { Cena } from "./cena.js?v=4ee0696329";
-import { Cliente } from "./cliente.js?v=4ee0696329";
-import { FACIL, PASSO, SEG } from "./conta.js?v=4ee0696329";
-import { Controles } from "./controles.js?v=4ee0696329";
-import { DOBRAS } from "./dobras.js?v=4ee0696329";
-import { lugares, POR_VOLTA, VIDAS } from "./motor.js?v=4ee0696329";
-import { barulho, calar } from "./som.js?v=4ee0696329";
-import { boneco as carinha, h } from "../../comum/h.js?v=4ee0696329";
+import { Cena } from "./cena.js?v=02de06fb7f";
+import { Cliente } from "./cliente.js?v=02de06fb7f";
+import { FACIL, PASSO, SEG } from "./conta.js?v=02de06fb7f";
+import { Controles } from "./controles.js?v=02de06fb7f";
+import { DOBRAS } from "./dobras.js?v=02de06fb7f";
+import { lugares, POR_VOLTA, VIDAS } from "./motor.js?v=02de06fb7f";
+import { barulho, calar } from "./som.js?v=02de06fb7f";
+import { boneco as carinha, h } from "../../comum/h.js?v=02de06fb7f";
 
 const vibra = (v) => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(v); } catch { /* iPhone não vibra */ } };
 let nivelBom = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3 ? 1 : 0; // aparelho modesto já começa um degrau abaixo

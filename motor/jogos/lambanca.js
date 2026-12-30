@@ -1,11 +1,11 @@
 // 60. Lambança: guerra de tinta em 3D, sem violência. Ganha o time que pintar mais o mapa. Cada um joga no próprio aparelho; a tela grande só assiste.
 // A partida é uma conta que dá sempre o mesmo resultado (web/especiais/tinta/motor.js): a sala manda só os comandos, e cada aparelho pinta a sua cópia do mapa.
-import { PALCO, Recusa,                                                                              } from "./contrato.js?v=4ee0696329";
-import { EQUIPES, explicar, lista, repartir, seg, timeEm } from "./util.js?v=4ee0696329";
-import { FERRAMENTAS } from "../../especiais/tinta/ferramentas.js?v=4ee0696329";
-import { MAPAS, serve } from "../../especiais/tinta/mapas.js?v=4ee0696329";
-import { andar, criar, daFoto, escreve, le, MAX_CMD, placar, resumo, tirarFoto, TQ } from "../../especiais/tinta/motor.js?v=4ee0696329";
-import { menteNova, NIVEIS, pensar } from "../../especiais/tinta/robos.js?v=4ee0696329";
+import { PALCO, Recusa,                                                                              } from "./contrato.js?v=02de06fb7f";
+import { EQUIPES, explicar, lista, repartir, seg, timeEm } from "./util.js?v=02de06fb7f";
+import { FERRAMENTAS } from "../../especiais/tinta/ferramentas.js?v=02de06fb7f";
+import { MAPAS, serve } from "../../especiais/tinta/mapas.js?v=02de06fb7f";
+import { andar, criar, daFoto, escreve, le, MAX_CMD, placar, resumo, tirarFoto, TQ } from "../../especiais/tinta/motor.js?v=02de06fb7f";
+import { menteNova, NIVEIS, pensar } from "../../especiais/tinta/robos.js?v=02de06fb7f";
 
                                                                                                                                                             // mapa: -1 sorteado
                                                                                

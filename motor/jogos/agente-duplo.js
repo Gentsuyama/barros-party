@@ -1,7 +1,7 @@
 // 22. Agente Duplo: dois times com senha; ache o seu time na conversa sem o agente duplo ser marcado... ou sendo ele.
-import { Recusa,                                                              } from "./contrato.js?v=4ee0696329";
-import { SENHAS } from "./conteudo/agente-duplo.js?v=4ee0696329";
-import { daIdade, escolhaDeJogador, explicar, lerEscolha, nomeDe, quemFalta, seg } from "./util.js?v=4ee0696329";
+import { Recusa,                                                              } from "./contrato.js?v=02de06fb7f";
+import { SENHAS } from "./conteudo/agente-duplo.js?v=02de06fb7f";
+import { daIdade, escolhaDeJogador, explicar, lerEscolha, nomeDe, quemFalta, seg } from "./util.js?v=02de06fb7f";
 
                
                                                                                                                       

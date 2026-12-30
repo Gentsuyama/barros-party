@@ -1,9 +1,9 @@
 // Poker de Brinquedo na tela. Celular: as suas cartas (fechadas até segurar o dedo), a aposta e, sem TV, a mesa. TV: a mesa inteira, nunca uma carta fechada.
 // Tudo o que aparece vem da sala; aqui só se calcula o nome da própria mão e a chance, com as cartas que a pessoa vê.
-import { boneco, corDe, h } from "../comum/h.js?v=4ee0696329";
-import { gaveta } from "../comum/gaveta.js?v=4ee0696329";
-import { chance, chanceAberta, melhor, nomeDaMao, TABELA, TIPOS, tipoDe } from "./poker/cartas.js?v=4ee0696329";
-import { carta, pilha } from "./poker/desenho.js?v=4ee0696329";
+import { boneco, corDe, h } from "../comum/h.js?v=02de06fb7f";
+import { gaveta } from "../comum/gaveta.js?v=02de06fb7f";
+import { chance, chanceAberta, melhor, nomeDaMao, TABELA, TIPOS, tipoDe } from "./poker/cartas.js?v=02de06fb7f";
+import { carta, pilha } from "./poker/desenho.js?v=02de06fb7f";
 
 export const css = true;
 const num = (v) => String(v).replace(/\B(?=(\d{3})+$)/g, "."), pct = (x) => (x > 0 && x < 0.01 ? "<1%" : Math.round(x * 100) + "%");

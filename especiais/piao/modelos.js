@@ -1,5 +1,5 @@
 // Os piões, a cordinha, a mola e os enfeites, todos de massinha e feitos por código. A peça marcada com t: 1 pega a cor da pessoa.
-import { Massa } from "../ultimo/massa.js?v=4ee0696329";
+import { Massa } from "../ultimo/massa.js?v=02de06fb7f";
 
 const PI = Math.PI, volta = (n, f) => { for (let i = 0; i < n; i++) f((i / n) * PI * 2, i); }, B = "#ffffff";
 const ponta = (m, h = 0.5) => m.to(0, 0, 0, [[0.02, 0], [0.09, 0.1], [0.17, h]], "#a9b4cc", { n: 8 });

@@ -1,6 +1,6 @@
 // Um dedo só: arrastar nada, um toque curto faz Quá. No computador, setas ou WASD e espaço. O jeito do dedo veio do Último de Pé.
-import { h } from "../../comum/h.js?v=4ee0696329";
-import { DIRS, QUA } from "./conta.js?v=4ee0696329";
+import { h } from "../../comum/h.js?v=02de06fb7f";
+import { DIRS, QUA } from "./conta.js?v=02de06fb7f";
 
 export class Controles {
   constructor(raiz, tela, mudou) {

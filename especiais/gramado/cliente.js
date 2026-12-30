@@ -1,7 +1,7 @@
 // O lado do aparelho: guarda as fotos do campo, mostra os outros um pouco no passado (sem soluço) e adianta o próprio jogador e a bola dele.
 // Sem tela e sem 3D: por isso dá para testar fora do navegador.
-import { AC, agir, bolaAnda, chao, corpo, criar, DIRS, DT, noPe, ocupado, PEDE, saiBola, velocidade } from "./motor.js?v=4ee0696329";
-import { empacota, leFoto, SEQ } from "./rede.js?v=4ee0696329";
+import { AC, agir, bolaAnda, chao, corpo, criar, DIRS, DT, noPe, ocupado, PEDE, saiBola, velocidade } from "./motor.js?v=02de06fb7f";
+import { empacota, leFoto, SEQ } from "./rede.js?v=02de06fb7f";
 
 const hip = Math.hypot, PASSO = 1000 * DT, giro = (a, b, f) => { let d = (b - a) % (2 * Math.PI); if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; return a + d * f; }, mist = (a, b, f) => a + (b - a) * f;
 const lado = (d) => ((d - 1) / DIRS) * 2 * Math.PI;
@@ -76,4 +76,4 @@ export class Cliente {
   /** O que os botões querem dizer agora. */
   modo() { const w = this.ultima, p = w?.p[this.eu]; if (!p || p.j < 0) return w?.fs === "pen" ? "espera" : "nada"; if (w.fs === "pen") return "pen"; const meu = this.cfg.gente[this.eu].t; if (w.fs === "parada") return w.par.quem === p.j ? "cobra" : w.par.t === meu ? "apoio" : "defesa"; if (w.fs === "saida") return w.par?.quem === p.j ? "cobra" : "espera"; if (w.b.q === p.j) return "bola"; return (w.b.q >= 0 ? w.j[w.b.q].t : w.b.ut) === meu ? "apoio" : "defesa"; }
 }
-const agoraPassou = (k, w) => w.tk > k.tk0 + 60; import { TAM } from "./motor.js?v=4ee0696329"; const tamDe = (c) => TAM[c.cfg.tam];
+const agoraPassou = (k, w) => w.tk > k.tk0 + 60; import { TAM } from "./motor.js?v=02de06fb7f"; const tamDe = (c) => TAM[c.cfg.tam];

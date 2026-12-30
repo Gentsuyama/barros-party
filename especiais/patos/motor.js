@@ -1,7 +1,7 @@
 // O motor da Mamãe Pata: passos fixos, a mesma conta na sala e em cada aparelho. Pela rede só passam o dedo e o Quá de cada um.
 // Ninguém se machuca: o pior que acontece é um susto, e o patinho assustado se solta da fila e espera alguém buscar. Sem relógio, sem Math.random, sem tela.
-import { DX, DZ, DT, FACIL, QUA, raiz, seg, sorte } from "./conta.js?v=4ee0696329";
-import { folga, NINHAO, NINHO, ninhos, planta, rumo, segura } from "./lagos.js?v=4ee0696329";
+import { DX, DZ, DT, FACIL, QUA, raiz, seg, sorte } from "./conta.js?v=02de06fb7f";
+import { folga, NINHAO, NINHO, ninhos, planta, rumo, segura } from "./lagos.js?v=02de06fb7f";
 
 export const VEL = 4.5, FILA = 0.66, ESPERA_QUA = seg(4), NIVEL = [6, 15, 30, 50]; // patinhos no ninho para cada bônus
 export const BONUS = ["Os patinhos veem você de mais longe!", "Você nada mais depressa!", "Seu Quá chega mais longe!", "Fila corajosa: só metade se assusta!"];

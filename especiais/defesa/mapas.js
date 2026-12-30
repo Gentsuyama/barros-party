@@ -1,6 +1,6 @@
 // Os seis lugares, desenhados em letras (cada letra é um quadrado de 2 metros), e as contas do chão: andar, enxergar e achar caminho.
 //   # parede alta   o móvel baixo (o tiro passa)   ~ água ou vazio (o tiro passa)   . chão de dentro   , chão de fora   1 a 6 entradas   B o bolo   J onde a turma começa
-import { ROLA } from "./dados.js?v=4ee0696329";
+import { ROLA } from "./dados.js?v=02de06fb7f";
 export const C = 2, RAIO = 0.4, VEL = 5.4;
 export const MAPAS = [
   { nome: "O Quarteirão", emoji: "🏘️", diz: "Eles vêm dos quatro lados", chao: [
@@ -62,6 +62,7 @@ export function mover(m, j, c, dt) {
 }
 /** Até onde vai um tiro antes de bater numa parede alta. */
 export function raio(m, x, z, dx, dz, max) {
+  dx = dx || 1e-9; dz = dz || 1e-9; // reto de verdade: sem isto a conta andava uma casa para o lado
   let a = Math.floor(x / C), b = Math.floor(z / C); const pa = dx > 0 ? 1 : -1, pb = dz > 0 ? 1 : -1, ix = 1 / (dx || 1e-9), iz = 1 / (dz || 1e-9);
   let ta = ((a + (dx > 0 ? 1 : 0)) * C - x) * ix, tb = ((b + (dz > 0 ? 1 : 0)) * C - z) * iz; const da = Math.abs(C * ix), db = Math.abs(C * iz);
   for (let t = 0; t < max;) { if (ta < tb) { t = ta; ta += da; a += pa; } else { t = tb; tb += db; b += pb; } if (a < 0 || b < 0 || a >= m.W || b >= m.H) return Math.min(max, t); if (m.alto[b * m.W + a]) return Math.min(max, t); }

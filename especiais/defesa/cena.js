@@ -1,13 +1,13 @@
 // O desenho em 3D. Tudo que se repete (monstrinhos, montagens, gente, confete) é InstancedMesh: uma chamada por tipo, não por boneco.
 // A cidade, a luz e os monstrinhos ficam em cidade.js, luzes.js e doces.js. No celular não há mapa de sombras: a sombra é uma mancha embaixo de cada um.
-import * as T from "../../comum/tres/three.min.js?v=4ee0696329";
-import { ALTO, caixas, malhaDeCaixas, mapaDeLuz, postes, texturasDoChao } from "./cidade.js?v=4ee0696329";
-import { PISTOLA } from "./corpo.js?v=4ee0696329";
-import { ARMAS, MAX_OBRAS, MONSTROS, OBRAS } from "./dados.js?v=4ee0696329";
-import { Doces } from "./doces.js?v=4ee0696329";
-import { Luzes } from "./luzes.js?v=4ee0696329";
-import { C } from "./mapas.js?v=4ee0696329";
-import { andaresDoBolo, chapeu, formaArma, formaChefe, formaObra, pecas } from "./modelos.js?v=4ee0696329";
+import * as T from "../../comum/tres/three.min.js?v=02de06fb7f";
+import { ALTO, caixas, malhaDeCaixas, mapaDeLuz, postes, texturasDoChao } from "./cidade.js?v=02de06fb7f";
+import { PISTOLA } from "./corpo.js?v=02de06fb7f";
+import { ARMAS, MAX_OBRAS, MONSTROS, OBRAS } from "./dados.js?v=02de06fb7f";
+import { Doces } from "./doces.js?v=02de06fb7f";
+import { Luzes } from "./luzes.js?v=02de06fb7f";
+import { C } from "./mapas.js?v=02de06fb7f";
+import { andaresDoBolo, chapeu, formaArma, formaChefe, formaObra, pecas } from "./modelos.js?v=02de06fb7f";
 
 const v3 = new T.Vector3(), u3 = new T.Vector3(1, 1, 1), q4 = new T.Quaternion(), eu3 = new T.Euler(), m4 = new T.Matrix4(), base4 = new T.Matrix4(), c3 = new T.Color(), eixoY = new T.Vector3(0, 1, 0), eixoZ = new T.Vector3(0, 0, 1), w3 = new T.Vector3();
 export const CONFETE = ["#ffd23d", "#ff5a4f", "#4aa8ff", "#48c774", "#ff8fcf", "#ffffff"];

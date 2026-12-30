@@ -1,7 +1,7 @@
 // A partida: quem é quem, o que cada um vê, tarefas, sabotagens, reunião e o recado de cada aparelho. Só a sala roda isto; o aparelho usa mapas.js para andar.
 // `e` é JSON puro. O que dá para refazer (portas fechadas, últimos recados) fica fora dele, em `vida`.
-import { MAPAS, livre, montarMapa, mover, reto, salaEm, ve } from "./mapas.js?v=4ee0696329";
-import { conversar, pensar, mente } from "./robos.js?v=4ee0696329";
+import { MAPAS, livre, montarMapa, mover, reto, salaEm, ve } from "./mapas.js?v=02de06fb7f";
+import { conversar, pensar, mente } from "./robos.js?v=02de06fb7f";
 
 export const TIQUE = 50, SEG = 1000 / TIQUE, VEL = 3.9;
 export const PERTO = 1.7, TOQUE = 1.75, AVISO = 4;

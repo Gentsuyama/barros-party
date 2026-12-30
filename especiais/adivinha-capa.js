@@ -1,6 +1,6 @@
 // A capa do disco, só depois do Revelar. Sem internet, o lugar dela some.
-import { h } from "../comum/h.js?v=4ee0696329";
-import { capaDaMusica } from "../comum/musica.js?v=4ee0696329";
+import { h } from "../comum/h.js?v=02de06fb7f";
+import { capaDaMusica } from "../comum/musica.js?v=02de06fb7f";
 export const css = true;
 export function montar(el, dados) {
   let id = 0;

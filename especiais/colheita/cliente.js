@@ -1,6 +1,6 @@
 // O lado do aparelho, sem tela: `certo` é a roça até onde a sala confirmou; `visto` é uma cópia adiantada até AGORA, com as minhas viradas que ainda estão no caminho.
 // Por isso o trator obedece na hora mesmo com a rede lenta. Pontos e perdas só valem quando vêm no `certo`. O jeito é o do Último de Pé (ultimo/cliente.js).
-import { andar, clonar, criar, daFoto, PASSO, resumo, U } from "./motor.js?v=4ee0696329";
+import { andar, clonar, criar, daFoto, PASSO, resumo, U } from "./motor.js?v=02de06fb7f";
 
 const VOLTA = Math.PI * 2, giro = (d) => Math.PI - (d * VOLTA) / 64; // de direção do motor para o ângulo do desenho (0 olha para a câmera)
 export class Cliente {

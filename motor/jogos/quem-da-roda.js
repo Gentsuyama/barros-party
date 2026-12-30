@@ -1,7 +1,7 @@
 // 9. Quem da Roda?: voto secreto em quem combina mais; ponto para quem votou com a maioria.
-import { Recusa,                           } from "./contrato.js?v=4ee0696329";
-import { PERGUNTAS } from "./conteudo/quem-da-roda.js?v=4ee0696329";
-import { contar, daIdade, escolhaDeJogador, lerEscolha, melhores, nomeDe, placar, quemFalta, seg, pontosDe } from "./util.js?v=4ee0696329";
+import { Recusa,                           } from "./contrato.js?v=02de06fb7f";
+import { PERGUNTAS } from "./conteudo/quem-da-roda.js?v=02de06fb7f";
+import { contar, daIdade, escolhaDeJogador, lerEscolha, melhores, nomeDe, placar, quemFalta, seg, pontosDe } from "./util.js?v=02de06fb7f";
 
                
                                                                                                    

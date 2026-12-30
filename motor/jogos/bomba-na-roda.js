@@ -1,7 +1,7 @@
 // 24. Bomba na Roda: diga uma palavra e passe. O pavio é secreto e não aparece em nenhuma tela.
-import { Recusa,                                                                } from "./contrato.js?v=4ee0696329";
-import { TEMAS } from "./conteudo/bomba-na-roda.js?v=4ee0696329";
-import { daIdade, lerEscolha, nomeDe, seg } from "./util.js?v=4ee0696329";
+import { Recusa,                                                                } from "./contrato.js?v=02de06fb7f";
+import { TEMAS } from "./conteudo/bomba-na-roda.js?v=02de06fb7f";
+import { daIdade, lerEscolha, nomeDe, seg } from "./util.js?v=02de06fb7f";
 
                
                                                                                                                       

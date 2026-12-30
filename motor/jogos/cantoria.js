@@ -1,7 +1,7 @@
 // 29. Cantoria: aparece uma palavra; a equipe que lembrar de uma música aperta o botão e canta.
-import { Recusa,                                                  } from "./contrato.js?v=4ee0696329";
-import { MOTES } from "./conteudo/cantoria.js?v=4ee0696329";
-import { daIdade, DOIS_TIMES, lerEscolha, nomeDe, placarDosTimes, repartir, seg, timeEm, pontosDosTimes } from "./util.js?v=4ee0696329";
+import { Recusa,                                                  } from "./contrato.js?v=02de06fb7f";
+import { MOTES } from "./conteudo/cantoria.js?v=02de06fb7f";
+import { daIdade, DOIS_TIMES, lerEscolha, nomeDe, placarDosTimes, repartir, seg, timeEm, pontosDosTimes } from "./util.js?v=02de06fb7f";
 
                
                                                                                                        

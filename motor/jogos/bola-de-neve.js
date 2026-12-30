@@ -1,12 +1,12 @@
 // 67. Bola de Neve: andar faz a bola crescer, soltar o dedo atira, e o gelo vai encolhendo. Uma partida só, com três vidas; o Campeonato soma várias, curtas e de uma vida.
 // A partida é uma conta que dá sempre o mesmo resultado (web/especiais/neve/motor.js): a sala manda só os botões de cada um, e cada aparelho refaz a arena. O esqueleto é o do Último de Pé (63).
-import { PALCO, Recusa,                                                                              } from "./contrato.js?v=4ee0696329";
-import { botoesPartida, guardadas, tocouPartida } from "./conteudo/partida-unica.js?v=4ee0696329";
-import { explicar, lista, seg } from "./util.js?v=4ee0696329";
-import { ARENAS } from "../../especiais/neve/arenas.js?v=4ee0696329";
-import { andar, ATIRA, criar, daFoto, DEVAGAR, lugares, resumo, tirarFoto } from "../../especiais/neve/motor.js?v=4ee0696329";
-import { menteNova, pensar } from "../../especiais/neve/robos.js?v=4ee0696329";
-import { DIRS, PASSO } from "../../especiais/ultimo/conta.js?v=4ee0696329";
+import { PALCO, Recusa,                                                                              } from "./contrato.js?v=02de06fb7f";
+import { botoesPartida, guardadas, tocouPartida } from "./conteudo/partida-unica.js?v=02de06fb7f";
+import { explicar, lista, seg } from "./util.js?v=02de06fb7f";
+import { ARENAS } from "../../especiais/neve/arenas.js?v=02de06fb7f";
+import { andar, ATIRA, criar, daFoto, DEVAGAR, lugares, resumo, tirarFoto } from "../../especiais/neve/motor.js?v=02de06fb7f";
+import { menteNova, pensar } from "../../especiais/neve/robos.js?v=02de06fb7f";
+import { DIRS, PASSO } from "../../especiais/ultimo/conta.js?v=02de06fb7f";
 
                                                                                                // renasce desligado: uma vida só na partida única
                                                                                 

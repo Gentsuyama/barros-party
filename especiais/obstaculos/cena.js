@@ -1,9 +1,9 @@
 // A cena em três dimensões: monta o percurso em poucas malhas (o parado vira uma só; o que se mexe, uma por tipo) e põe cada peça no lugar a cada quadro.
-import * as T from "../../comum/tres/three.min.js?v=4ee0696329";
-import { BATE, CHAO, DISCO, memoriaEm, NADA, noPasso, pose, pressa, solida, ZONA } from "./motor.js?v=4ee0696329";
-import { Massa } from "./massa.js?v=4ee0696329";
-import { BATES, COISAS, PISOS, rgb, tom } from "./formas.js?v=4ee0696329";
-import { ENFEITES, TEMAS } from "./temas.js?v=4ee0696329";
+import * as T from "../../comum/tres/three.min.js?v=02de06fb7f";
+import { BATE, CHAO, DISCO, memoriaEm, NADA, noPasso, pose, pressa, solida, ZONA } from "./motor.js?v=02de06fb7f";
+import { Massa } from "./massa.js?v=02de06fb7f";
+import { BATES, COISAS, PISOS, rgb, tom } from "./formas.js?v=02de06fb7f";
+import { ENFEITES, TEMAS } from "./temas.js?v=02de06fb7f";
 
 const TAU = Math.PI * 2, m4 = new T.Matrix4(), aux = new T.Matrix4(), O = new Float64Array(8), ZERO = new T.Matrix4().makeScale(0, 0, 0), V = new T.Vector3(), Q = new T.Quaternion(), EIXO = new T.Vector3(), CIMA = new T.Vector3(0, 1, 0), UM = new T.Vector3(1, 1, 1), COR = new T.Color();
 export const CORES4 = ["#ff5a5f", "#4aa8ff", "#ffd23d", "#58cf7d", "#b07bff"];

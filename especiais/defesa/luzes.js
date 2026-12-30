@@ -1,6 +1,6 @@
 // A noite na cidade: a luz comum a tudo (lua com sombra, postes, lanterna e clarão do tiro) e os materiais. Veio do protótipo Zumbis Blood.
 // QUAL: 0 completo, 1 celular (sem sombra desenhada), 2 aparelho lento (sem textura fina).
-import * as T from "../../comum/tres/three.min.js?v=4ee0696329";
+import * as T from "../../comum/tres/three.min.js?v=02de06fb7f";
 
 export const LUA = new T.Vector3(-0.42, 0.66, 0.62).normalize(), FOLGA = 20;
 const RUIDO = `

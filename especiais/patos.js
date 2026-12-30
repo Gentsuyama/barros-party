@@ -1,9 +1,9 @@
 // Mamãe Pata na tela. O jogo (e o 3D) só é buscado quando abre; se a internet tropeçar, tenta de novo.
-import { h } from "../comum/h.js?v=4ee0696329";
-import { trazer } from "../comum/trazer.js?v=4ee0696329";
+import { h } from "../comum/h.js?v=02de06fb7f";
+import { trazer } from "../comum/trazer.js?v=02de06fb7f";
 export const css = true;
 export function montar(el, dados, api) {
   let jogo = null, morto = false; const caixa = h("div", { class: "pat " + (dados.eu >= 0 ? "pat-jogo" : "pat-tv") }, h("p", { class: "pat-carrega" }, "🐣 Enchendo o lago...")); el.append(caixa); if (dados.eu >= 0) document.documentElement.classList.add("pat-cheia");
-  trazer(() => import("./patos/jogo.js?v=4ee0696329")).then((m) => { if (!morto) { caixa.replaceChildren(); jogo = m.abrir(caixa, dados, api); } }).catch((e) => { console.error(e); if (!morto) caixa.replaceChildren(h("div", { class: "pat-aviso-grande", role: "alert" }, h("b", {}, "Não consegui abrir o lago."), h("button", { type: "button", class: "bt forte", onclick: () => location.reload() }, "Tentar de novo"))); });
+  trazer(() => import("./patos/jogo.js?v=02de06fb7f")).then((m) => { if (!morto) { caixa.replaceChildren(); jogo = m.abrir(caixa, dados, api); } }).catch((e) => { console.error(e); if (!morto) caixa.replaceChildren(h("div", { class: "pat-aviso-grande", role: "alert" }, h("b", {}, "Não consegui abrir o lago."), h("button", { type: "button", class: "bt forte", onclick: () => location.reload() }, "Tentar de novo"))); });
   return { atualizar(d) { dados = d; jogo?.atualizar(d); }, desmontar() { morto = true; jogo?.desmontar(); document.documentElement.classList.remove("pat-cheia"); } };
 }

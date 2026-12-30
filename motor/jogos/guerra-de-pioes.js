@@ -1,13 +1,13 @@
 // 74. Guerra de Piões: puxe, solte e derrube os outros da arena. Último girando vence. Uma partida só, com sete vidas; o Campeonato soma várias, curtas e de uma vida.
 // A partida é uma conta que dá sempre o mesmo resultado (web/especiais/piao/motor.js): a sala manda só os impulsos, e cada aparelho refaz a arena.
-import { PALCO, Recusa,                                                                              } from "./contrato.js?v=4ee0696329";
-import { botoesPartida, guardadas, tocouPartida } from "./conteudo/partida-unica.js?v=4ee0696329";
-import { explicar, lista, seg } from "./util.js?v=4ee0696329";
-import { ARENAS } from "../../especiais/piao/arenas.js?v=4ee0696329";
-import { PIOES } from "../../especiais/piao/pioes.js?v=4ee0696329";
-import { andar, criar, daFoto, FORCAS, lugares, resumo, tirarFoto, VOLTAS } from "../../especiais/piao/motor.js?v=4ee0696329";
-import { menteNova, pensar } from "../../especiais/piao/robos.js?v=4ee0696329";
-import { PASSO } from "../../especiais/ultimo/conta.js?v=4ee0696329";
+import { PALCO, Recusa,                                                                              } from "./contrato.js?v=02de06fb7f";
+import { botoesPartida, guardadas, tocouPartida } from "./conteudo/partida-unica.js?v=02de06fb7f";
+import { explicar, lista, seg } from "./util.js?v=02de06fb7f";
+import { ARENAS } from "../../especiais/piao/arenas.js?v=02de06fb7f";
+import { PIOES } from "../../especiais/piao/pioes.js?v=02de06fb7f";
+import { andar, criar, daFoto, FORCAS, lugares, resumo, tirarFoto, VOLTAS } from "../../especiais/piao/motor.js?v=02de06fb7f";
+import { menteNova, pensar } from "../../especiais/piao/robos.js?v=02de06fb7f";
+import { PASSO } from "../../especiais/ultimo/conta.js?v=02de06fb7f";
 
                                                                                                                  // renasce desligado: uma vida só na partida única
                                                                                 

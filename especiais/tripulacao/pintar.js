@@ -1,6 +1,6 @@
 // Desenho de massinha visto de cima: o mapa inteiro uma vez só, num quadro guardado; depois, só os bonecos e a sombra da vista por cima.
-import { MAPAS, TAREFAS } from "./mapas.js?v=4ee0696329";
-import { EMOJI } from "./tarefas.js?v=4ee0696329";
+import { MAPAS, TAREFAS } from "./mapas.js?v=02de06fb7f";
+import { EMOJI } from "./tarefas.js?v=02de06fb7f";
 
 const claro = (hex, k) => { const n = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); return `rgb(${n.map((v) => Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k))).join()})`; };
 const EMO = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';

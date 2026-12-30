@@ -1,9 +1,9 @@
 // O desenho em 3D: o mapa numa malha só, os bonecos em peças repetidas (InstancedMesh), a arma na mão, fumaça, fogo, faíscas e marcas. Tudo feito por código.
-import * as T from "../../comum/tres/three.min.js?v=4ee0696329";
-import { ARMAS } from "./armas.js?v=4ee0696329";
-import { BAIXO, ALTO } from "./fisica.js?v=4ee0696329";
-import { C, MAPAS, MURO } from "./mapas.js?v=4ee0696329";
-import { armaPronta, clarear, Massa, pecas, soltarArmas, texturaMassa } from "./modelos.js?v=4ee0696329";
+import * as T from "../../comum/tres/three.min.js?v=02de06fb7f";
+import { ARMAS } from "./armas.js?v=02de06fb7f";
+import { BAIXO, ALTO } from "./fisica.js?v=02de06fb7f";
+import { C, MAPAS, MURO } from "./mapas.js?v=02de06fb7f";
+import { armaPronta, clarear, Massa, pecas, soltarArmas, texturaMassa } from "./modelos.js?v=02de06fb7f";
 
 /** Cada clima: céu (alto, baixo), sol [direção, cor, força], sombra do céu, névoa, chão, paredes, topo da parede, caixotes, enfeite. */
 const TEMAS = {

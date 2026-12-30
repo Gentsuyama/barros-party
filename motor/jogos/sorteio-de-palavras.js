@@ -1,5 +1,5 @@
 // 47. Sorteio de Palavras: uma palavra por time, na tela principal ou só no celular de quem o anfitrião escolher. A turma inventa a brincadeira.
-import { ferramenta } from "./diversos.js?v=4ee0696329";
+import { ferramenta } from "./diversos.js?v=02de06fb7f";
 
 export const jogo = ferramenta({
   numero: 47, nome: "Sorteio de Palavras", emoji: "🎲", quem: "Quem vê?",

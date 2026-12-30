@@ -1,11 +1,11 @@
 // Cobrinhas na tela: o celular é o jogo inteiro, em volta da própria cobrinha; a TV, se houver, só assiste à arena toda.
 // Cada aparelho roda o mesmo motor da sala. `certo` é o jogo até onde a sala confirmou; daí até AGORA cada cabeça é adivinhada (`adiante`), a minha com
 // os meus toques que ainda estão no caminho: por isso ela obedece na hora mesmo com a rede lenta. Trombada só vale quando vem no `certo`.
-import { alcance, andar, contaVidas, daFoto, DIRS, encosta, FUJONA, mover, mundoDe, PASSO, PODERES, pontosDe, rabo, raioDaArena, raioDe, resumo, solta, U } from "./cobrinhas/motor.js?v=4ee0696329";
-import { arena, bola, cabeca, corBase, corpo, desenharFruta, ehEscura, grao, limpar, obstaculos, retrato, TAM_GRAO } from "./cobrinhas/desenho.js?v=4ee0696329";
-import { ENFEITES } from "./cobrinhas/enfeites.js?v=4ee0696329";
-import { boneco as carinha, h } from "../comum/h.js?v=4ee0696329";
-import { estaMudo } from "../comum/som.js?v=4ee0696329";
+import { alcance, andar, contaVidas, daFoto, DIRS, encosta, FUJONA, mover, mundoDe, PASSO, PODERES, pontosDe, rabo, raioDaArena, raioDe, resumo, solta, U } from "./cobrinhas/motor.js?v=02de06fb7f";
+import { arena, bola, cabeca, corBase, corpo, desenharFruta, ehEscura, grao, limpar, obstaculos, retrato, TAM_GRAO } from "./cobrinhas/desenho.js?v=02de06fb7f";
+import { ENFEITES } from "./cobrinhas/enfeites.js?v=02de06fb7f";
+import { boneco as carinha, h } from "../comum/h.js?v=02de06fb7f";
+import { estaMudo } from "../comum/som.js?v=02de06fb7f";
 
 export const css = true;
 const TAU = Math.PI * 2, NIVEIS = [2, 1.5, 1.15, 0.85], EMOJI = ["⚡", "🧲", "🛡️", "👻", "✖️2", "❄️", "🌟"];

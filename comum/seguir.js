@@ -1,7 +1,7 @@
 // Quem a câmera da tela principal segue. Vale para todo jogo em que a TV vai atrás das pessoas:
 //  * no automático, a câmera só escolhe gente de verdade. Robô, só se não houver mais ninguém de verdade em jogo e o jogo não tiver como mostrar o mapa todo;
 //  * um toque em alguém (na cena, no placar ou na fileira de rostos) prende a câmera nessa pessoa, até voltar ao automático.
-import { boneco as carinha, corDe, h } from "../comum/h.js?v=4ee0696329";
+import { boneco as carinha, corDe, h } from "../comum/h.js?v=02de06fb7f";
 
 /** Só as pessoas de verdade da lista. */
 export const deVerdade = (l, gente) => l.filter((i) => gente[i]?.id);

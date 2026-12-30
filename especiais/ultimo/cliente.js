@@ -1,7 +1,7 @@
 // O lado do aparelho, sem tela: `certo` é a arena até onde a sala confirmou; `visto` é uma cópia adiantada até AGORA, com os meus botões que ainda estão no caminho.
 // Por isso o boneco obedece na hora mesmo com a rede lenta. Queda e tranco só valem quando vêm no `certo`. A ideia é a do Cerca Tudo (cerca.js).
-import { PASSO } from "./conta.js?v=4ee0696329";
-import { andar, clonar, criar, daFoto, resumo } from "./motor.js?v=4ee0696329";
+import { PASSO } from "./conta.js?v=02de06fb7f";
+import { andar, clonar, criar, daFoto, resumo } from "./motor.js?v=02de06fb7f";
 
 export class Cliente {
   /** agora(): o relógio da sala. enviar(tipo, v). aoCerto(e, w) e aoVisto(e, w): o que aconteceu. */

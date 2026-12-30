@@ -1,6 +1,6 @@
 // Tudo de massinha: a pata, o patinho, o jacaré de touca, a gaivota, o ninho e o que há em volta de cada lago. A frente de todos é +z.
-import { Massa } from "./massa.js?v=4ee0696329";
-import { folga } from "./lagos.js?v=4ee0696329";
+import { Massa } from "./massa.js?v=02de06fb7f";
+import { folga } from "./lagos.js?v=02de06fb7f";
 
 /** Sem mexer no tamanho nem no pé: `pronta()` da massa ajusta os dois. */
 function crua(m) { const p0 = m.p; let r = 0, y0 = 1e9; for (let i = 0; i < p0.length; i += 3) { r = Math.max(r, Math.hypot(p0[i], p0[i + 2])); y0 = Math.min(y0, p0[i + 1]); } const g = m.pronta(r), p = g.attributes.position.array; for (let i = 1; i < p.length; i += 3) p[i] += y0; g.computeBoundingSphere(); return g; }

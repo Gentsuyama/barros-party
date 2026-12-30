@@ -1,5 +1,5 @@
 // 49. Desenho Livre: um desenhista, ou um por time, desenha no celular e tudo aparece ao vivo na tela principal.
-import { ferramenta } from "./diversos.js?v=4ee0696329";
+import { ferramenta } from "./diversos.js?v=02de06fb7f";
 
 export const jogo = ferramenta({
   numero: 49, nome: "Desenho Livre", emoji: "🎨", quem: "Quem desenha?", acerta: true, desenha: true,

@@ -1,6 +1,6 @@
 // O lugar: transforma o mapa de letras numa cidade à noite, com neve. Só desenho; o que barra e o que não barra está em mapas.js.
-import * as T from "../../comum/tres/three.min.js?v=4ee0696329";
-import { FOLGA } from "./luzes.js?v=4ee0696329";
+import * as T from "../../comum/tres/three.min.js?v=02de06fb7f";
+import { FOLGA } from "./luzes.js?v=02de06fb7f";
 
 const semente = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
 const TIJOLO = [[0.36, 0.13, 0.08], [0.3, 0.11, 0.09], [0.42, 0.2, 0.11], [0.24, 0.1, 0.09]], CONCRETO = [[0.13, 0.16, 0.25], [0.17, 0.19, 0.27], [0.1, 0.13, 0.21]], CARRO = [[0.75, 0.05, 0.07], [0.06, 0.22, 0.62], [0.85, 0.5, 0.05], [0.08, 0.45, 0.3], [0.7, 0.2, 0.45]];

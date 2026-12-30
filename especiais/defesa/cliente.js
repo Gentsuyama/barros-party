@@ -1,8 +1,8 @@
 // O lado do aparelho, sem tela e sem 3D: guarda o que a sala manda, adianta o próprio boneco com a mesma conta dela e deixa os monstrinhos andando
 // entre um recado e outro. A ideia de refazer os passos que a sala ainda não viu veio de esquadrao/cliente.js (ramo esquadrao, 20baeb1).
-import { FOTO, MONSTROS, TIQUE } from "./dados.js?v=4ee0696329";
-import { lugar, mover } from "./mapas.js?v=4ee0696329";
-import { arredonda, empacota, leRecado } from "./rede.js?v=4ee0696329";
+import { FOTO, MONSTROS, TIQUE } from "./dados.js?v=02de06fb7f";
+import { lugar, mover } from "./mapas.js?v=02de06fb7f";
+import { arredonda, empacota, leRecado } from "./rede.js?v=02de06fb7f";
 
 const POR_PACOTE = 2, giro = (a, b, f) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * f;
 export class Cliente {

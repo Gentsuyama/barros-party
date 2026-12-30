@@ -1,12 +1,12 @@
 // A partida na tela. No aparelho de quem joga, a câmera segue o próprio navio; a TV, se houver, só assiste à banheira inteira.
-import { Cena } from "./cena.js?v=4ee0696329";
-import { Cliente } from "./cliente.js?v=4ee0696329";
-import { FACIL, GRADE, JOGA, MELHORA, PASSO, SEG } from "./conta.js?v=4ee0696329";
-import { Controles } from "./controles.js?v=4ee0696329";
-import { MARES } from "./mares.js?v=4ee0696329";
-import { ABRIGO, canhoes, fechou, FROTAS, LIMITES, lugarDoBau, naMira, NIVEL, noPorto, pendentes, POLVO, RECARGA, somas, vento } from "./motor.js?v=4ee0696329";
-import { barulho, calar } from "./som.js?v=4ee0696329";
-import { boneco as carinha, corDe, h } from "../../comum/h.js?v=4ee0696329";
+import { Cena } from "./cena.js?v=02de06fb7f";
+import { Cliente } from "./cliente.js?v=02de06fb7f";
+import { FACIL, GRADE, JOGA, MELHORA, PASSO, SEG } from "./conta.js?v=02de06fb7f";
+import { Controles } from "./controles.js?v=02de06fb7f";
+import { MARES } from "./mares.js?v=02de06fb7f";
+import { ABRIGO, canhoes, fechou, FROTAS, LIMITES, lugarDoBau, naMira, NIVEL, noPorto, pendentes, POLVO, RECARGA, somas, vento } from "./motor.js?v=02de06fb7f";
+import { barulho, calar } from "./som.js?v=02de06fb7f";
+import { boneco as carinha, corDe, h } from "../../comum/h.js?v=02de06fb7f";
 
 const vibra = (v) => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(v); } catch { /* iPhone não vibra */ } };
 const MELHORIAS = [["⛵", "Velas", "mais rápido"], ["💣", "Canhões", "mais espuma"], ["🛡️", "Casco", "aguenta mais"]], GAVETA = "bp-navios-facil";

@@ -1,8 +1,8 @@
 // O motor do Naves de Papel: passos fixos, a mesma conta na sala e em cada aparelho. Pela rede só passa o que cada um apertou.
 // Sem relógio, sem Math.random, sem tela. A cabeça dos robôs mora em robos.js, só na sala.
 // Frente da nave: (sen a cos b, sen b, cos a cos b). Quem olha para a frente tem a direita em (-cos a, 0, sen a).
-import { acaso, cos, CORRE, DT, FACIL, lerX, lerY, MEIO, seg, sen } from "./conta.js?v=4ee0696329";
-import { DOBRAS, TOPO } from "./dobras.js?v=4ee0696329";
+import { acaso, cos, CORRE, DT, FACIL, lerX, lerY, MEIO, seg, sen } from "./conta.js?v=02de06fb7f";
+import { DOBRAS, TOPO } from "./dobras.js?v=02de06fb7f";
 
 const V = 6.283185307179586;
 export const ALTO = 15, GIRO = 1.95, SUBIDA = 0.85, VB = 38, ALCANCE = 34, RAIO = 1.55, R_ARCO = 4.6, PERTO = 13, VIDAS = 3, CORACOES = 8, PEGA = 3;
