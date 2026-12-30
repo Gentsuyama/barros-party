@@ -1,10 +1,10 @@
 // 58. Futebol de Carros: dois times de carrinhos, uma bola gigante e turbo. Só carros: ninguém sai do volante.
 // O jogo é uma conta que dá sempre o mesmo resultado (web/especiais/futebol/motor.js): a sala manda só o que cada um aperta, e cada aparelho refaz a partida.
-import { PALCO, Recusa,                                                                  } from "./contrato.js?v=76cacd76d3";
-import { DOIS_TIMES, explicar, lista, pontosDosTimes, repartir, seg, timeEm } from "./util.js?v=76cacd76d3";
-import { CAMPOS } from "../../especiais/futebol/campos.js?v=76cacd76d3";
-import { andar, clonar, criar, FACIL, FIM, foto, JOGA, MAX, mundo, NADA, PASSO, PILOTO, PULAR, REPLAY, resumo, SINAIS, SINAL, TIPOS, vencedor } from "../../especiais/futebol/motor.js?v=76cacd76d3";
-import { NOMES_NIVEL, pensar } from "../../especiais/futebol/robo.js?v=76cacd76d3";
+import { PALCO, Recusa,                                                                  } from "./contrato.js?v=f77ef1637f";
+import { DOIS_TIMES, explicar, lista, pontosDosTimes, repartir, seg, timeEm } from "./util.js?v=f77ef1637f";
+import { CAMPOS } from "../../especiais/futebol/campos.js?v=f77ef1637f";
+import { andar, clonar, criar, FACIL, FIM, foto, JOGA, MAX, mundo, NADA, PASSO, PILOTO, PULAR, REPLAY, resumo, SINAIS, SINAL, TIPOS, vencedor } from "../../especiais/futebol/motor.js?v=f77ef1637f";
+import { NOMES_NIVEL, pensar } from "../../especiais/futebol/robo.js?v=f77ef1637f";
 
 const PARTIDAS = [{ id: "3min", rotulo: "⏱️ 3 minutos", nota: "Empatou? O próximo gol ganha.", min: 3, gols: 0 }, { id: "5min", rotulo: "⏱️ 5 minutos", nota: "Empatou? O próximo gol ganha.", min: 5, gols: 0 }, { id: "2min", rotulo: "⏱️ 2 minutos", nota: "Partida curta. Empatou, o próximo gol ganha.", min: 2, gols: 0 },
   { id: "3gols", rotulo: "🥅 Até 3 gols", nota: "Quem fizer 3 primeiro ganha.", min: 0, gols: 3 }, { id: "5gols", rotulo: "🥅 Até 5 gols", nota: "Quem fizer 5 primeiro ganha.", min: 0, gols: 5 }, { id: "copa", rotulo: "🏆 Copinha", nota: "Até 3 jogos curtos, cada um num campo. Quem ganhar 2 leva.", min: 2, gols: 0 }]         ;

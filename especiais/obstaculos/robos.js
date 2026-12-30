@@ -1,6 +1,6 @@
 // Os robôs: antes de decidir, ensaiam no próprio motor umas poucas ideias (correr, pular, esperar, desviar, mergulhar) e ficam com a melhor.
 // Eles só sabem o que se vê: porta e piso secretos são tentativa e erro. O nível muda o atraso, o erro de tempo e a distração.
-import { AGARRA, comando, CIPO, FORA, MERGULHA, NORMAL, noPasso, passoCorpo, progresso, PULA, rumoDe, solida, TOMBO } from "./motor.js?v=76cacd76d3";
+import { AGARRA, comando, CIPO, FORA, MERGULHA, NORMAL, noPasso, passoCorpo, progresso, PULA, rumoDe, solida, TOMBO } from "./motor.js?v=f77ef1637f";
 
 export const NIVEIS = [{ nome: "Fácil", cada: 9, erro: 6, vacilo: 0.13, medo: 1 }, { nome: "Normal", cada: 6, erro: 2.4, vacilo: 0.035, medo: 1 }, { nome: "Difícil", cada: 4, erro: 0.8, vacilo: 0.006, medo: 1 }];
 export const menteNova = (i, semente = 1) => { const m = { s: (semente * 7919 + i * 104729 + 11) >>> 0, prox: (i * 5) % 9, faixa: 0, n: 0, d: 0, b: 0, em: 0, espera: 0, escolha: {}, erro: 0, humor: 0, alvo: null, x: 0, z: 0 }; m.faixa = real(m) * 2 - 1; m.humor = real(m); return m; };

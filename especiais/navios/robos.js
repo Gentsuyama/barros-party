@@ -1,6 +1,6 @@
 // A cabeça dos robôs. Roda só na sala (e nas provas): devolve o que apertar, igual a uma pessoa. `estilo`: 0 junta tesouro, 1 briga, 2 um pouco de cada.
-import { FOGO, MELHORA } from "./conta.js?v=76cacd76d3";
-import { abrigado, amigos, cubo, fechou, direcao, naMira, NIVEL, noPorto, pato, pendentes, R, RCABECA, TENTACULOS, tentaculo, vidaDe } from "./motor.js?v=76cacd76d3";
+import { FOGO, MELHORA } from "./conta.js?v=f77ef1637f";
+import { abrigado, amigos, cubo, fechou, direcao, naMira, NIVEL, noPorto, pato, pendentes, R, RCABECA, TENTACULOS, tentaculo, vidaDe } from "./motor.js?v=f77ef1637f";
 
 export const menteNova = (arte = 0.5, estilo = 2) => ({ arte, estilo, alvo: null, ate: 0, preso: 0, x: 0, z: 0, foge: 0, lado: 1, era: 0 });
 const GOSTO = [[0, 2, 0, 1, 2, 0, 1, 2, 1], [1, 2, 1, 0, 1, 2, 0, 2, 0], [0, 1, 2, 0, 1, 2, 0, 1, 2]], LIMITE = [16, 20, 17];

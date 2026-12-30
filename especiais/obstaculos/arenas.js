@@ -1,7 +1,7 @@
 // As arenas: um piso, os perigos por cima e, nas de pontos e de equipe, o que há para pegar, pintar, empurrar ou defender.
 // `alvo(M, i, c, m, t)` diz onde um robô esperto gostaria de estar agora; quem decide como chegar lá é o ensaio (robos.js).
-import { memoriaEm, noPasso, onda, solida } from "./motor.js?v=76cacd76d3";
-import { TAU } from "./obra.js?v=76cacd76d3";
+import { memoriaEm, noPasso, onda, solida } from "./motor.js?v=f77ef1637f";
+import { TAU } from "./obra.js?v=f77ef1637f";
 
 const lados = (i) => (i % 2 ? 1 : -1), hip = Math.hypot;
 const roda = (n, r, a0 = 0, y = 0) => (i) => { const g = a0 + (i / Math.max(1, n)) * TAU; return { x: Math.sin(g) * r, y, z: -Math.cos(g) * r, a: g + Math.PI }; };

@@ -1,5 +1,5 @@
 // Os bonecos, as ferramentas e os sujinhos, tudo de massinha feita por código. O boneco é um Pingo: uma gota gorducha de pernas curtas, com o tanque nas costas.
-import { Massa } from "./massa.js?v=76cacd76d3";
+import { Massa } from "./massa.js?v=f77ef1637f";
 const E = "#23263d";
 const faz = (f) => { const m = new Massa(); f(m); return m.geo(); };
 /** Branco vira a cor de cada um. A frente é -z. */

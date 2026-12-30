@@ -1,6 +1,6 @@
 // As oito plataformas do Pega Bumerangue: cada uma é só dados, com a hora de cada pedaço afundar. Horas em segundos.
 // Só contas exatas (nada de Math.sin): a sala e todos os aparelhos montam a mesma plataforma. O jeito de montar veio do Bola de Neve (neve/arenas.js).
-import { CAIXA, cos, FATIA, HEXA, PRATO, sen } from "../ultimo/conta.js?v=76cacd76d3";
+import { CAIXA, cos, FATIA, HEXA, PRATO, sen } from "../ultimo/conta.js?v=f77ef1637f";
 
 const PI = 3.141592653589793;
 export const NUNCA = 1e7; // passos: o pedaço que não afunda

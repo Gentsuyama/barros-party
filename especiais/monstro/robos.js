@@ -1,5 +1,5 @@
 // A cabeça dos robôs (e de quem caiu da rede): escolhe um prédio que dá para derrubar, bate, sopra quando rende, briga se está forte e foge se está fraco.
-import { BRIGA, brigaEm, CHEFE_R, CHEIO, CORPO, DIRS, DX, DZ, porPerto, raioDe, raioGolpe, SOPRO, soproDe, TIPOS } from "./motor.js?v=76cacd76d3";
+import { BRIGA, brigaEm, CHEFE_R, CHEIO, CORPO, DIRS, DX, DZ, porPerto, raioDe, raioGolpe, SOPRO, soproDe, TIPOS } from "./motor.js?v=f77ef1637f";
 /** jeito: 0 (bobo) a 1 (esperto). */
 export const menteNova = (jeito = 0.5) => ({ jeito, alvo: -1, ate: 0, px: 0, pz: 0, travou: 0, desvia: 0, dd: 0, olhou: 0, folga: 0 });
 export const para = (dx, dz) => { let b = 1, m = -1e9; for (let k = 1; k <= DIRS; k++) { const e = dx * DX[k] + dz * DZ[k]; if (e > m) { m = e; b = k; } } return b; };

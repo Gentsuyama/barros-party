@@ -1,6 +1,6 @@
 // Os robôs: olham a plataforma e os outros como uma pessoa olharia e mexem no mesmo dedo. Só a sala pensa por eles.
-import { DIRS, DX, DZ } from "../ultimo/conta.js?v=76cacd76d3";
-import { acha, alcance, CARTA, falta, LANCA, meio, O, pode } from "./motor.js?v=76cacd76d3";
+import { DIRS, DX, DZ } from "../ultimo/conta.js?v=f77ef1637f";
+import { acha, alcance, CARTA, falta, LANCA, meio, O, pode } from "./motor.js?v=f77ef1637f";
 
 /** `jeito`: de 0 (atrapalhado) a 1 (esperto). */
 export const menteNova = (jeito = 0.5) => ({ jeito, olha: 0, c: 0, px: 0, pz: 0, troca: 0, espera: 40, carta: 0 });

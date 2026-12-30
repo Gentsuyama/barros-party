@@ -1,5 +1,5 @@
 // Sons e música sintetizados na hora: nada gravado, nada de terceiros.
-import { gaveta, quemSimula } from "./gaveta.js?v=76cacd76d3";
+import { gaveta, quemSimula } from "./gaveta.js?v=f77ef1637f";
 let ctx, geral;
 // No simulador só a TV faz som: dez telinhas tocando juntas ninguém aguenta. O botão de som de cada uma continua valendo.
 let mudo = (localStorage.getItem(gaveta("bp-mudo")) ?? (quemSimula && quemSimula !== "tv" ? "1" : "0")) === "1";
@@ -37,6 +37,7 @@ const SONS = {
   tambor: (t) => { nota(150, t, 0.25, "sine", 0.7, 45); ruido(t, 0.05, 0.15, 1500); },
   tique: (t) => nota(980, t, 0.07, "square", 0.08),
   fim: (t) => [392, 523, 659, 784, 1047].forEach((f, i) => nota(f, t + i * 0.12, i === 4 ? 0.8 : 0.25)),
+  bolinhas: (t) => { for (let i = 0; i < 7; i++) ruido(t + Math.random() * 0.3, 0.03, 0.1 + Math.random() * 0.12, 1800 + Math.random() * 2600, "bandpass"); }, // bolas batendo dentro do globo
   noite: (t) => [330, 262, 220].forEach((f, i) => nota(f, t + i * 0.35, 0.9, "sine", 0.25)),
   dia: (t) => [392, 494, 587, 784].forEach((f, i) => nota(f, t + i * 0.12, 0.4, "triangle", 0.2)),
   aplauso: (t) => { for (let i = 0; i < 28; i++) ruido(t + Math.random() * 1.6, 0.06, 0.12, 1200, "bandpass"); },

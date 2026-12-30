@@ -1,7 +1,7 @@
 // O motor das Cobrinhas: passos fixos e só contas que dão o mesmo resultado em todo aparelho. A sala e cada celular rodam ESTE arquivo,
 // então pela rede só passam as viradas, nunca o corpo das cobras: dezesseis cobras compridas custam o mesmo que dezesseis curtas.
 // Sem relógio, sem Math.random, sem tela. A ideia (sala atrasada, aparelho adiantado) vem do jogo 52.
-import { ARENAS } from "./arenas.js?v=76cacd76d3";
+import { ARENAS } from "./arenas.js?v=f77ef1637f";
 export const PASSO = 50, U = 128, DIRS = 128, ANDA = 36; // ms por passo; pedacinhos por casa; direções na volta inteira; quanto se anda por passo (5,6 casas por segundo)
 const cos = (i, k) => Math.round(Math.cos((i * 2 * Math.PI) / DIRS) * k), sen = (i, k) => Math.round(Math.sin((i * 2 * Math.PI) / DIRS) * k), todas = Array.from({ length: DIRS }, (_, i) => i);
 const VX = todas.map((i) => cos(i, ANDA)), VY = todas.map((i) => sen(i, ANDA)), GX = todas.map((i) => cos(i, 1024)), GY = todas.map((i) => sen(i, 1024));

@@ -1,8 +1,8 @@
 // A cara dos quatro temas e as peças do toboágua, de massinha, tudo por código.
-import { crua } from "../ultimo/temas.js?v=76cacd76d3";
-import { Massa } from "../ultimo/massa.js?v=76cacd76d3";
-import { acaso } from "../ultimo/conta.js?v=76cacd76d3";
-import { altura, R } from "./percursos.js?v=76cacd76d3";
+import { crua } from "../ultimo/temas.js?v=f77ef1637f";
+import { Massa } from "../ultimo/massa.js?v=f77ef1637f";
+import { acaso } from "../ultimo/conta.js?v=f77ef1637f";
+import { altura, R } from "./percursos.js?v=f77ef1637f";
 
 /** piso: as duas faixas; borda; baixo: por fora; ceu: [alto, horizonte]; luz: [de cima, de baixo]. */
 export const TEMAS = [

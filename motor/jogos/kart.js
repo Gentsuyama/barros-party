@@ -1,9 +1,9 @@
 // 55. Kart de Massinha: corrida em 3D com derrapagem, poderes e copa. Cada um corre no próprio aparelho; a TV só assiste.
 // A corrida é uma conta que dá sempre o mesmo resultado (web/especiais/kart/motor.js): pela rede passam só os comandos de cada um, e os robôs nem isso.
-import { PALCO, Recusa,                                                                                           } from "./contrato.js?v=76cacd76d3";
-import { DOIS_TIMES, explicar, lista, repartir, seg, timeEm } from "./util.js?v=76cacd76d3";
-import { andar, AUTO, criar, daFoto, FACIL, KARTS, LARGA, palpite, PASSO, PILOTOS, resumo, tirarFoto } from "../../especiais/kart/motor.js?v=76cacd76d3";
-import { ARENAS, PISTAS, TODAS } from "../../especiais/kart/pistas.js?v=76cacd76d3";
+import { PALCO, Recusa,                                                                                           } from "./contrato.js?v=f77ef1637f";
+import { DOIS_TIMES, explicar, lista, repartir, seg, timeEm } from "./util.js?v=f77ef1637f";
+import { andar, AUTO, criar, daFoto, FACIL, KARTS, LARGA, palpite, PASSO, PILOTOS, resumo, tirarFoto } from "../../especiais/kart/motor.js?v=f77ef1637f";
+import { ARENAS, PISTAS, TODAS } from "../../especiais/kart/pistas.js?v=f77ef1637f";
 
                                                        
                                                                                                                                                                       

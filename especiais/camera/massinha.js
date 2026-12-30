@@ -1,5 +1,5 @@
 // Bonecos de massinha em Canvas 2D: corpo de feijão, olhos grandes, cor do jogador.
-import { esqueleto, P } from "./medidas.js?v=76cacd76d3";
+import { esqueleto, P } from "./medidas.js?v=f77ef1637f";
 
 export const COR = { fundo: "#1d2b4f", cartao: "#2a3b68", amarelo: "#ffc83d", coral: "#ff6b5e", agua: "#5ed3b8", roxo: "#9b6bff", branco: "#ffffff", suave: "#cdd6ee" };
 export const DAS_MARCAS = [COR.amarelo, COR.agua, COR.coral, COR.roxo];

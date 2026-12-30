@@ -1,6 +1,6 @@
 // As arenas de gelo do Bola de Neve: cada uma é só dados. Peças com a hora de cair, mais o que ela tem de próprio (ladeira, giro, vento, bonecos de neve, ilhas que se soltam).
 // Só contas exatas (nada de Math.sin): a sala e todos os aparelhos montam a mesma arena.
-import { CAIXA, cos, FATIA, HEXA, PRATO, sen } from "../ultimo/conta.js?v=76cacd76d3";
+import { CAIXA, cos, FATIA, HEXA, PRATO, sen } from "../ultimo/conta.js?v=f77ef1637f";
 
 const PI = 3.141592653589793;
 /** Junta as peças. `e`: a escala (mais gente, mais gelo); `sorte(k)`: de 0 a 1, da semente; `f`: quanto o relógio estica sem tempo. Horas em segundos. */

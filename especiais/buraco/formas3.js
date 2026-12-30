@@ -1,5 +1,5 @@
 // Mais coisas de massinha: mar, dinossauros, doces, parque, castelo, velho oeste, Natal, Índia e futuro. As regras estão em formas1.js.
-import { ALEGRES, arvore, barraca, bicho, boneconeve, carro, casa, guarda, olhos, onibus, peixe, pinho, predio, rodas, vagao } from "./formas1.js?v=76cacd76d3";
+import { ALEGRES, arvore, barraca, bicho, boneconeve, carro, casa, guarda, olhos, onibus, peixe, pinho, predio, rodas, vagao } from "./formas1.js?v=f77ef1637f";
 const B = "#ffffff", CREME = "#fff3dc", CINZA = "#9aa0ae", ESCURO = "#3a3f4d", PRETO = "#2a2d38", MAD = "#a06a3c", MAD2 = "#7d4f2c", VERM = "#e8483f", AMAR = "#ffc93c", FOLHA = "#5cb84e", LARAN = "#ff9338", OURO = "#f5bf3a", NEVE = "#fbfdff", PEDRA = "#a8a6a0", CHOC = "#7a4528", ROSA = "#ff8fbf", COOK = "#d9964e";
 const T = { t: 1 }, L = { l: 1 }, DE = 1.5708;
 const coral = (b, n, h) => { for (let i = 0; i < n; i++) b.g(0, 0, 0, { ry: (i * 6.283) / n, rz: -0.15 - (i % 2) * 0.35 }, (q) => q.tu([[0, 0, 0], [0.05, h * 0.55, 0], [0.25, h, 0]], 0.13, B, { t: 1 }).tu([[0.05, h * 0.5, 0], [-0.25, h * 0.85, 0.1]], 0.1, B, { t: 1 }).bo(0.26, h + 0.08, 0, 0.17, "#fff2f2", { t: 1, m: 4, n: 6 }).bo(-0.26, h * 0.9, 0.1, 0.13, B, { t: 1, m: 3, n: 6 })); return b; };

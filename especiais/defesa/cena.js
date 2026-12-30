@@ -1,10 +1,10 @@
 // O desenho em 3D. Tudo que se repete (monstrinhos, montagens, gente, confete) é InstancedMesh: uma chamada por tipo, não por boneco.
 // Sem mapa de sombras: a sombra é uma mancha embaixo de cada um, e a das paredes já vem pintada no chão. A ideia das peças repetidas veio de esquadrao/cena.js.
-import * as T from "../../comum/tres/three.min.js?v=76cacd76d3";
-import { MAX_OBRAS, MAX_VIVOS, MONSTROS, OBRAS } from "./dados.js?v=76cacd76d3";
-import { C, MAPAS } from "./mapas.js?v=76cacd76d3";
-import { texturaMassa } from "./massa.js?v=76cacd76d3";
-import { andaresDoBolo, chapeu, formaArma, formaMonstro, formaObra, malhaDoLugar, pecas, semente, TEMAS } from "./modelos.js?v=76cacd76d3";
+import * as T from "../../comum/tres/three.min.js?v=f77ef1637f";
+import { MAX_OBRAS, MAX_VIVOS, MONSTROS, OBRAS } from "./dados.js?v=f77ef1637f";
+import { C, MAPAS } from "./mapas.js?v=f77ef1637f";
+import { texturaMassa } from "./massa.js?v=f77ef1637f";
+import { andaresDoBolo, chapeu, formaArma, formaMonstro, formaObra, malhaDoLugar, pecas, semente, TEMAS } from "./modelos.js?v=f77ef1637f";
 
 const v3 = new T.Vector3(), u3 = new T.Vector3(1, 1, 1), q4 = new T.Quaternion(), eu3 = new T.Euler(), m4 = new T.Matrix4(), base4 = new T.Matrix4(), c3 = new T.Color(), eixoY = new T.Vector3(0, 1, 0), eixoZ = new T.Vector3(0, 0, 1), w3 = new T.Vector3();
 export const CONFETE = ["#ffd23d", "#ff5a4f", "#4aa8ff", "#48c774", "#ff8fcf", "#ffffff"];

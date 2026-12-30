@@ -1,7 +1,7 @@
 // O lado do aparelho, sem tela: `certo` é o céu até onde a sala confirmou; `visto` é uma cópia adiantada até AGORA, com o que eu apertei e ainda está no caminho.
 // Por isso a minha nave obedece na hora mesmo com a rede lenta. Tiro que acerta só vale quando vem no `certo`. A ideia é a do Bicho Cresce (evolui/cliente.js).
-import { FACIL, MEIO, PASSO } from "./conta.js?v=76cacd76d3";
-import { andar, clonar, criar, daFoto, resumo } from "./motor.js?v=76cacd76d3";
+import { FACIL, MEIO, PASSO } from "./conta.js?v=f77ef1637f";
+import { andar, clonar, criar, daFoto, resumo } from "./motor.js?v=f77ef1637f";
 
 const V = Math.PI * 2, volta = (d) => d - V * Math.round(d / V), onde = (j) => ({ x: j.x, y: j.y, z: j.z, a: j.a, b: j.b, vivo: j.vivo }), LONGE = 6;
 export class Cliente {

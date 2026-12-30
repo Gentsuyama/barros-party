@@ -1,7 +1,7 @@
 // O motor do Último de Pé: passos fixos, a mesma conta na sala e em cada aparelho. Pela rede só passam os botões de cada um ("no passo 812 a Ana foi para cá e pulou").
 // O que cada arena faz mora em arenas.js. Sem relógio, sem Math.random, sem tela.
-import { ARENAS, planta } from "./arenas.js?v=76cacd76d3";
-import { acaso, cos, DEVAGAR, DIRS, DT, DX, DZ, EMPURRA, L, perto, PULA, SEG, seg, sen } from "./conta.js?v=76cacd76d3";
+import { ARENAS, planta } from "./arenas.js?v=f77ef1637f";
+import { acaso, cos, DEVAGAR, DIRS, DT, DX, DZ, EMPURRA, L, perto, PULA, SEG, seg, sen } from "./conta.js?v=f77ef1637f";
 
 export const VEL = 4.7, G = 22, PULO = 8.4, RAIO = 0.36, ALTO = 1.15, DEGRAU = 0.44, PONTES = 4;
 export const PODERES = ["pulo", "firme", "balao", "raio"], DURA_PODER = seg(8);

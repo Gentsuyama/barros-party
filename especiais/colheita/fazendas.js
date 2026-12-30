@@ -1,5 +1,5 @@
 // As oito fazendas e as dez plantas do Trator Comilão. Só dados e contas que dão o mesmo em todo aparelho; nada de tela.
-import { acaso, cos, sen } from "../ultimo/conta.js?v=76cacd76d3";
+import { acaso, cos, sen } from "../ultimo/conta.js?v=f77ef1637f";
 
 /** `alta` é a altura do pé na tela; `cor` pinta a carga da carretinha. */
 export const PLANTAS = [

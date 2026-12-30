@@ -1,5 +1,5 @@
 // Tudo que aparece no mar, em massinha, feito por código. A frente é para +x; +z é a direita do navio. O que leva t: 1 pega a cor de cada exemplar.
-import { Massa } from "./massa.js?v=76cacd76d3";
+import { Massa } from "./massa.js?v=f77ef1637f";
 /** Sem mexer no tamanho nem no pé: `pronta()` da massa ajusta os dois. */
 function crua(m) { const antes = m.p; let r = 0, y0 = 1e9; for (let i = 0; i < antes.length; i += 3) { r = Math.max(r, Math.hypot(antes[i], antes[i + 2])); y0 = Math.min(y0, antes[i + 1]); } const g = m.pronta(r), p = g.attributes.position.array; for (let i = 1; i < p.length; i += 3) p[i] += y0; g.computeBoundingSphere(); return g; }
 const T = { t: 1 }, MAD = "#b9824f", MAD2 = "#d6a56b", ESC = "#5c4636", BR = "#ffffff", FERRO = "#55617a", DEITA = Math.PI / 2, giro = (n, f) => { for (let i = 0; i < n; i++) f((i / n) * 6.2832, i); };

@@ -1,6 +1,6 @@
 // Dedos, mouse, teclado e controle viram sempre a mesma coisa: um número com andar, mira e tiro. No normal, a metade esquerda anda e a direita mira; no Fácil a tela toda anda.
-import { h } from "../../comum/h.js?v=76cacd76d3";
-import { juntar } from "./conta.js?v=76cacd76d3";
+import { h } from "../../comum/h.js?v=f77ef1637f";
+import { juntar } from "./conta.js?v=f77ef1637f";
 
 export class Controles {
   constructor(raiz, tela, meio) {

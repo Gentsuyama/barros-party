@@ -1,9 +1,9 @@
 // A fazenda em 3D. Só desenha: recebe a roça do motor e mostra. Uma malha por peça, repetida quantas vezes for preciso; planta fora da tela nem é mandada.
-import * as T from "../../comum/tres/three.min.js?v=76cacd76d3";
-import { acaso } from "../ultimo/conta.js?v=76cacd76d3";
-import { AGUA, PLANTAS } from "./fazendas.js?v=76cacd76d3";
-import { bola, carretaCor, carretaFixo, celeiro, cenario, corpo, extra, molinete, monte, planta, rosto, telhado, toco, tratorCor, tratorFixo, trenzinho } from "./modelos.js?v=76cacd76d3";
-import { aberto, CRESCE, pedido, PODERES, TREM_LONGO, trem, U, UN } from "./motor.js?v=76cacd76d3";
+import * as T from "../../comum/tres/three.min.js?v=f77ef1637f";
+import { acaso } from "../ultimo/conta.js?v=f77ef1637f";
+import { AGUA, PLANTAS } from "./fazendas.js?v=f77ef1637f";
+import { bola, carretaCor, carretaFixo, celeiro, cenario, corpo, extra, molinete, monte, planta, rosto, telhado, toco, tratorCor, tratorFixo, trenzinho } from "./modelos.js?v=f77ef1637f";
+import { aberto, CRESCE, pedido, PODERES, TREM_LONGO, trem, U, UN } from "./motor.js?v=f77ef1637f";
 
 /** Do bom para o fraco: nitidez, plantas simples, bolinhas no ar. */
 export const NIVEIS = [{ dpr: 2, leve: false, po: 90 }, { dpr: 1.5, leve: false, po: 60 }, { dpr: 1.1, leve: true, po: 36 }, { dpr: 0.85, leve: true, po: 18 }, { dpr: 0.65, leve: true, po: 0 }];

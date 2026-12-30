@@ -1,8 +1,8 @@
 // 44. Duelo de Rabiscos: um de cada grupo desenha ao mesmo tempo, mesmo tema e palavras diferentes. Sem relógio:
 // quem desenha toca em "Acertou!" quando o seu grupo adivinha, e a rodada acaba quando os dois terminam.
-import { Recusa,                                                                 } from "./contrato.js?v=76cacd76d3";
-import { TEMAS } from "./conteudo/duelo-de-rabiscos.js?v=76cacd76d3";
-import { daIdade, DOIS_TIMES, lerAoVivo, lerEscolha, nomeDe, normal, placarDosTimes, repartir, seg, timeEm, pontosDosTimes } from "./util.js?v=76cacd76d3";
+import { Recusa,                                                                 } from "./contrato.js?v=f77ef1637f";
+import { TEMAS } from "./conteudo/duelo-de-rabiscos.js?v=f77ef1637f";
+import { daIdade, DOIS_TIMES, lerAoVivo, lerEscolha, nomeDe, normal, placarDosTimes, repartir, seg, timeEm, pontosDosTimes } from "./util.js?v=f77ef1637f";
 
                                                                                                                                 
                

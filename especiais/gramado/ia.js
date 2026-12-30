@@ -1,5 +1,5 @@
 // A cabeça dos jogadores que ninguém comanda: onde ficar, quem marcar, quando abrir para o passe, quando chutar, e o goleiro.
-import { AC, agir, bolaAnda, chao, chutar, cruza, dono, DT, escolherAlvo, EV, avisar, finta, gauss, lado, linha, ocupado, PEDE, real, TAM, velocidade } from "./motor.js?v=76cacd76d3";
+import { AC, agir, bolaAnda, chao, chutar, cruza, dono, DT, escolherAlvo, EV, avisar, finta, gauss, lado, linha, ocupado, PEDE, real, TAM, velocidade } from "./motor.js?v=f77ef1637f";
 
 const lim = (v, a, b) => Math.max(a, Math.min(b, v)), hip = Math.hypot, sig = (x) => 1 / (1 + Math.exp(-x));
 // Os quatro níveis: passos para reagir, erro de julgamento, vontade de dar o bote, distância da marcação, e o goleiro (reação e mãos).

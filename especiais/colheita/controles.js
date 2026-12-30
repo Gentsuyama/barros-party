@@ -1,6 +1,6 @@
 // Dedo, mouse, teclado e controle viram a mesma coisa: 0 (parado) ou uma de 32 direções. O jeito do dedo é o do Último de Pé.
-import { h } from "../../comum/h.js?v=76cacd76d3";
-import { DIRS } from "./motor.js?v=76cacd76d3";
+import { h } from "../../comum/h.js?v=f77ef1637f";
+import { DIRS } from "./motor.js?v=f77ef1637f";
 
 export class Controles {
   constructor(raiz, tela, mudou) {

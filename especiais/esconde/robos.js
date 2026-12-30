@@ -1,7 +1,7 @@
 // Os robôs. Quem procura só usa o que um aparelho também recebe: as coisas à vista, o barulho (lado e distância, sem o lugar), o que se mexeu e o farejador.
-import { NOMES, TAM } from "./coisas.js?v=76cacd76d3";
-import { cabe, rumo } from "./fisica.js?v=76cacd76d3";
-import { AJUDANTE, chaveDe, COISA, corpoDe, ESCONDER, escondidos, FANTASMA, mirar, OLHO, PROCURA, PROCURAR, SEG, setor, soltas } from "./mundo.js?v=76cacd76d3";
+import { NOMES, TAM } from "./coisas.js?v=f77ef1637f";
+import { cabe, rumo } from "./fisica.js?v=f77ef1637f";
+import { AJUDANTE, chaveDe, COISA, corpoDe, ESCONDER, escondidos, FANTASMA, mirar, OLHO, PROCURA, PROCURAR, SEG, setor, soltas } from "./mundo.js?v=f77ef1637f";
 
 /** A mão dos robôs que procuram: quanto ouvem, quanto erram o lado, quanto confiam no barulho e quão desconfiados são. */
 export const A = { ouve: .2, torto: .4, peso: .2, nota: 1.32, far: .15 };

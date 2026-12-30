@@ -1,6 +1,6 @@
 // Os robôs: olham o gelo e os outros como uma pessoa olharia e mexem no mesmo dedo. Só a sala pensa por eles.
-import { DEVAGAR, DIRS, DX, DZ } from "../ultimo/conta.js?v=76cacd76d3";
-import { acha, falta, meio, O, raioDe, velTiro, vento } from "./motor.js?v=76cacd76d3";
+import { DEVAGAR, DIRS, DX, DZ } from "../ultimo/conta.js?v=f77ef1637f";
+import { acha, falta, meio, O, raioDe, velTiro, vento } from "./motor.js?v=f77ef1637f";
 
 /** `jeito`: de 0 (atrapalhado) a 1 (esperto). */
 /** `fixo`: só para medir, um robô que sempre atira com a bola desse tamanho. */

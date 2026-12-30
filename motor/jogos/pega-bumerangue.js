@@ -1,11 +1,11 @@
 // 77. Pega Bumerangue: uma plataforma sobre a água, um bumerangue que vai e volta, três vidas. Uma partida só, sem parar, até sobrar uma pessoa seca.
 // A partida é uma conta que dá sempre o mesmo resultado (web/especiais/empurra/motor.js): a sala manda só os botões de cada um, e cada aparelho refaz a plataforma. O esqueleto é o do Bola de Neve (67).
-import { PALCO, Recusa,                                                                  } from "./contrato.js?v=76cacd76d3";
-import { explicar, lista, seg } from "./util.js?v=76cacd76d3";
-import { andar, criar, daFoto, FACIL, lugares, resumo, tirarFoto, TODOS, VIDAS } from "../../especiais/empurra/motor.js?v=76cacd76d3";
-import { PLATAFORMAS } from "../../especiais/empurra/plataformas.js?v=76cacd76d3";
-import { menteNova, pensar } from "../../especiais/empurra/robos.js?v=76cacd76d3";
-import { DIRS, PASSO } from "../../especiais/ultimo/conta.js?v=76cacd76d3";
+import { PALCO, Recusa,                                                                  } from "./contrato.js?v=f77ef1637f";
+import { explicar, lista, seg } from "./util.js?v=f77ef1637f";
+import { andar, criar, daFoto, FACIL, lugares, resumo, tirarFoto, TODOS, VIDAS } from "../../especiais/empurra/motor.js?v=f77ef1637f";
+import { PLATAFORMAS } from "../../especiais/empurra/plataformas.js?v=f77ef1637f";
+import { menteNova, pensar } from "../../especiais/empurra/robos.js?v=f77ef1637f";
+import { DIRS, PASSO } from "../../especiais/ultimo/conta.js?v=f77ef1637f";
 
                                                                              // renasce desligado: uma vida só
                                                                                 

@@ -1,11 +1,11 @@
 // O palco em 3D do Buraco Comilão. Só desenha: recebe o jogo do motor e mostra. Uma malha por tipo de coisa, repetida quantas vezes for preciso,
 // então a tela inteira sai em 50 a 100 chamadas de desenho. O buraco é de verdade: o chão não é pintado ali, e a coisa cai lá dentro.
-import * as T from "../../comum/tres/three.min.js?v=76cacd76d3";
-import { BIOMAS } from "./biomas.js?v=76cacd76d3";
-import { moldar } from "./formas.js?v=76cacd76d3";
-import { Massa } from "./massa.js?v=76cacd76d3";
-import { mistura, pintarChao } from "./chao.js?v=76cacd76d3";
-import { CABE, cela, COS, escorrega, FINA, gerar, LADO, lugarDe, SEN, vao } from "./motor.js?v=76cacd76d3";
+import * as T from "../../comum/tres/three.min.js?v=f77ef1637f";
+import { BIOMAS } from "./biomas.js?v=f77ef1637f";
+import { moldar } from "./formas.js?v=f77ef1637f";
+import { Massa } from "./massa.js?v=f77ef1637f";
+import { mistura, pintarChao } from "./chao.js?v=f77ef1637f";
+import { CABE, cela, COS, escorrega, FINA, gerar, LADO, lugarDe, SEN, vao } from "./motor.js?v=f77ef1637f";
 
 const SOL = new T.Vector3(-0.46, 1, 0.4).normalize(), G = 30, LIMITE = 16;
 /** Do bom para o fraco: nitidez, sombra a partir de que tamanho (99 = sem), detalhe (pontos na tela para usar a malha cheia), coisas no ar. Nada fica transparente: o buraco e o anel dele ficam por baixo de todas as coisas. */

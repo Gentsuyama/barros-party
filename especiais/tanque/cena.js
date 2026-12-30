@@ -1,7 +1,7 @@
 // A arena desenhada em 2D: chão, manchas, blocos, tanques com olhos e tiros de massinha. No aparelho segue o próprio tanque; na TV enquadra as pessoas.
-import { CANHOES } from "./canhoes.js?v=76cacd76d3";
-import { azulejo, clarear, Massa, TEMAS } from "./massa.js?v=76cacd76d3";
-import { BLOCOS, MEIO, RAIO_MEIO, raio, vidaCheia } from "./motor.js?v=76cacd76d3";
+import { CANHOES } from "./canhoes.js?v=f77ef1637f";
+import { azulejo, clarear, Massa, TEMAS } from "./massa.js?v=f77ef1637f";
+import { BLOCOS, MEIO, RAIO_MEIO, raio, vidaCheia } from "./motor.js?v=f77ef1637f";
 const TAU = Math.PI * 2, NITIDEZ = [2, 1.5, 1.1, 0.8], AREA = 620_000;
 
 export class Cena {

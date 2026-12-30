@@ -1,10 +1,10 @@
 // 65. Craque da Vez: futebol em que cada pessoa comanda um jogador por vez, e o comando passa sozinho para quem recebe a bola.
 // A sala joga a partida inteira (web/especiais/gramado/motor.js) e manda uma foto do campo 15 vezes por segundo. O aparelho só adianta o próprio jogador.
-import { PALCO, Recusa,                                                                              } from "./contrato.js?v=76cacd76d3";
-import { explicar, lista, repartir, seg, timeEm } from "./util.js?v=76cacd76d3";
-import { acabar, criar, DT, passo, PEDE, sair, vencedor } from "../../especiais/gramado/motor.js?v=76cacd76d3";
-import { desempacota, empacota, foto, SEQ } from "../../especiais/gramado/rede.js?v=76cacd76d3";
-import { apelido, CAMPOS, claro, ESQUEMAS, NIVEIS, TIMES } from "../../especiais/gramado/times.js?v=76cacd76d3";
+import { PALCO, Recusa,                                                                              } from "./contrato.js?v=f77ef1637f";
+import { explicar, lista, repartir, seg, timeEm } from "./util.js?v=f77ef1637f";
+import { acabar, criar, DT, passo, PEDE, sair, vencedor } from "../../especiais/gramado/motor.js?v=f77ef1637f";
+import { desempacota, empacota, foto, SEQ } from "../../especiais/gramado/rede.js?v=f77ef1637f";
+import { apelido, CAMPOS, claro, ESQUEMAS, NIVEIS, TIMES } from "../../especiais/gramado/times.js?v=f77ef1637f";
 
                                                                                                                                                                                                                                        
                                                        // time, time, gols, gols, quem passou (0, 1 ou -1)

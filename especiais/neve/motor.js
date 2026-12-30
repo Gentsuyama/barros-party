@@ -1,7 +1,7 @@
 // O motor do Bola de Neve: a mesma fita de botões dá o mesmo jogo na sala e em todos os aparelhos (só + - * / e raiz).
 // Andar junta neve; soltar o dedo atira. O tamanho da bola (b, de 0 a 1) manda em tudo: a força, a velocidade de quem empurra e o quanto a pessoa consegue virar.
-import { acaso, cos, DT, DX, DZ, FATIA, L, perto, sen } from "../ultimo/conta.js?v=76cacd76d3";
-import { ARENAS, H, Monta } from "./arenas.js?v=76cacd76d3";
+import { acaso, cos, DT, DX, DZ, FATIA, L, perto, sen } from "../ultimo/conta.js?v=f77ef1637f";
+import { ARENAS, H, Monta } from "./arenas.js?v=f77ef1637f";
 
 export const ATIRA = 32, DEVAGAR = 128, CORPO = 0.42, AVISO = 75, CHAO = 0.24, LARGADA = 75, LONGA = 3.6, VOLTA = 60, SUBITA = 600; // LONGA: quantas vezes o relógio do gelo estica na partida com vidas. VOLTA: passos de nuvem até voltar. SUBITA: nos últimos passos do gelo ninguém volta mais. LARGADA: passos no começo em que ninguém empurra ninguém. AVISO: passos de aviso antes de o gelo cair. CHAO: folga na beirada
 export const raioDe = (b) => 0.24 + 0.95 * b;

@@ -1,0 +1,7 @@
+/* Ajuste do Bingo: os números de cada coluna. */
+.bf { display: grid; gap: .7rem; padding: 1rem; border-radius: 1.2rem; background: #0003; text-align: center; } .bf h3, .bf p { margin: 0; } .bf [hidden] { display: none !important; }
+.bf-prontas { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; } .bf button { min-height: 2.9rem; min-width: 2.9rem; padding: 0 .9rem; border: 0; border-radius: 1rem; background: #2f4177; color: #fff; font: inherit; font-weight: 800; cursor: pointer; } .bf button[aria-pressed=true] { background: #ffd23d; color: #1d2b4f; } .bf button:disabled { opacity: .35; }
+.bf-total, .bf-colunas, .bf-total label { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem; } .bf-colunas b { min-width: 1.4em; font-size: 1.3rem; }
+.bf input { width: 3.9rem; min-width: 0; min-height: 2.9rem; padding: 0; border: 0; border-radius: .8rem; background: #fff; color: #1d2b4f; font: inherit; font-size: 1.25rem; font-weight: 800; text-align: center; box-sizing: border-box; }
+.bf-linhas { display: grid; grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr)); gap: .45rem; } .bf-linhas > div { display: flex; align-items: center; justify-content: center; gap: .5rem; } .bf-linhas strong { width: 2.7rem; line-height: 2.7rem; border-radius: 50%; background: #fff; color: #1d2b4f; }
+.bf-recado { font-weight: 700; } .bf-recado.erro { color: #ffd23d; }

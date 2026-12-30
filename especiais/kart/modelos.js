@@ -1,6 +1,6 @@
 // Os 8 karts, os 8 pilotos e as peças soltas, de massinha. Tudo olha para +z e o chão é y = 0. As rodas são à parte: giram e viram.
-import * as T from "../../comum/tres/three.min.js?v=76cacd76d3";
-import { Massa } from "./massa.js?v=76cacd76d3";
+import * as T from "../../comum/tres/three.min.js?v=f77ef1637f";
+import { Massa } from "./massa.js?v=f77ef1637f";
 const B = "#ffffff", PRETO = "#2a2d38", ESC = "#3a3f4d", CREME = "#fff3dc", VERM = "#e8483f", AMAR = "#ffc93c", LARAN = "#ff9338", ROSA = "#ff8fbf", CINZA = "#aeb4c4", OURO = "#f5bf3a", VERDE = "#58b84e";
 const DE = 1.5708;
 /** A malha no tamanho em que foi desenhada. `cor`: a tinta das partes marcadas com t (cada pessoa tem a sua). */

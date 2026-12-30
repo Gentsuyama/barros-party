@@ -1,7 +1,7 @@
 // 42. Espiões das Figuras: dois times, 20 figuras numa grade de 5 por 4. O chefe dá uma palavra e quantos chutes o time tem.
-import { Recusa,                                                                            } from "./contrato.js?v=76cacd76d3";
-import { ALT_DESENHO, desenhoDe, FIGURAS } from "./conteudo/cartas.js?v=76cacd76d3";
-import { contar, daIdade, DOIS_TIMES, estaoJuntos, explicar, lerEscolha, lerTexto, nomeDe, repartir, seg, timeEm } from "./util.js?v=76cacd76d3";
+import { Recusa,                                                                            } from "./contrato.js?v=f77ef1637f";
+import { ALT_DESENHO, desenhoDe, FIGURAS } from "./conteudo/cartas.js?v=f77ef1637f";
+import { contar, daIdade, DOIS_TIMES, estaoJuntos, explicar, lerEscolha, lerTexto, nomeDe, repartir, seg, timeEm } from "./util.js?v=f77ef1637f";
 
                
                                                                                                                            

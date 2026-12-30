@@ -1,7 +1,7 @@
 // A cabeça dos robôs. Só roda na sala: o que sai daqui é um comando igual ao de uma pessoa, e é ele que vai para os aparelhos.
-import { ATIRA, CHEIO, ESPECIAL, FERRAMENTAS, MERGULHA, PULA, SUJINHOS } from "./ferramentas.js?v=76cacd76d3";
-import { alturaMeio, C, POR_M } from "./mapas.js?v=76cacd76d3";
-import { altura, carroEm, cos, dono, juntar, sen, YAW } from "./motor.js?v=76cacd76d3";
+import { ATIRA, CHEIO, ESPECIAL, FERRAMENTAS, MERGULHA, PULA, SUJINHOS } from "./ferramentas.js?v=f77ef1637f";
+import { alturaMeio, C, POR_M } from "./mapas.js?v=f77ef1637f";
+import { altura, carroEm, cos, dono, juntar, sen, YAW } from "./motor.js?v=f77ef1637f";
 
 export const NIVEIS = [
   { nome: "Calmos", erro: 210, reage: 22, ve: 9, para: 0.4, mira: 0.35, gasta: 0.5 },

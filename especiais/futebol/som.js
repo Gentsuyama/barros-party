@@ -1,5 +1,5 @@
 // Os sons do jogo, feitos na hora: motor, turbo, batida, pulo, torcida. Nada gravado. (A ideia da saída com lado e distância veio do Esquadrão, ramo esquadrao.)
-import { estaMudo } from "../../comum/som.js?v=76cacd76d3";
+import { estaMudo } from "../../comum/som.js?v=f77ef1637f";
 let cx = null, geral, branco, motor = null, vivos = 0, ouvido = { x: 0, z: 0, dx: 1, dz: 0 };
 export function abrirSom() { try { if (!cx) { cx = new AudioContext(); const k = cx.createDynamicsCompressor(); geral = cx.createGain(); geral.gain.value = 0.5; k.connect(geral).connect(cx.destination); geral = Object.assign(k, { vol: geral }); branco = cx.createBuffer(1, cx.sampleRate, cx.sampleRate); const d = branco.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } if (cx.state === "suspended") cx.resume().catch(() => {}); } catch { cx = null; } }
 export function fecharSom() { cx?.close().catch(() => {}); cx = null; motor = null; vivos = 0; }

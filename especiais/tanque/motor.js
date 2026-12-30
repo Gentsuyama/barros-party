@@ -1,7 +1,7 @@
 // O motor dos Tanques de Massinha: passos fixos e só contas iguais em todo aparelho. A sala e cada celular rodam ESTE arquivo, então pela rede só passam os dedos.
 // Sem relógio, sem Math.random, sem tela.
-import { AJUDA, ALCANCE, BOLA, BOLHA, CACO, CANHOES, filhos, GRUDE, QUICA } from "./canhoes.js?v=76cacd76d3";
-import { ar, CX, ESCOLHE, FACIL, GRADE, JOGA, rumo, SEG, SY } from "./conta.js?v=76cacd76d3";
+import { AJUDA, ALCANCE, BOLA, BOLHA, CACO, CANHOES, filhos, GRUDE, QUICA } from "./canhoes.js?v=f77ef1637f";
+import { ar, CX, ESCOLHE, FACIL, GRADE, JOGA, rumo, SEG, SY } from "./conta.js?v=f77ef1637f";
 
 export const LIVRE = 0, TIMES = 1, MEIO = 2, CHEFAO = 3, MAX = 20, VOLTA = 2 * SEG, PROTEGE = 2.5 * SEG, RAIO_MEIO = 230, PRESENTE = 8 * SEG;
 /** Quanta experiência cada nível pede. */

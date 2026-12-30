@@ -1,7 +1,7 @@
 // 43. Carta dos Sonhos: o narrador diz uma frase para uma carta da mão; os outros põem cartas parecidas e todos tentam achar a dele.
-import { Recusa,                                                                } from "./contrato.js?v=76cacd76d3";
-import { ALT, CARTAS, FRASES, figuraDe } from "./conteudo/cartas.js?v=76cacd76d3";
-import { daIdade, estaoJuntos, FALEI, lerEscolha, lerTexto, melhores, nomeDe, placar, quemFalta, seg, pontosDe } from "./util.js?v=76cacd76d3";
+import { Recusa,                                                                } from "./contrato.js?v=f77ef1637f";
+import { ALT, CARTAS, FRASES, figuraDe } from "./conteudo/cartas.js?v=f77ef1637f";
+import { daIdade, estaoJuntos, FALEI, lerEscolha, lerTexto, melhores, nomeDe, placar, quemFalta, seg, pontosDe } from "./util.js?v=f77ef1637f";
 
                                           
                

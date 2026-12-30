@@ -1,6 +1,6 @@
 // O relógio de cada partida. Os jogos só conhecem o relógio do jogo; aqui ele anda, para, pula ("Continuar") e volta a ser hora de verdade na tela.
 // Jogando com tempo, os dois andam juntos. Sem tempo, o do jogo fica parado, menos nas fases em que o relógio É o jogo.
-import { Recusa,                                      } from "../jogos/contrato.js?v=76cacd76d3";
+import { Recusa,                                      } from "../jogos/contrato.js?v=f77ef1637f";
 
 /** hora do jogo = hora de verdade + desvio. `parou`: a hora de verdade em que o do jogo parou. `salto`: o prazo que um "Continuar" está alcançando. */
                                                                                      

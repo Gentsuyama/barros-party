@@ -1,7 +1,7 @@
 // O motor do Buraco Comilão: passos fixos, sem relógio, sem Math.random, sem tela. A sala e cada aparelho rodam ESTE arquivo e chegam ao mesmo jogo:
 // o mapa nasce de uma semente, e pela rede só passam as viradas ("no passo 812 a Ana foi para a direção 16"). Só soma, conta de vezes, divisão e raiz:
 // seno e cosseno saem de uma tabela arredondada, porque cada navegador erra a última casa do jeito dele.
-import { BIOMAS } from "./biomas.js?v=76cacd76d3";
+import { BIOMAS } from "./biomas.js?v=f77ef1637f";
 
 export const PASSO = 50, DIRS = 64, PARADO = 64, FINA = 1024; // ms por passo; direções numa volta; "tirei o dedo"; pedacinhos de volta dos bichos que rodam
 export const COS = Array.from({ length: FINA }, (_, i) => Math.round(Math.cos((i * 2 * Math.PI) / FINA) * 4096) / 4096), SEN = Array.from({ length: FINA }, (_, i) => Math.round(Math.sin((i * 2 * Math.PI) / FINA) * 4096) / 4096);

@@ -1,12 +1,12 @@
 // O aparelho é o jogo inteiro (tela cheia, seguindo o próprio monstrão); a TV, se houver, só assiste à cidade toda.
-import { boneco as carinha, corDe, h } from "../../comum/h.js?v=76cacd76d3";
-import { Cena } from "./cena.js?v=76cacd76d3";
-import { CIDADES } from "./cidades.js?v=76cacd76d3";
-import { Cliente } from "./cliente.js?v=76cacd76d3";
-import { Controles } from "./controles.js?v=76cacd76d3";
-import { MONSTROS } from "./monstros.js?v=76cacd76d3";
-import { BRIGA, caidoPerto, CHEIO, criar, LIBERA, mataMata, PASSO, PRECISA, quadrasPara, quanto, SEG } from "./motor.js?v=76cacd76d3";
-import { barulho, calar } from "./som.js?v=76cacd76d3";
+import { boneco as carinha, corDe, h } from "../../comum/h.js?v=f77ef1637f";
+import { Cena } from "./cena.js?v=f77ef1637f";
+import { CIDADES } from "./cidades.js?v=f77ef1637f";
+import { Cliente } from "./cliente.js?v=f77ef1637f";
+import { Controles } from "./controles.js?v=f77ef1637f";
+import { MONSTROS } from "./monstros.js?v=f77ef1637f";
+import { BRIGA, caidoPerto, CHEIO, criar, LIBERA, mataMata, PASSO, PRECISA, quadrasPara, quanto, SEG } from "./motor.js?v=f77ef1637f";
+import { barulho, calar } from "./som.js?v=f77ef1637f";
 
 const vibra = (v) => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(v); } catch { /* iPhone não vibra */ } };
 let nivelBom = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3 ? 1 : 0; // aparelho modesto já começa um degrau abaixo
